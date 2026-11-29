@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v23';
+const CACHE_NAME = 'naengkeum-shell-v26';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/recipes-home.js', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
