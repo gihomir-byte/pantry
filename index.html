@@ -714,12 +714,14 @@ function renderRoughHome(){
   const risk = streakAtRisk();
   const askStamp = !!risk; // 영수증 찍기는 '오늘의 냉장고 미션'에서 챙겨요
   const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !(new Date().getHours()>=19 && missionCount(missionDay())<3);
-  if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length){ el.innerHTML=''; el.style.display='none'; return; }
+  const cookingNow = recipes.filter(r=>r.cooking);
+  if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length && !cookingNow.length){ el.innerHTML=''; el.style.display='none'; return; }
   el.style.display='';
   const short = a => a.kind==='low' ? ['거의 떨어졌어요', ''] :
     (()=>{ const d = daysLeft(a.x.expiry); return [d<0 ? '소비기한이 지났어요' : `${['오늘','내일','모레'][d]}까지 먹기`, d>=0 && a.recipe ? `${a.recipe.name} 어때요?` : (d<0 ? '괜찮은지 봐 주세요' : '')]; })();
   setTimeout(maybeNotifyStreak, 0);
   el.innerHTML = `<div class="panel-head"><h3>오늘 챙길 것</h3></div><div class="todo-list">` +
+    cookingNow.map(r=>`<div class="todo-row"><div class="todo-ico">🍳</div><div class="todo-txt"><b>${esc(r.name)} <span class="ask">만드는 중</span></b><small>다 만들었으면 쓴 재료를 줄여 드려요</small></div><button class="todo-btn" onclick="openCookConfirm('${r.id}')">다 만들었어요</button></div>`).join('') +
     (risk ? `<div class="todo-row risk"><div class="todo-ico">🔥</div><div class="todo-txt"><b><span class="urgent">${risk.streak}주 연속이 끊겨요</span></b><small>${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요</small></div><button class="todo-btn" onclick="openReceiptPicker()">찍기</button></div>` : '') +
     alerts.map(a=>{ const [t,sub] = short(a); return `<div class="todo-row"><div class="todo-ico">${ingredientEmoji(a.x)}</div><div class="todo-txt"><b>${esc(a.x.name)} <span class="${a.kind==='low'?'warn':'urgent'}">${esc(t)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}</div>${a.kind==='low'
       ? `<button class="todo-btn" onclick="addToShoppingFromAlert('${a.x.id}')">장보기</button>`
@@ -803,6 +805,7 @@ function confirmCook(){
   closeModal();
   withUndo(()=>{
     cookAndDeduct(r, keep);
+    r.cooking = '';
     usedUp.forEach(k=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); });
     const key = mealDate || datePlus(0);
     if(mealPlan[key] && (mealDate || mealPlan[key].recipeId===r.id)) mealPlan[key].done = true;
@@ -2385,7 +2388,8 @@ function normRecipes(arr){
       ingredients: (Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean),
       seasonings: (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean),
       steps: (Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==='string' && s.trim()).map(s=>s.trim().slice(0,400)),
-      addedAt: typeof r.addedAt==='string' ? r.addedAt : '', by: String(r.by||'').slice(0,20)
+      addedAt: typeof r.addedAt==='string' ? r.addedAt : '', by: String(r.by||'').slice(0,20),
+      cooking: /^\d{4}-\d{2}-\d{2}$/.test(r.cooking||'') ? r.cooking : ''
     };
   });
 }
@@ -2436,7 +2440,9 @@ function renderRecipes(){
   const ready = ranked.filter(r=>r.ingredients.length && r.missing.length===0 && r.course!=='간식');
   const almost = ranked.filter(r=>r.missing.length>=1 && r.missing.length<=2 && r.matches.length>0 && r.course!=='간식');
   const row = (title, desc, arr) => arr.length ? `<section class="rc-row"><div class="rc-row-head"><h3>${title}<small>${desc}</small></h3></div><div class="rc-scroll">${arr.slice(0,12).map(bookMini).join('')}</div></section>` : '';
+  const cooking = ranked.filter(r=>r.cooking);
   el.innerHTML =
+    (cooking.length ? `<div class="panel" style="margin:14px 0 4px"><div class="panel-head"><h3>🍳 만드는 중</h3></div>${cooking.map(r=>`<div class="todo-row"><div class="todo-ico">${esc(safeEmoji(r.emoji))}</div><div class="todo-txt"><b>${esc(r.name)}</b><small>다 만들면 쓴 재료를 줄여 드려요</small></div><button class="todo-btn" onclick="openCookConfirm('${r.id}')">다 만들었어요</button></div>`).join('')}</div>` : '') +
     row('🟢 지금 바로 만들 수 있어요', '냉장고 재료로 다 돼요', ready) +
     row('🛒 1~2개만 사면 돼요', '조금만 사면 만들 수 있어요', almost) +
     `<div class="panel" style="margin-top:14px"><div class="panel-head"><h3>📚 저장한 레시피 ${recipes.length}개</h3></div>
@@ -2654,6 +2660,28 @@ function saveRecipeDraft(){
   if(!old){ const input = document.getElementById('recipeLinkInput'); if(input) input.value = ''; }
   showRecipe(rec.id);
 }
+// [이 요리 만들기]: 없는 재료·양념은 장보기에 넣고 '만드는 중'으로 표시해요.
+// 다 만든 뒤 [다 만들었어요]를 누르고 확인하면 쓴 재료가 냉장고에서 줄어요.
+function startCooking(id){
+  const r = rankRecipes().find(x=>x.id===id);
+  const base = recipes.find(x=>x.id===id);
+  if(!r || !base) return;
+  withUndo(()=>{
+    let n = 0;
+    r.missing.forEach(([name])=>{ if(addShoppingOnce(name)) n++; });
+    r.sOut.forEach(k=>{ if(addShoppingOnce(k)) n++; });
+    base.cooking = datePlus(0);
+    logActivity('cook_start', {recipe: r.name});
+    return {n, need: r.missing.length + r.sOut.length};
+  }, ({n, need}) => need ? (n ? `없는 재료 ${n}개를 장보기에 넣었어요. 장 보고 와서 만들어요!` : '없는 재료는 이미 장보기에 있어요') : '재료가 다 있어요. 맛있게 만들어요!', {ms:3500});
+  showRecipe(id);
+}
+function stopCooking(id){
+  const base = recipes.find(x=>x.id===id);
+  if(!base) return;
+  withUndo(()=>{ base.cooking = ''; }, '만드는 중 표시를 뺐어요');
+  showRecipe(id);
+}
 // 이름을 바꾸면 단골·해 먹은 기록도 따라가요
 function renameRecipeRefs(oldName, rec){
   if(favorites.includes(oldName)) favorites = favorites.map(n=>n===oldName ? rec.name : n);
@@ -2744,7 +2772,13 @@ function showRecipe(id, fallbackName){
       ${r.steps.map((step,i)=>`<li><span class="rd-num">${i+1}</span><div class="grow"><p>${esc(step)}</p></div></li>`).join('')}
     </ol>` : ''}
     ${r.url ? '' : `<a class="text-btn" href="${youtubeSearchUrl(r.name)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:4px 0 14px">▶ 유튜브에서 만드는 영상 찾기</a>`}
-    <button class="btn big" onclick="openCookConfirm('${r.id}')">이 요리 했어요</button>
+    ${r.cooking
+      ? `<div class="note" style="margin-bottom:8px">🍳 ${r.cooking===datePlus(0)?'오늘':fmtMD(r.cooking)}부터 만드는 중이에요. 다 만들면 아래 버튼을 눌러 주세요.</div>
+         <button class="btn big" onclick="openCookConfirm('${r.id}')">다 만들었어요 · 쓴 재료 줄이기</button>
+         <button class="text-btn" style="display:block;margin:6px auto 0" onclick="stopCooking('${r.id}')">안 만들기로 했어요</button>`
+      : `<button class="btn big" onclick="startCooking('${r.id}')">🍳 이 요리 만들기</button>
+         <p class="hint" style="text-align:center;margin:6px 0 0">${needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 드려요` : '재료가 다 있어요. 다 만든 뒤 쓴 재료를 줄여 드려요'}</p>
+         <button class="text-btn" style="display:block;margin:4px auto 0" onclick="openCookConfirm('${r.id}')">벌써 만들었어요</button>`}
     <div class="modal-actions" style="margin-top:8px">
       <button class="btn secondary" style="flex:1" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
       <button class="btn ghost" style="flex:1" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')">${favorites.includes(r.name)?'♥ 단골':'♡ 단골로'}</button>
@@ -3098,6 +3132,8 @@ function missionUnskip(k){
 function missionCook(){
   const meal = mealPlan[datePlus(0)];
   if(meal && !meal.done && recipes.some(r=>r.id===meal.recipeId)){ openCookConfirm(meal.recipeId); return; }
+  const cooking = recipes.find(r=>r.cooking);
+  if(cooking){ openCookConfirm(cooking.id); return; }
   openCookPicker();
 }
 // 오늘 만든 요리 고르기. 레시피북에 없는 요리를 했어도 미션은 끝낼 수 있어요.
