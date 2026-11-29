@@ -2224,7 +2224,10 @@ function todayPick(){
   const kept = picks[day] && ranked.find(r => r.id === picks[day]);
   if(kept) return kept;
   const recent = new Set(Object.keys(picks).filter(d => d < day).sort().slice(-5).map(d => picks[d]));
-  const meals = ranked.filter(r => r.course !== '간식' && recipeKind(r) !== '디저트');
+  const meals0 = ranked.filter(r => r.course !== '간식' && recipeKind(r) !== '디저트');
+  // 한 끼 식사(밥·면·찌개 등)를 먼저 써요. 반찬만 있을 땐 반찬도 괜찮아요.
+  const mainMeals = meals0.filter(r => r.course === '식사');
+  const meals = mainMeals.length >= 3 ? mainMeals : meals0;
   const pool0 = (meals.length ? meals : ranked).slice(0, 12);
   const fresh = pool0.filter(r => !recent.has(r.id) && !(cookDaysAgo(r.name) !== null && cookDaysAgo(r.name) < 2));
   const pool = fresh.length ? fresh : pool0;
