@@ -461,6 +461,14 @@ export default {
           console.warn(`[${model}] 실패, 다음 모델로`, lastErr.message);
         }
       }
+      // 영상에서 레시피를 못 읽었으면, 설명·고정 댓글 글을 붙여 달라고 앱에서 물어봐요.
+      if (useVideo || ["instagram", "tiktok"].includes(page.sourceType)) {
+        return Response.json({
+          error: lastErr?.message || "영상에서 레시피를 읽지 못했어요.",
+          code: "need_text",
+          title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
+        }, { status: 422 });
+      }
       throw lastErr || new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
     } catch (error) {
       const status = error instanceof HttpError ? error.status : 500;

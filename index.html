@@ -2663,14 +2663,15 @@ async function importRecipe(payload){
     if(token !== importToken) return;
     if(body.code==='need_text'){ openNeedText(payload, body); return; }
     if(status===404) console.warn('recipe-from-link 함수가 Supabase에 아직 없어요 (배포 필요)');
-    const msg = status===404 ? '지금은 링크로 가져올 수 없어요. 잠시 후 다시 해 주세요.'
+    const msg = status===404 ? '링크로 가져오기가 아직 켜져 있지 않아요.'
       : (status===429 || status===503 || body.code==='ai_busy') ? 'AI가 지금 바빠요. 조금 뒤에 다시 해 주세요.'
       : body.code==='bad_url' ? '이 링크는 열 수 없어요. 주소를 다시 확인해 주세요.'
       : !navigator.onLine ? '인터넷이 끊겨 있어요. 연결을 확인해 주세요.'
       : '레시피를 가져오지 못했어요. 다시 해 보거나 직접 적어 주세요.';
     lastImport = payload;
     openModal(`<div class="rb-loading"><div class="big" style="animation:none">😥</div><h3>${esc(msg)}</h3>
-      <p class="hint" style="margin-top:8px">링크 없이 재료와 순서를 직접 적어도 레시피북에 저장할 수 있어요.</p></div>
+      <p class="hint" style="margin-top:8px">링크 없이 재료와 순서를 직접 적어도 레시피북에 저장할 수 있어요.</p>
+      <p class="hint" style="margin-top:6px;font-size:11px;opacity:.7">자세한 이유: ${esc([status || (navigator.onLine ? '연결 실패' : '오프라인'), body.code, body.error || res.error?.message].filter(Boolean).join(' · ').slice(0,160))}</p></div>
       <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="openRecipeEditor({url:lastImport.url||'', source:lastImport.url?sourceOfUrl(lastImport.url):'text'})">직접 쓰기</button><button class="btn" style="flex:1" onclick="importRecipe(lastImport)">다시 해 보기</button></div>`);
     return;
   }
@@ -2691,7 +2692,7 @@ function openNeedText(payload, info){
   lastImport = {url: payload.url || '', meta: info || {}};
   const insta = payload.url && sourceOfUrl(payload.url)==='instagram';
   openModal(`<h3>레시피 글을 붙여 넣어 주세요</h3>
-    <p class="hint">${insta ? '인스타그램 글은 냉큼이 바로 읽을 수 없어요.' : '이 링크에서는 레시피 글을 찾지 못했어요.'} 게시물의 <b>설명 글</b>을 길게 눌러 복사한 뒤 아래에 붙여 넣어 주세요.</p>
+    <p class="hint">${insta ? '인스타그램 글은 냉큼이 바로 읽을 수 없어요.' : payload.url && sourceOfUrl(payload.url)==='youtube' ? '이 영상에서는 레시피를 찾지 못했어요. 영상 <b>설명</b>이나 <b>고정 댓글</b>에 재료가 있으면 복사해 주세요.' : '이 링크에서는 레시피 글을 찾지 못했어요.'} 게시물의 <b>설명 글</b>을 길게 눌러 복사한 뒤 아래에 붙여 넣어 주세요.</p>
     <div class="field"><label for="needText">레시피 글</label><textarea id="needText" rows="7" placeholder="예)&#10;재료: 두부 1모, 대파 1대, 간장 2큰술&#10;1. 두부를 썰어요&#10;2. 팬에 구워요"></textarea></div>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="openRecipeEditor({url:lastImport.url, source:lastImport.url?sourceOfUrl(lastImport.url):'text', name:(lastImport.meta.title||'').slice(0,30), image:lastImport.meta.image||'', sourceName:lastImport.meta.sourceName||''})">직접 쓰기</button><button class="btn" style="flex:1" onclick="submitNeedText()">정리하기</button></div>`);
   setTimeout(()=>document.getElementById('needText')?.focus(), 80);
