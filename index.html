@@ -77,6 +77,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .rd-source{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-m);text-decoration:none;color:var(--text);margin:10px 0 14px;background:var(--surface)}.rd-source .grow{flex:1;min-width:0}.rd-source b{display:block;font-size:14px}.rd-source small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-source .go{flex:none;font-weight:800;color:var(--primary);font-size:13px}
 .re-photo{display:flex;gap:12px;align-items:center;margin:4px 0 14px}.re-photo .rb-thumb{width:88px;height:88px}.re-photo .btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.re-help{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.5}
 .rb-loading{text-align:center;padding:26px 6px}.rb-loading .big{font-size:44px;margin-bottom:12px;animation:rbBob 1.2s ease-in-out infinite}@keyframes rbBob{50%{transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.rb-loading .big{animation:none}}
+.rd-serv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 12px;border-radius:var(--r-m);background:var(--soft)}.rd-serv small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.rd-step{display:flex;align-items:center;gap:8px;flex:none}.rd-step b{min-width:46px;text-align:center}.rd-step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:20px;color:var(--text);cursor:pointer}.rd-step button:disabled{opacity:.4}
 .rb-sort{margin:2px 0 6px}.rb-sort .select{width:100%}.rb-stars{color:#E8A317;letter-spacing:1px}.rb-item small .rb-stars{font-size:11px}.cl-stars{display:flex;gap:6px;justify-content:center;margin:8px 0}.cl-stars button{font-size:36px;line-height:1;border:0;background:none;color:#C9CFCB;padding:4px;cursor:pointer}.cl-stars button.on{color:#E8A317}.cl-row{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted);margin-top:6px;align-items:baseline}.cl-row em{font-style:normal;color:var(--text);flex-basis:100%}
 .rc-row{margin:18px 0 4px}.rc-row-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rc-row-head h3{margin:0;font-size:16px}.rc-row-head small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
 .rc-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;margin:0 -16px;padding-left:16px;padding-right:16px}.rc-scroll::-webkit-scrollbar{display:none}
@@ -778,7 +779,8 @@ function cookAndDeduct(recipe, plan){
 // [이 요리 했어요] → 줄어들 재료를 먼저 보여주고, 확인하면 줄여요.
 let cookPending = null;
 function openCookConfirm(recipeId, mealDate){
-  const r = recipes.find(x=>x.id===recipeId);
+  const r0 = recipes.find(x=>x.id===recipeId);
+  const r = r0 && scaledRecipe(r0);
   if(!r){ showToast('레시피를 찾을 수 없어요'); return; }
   normalizeInventory();
   const plan = planCook(r);
@@ -908,9 +910,9 @@ function setSeasoning(key, v){
   pantry.items = pantry.items || {};
   pantry.items[key] = v;
 }
-function addShoppingOnce(name, auto){
+function addShoppingOnce(name, auto, qty){
   if(shopping.some(s=>!s.checked && sameIngredient(s.name, name))) return false;
-  shopping.push({id:uid(), name, qty:'', checked:false, auto:!!auto});
+  shopping.push({id:uid(), name, qty: qty || '', checked:false, auto:!!auto});
   return true;
 }
 let pantryDraft = null, pantryTab = '자주 쓰는', pantryIntro = false;
@@ -2434,7 +2436,55 @@ function lineToIng(line){
   name = name.replace(/\([^)]*\)/g,'').trim() || name;
   const qty = parseQty(amt);
   const um = amt.replace(/^[\d./\s]+/,'').match(/^([^\s(,]+)/);
-  return [name.slice(0,30), qty, qty!==null && um ? um[1].slice(0,10) : '', s.slice(0,60)];
+  let unit = qty!==null && um ? um[1].slice(0,10) : '';
+  // 계량 단위 통일: T·밥숟가락 → 큰술, t·티스푼 → 작은술, cc → ml
+  const conv = {'근':[600,'g'], '종이컵':[180,'ml']}[unit];
+  if(conv && qty!==null) return [name.slice(0,30), qty*conv[0], conv[1], `${name} ${fmtQty(qty*conv[0])}${conv[1]}`.slice(0,60)];
+  const std = UNIT_ALIAS[unit] || UNIT_ALIAS[unit.toLowerCase()];
+  if(std){ unit = std; return [name.slice(0,30), qty, unit, `${name} ${fmtQty(qty)}${unit}`.slice(0,60)]; }
+  return [name.slice(0,30), qty, unit, s.slice(0,60)];
+}
+const UNIT_ALIAS = {'T':'큰술','Ts':'큰술','TS':'큰술','tbsp':'큰술','스푼':'큰술','숟가락':'큰술','숟갈':'큰술','밥숟가락':'큰술','밥숟갈':'큰술','큰스푼':'큰술',
+  't':'작은술','ts':'작은술','tsp':'작은술','티스푼':'작은술','찻숟가락':'작은술','작은스푼':'작은술','cc':'ml','mL':'ml','리터':'L','l':'L'};
+// 0.5 → "1/2", 1.5 → "1.5"
+function fmtQty(q){
+  if(q==null || !Number.isFinite(q)) return '';
+  const fr = {0.25:'1/4', 0.33:'1/3', 0.5:'1/2', 0.67:'2/3', 0.75:'3/4'}[Math.round(q*100)/100];
+  if(fr) return fr;
+  return String(Math.round(q*100)/100);
+}
+// ===== 인분 바꾸기: 레시피 양을 우리 집 사람 수에 맞춰요 =====
+function householdEaters(){
+  const me = typeof myName==='function' ? myName() : '';
+  const adults = (family.members||[]).filter(m=>m.kind!=='baby');
+  const n = adults.length + (me && !adults.some(m=>m.name===me) ? 1 : 0);
+  return Math.max(1, Math.min(8, n || 1));
+}
+const servingsView = {};
+function baseServings(r){ return r.servings || 2; }
+function viewServings(r){ return servingsView[r.id] || householdEaters(); }
+function roundQty(q, unit){
+  if(['g','ml'].includes(unit)) return q >= 100 ? Math.round(q/10)*10 : Math.max(1, Math.round(q/5)*5 || Math.round(q));
+  if(['kg','L'].includes(unit)) return Math.round(q*10)/10;
+  return Math.max(0.25, Math.round(q*4)/4);
+}
+function scaleItem(x, k){
+  if(x[1]==null || k===1) return x;
+  const q = roundQty(x[1]*k, x[2]);
+  return [x[0], q, x[2], `${x[0]} ${fmtQty(q)}${x[2]}`];
+}
+function scaledRecipe(r, n){
+  const k = (n || viewServings(r)) / baseServings(r);
+  if(k===1) return r;
+  return {...r, ingredients: r.ingredients.map(x=>scaleItem(x,k)), seasonings: (r.seasonings||[]).map(x=>scaleItem(x,k))};
+}
+function changeServings(id, d){
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  servingsView[id] = Math.max(1, Math.min(12, viewServings(r) + d));
+  const m = document.querySelector('.modal'), y = m ? m.scrollTop : 0;
+  showRecipe(id);
+  const m2 = document.querySelector('.modal'); if(m2) m2.scrollTop = y;
 }
 const isSeasoningName = n => !!seasonKey(n) || SEASONING_SET.has(normIngredientName(n));
 function recipeThumb(r){
@@ -2753,7 +2803,8 @@ function startCooking(id){
   if(!r || !base) return;
   withUndo(()=>{
     let n = 0;
-    r.missing.forEach(([name])=>{ if(addShoppingOnce(name)) n++; });
+    const sc = scaledRecipe(r);
+    r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? fmtQty(x[1])+x[2] : '')) n++; });
     r.sOut.forEach(k=>{ if(addShoppingOnce(k)) n++; });
     base.cooking = datePlus(0);
     logActivity('cook_start', {recipe: r.name});
@@ -2815,7 +2866,8 @@ function addMissingToShopping(id){
   if(!r) return;
   withUndo(()=>{
     let n = 0;
-    r.missing.forEach(([name])=>{ if(addShoppingOnce(name)) n++; });
+    const sc = scaledRecipe(r);
+    r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? fmtQty(x[1])+x[2] : '')) n++; });
     r.sOut.forEach(k=>{ if(addShoppingOnce(k)) n++; });
     return n;
   }, n=> n ? `장보기에 ${n}개 넣었어요` : '이미 장보기에 다 있어요');
@@ -2825,12 +2877,13 @@ function showRecipe(id, fallbackName){
   const all = rankRecipes();
   const r = all.find(x=>x.id===id) || (fallbackName && all.find(x=>x.name===fallbackName));
   if(!r){showToast('레시피북에서 지운 요리예요. 다른 요리를 골라 주세요.');return;}
+  const nServ = viewServings(r), sc = scaledRecipe(r, nServ), scaled = nServ !== baseServings(r);
 
-  const ingredientRows=r.ingredients.map(([name,qty,unit,label])=>{
+  const ingredientRows=sc.ingredients.map(([name,qty,unit,label])=>{
     const have=hasStock(name);
     return `<div class="rd-ing"><span>${esc(label||name)}</span><span class="yn ${have?'have':'no'}">${have?'✓ 있어요':'없어요'}</span></div>`;
   }).join('');
-  const seasonRows=(r.seasonings||[]).map(x=>{
+  const seasonRows=(sc.seasonings||[]).map(x=>{
     const st = seasonStatus(seasonKey(x[0]));
     const k = seasonKey(x[0]);
     const tag = st==='have' ? `<span class="yn-acts"><button type="button" class="yn-out" onclick="markSeasoningOut('${k}','${r.id}')" aria-label="${esc(k)} 다 썼어요">다 썼어요</button><span class="yn have">✓ 있어요</span></span>`
@@ -2838,7 +2891,7 @@ function showRecipe(id, fallbackName){
     return `<div class="rd-ing"><span>${esc(x[3]||x[0])}</span>${tag}</div>`;
   }).join('');
   const needBuy = r.missing.length + r.sOut.length;
-  const sub = [r.time ? `${r.time}분` : '', r.servings ? `${r.servings}인분` : '', `재료 ${r.ingredients.length}가지`, r.steps.length ? `${r.steps.length}단계` : ''].filter(Boolean).join(' · ');
+  const sub = [r.time ? `${r.time}분` : '', `재료 ${r.ingredients.length}가지`, r.steps.length ? `${r.steps.length}단계` : ''].filter(Boolean).join(' · ');
 
   openModal(`
     ${r.image?`<div class="rd-hero"><img src="${esc(r.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>`:''}
@@ -2850,9 +2903,11 @@ function showRecipe(id, fallbackName){
     ${timesCooked(r) ? `<div class="cook-hist"><b>🍳 지금까지 ${timesCooked(r)}번 해 먹었어요</b>${lastCooked(r)?`<small>마지막 ${fmtMD(lastCooked(r))} · ${sinceText(Math.max(0, Math.round((new Date(datePlus(0)) - new Date(lastCooked(r)))/86400000)))}</small>`:''}
       ${(r.log||[]).filter(x=>x.stars||x.memo).slice(-5).reverse().map(x=>`<div class="cl-row"><span>${fmtMD(x.d)}</span><span class="rb-stars">${starText(x.stars)}</span>${x.memo?`<em>${esc(x.memo)}</em>`:''}</div>`).join('')}</div>` : '<div class="cook-hist"><small>아직 우리 집에서 안 해 먹은 요리예요</small></div>'}
     <div class="rd-sec">
+      <div class="rd-serv"><span><b>몇 인분 만들까요?</b><small>${scaled ? `원래 레시피는 ${baseServings(r)}인분이에요` : r.servings ? '레시피 그대로예요' : '레시피에 인분이 없어서 2인분으로 봤어요'}</small></span>
+        <span class="rd-step"><button type="button" aria-label="1인분 줄이기" onclick="changeServings('${r.id}',-1)" ${nServ<=1?'disabled':''}>−</button><b>${nServ}인분</b><button type="button" aria-label="1인분 늘리기" onclick="changeServings('${r.id}',1)">＋</button></span></div>
       <div class="rd-sec-head"><b>재료</b>${r.ingredients.length ? `<small>있는 재료 ${r.matches.length}/${r.ingredients.length}</small>` : ''}</div>
       ${ingredientRows || '<p class="hint" style="margin:6px 0">적어 둔 재료가 없어요. [고치기]로 넣을 수 있어요.</p>'}
-      ${seasonRows ? `<div class="rd-sec-head" style="margin-top:12px"><b>양념</b>${pantry.setup?'':'<button class="text-btn" onclick="openPantrySheet()">우리 집 양념 체크하기</button>'}</div>${seasonRows}` : ''}
+      ${seasonRows ? `<div class="rd-sec-head" style="margin-top:12px"><b>양념</b>${pantry.setup?'':'<button class="text-btn" onclick="openPantrySheet()">우리 집 양념 체크하기</button>'}</div>${scaled ? '<p class="hint" style="margin:2px 0 4px">🧂 양념은 인분대로 늘리면 짤 수 있어요. 조금 적게 넣고 맛을 보며 더해 주세요.</p>' : ''}${seasonRows}` : ''}
       ${needBuy ? `<button class="btn secondary" style="width:100%;margin-top:12px" onclick="addMissingToShopping('${r.id}')">없는 재료 ${needBuy}개 장보기에 넣기</button>` : ''}
     </div>
     ${r.steps.length ? `<div class="rd-sec-head"><b>만드는 법</b><small>${r.steps.length}단계</small></div>
