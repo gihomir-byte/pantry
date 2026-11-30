@@ -119,6 +119,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .ob-banner{background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:12px 14px;font-size:14px;line-height:1.5;font-weight:600;margin-bottom:12px}
 .ob-banner.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .ob-banner button{margin-top:8px}
+.ob-legal{margin:8px 0 0;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}.ob-legal a{color:inherit;text-decoration:underline}
 .btn.kakao{background:#FEE500;color:#191919}.btn.kakao:hover{background:#F5DC00}
 .ob-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:18px 16px;color:var(--text);margin-bottom:10px}
 .ob-card:hover{border-color:var(--primary);background:var(--surface-2)}
@@ -202,6 +203,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
       <button class="btn big kakao" id="obKakaoBtn" style="display:none" onclick="startKakao()">카카오로 시작하기</button>
       <button class="btn big" onclick="obGo('email',{mode:'signup'})">이메일로 시작하기</button>
       <button class="ob-link" onclick="obGo('email',{mode:'signin'})">이미 계정이 있어요 · <b>로그인</b></button>
+      <p class="ob-legal">시작하면 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
     </div>
   </section>
 
@@ -429,9 +431,10 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
     <div class="field"><label for="myNameInput">가족에게 보일 내 이름</label><input id="myNameInput" maxlength="10" placeholder="예: 민지, 엄마, 짝꿍" onchange="saveMyName(this.value)"></div>
     <p class="sub" id="myEmail" style="margin:10px 0 0"></p>
     <button class="btn small ghost" style="margin-top:12px" onclick="signOut()">로그아웃</button>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <!-- 알림 설정: 아직 동작하는 기능이 없어서 화면에서 뺐어요. 진짜 알림을 만들 때 다시 넣어요. -->
-  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p></div>
+  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p><button class="text-btn" style="margin-top:8px;padding-left:0" onclick="openPrivacy()">개인정보 처리방침 보기</button></div>
 </section>
 <footer>냉큼 · 가족이 함께 보는 냉장고</footer>
 </main>
@@ -1829,7 +1832,7 @@ async function handleReceiptFile(event){
 // 한 장 보내기: AI 서버가 붐비면(503·429·504) 잠깐 쉬었다가 한 번 더
 async function invokeReceipt(imageData){
   for(let attempt=0; attempt<2; attempt++){
-    const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData } });
+    const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: currentHouseholdId } });
     const st = res.error?.context?.status;
     if(res.error && attempt===0 && [429,502,503,504].includes(st)){
       const prog = document.getElementById('photoProgress');
@@ -2908,7 +2911,7 @@ async function importRecipe(payload){
     <p class="hint" style="margin-top:8px">${isVideo ? '영상이라 30초쯤 걸려요.' : '10초쯤 걸려요.'}</p>
     <button class="btn ghost" style="margin-top:16px" onclick="cancelImport()">그만하기</button></div>`);
   let res;
-  try{ res = await sb.functions.invoke('recipe-from-link', { body: payload }); }
+  try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId }) }); }
   catch(e){ res = {error: e}; }
   if(token !== importToken) return; // 그만하기를 눌렀어요
   if(res.error || !res.data || res.data.error){
@@ -2920,6 +2923,7 @@ async function importRecipe(payload){
     // 원래 오류 내용은 화면에 보이지 않고 여기에만 남겨요
     console.warn('recipe-from-link 실패', status, body.code, body.error || res.error?.message);
     const [title, desc] = !navigator.onLine ? ['인터넷이 끊겼어요', '연결되면 다시 해 주세요.']
+      : (status===402 || body.code==='limit') ? ['이번 달 링크로 가져오기를 다 썼어요', `한 달에 ${body.limit||5}번까지 돼요. 다음 달 1일에 다시 생겨요. 지금은 직접 적어 주세요.`]
       : status===404 ? ['링크 가져오기가 아직 준비 중이에요', '지금은 재료와 순서를 직접 적어 주세요.']
       : (status===429 || status===503 || body.code==='ai_busy') ? ['지금은 레시피를 읽기 어려워요', '1분쯤 뒤에 다시 해 주세요.']
       : body.code==='bad_url' ? ['이 링크는 열 수 없어요', '주소가 맞는지 다시 봐 주세요.']
@@ -4076,7 +4080,43 @@ function renderBabyNudge(){
   el.innerHTML = msgs.map(([b,t,s])=>`<button class="baby-nudge" onclick="currentBabyId='${b.id}';navigate('baby')"><span class="baby-emoji">👶</span><div class="grow"><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="baby-ink">→</span></button>`).join('');
 }
 
-function renderAll(){normalizeInventory();renderHome();renderStorage();renderPantry();renderRecipes();renderMeal();renderShopping();renderLedger();renderFamily();syncBabyNav();renderBaby();renderBabyNudge();tryRestoreScroll()}
+function renderAll(){normalizeInventory();renderHome();renderStorage();renderPantry();renderRecipes();renderMeal();renderShopping();renderLedger();renderFamily();syncBabyNav();renderBaby();renderBabyNudge();tryRestoreScroll();queueExpiryNotice()}
+
+// ── 휴대폰 앱 알림: 저녁 6시에 "곧 먹어야 할 재료"를 알려 줘요 ─────────────
+// 스토어 앱(Capacitor) 안에서만 동작해요. 웹에서는 아무 일도 안 해요.
+const EXPIRY_NOTICE_ID = 101;
+let expiryNoticeTimer = null;
+function queueExpiryNotice(){
+  if (!isNativeApp()) return;
+  clearTimeout(expiryNoticeTimer);
+  expiryNoticeTimer = setTimeout(scheduleExpiryNotice, 1500);
+}
+async function scheduleExpiryNotice(){
+  const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  if (!LN || !currentHouseholdId) return;
+  try {
+    await LN.cancel({ notifications: [{ id: EXPIRY_NOTICE_ID }] });
+    const at = new Date(); at.setHours(18, 0, 0, 0);
+    if (at <= new Date()) at.setDate(at.getDate() + 1);
+    // 알림이 울리는 날 기준으로 오늘·내일까지인 재료
+    const base = new Date(at); base.setHours(0, 0, 0, 0);
+    const soon = inventory.filter(x => x.expiry && x.qty > 0).filter(x => {
+      const d = Math.ceil((new Date(x.expiry + 'T00:00:00') - base) / 86400000);
+      return d >= 0 && d <= 1;
+    });
+    if (!soon.length) return;
+    let perm = await LN.checkPermissions();
+    if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const names = soon.slice(0, 3).map(x => x.name).join(', ') + (soon.length > 3 ? ` 외 ${soon.length - 3}개` : '');
+    await LN.schedule({ notifications: [{
+      id: EXPIRY_NOTICE_ID,
+      title: `곧 먹어야 할 재료가 ${soon.length}개 있어요`,
+      body: `${names}. 오늘 저녁에 냉큼 써 볼까요?`,
+      schedule: { at, allowWhileIdle: true }
+    }] });
+  } catch (e) { console.warn('알림 예약 실패', e); }
+}
 
 // --- Supabase + PWA + Family Shared Storage ---
 
@@ -4244,12 +4284,12 @@ function renderStartScreen() {
 }
 
 function inviteLink(code) {
-  return `${location.origin}/?invite=${encodeURIComponent(code)}`;
+  return `${appOrigin()}/?invite=${encodeURIComponent(code)}`;
 }
 
 function openExternalBrowser() {
   const code = localStorage.getItem(INVITE_KEY);
-  const url = code ? inviteLink(code) : location.origin + '/';
+  const url = code ? inviteLink(code) : appOrigin() + '/';
   location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
 }
 
@@ -4522,7 +4562,7 @@ async function startKakao() {
   const code = localStorage.getItem(INVITE_KEY);
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'kakao',
-    options: { redirectTo: code ? inviteLink(code) : location.origin }
+    options: { redirectTo: code ? inviteLink(code) : appOrigin() }
   });
   if (error) obMsg('authMessage', '카카오 로그인을 열지 못했어요. 이메일로 시작해 주세요.');
 }
@@ -4560,7 +4600,7 @@ async function initApp() {
   restorePage();
 
   // PWA 서비스 워커 등록
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !isNativeApp()) {
     navigator.serviceWorker.register('/service-worker.js')
       .catch(error => console.warn('Service Worker 등록 실패:', error));
   }
@@ -4653,7 +4693,7 @@ async function authAction(action) {
         password,
         options: {
           // 인증 메일의 링크가 지금 접속한 앱 주소로 돌아오게 합니다. 초대장도 함께 이어집니다.
-          emailRedirectTo: code ? inviteLink(code) : window.location.origin
+          emailRedirectTo: code ? inviteLink(code) : appOrigin()
         }
       });
     } else {
@@ -4809,72 +4849,83 @@ async function afterLogin(opts = {}) {
   }
 }
 
-// Supabase에서 가족 데이터 가져오기
-async function pullCloudState() {
-  const { data, error } = await sb
-    .from('households')
-    .select('id, name, state')
-    .eq('id', currentHouseholdId)
-    .single();
+// ── 가족이 동시에 고쳐도 덮어쓰지 않게 ─────────────
+// 서버에서 마지막으로 받은 내용(cloudBase)과 버전(cloudVersion)을 기억해요.
+// 저장할 때 버전이 달라졌으면(가족이 먼저 저장) 세 가지를 비교해서 합쳐요:
+//   처음 내용(cloudBase) · 내가 바꾼 내용 · 가족이 바꾼 내용
+// 재료처럼 id가 있는 목록은 하나씩 합치고, 둘 다 같은 칸을 고쳤으면 내 것을 써요.
+let cloudBase = null;      // 마지막으로 서버와 맞춘 내용
+let cloudBaseName = '';
+let cloudVersion = null;   // null이면 서버에 버전 기능이 아직 없어요 (예전 방식으로 저장)
+let cloudSaving = false, cloudSaveAgain = false;
 
-  if (error) throw error;
-
-  if (data) {
-    applyingRemote = true;
-
-    const state = data.state || {};
-
-    inventory = Array.isArray(state.inventory) ? state.inventory : [];
-    shopping = Array.isArray(state.shopping) ? state.shopping : [];
-    mealPlan = state.mealPlan && typeof state.mealPlan === 'object' ? state.mealPlan : {};
-    activity = Array.isArray(state.activity) ? state.activity : [];
-    // 서버에 없으면 이 기기에 남은 값 대신 빈 값으로 시작해요 (다른 냉장고 데이터가 섞이지 않게).
-    favorites = Array.isArray(state.favorites) ? state.favorites : [];
-    cookStats = state.cookStats && typeof state.cookStats==='object' ? state.cookStats : {};
-    recipes = normRecipes(state.recipeBook);
-    try{ localStorage.setItem('ms_recipebook', JSON.stringify(recipes)); }catch(_){}
-    pantry = state.pantry && typeof state.pantry==='object' ? state.pantry : {setup:false, items:{}};
-    migratePantry();
-    ledger = state.ledger && Array.isArray(state.ledger.purchases) ? state.ledger : {purchases:[], stamps:[]};
-    seedLedger();
-    seedCookStats();
-    family = state.family && typeof state.family==='object' ? state.family : {members:[],tried:[]};
-    normFamily();
-    localStorage.setItem('ms_family', JSON.stringify(family));
-    household = data.name || '우리 집 냉장고';
-
-    localStorage.setItem('ms_inventory', JSON.stringify(inventory));
-    localStorage.setItem('ms_shopping', JSON.stringify(shopping));
-    localStorage.setItem('ms_meal', JSON.stringify(mealPlan));
-    localStorage.setItem('ms_household', household);
-
-    document.getElementById('householdName').value = household;
-
-    applyingRemote = false;
-
-  } else {
-    await persistCloudState();
+const nkIsObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const nkClone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+function nkEq(a, b){
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => nkEq(x, b[i]));
+  const ka = Object.keys(a).filter(k => a[k] !== undefined);
+  const kb = Object.keys(b).filter(k => b[k] !== undefined);
+  return ka.length === kb.length && ka.every(k => nkEq(a[k], b[k]));
+}
+function nkStable(x){
+  if (Array.isArray(x)) return '[' + x.map(nkStable).join(',') + ']';
+  if (nkIsObj(x)) return '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + nkStable(x[k])).join(',') + '}';
+  return JSON.stringify(x);
+}
+function nkKeyed(arr){
+  const m = new Map(), order = [], seen = {};
+  (Array.isArray(arr) ? arr : []).forEach(x => {
+    let k = nkIsObj(x) && (typeof x.id === 'string' || typeof x.id === 'number') ? 'id:' + x.id : 'v:' + nkStable(x);
+    seen[k] = (seen[k] || 0) + 1;
+    if (seen[k] > 1) k += '#' + seen[k];
+    m.set(k, x); order.push(k);
+  });
+  return { m, order };
+}
+function nkMerge(base, mine, theirs){
+  if (nkEq(mine, theirs)) return mine;
+  if (nkEq(mine, base)) return theirs;
+  if (nkEq(theirs, base)) return mine;
+  if (Array.isArray(mine) && Array.isArray(theirs)){
+    const B = nkKeyed(base), M = nkKeyed(mine), T = nkKeyed(theirs);
+    const keep = new Map();
+    const decide = k => {
+      const inB = B.m.has(k), inM = M.m.has(k), inT = T.m.has(k);
+      if (inM && inT) return nkMerge(B.m.get(k), M.m.get(k), T.m.get(k));
+      if (inM) return (inB && nkEq(M.m.get(k), B.m.get(k))) ? undefined : M.m.get(k); // 가족이 지웠어요 (내가 고친 게 아니면 지워요)
+      if (inT) return (inB && nkEq(T.m.get(k), B.m.get(k))) ? undefined : T.m.get(k); // 내가 지웠어요
+      return undefined;
+    };
+    const res = [];
+    T.order.forEach(k => { const v = decide(k); if (v !== undefined){ keep.set(k, v); res.push(k); } });
+    M.order.forEach((k, i) => {
+      if (keep.has(k)) return;
+      const v = decide(k); if (v === undefined) return;
+      keep.set(k, v);
+      // 내 목록에서 바로 앞에 있던 것 뒤에 넣어요
+      let at = 0;
+      for (let j = i - 1; j >= 0; j--){ const p = res.indexOf(M.order[j]); if (p >= 0){ at = p + 1; break; } }
+      res.splice(at, 0, k);
+    });
+    return res.map(k => keep.get(k));
   }
+  if (nkIsObj(mine) && nkIsObj(theirs)){
+    const b = nkIsObj(base) ? base : {};
+    const out = {};
+    new Set([...Object.keys(theirs), ...Object.keys(mine)]).forEach(k => {
+      const v = nkMerge(b[k], mine[k], theirs[k]);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
+  }
+  return mine; // 같은 칸을 둘 다 고쳤으면 방금 고친 내 것
 }
 
-// 변경사항 저장 예약
-function queueCloudSave() {
-  if (!cloudReady || applyingRemote || !currentHouseholdId) return;
-
-  clearTimeout(saveTimer);
-
-  saveTimer = setTimeout(() => {
-    persistCloudState();
-  }, 650);
-}
-
-// 가족 데이터 저장
-async function persistCloudState() {
-  if (!cloudReady || !currentHouseholdId || applyingRemote) return;
-
-  setSyncStatus('저장 중…');
-
-  const state = {
+function buildCloudState(){
+  return {
     inventory,
     shopping,
     mealPlan,
@@ -4888,14 +4939,143 @@ async function persistCloudState() {
     updatedBy: currentUser.id,
     updatedAt: new Date().toISOString()
   };
+}
+
+// 서버에서 받은 내용을 화면 데이터로 넣어요.
+function setStateFromCloud(state, name){
+  state = state || {};
+  inventory = Array.isArray(state.inventory) ? state.inventory : [];
+  shopping = Array.isArray(state.shopping) ? state.shopping : [];
+  mealPlan = state.mealPlan && typeof state.mealPlan === 'object' ? state.mealPlan : {};
+  activity = Array.isArray(state.activity) ? state.activity : [];
+  // 서버에 없으면 이 기기에 남은 값 대신 빈 값으로 시작해요 (다른 냉장고 데이터가 섞이지 않게).
+  favorites = Array.isArray(state.favorites) ? state.favorites : [];
+  cookStats = state.cookStats && typeof state.cookStats==='object' ? state.cookStats : {};
+  recipes = normRecipes(state.recipeBook);
+  try{ localStorage.setItem('ms_recipebook', JSON.stringify(recipes)); }catch(_){}
+  pantry = state.pantry && typeof state.pantry==='object' ? state.pantry : {setup:false, items:{}};
+  migratePantry();
+  ledger = state.ledger && Array.isArray(state.ledger.purchases) ? state.ledger : {purchases:[], stamps:[]};
+  seedLedger();
+  seedCookStats();
+  family = state.family && typeof state.family==='object' ? state.family : {members:[],tried:[]};
+  normFamily();
+  localStorage.setItem('ms_family', JSON.stringify(family));
+  household = name || '우리 집 냉장고';
+
+  localStorage.setItem('ms_inventory', JSON.stringify(inventory));
+  localStorage.setItem('ms_shopping', JSON.stringify(shopping));
+  localStorage.setItem('ms_meal', JSON.stringify(mealPlan));
+  localStorage.setItem('ms_household', household);
+
+  const nameInput = document.getElementById('householdName');
+  if (nameInput) nameInput.value = household;
+}
+
+// 서버 최신 내용과 내 내용을 합쳐서 화면에 넣어요. 합친 게 서버와 다르면 다시 저장해요.
+function mergeWithCloud(remoteState, remoteName, remoteVersion){
+  const mine = nkClone(buildCloudState());
+  const base = cloudBase || {};
+  const merged = nkMerge(base, mine, remoteState || {});
+  const name = nkMerge(cloudBaseName, household, remoteName || '') || remoteName || household;
+  cloudBase = nkClone(remoteState || {});
+  cloudBaseName = remoteName || '';
+  if (remoteVersion !== undefined && remoteVersion !== null) cloudVersion = remoteVersion;
+  applyingRemote = true;
+  setStateFromCloud(merged, name);
+  applyingRemote = false;
+  const { updatedBy:_a, updatedAt:_b, ...m1 } = merged || {};
+  const { updatedBy:_c, updatedAt:_d, ...r1 } = remoteState || {};
+  return !nkEq(m1, r1) || name !== remoteName; // true면 다시 저장해야 해요
+}
+
+// Supabase에서 가족 데이터 가져오기
+async function pullCloudState() {
+  let res = await sb
+    .from('households')
+    .select('id, name, state, state_version')
+    .eq('id', currentHouseholdId)
+    .single();
+  // 출시 준비 SQL을 아직 안 넣었으면 버전 칸이 없어요. 예전 방식으로 읽어요.
+  if (res.error && (res.error.code === '42703' || /state_version/.test(res.error.message || ''))) {
+    res = await sb.from('households').select('id, name, state').eq('id', currentHouseholdId).single();
+  }
+  const { data, error } = res;
+
+  if (error) throw error;
+
+  if (data) {
+    applyingRemote = true;
+    setStateFromCloud(data.state || {}, data.name);
+    applyingRemote = false;
+    cloudBase = nkClone(data.state || {});
+    cloudBaseName = data.name || '';
+    cloudVersion = (data.state_version === undefined || data.state_version === null) ? null : Number(data.state_version);
+  } else {
+    await persistCloudState();
+  }
+}
+
+// 변경사항 저장 예약
+function queueCloudSave() {
+  if (!cloudReady || applyingRemote || !currentHouseholdId) return;
+
+  clearTimeout(saveTimer);
+
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    persistCloudState();
+  }, 650);
+}
+
+// 가족 데이터 저장
+async function persistCloudState() {
+  if (!cloudReady || !currentHouseholdId || applyingRemote) return;
+  if (cloudSaving) { cloudSaveAgain = true; return; }
+  cloudSaving = true;
+
+  setSyncStatus('저장 중…');
+  const hid = currentHouseholdId;
 
   try {
-    const { error } = await sb
-      .from('households')
-      .update({ name: household, state })
-      .eq('id', currentHouseholdId);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const state = buildCloudState();
 
-    if (error) throw error;
+      if (cloudVersion === null) {
+        // 예전 방식: 통째로 저장 (출시 준비 SQL을 넣기 전)
+        const { error } = await sb
+          .from('households')
+          .update({ name: household, state })
+          .eq('id', hid);
+        if (error) throw error;
+        cloudBase = nkClone(state); cloudBaseName = household;
+        break;
+      }
+
+      const { data, error } = await sb.rpc('save_household_state', {
+        p_household_id: hid,
+        p_base_version: cloudVersion,
+        p_name: household,
+        p_state: state
+      });
+      if (error) {
+        if (error.code === 'PGRST202' || /Could not find the function|does not exist/i.test(error.message || '')) {
+          cloudVersion = null; // 함수가 아직 없어요 → 예전 방식으로
+          continue;
+        }
+        throw error;
+      }
+      if (hid !== currentHouseholdId) return; // 그 사이 다른 냉장고로 바꿨어요
+      if (data && data.ok) {
+        cloudVersion = Number(data.version);
+        cloudBase = nkClone(state); cloudBaseName = household;
+        break;
+      }
+      // 가족이 먼저 저장했어요 → 합쳐서 다시 저장
+      mergeWithCloud(data && data.state, data && data.name, data ? Number(data.version) : cloudVersion);
+      renderAll();
+      if (attempt === 4) throw new Error('가족이 계속 고치고 있어서 저장을 미뤘어요');
+    }
 
     setSyncStatus('동기화 완료');
 
@@ -4903,6 +5083,9 @@ async function persistCloudState() {
     console.error('가족 데이터 저장 오류:', error);
     setSyncStatus('저장 실패');
     showToast('저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
+  } finally {
+    cloudSaving = false;
+    if (cloudSaveAgain) { cloudSaveAgain = false; queueCloudSave(); }
   }
 }
 
@@ -4922,42 +5105,32 @@ function subscribeFamily() {
         table: 'households',
         filter: 'id=eq.' + currentHouseholdId
       },
-      (payload) => {
-        const newData = payload.new;
+      async (payload) => {
+        let newData = payload.new;
+        if (!newData) return;
+        const ver = (newData.state_version === undefined || newData.state_version === null) ? null : Number(newData.state_version);
 
-        if (!newData || !newData.state) return;
+        if (ver !== null && cloudVersion !== null) {
+          // 내가 저장했거나 이미 받은 버전이면 넘어가요
+          if (ver <= cloudVersion) return;
+        } else if (newData.state && newData.state.updatedBy === currentUser.id) {
+          return; // 예전 방식: 내가 저장한 변경사항은 다시 적용하지 않음
+        }
 
-        // 내가 저장한 변경사항은 다시 적용하지 않음
-        if (newData.state.updatedBy === currentUser.id) return;
+        // 내용이 커서 실시간으로 안 왔으면 서버에서 다시 읽어요
+        if (!newData.state) {
+          const { data } = await sb.from('households').select('name, state, state_version').eq('id', currentHouseholdId).single();
+          if (!data || !data.state) return;
+          newData = data;
+        }
 
-        applyingRemote = true;
-
-        const state = newData.state;
         const seen = new Set(activity.map(a => a.t + a.type + a.by));
 
-        inventory = Array.isArray(state.inventory) ? state.inventory : [];
-        shopping = Array.isArray(state.shopping) ? state.shopping : [];
-        mealPlan = state.mealPlan || {};
-        activity = Array.isArray(state.activity) ? state.activity : activity;
-        favorites = Array.isArray(state.favorites) ? state.favorites : favorites;
-        cookStats = state.cookStats && typeof state.cookStats==='object' ? state.cookStats : cookStats;
-        if (Array.isArray(state.recipeBook)) { recipes = normRecipes(state.recipeBook); try{ localStorage.setItem('ms_recipebook', JSON.stringify(recipes)); }catch(_){} }
-        pantry = state.pantry && typeof state.pantry==='object' ? state.pantry : pantry;
-        ledger = state.ledger && Array.isArray(state.ledger.purchases) ? state.ledger : ledger;
-        seedLedger();
-        if (state.family && typeof state.family==='object') { family = state.family; normFamily(); localStorage.setItem('ms_family', JSON.stringify(family)); }
-        household = newData.name || household;
-
-        localStorage.setItem('ms_inventory', JSON.stringify(inventory));
-        localStorage.setItem('ms_shopping', JSON.stringify(shopping));
-        localStorage.setItem('ms_meal', JSON.stringify(mealPlan));
-        localStorage.setItem('ms_household', household);
-
-        document.getElementById('householdName').value = household;
-
-        applyingRemote = false;
+        // 저장 안 된 내 변경이 있으면 가족 것과 합쳐요. 없으면 가족 것이 그대로 들어와요.
+        const needSave = mergeWithCloud(newData.state, newData.name || household, ver);
 
         renderAll();
+        if (needSave) queueCloudSave();
 
         // 냉큼 알림의 첫 알림: 가족이 들어왔어요
         const joined = activity.filter(a => a.type === 'join' && !seen.has(a.t + a.type + a.by));
@@ -5118,6 +5291,60 @@ async function saveHouseholdName() {
   showToast('냉장고 이름을 바꿨어요');
 }
 
+// ── 휴대폰 앱(스토어 앱) 안에서 열렸는지 ─────────────
+// 앱 안에서는 주소가 localhost라서, 초대 링크·메일 링크는 웹 주소(WEB_URL)로 만들어요.
+function isNativeApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+function appOrigin(){
+  const web = (window.APP_CONFIG && APP_CONFIG.WEB_URL || '').replace(/\/+$/,'');
+  return (isNativeApp() && web) ? web : location.origin;
+}
+function openPrivacy(){
+  const url = appOrigin() + '/privacy.html';
+  if (isNativeApp()) { window.open(url, '_blank'); return; }
+  location.href = '/privacy.html';
+}
+
+// ── 계정 지우기 ─────────────
+// 스토어 규칙: 앱 안에서 계정을 지울 수 있어야 해요.
+function askDeleteAccount(){
+  if (!sb || !currentUser) { showToast('먼저 로그인해 주세요.'); return; }
+  openModal(`<h3>계정을 지울까요?</h3>
+    <div class="note" style="margin-top:12px;line-height:1.7">
+      • 내 계정과 이메일이 지워져요. 되돌릴 수 없어요.<br>
+      • <b>혼자 쓰던 냉장고</b>는 재료, 가계부, 아기 정보까지 모두 지워져요.<br>
+      • <b>가족과 같이 쓰던 냉장고</b>는 가족이 계속 쓸 수 있어요. 나만 빠져요.
+    </div>
+    <p id="delAccMsg" class="ob-msg" style="margin-top:8px"></p>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">그만두기</button><button class="btn danger" style="flex:1" id="delAccBtn" onclick="deleteAccount()">계정 지우기</button></div>`);
+}
+async function deleteAccount(){
+  const btn = document.getElementById('delAccBtn');
+  const msg = document.getElementById('delAccMsg');
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = '지우고 있어요…';
+  // 저장 안 된 변경이 서버로 가지 않게 먼저 멈춰요
+  clearTimeout(saveTimer); saveTimer = null;
+  cloudReady = false;
+  const { data, error } = await sb.rpc('delete_my_account');
+  if (error || !data || !data.ok) {
+    console.error('계정 지우기 오류:', error);
+    if (btn) btn.disabled = false;
+    cloudReady = !!currentHouseholdId;
+    if (msg) msg.textContent = (error && (error.code === 'PGRST202' || /Could not find the function/i.test(error.message||'')))
+      ? '아직 준비 중이에요. 잠시 후 다시 해 주세요.'
+      : '지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';
+    return;
+  }
+  closeModal();
+  if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+  currentUser = null; currentHouseholdId = null; obInviteCache = null;
+  clearLocalData();
+  localStorage.removeItem(PREF_HOUSEHOLD_KEY);
+  showOnboard('start');
+  showToast('계정을 지웠어요. 그동안 냉큼을 써 주셔서 고마워요.');
+}
+
 // 로그아웃
 async function signOut() {
   if (!sb) return;
@@ -5147,7 +5374,7 @@ async function signOut() {
 }
 
 // PWA 설치 안내 이벤트
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !isNativeApp()) {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     window.deferredInstallPrompt = event;

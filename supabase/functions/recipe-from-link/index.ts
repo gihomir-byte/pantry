@@ -8,6 +8,7 @@ import { withSupabase } from "jsr:@supabase/server@^1";
 interface ReqPayload {
   url?: string;
   text?: string;
+  household_id?: string;
 }
 
 const PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
@@ -425,8 +426,37 @@ function looksLikeRecipe(text: string): boolean {
 
 console.info("recipe-from-link function started");
 
+// ── AI 횟수 제한 ─────────────────────────────
+// 냉장고마다 한 달에 쓸 수 있는 횟수가 정해져 있어요 (SQL: ai_limits 표).
+// 앱이 household_id 를 같이 보내요. 함수가 아직 설치 안 됐으면 제한 없이 지나가요.
+type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean };
+async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<Credit> {
+  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
+    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
+  }
+  const { data, error } = await ctx.supabase.rpc("use_ai_credit", { p_household_id: householdId, p_kind: kind });
+  if (error) {
+    if (error.code === "PGRST202" || /does not exist|Could not find the function/i.test(error.message || "")) {
+      console.warn("use_ai_credit 함수가 아직 없어요. 횟수 제한 없이 진행해요.");
+      return { ok: true, skipped: true };
+    }
+    if (/NOT_A_MEMBER/.test(error.message || "")) throw new HttpError("이 냉장고 가족이 아니에요.", 403, "not_member");
+    console.error("use_ai_credit 오류:", error);
+    throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
+  }
+  return data as Credit;
+}
+async function refundCredit(ctx: any, householdId: string, kind: string, credit: Credit | null) {
+  if (!credit || !credit.ok || credit.skipped) return;
+  const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
+  if (error) console.warn("refund_ai_credit 오류:", error.message);
+}
+
 export default {
-  fetch: withSupabase({ auth: "user" }, async (req, _ctx) => {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+    let credit: Credit | null = null;
+    let householdId = "";
+    let done = false;
     try {
       if (req.method !== "POST") throw new HttpError("POST 요청만 받아요.", 405);
       const apiKey = Deno.env.get("GEMINI_API_KEY");
@@ -471,6 +501,16 @@ export default {
         }, { status: 422 });
       }
 
+      // 여기서부터 AI를 써요. 한 번 쓴 것으로 세고, 레시피를 못 만들면 돌려줘요.
+      householdId = String(body.household_id || "");
+      credit = await useCredit(ctx, body.household_id, "recipe");
+      if (!credit.ok) {
+        return Response.json({
+          error: `이번 달 레시피 가져오기 ${credit.limit}번을 다 썼어요. 다음 달 1일에 다시 생겨요.`,
+          code: "limit", used: credit.used, limit: credit.limit, left: 0,
+        }, { status: 402 });
+      }
+
       const models = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL, LAST_MODEL].filter(Boolean))];
       const started = Date.now();
       let lastErr: HttpError | null = null;
@@ -486,6 +526,7 @@ export default {
               title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
             }, { status: 422 });
           }
+          done = true;
           console.info(`[${model}] 정리 완료: ${r.name} 재료 ${r.ingredients.length} 단계 ${r.steps.length}${useVideo ? " (영상)" : ""}`);
           return Response.json({
             ...r,
@@ -496,6 +537,7 @@ export default {
             sourceName: page.sourceName,
             fromVideo: useVideo,
             model,
+            credit: !credit || credit.skipped ? null : { left: credit.left, limit: credit.limit },
           });
         } catch (e) {
           lastErr = e instanceof HttpError ? e : new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
@@ -517,6 +559,8 @@ export default {
       const message = error instanceof Error ? error.message : "레시피를 가져오지 못했어요.";
       console.error(`recipe-from-link error (${status}):`, message);
       return Response.json({ error: message, code }, { status });
+    } finally {
+      if (!done) await refundCredit(ctx, householdId, "recipe", credit);
     }
   }),
 };
