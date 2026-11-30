@@ -55,7 +55,8 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--faint);padding:6px 2px;border-radius:var(--r-m);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--primary);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;gap:8px;margin-top:18px}.modal-actions>*{flex:1}
+.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary)}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;gap:8px;margin-top:18px}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
 .toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8FF0DC;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
 button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
@@ -333,14 +334,14 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
   <div class="welcome"><div class="eyebrow" id="homeEyebrow">우리 집 냉장고</div><h2>오늘 먼저 먹을 건<br>무엇일까요?</h2><p>가지고 있는 재료를 확인하고 오늘의 식탁을 준비해 보세요.</p></div>
   <div class="panel mission-card" id="homeMission"></div>
   <div class="grid stats">
-    <div class="stat"><span class="label">전체 식재료</span><strong id="statTotal">0</strong><em>가지 보관 중</em></div>
-    <div class="stat"><span class="label">소비기한 임박</span><strong id="statSoon">0</strong><em>3일 안에</em></div>
-    <div class="stat"><span class="label">장보기</span><strong id="statShopping">0</strong><em>구매 예정</em></div>
+    <div class="stat"><span class="label">있는 재료</span><strong id="statTotal">0</strong><em>가지 있어요</em></div>
+    <div class="stat"><span class="label">곧 먹어야 해요</span><strong id="statSoon">0</strong><em>3일 안에</em></div>
+    <div class="stat"><span class="label">장보기</span><strong id="statShopping">0</strong><em>살 것</em></div>
   </div>
   <div id="homeBabyNudge" hidden></div>
   <div class="panel" id="homeAlerts" style="display:none"></div>
   <div class="quick-actions">
-    <button class="quick" onclick="openIngredientModal()"><b>＋</b><span>재료 등록</span></button>
+    <button class="quick" onclick="openIngredientModal()"><b>＋</b><span>재료 넣기</span></button>
     <button class="quick" onclick="navigate('recipes')"><b>🍳</b><span>내 레시피</span></button>
     <button class="quick" onclick="navigate('shopping')"><b>🛒</b><span>장보기</span></button>
   </div>
@@ -351,13 +352,13 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 </section>
 
 <section class="page" id="page-storage">
-  <div class="welcome"><div class="eyebrow">냉장고</div><h2>냉장고에 있는 재료</h2><p>구매한 재료를 구매분별로 관리하고, 먼저 먹어야 할 재료를 확인하세요.</p></div>
+  <div class="welcome"><div class="eyebrow">냉장고</div><h2>냉장고에 있는 재료</h2><p>먼저 먹어야 할 재료가 위에 있어요.</p></div>
   <div class="panel">
 <div class="panel-head">
-  <h3>식재료 목록</h3>
+  <h3>있는 재료</h3>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
     <button class="btn small secondary" onclick="openReceiptPicker()">📷 사진으로 넣기</button>
-    <button class="btn small" onclick="openIngredientModal()">＋ 재료 등록</button>
+    <button class="btn small" onclick="openIngredientModal()">＋ 재료 넣기</button>
   </div>
 </div>
 
@@ -369,8 +370,8 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
   style="display:none"
   onchange="handleReceiptFile(event)"
 >
-    <div class="toolbar"><input class="search" id="searchInput" placeholder="식재료 검색" oninput="renderStorage()"><select class="select" id="storageFilter" onchange="renderStorage()"><option value="all">전체 위치</option><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select><select class="select" id="sortFilter" onchange="renderStorage()"><option value="expiry">소비기한순</option><option value="name">이름순</option><option value="newest">최근 등록순</option></select></div>
-    <div class="tabs" id="categoryTabs"><button class="tab active" data-cat="all" onclick="setCategory('all',this)">전체</button><button class="tab" data-cat="채소" onclick="setCategory('채소',this)">채소</button><button class="tab" data-cat="과일" onclick="setCategory('과일',this)">과일</button><button class="tab" data-cat="육류" onclick="setCategory('육류',this)">육류</button><button class="tab" data-cat="유제품" onclick="setCategory('유제품',this)">유제품</button><button class="tab" data-cat="기타" onclick="setCategory('기타',this)">기타</button></div>
+    <div class="toolbar"><input class="search" id="searchInput" placeholder="재료 찾기" oninput="renderStorage()"><select class="select" id="storageFilter" onchange="renderStorage()"><option value="all">전체 위치</option><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select><select class="select" id="sortFilter" onchange="renderStorage()"><option value="expiry">먹어야 하는 날 순</option><option value="name">이름순</option><option value="newest">최근 넣은 순</option></select></div>
+    <div class="tabs" id="categoryTabs"><button class="tab active" data-cat="all" onclick="setCategory('all',this)">전체</button><button class="tab" data-cat="채소" onclick="setCategory('채소',this)">채소</button><button class="tab" data-cat="과일" onclick="setCategory('과일',this)">과일</button><button class="tab" data-cat="육류" onclick="setCategory('육류',this)">고기·생선</button><button class="tab" data-cat="유제품" onclick="setCategory('유제품',this)">우유·계란</button><button class="tab" data-cat="기타" onclick="setCategory('기타',this)">기타</button></div>
     <div id="storageList" class="item-list" style="margin-top:13px"></div>
   </div>
   <div class="panel" id="pantryPanel"></div>
@@ -398,7 +399,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 
 <section class="page" id="page-shopping">
   <div class="seg" role="tablist"><button class="on" onclick="navigate('shopping')">장보기 목록</button><button onclick="navigate('ledger')">가계부</button></div>
-  <div class="welcome"><div class="eyebrow">장보기</div><h2>장보기 목록</h2><p>살 재료를 적어 두고, 산 건 체크하세요.</p></div>
+  <div class="welcome"><div class="eyebrow">장보기</div><h2>장보기 목록</h2><p>살 재료를 적어 두고, 산 건 눌러 주세요.</p></div>
   <div class="panel"><div class="panel-head"><h3>살 재료</h3><button class="btn small" onclick="addShoppingItem()">＋ 직접 추가</button></div><div class="note">✓ 산 건 체크만 하면 냉장고에 들어가요</div><div id="shopStampNudge"></div><div id="shoppingList"></div><div style="margin-top:12px"><button class="btn secondary" style="width:100%" onclick="addShortages()">식단에 필요한 재료 가져오기</button></div></div>
 </section>
 
@@ -577,7 +578,10 @@ function levelLabel(level){
 }
 
 // 재료 종류별로 "요리 몇 번 분량"인지 대략치
+//  - 김치·양념처럼 덜어 먹는 재료는 무게를 알면 "요리 1번 양"으로 나눠요 (김치 1kg ÷ 200g = 5번)
 function defaultUses(x){
+  const m = showMode(x);
+  if(m==='cooks' || m==='servings') return fullUnits(x, m);
   if(x.unit==='개' && x.qty>=2) return Math.min(12, Math.round(x.qty));
   return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
 }
@@ -607,7 +611,20 @@ function normalizeInventory(){
       x.qty = r.qty; x.unit = r.unit;
     }
     x.literFixed = true;
+    // 바나나는 송이 대신 개수로 세요 (한 송이 = 5개로 보고, 세어서 맞추면 돼요)
+    if(!x.bananaFixed && /바나나/.test(String(x.name)) && !/우유|칩|빵|케이크/.test(String(x.name)) && BUNCH_UNITS.includes(x.unit) && x.qty>0){
+      x.qty = Math.round(x.qty * BANANAS_PER_BUNCH); x.unit = '개';
+      if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * BANANAS_PER_BUNCH);
+    }
+    x.bananaFixed = true;
     ensureRough(x);
+    // 덜어 먹는 재료는 무게로 요리 횟수를 다시 셈 (예전엔 종류마다 똑같이 5번이었어요)
+    if(!x.usesByWeight){
+      if(showMode(x)==='cooks'){ const g = fullGrams(x), b = cookBasis(x); if(g && b.per) x.uses = Math.max(1, Math.min(40, Math.round(g / b.per))); }
+      x.usesByWeight = true;
+    }
+    // 쌀·면은 인분으로: 처음에 몇 인분이었는지 한 번 다시 셈
+    if(!x.servingsSet){ if(showMode(x)==='servings') x.uses = fullUnits(x, 'servings'); x.servingsSet = true; }
   });
 }
 
@@ -693,7 +710,7 @@ function importantAlerts(){
     const d = daysLeft(x.expiry);
     if(d!==null && d<=2){
       const rec = recipeUsing(x.name);
-      out.push({x, kind:'expiry', text: d<0 ? `${x.name} 소비기한이 지났어요. 괜찮은지 봐 주세요.` : `${['오늘','내일','모레'][d]}까지 ${josa(x.name,'을/를')} 먹으면 좋아요.${rec?` ${rec.name} 어때요?`:''}`, recipe: rec});
+      out.push({x, kind:'expiry', text: d<0 ? `${x.name} 날짜가 지났어요. 괜찮은지 봐 주세요.` : `${['오늘','내일','모레'][d]}까지 ${josa(x.name,'을/를')} 먹으면 좋아요.${rec?` ${rec.name} 어때요?`:''}`, recipe: rec});
     } else if(x.level>0 && x.level<20){
       out.push({x, kind:'low', text:`${josa(x.name,'이/가')} 거의 떨어졌어요.`});
     }
@@ -721,14 +738,14 @@ function renderRoughHome(){
   if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length && !cookingNow.length){ el.innerHTML=''; el.style.display='none'; return; }
   el.style.display='';
   const short = a => a.kind==='low' ? ['거의 떨어졌어요', ''] :
-    (()=>{ const d = daysLeft(a.x.expiry); return [d<0 ? '소비기한이 지났어요' : `${['오늘','내일','모레'][d]}까지 먹기`, d>=0 && a.recipe ? `${a.recipe.name} 어때요?` : (d<0 ? '괜찮은지 봐 주세요' : '')]; })();
+    (()=>{ const d = daysLeft(a.x.expiry); return [d<0 ? '날짜가 지났어요' : `${['오늘','내일','모레'][d]}까지 먹기`, d>=0 && a.recipe ? `${a.recipe.name} 어때요?` : (d<0 ? '괜찮은지 봐 주세요' : '')]; })();
   setTimeout(maybeNotifyStreak, 0);
   el.innerHTML = `<div class="panel-head"><h3>오늘 챙길 것</h3></div><div class="todo-list">` +
     cookingNow.map(r=>`<div class="todo-row"><div class="todo-ico">🍳</div><div class="todo-txt"><b>${esc(r.name)} <span class="ask">만드는 중</span></b><small>다 만들면 쓴 재료를 줄여요</small></div><button class="todo-btn" onclick="openCookConfirm('${r.id}')">요리 끝내기</button></div>`).join('') +
     (risk ? `<div class="todo-row risk"><div class="todo-ico">🔥</div><div class="todo-txt"><b><span class="urgent">${risk.streak}주 연속이 끊겨요</span></b><small>${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요</small></div><button class="todo-btn" onclick="openReceiptPicker()">찍기</button></div>` : '') +
     alerts.map(a=>{ const [t,sub] = short(a); return `<div class="todo-row"><div class="todo-ico">${ingredientEmoji(a.x)}</div><div class="todo-txt"><b>${esc(a.x.name)} <span class="${a.kind==='low'?'warn':'urgent'}">${esc(t)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}</div>${a.kind==='low'
       ? `<button class="todo-btn" onclick="addToShoppingFromAlert('${a.x.id}')">장보기</button>`
-      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<button class="todo-btn" onclick="openItemDetail('${a.x.id}')">확인</button>`}</div>`; }).join('') +
+      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<button class="todo-btn" onclick="openItemDetail('${a.x.id}')">재료 보기</button>`}</div>`; }).join('') +
     stale.map(x=>`<div class="todo-row wrap"><div class="todo-ico">${ingredientEmoji(x)}</div><div class="todo-txt"><b>${esc(x.name)} <span class="ask">아직 있나요?</span></b><small>${STALE_DAYS}일 넘게 확인하지 않았어요</small></div><div class="todo-ans"><button class="todo-btn" onclick="answerStale('${x.id}','have')">있어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','used')">다 썼어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','discarded')">버렸어요</button></div></div>`).join('') +
     dueToBuy().slice(0,2).map(c=>`<div class="todo-row"><div class="todo-ico">🛒</div><div class="todo-txt"><b>${esc(c.name)} <span class="warn">살 때 됐어요</span></b><small>보통 ${c.avg}일마다 사요 · 마지막 ${shortDate(c.last)}</small></div><button class="todo-btn" onclick="addDueToShopping('${esc(c.name)}')">장보기</button></div>`).join('') +
     '</div>';
@@ -1091,7 +1108,7 @@ function save(){
 }
   
 function daysLeft(date){if(!date)return null;return Math.ceil((new Date(date+'T00:00:00')-today)/86400000)}
-function expiryStatus(item){let d=daysLeft(item.expiry);if(d===null)return ['날짜 미등록','gray'];if(d<0)return ['기한 지남','danger'];if(d===0)return ['오늘까지','danger'];if(d<=3)return ['임박','danger'];if(d<=7)return ['이번 주','warn'];return ['여유','good']}
+function expiryStatus(item){let d=daysLeft(item.expiry);if(d===null)return ['날짜 없음','gray'];if(d<0)return ['날짜가 지났어요','danger'];if(d===0)return ['오늘까지','danger'];if(d<=3)return ['곧 먹어야 해요','danger'];if(d<=7)return ['이번 주','warn'];return ['여유','good']}
 // 새로고침해도 보던 탭과 위치에 그대로 있게 기억해요. (이 창을 닫으면 잊어요)
 const PAGE_KEY = 'ms_page', SCROLL_KEY = 'ms_scroll';
 let pendingScroll = null;
@@ -1161,7 +1178,7 @@ function expiryText(x){
   if(!x.expiry) return '';
   const d = new Date(x.expiry+'T00:00:00');
   const md = `${d.getMonth()+1}월 ${d.getDate()}일`;
-  return `소비기한 ${md}`;
+  return `${md}까지`;
 }
 function expiryPill(x){
   const d = daysLeft(x.expiry);
@@ -1177,15 +1194,113 @@ function levelChip(x){
   return `<button class="lv-btn ${kind}" onclick="openLevelSheet('${x.id}')" aria-label="${esc(x.name)} 남은 양 바꾸기">${label}${CHEVRON}</button>`;
 }
 // 남은 양 보여주기 기준 (수량을 고쳐도 기준은 안 바뀌어요)
-//  - 셀 수 있거나 잴 수 있는 단위(개·팩·봉·g·kg·ml·L …) → 실제 남은 양: "3개", "0.5L", "300g"
-//  - 김치·양념·가루처럼 재기 어려운 것, 또는 모르는 단위 → "요리 몇 번 더"
+//  - 김치·양념·가루처럼 덜어 먹는 재료 → "요리 몇 번 더" (요리 1번 양은 COOK_BASIS)
+//  - 나머지는 단위가 무엇이든(개·송이·봉·g·L …) 실제 남은 양: "2개", "1송이", "0.5L"
 const COUNT_UNITS = ['개','모','병','캔','팩','대','봉','g','kg','ml','L'];
 const UNIT_OPTIONS = ['개','모','팩','봉','병','캔','대','g','kg','ml','L'];
-const HARD_TO_MEASURE = /김치|소스|장$|간장|된장|고추장|쌈장|기름|가루|쌀|케첩|마요|양념|드레싱/;
-function isCountable(x){
-  if(!COUNT_UNITS.includes(x.unit)) return false;
-  if(HARD_TO_MEASURE.test(String(x.name).replace(/\s/g,''))) return false;
-  return true;
+const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|케첩|마요|양념|드레싱/;
+const BUNCH_UNITS = ['송이','손','묶음','다발'];
+const BANANAS_PER_BUNCH = 5;
+// 종류 이름: 저장은 그대로, 화면에는 쉬운 말로
+function catLabel(c){ return {'육류':'고기·생선','유제품':'우유·계란'}[c] || c; }
+// 남은 양을 보는 방법 4가지 (재료마다 사용자가 바꿀 수 있어요, x.show)
+//  count    하나씩 꺼내 먹는 것 (과일·계란·라면) → "3개"
+//  cups     마시는 것 (우유·주스) → "컵 4잔쯤" (1잔 = 200ml)
+//  servings 쌀·면 → "밥 3인분 이상" · "1~2인분" (대충 구간으로, 사용자 결정. 1인분 = 쌀 90g, 면 100g)
+//  cooks    덜어 쓰는 것 (김치·양념) → "요리 5번쯤"
+const DRINK_NAME = /우유|주스|두유|음료|요구르트|식혜|커피$|탄산수|콜라|사이다/;
+const SERVING_BASIS = [[/쌀|현미|잡곡/, 90, '밥', '밥 1공기(쌀 약 90g)', 20], [/국수|소면|중면|파스타|스파게티|메밀면|쌀국수|우동면|당면/, 100, '', '한 그릇(면 약 100g)', 4]];
+const CUP_ML = 200;
+function servingBasis(x){ const n = String(x.name||'').replace(/\s/g,''); const h = SERVING_BASIS.find(([re])=>re.test(n)); return h ? {per:h[1], word:h[2], text:h[3], dflt:h[4]} : null; }
+// 단위 1개가 몇 g(ml)인지: g·kg·ml·L은 바로, 아니면 영수증 이름의 "1kg"으로
+function gramsPerUnit(x){
+  const mult = {g:1, kg:1000, ml:1, L:1000};
+  if(mult[x.unit]) return mult[x.unit];
+  const m = String((x.note||'')+' '+(x.name||'')).match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|mL|L|l)(?![a-zA-Z])/);
+  if(!m) return null;
+  const v = Number(m[1]) * ({kg:1000, g:1, ml:1, mL:1, L:1000, l:1000}[m[2]]);
+  return v>0 ? v : null;
+}
+function modeOptions(x){
+  const o = ['count'], g = gramsPerUnit(x);
+  if(g && (['ml','L'].includes(x.unit) || DRINK_NAME.test(String(x.name)))) o.push('cups');
+  if(servingBasis(x)) o.push('servings');
+  o.push('cooks');
+  return o;
+}
+function autoMode(x){
+  const n = String(x.name||'').replace(/\s/g,''), opts = modeOptions(x);
+  if(opts.includes('servings')) return 'servings';
+  if(opts.includes('cups') && DRINK_NAME.test(n)) return 'cups';
+  if(HARD_TO_MEASURE.test(n)) return 'cooks';
+  return 'count';
+}
+function showMode(x){ return x.show && modeOptions(x).includes(x.show) ? x.show : autoMode(x); }
+const MODE_WORD = {count:'개수', cups:'컵', servings:'인분', cooks:'요리 횟수'};
+// 컵·인분은 단위 하나가 x.unit으로 얼마인지 (예: 우유 L → 1잔 = 0.2L)
+function modePer(x, mode){
+  const g = gramsPerUnit(x);
+  if(mode==='cups') return CUP_ML / g;
+  return 1;
+}
+function isCountable(x){ const m = showMode(x); return m==='count' || m==='cups'; }
+// 요리 횟수·인분은 "처음에 몇 번(몇 인분)"을 x.uses에 두고 남은 정도(level)로 세요
+function fullUnits(x, mode){
+  const g = fullGrams(x);
+  if(mode==='servings'){ const sb = servingBasis(x); return g ? Math.max(1, Math.min(200, Math.round(g / sb.per))) : sb.dflt; }
+  const b = cookBasis(x), base = Number(x.initialQty>0 ? x.initialQty : x.qty) || 1;
+  if(g && b.per) return Math.max(1, Math.min(40, Math.round(g / b.per)));
+  if(x.unit==='개' && base>=2) return Math.min(12, Math.round(base));
+  return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
+}
+const SERVING_OPTIONS = [['3인분 이상 남았어요',3,'good'],['1~2인분 남았어요',2,'warn'],['거의 없어요 (1인분도 안 돼요)',0.5,'danger'],['다 썼어요',0,'gray']];
+function amountOptions(x){ return showMode(x)==='servings' ? SERVING_OPTIONS : COOK_OPTIONS; }
+const MEAT_NAME = /고기|삼겹|목살|앞다리|등심|안심|닭|갈비|불고기|다짐육|베이컨|오리/;
+// 덜어 먹는 재료의 "요리 1번" 양 [이름, 1번에 쓰는 g(ml), 설명]
+const COOK_BASIS = [
+  [/김치|깍두기|섞박지/, 200, '김치찌개 2인분에 넣는 만큼(약 200g)'],
+  [/쌀/, 180, '밥 2공기 짓는 만큼(약 180g)'],
+  [/밀가루|부침가루|튀김가루|전분/, 100, '부침개 한 장 만드는 만큼(약 100g)'],
+  [/고추장|된장|쌈장|춘장/, 20, '찌개 하나에 넣는 만큼(1큰술쯤)'],
+  [/기름/, 15, '프라이팬에 한 번 두르는 만큼(1큰술쯤)'],
+  [MEAT_NAME, 200, '2인분 한 끼에 쓰는 만큼(약 200g)'],
+  [HARD_TO_MEASURE, 15, '음식 하나에 넣는 만큼(1큰술쯤)']
+];
+function cookBasis(x){
+  const n = String(x.name||'').replace(/\s/g,'');
+  const hit = COOK_BASIS.find(([re])=>re.test(n));
+  return hit ? {per: hit[1], text: hit[2]} : {per: null, text: '2인분 요리 한 번에 쓰는 만큼'};
+}
+// 재료마다 "개수로 보기 ↔ 요리 횟수로 보기" 바꾸기 (냉장고마다 따로 저장돼요)
+function countWord(x){ return ['g','kg'].includes(x.unit) ? '무게' : ['ml','L'].includes(x.unit) ? '양' : '개수'; }
+function modeNote(x){
+  const m = showMode(x);
+  if(m==='cooks') return '요리 1번 = '+esc(cookBasis(x).text);
+  if(m==='cups') return `1잔 = 컵 하나(${CUP_ML}ml)`;
+  if(m==='servings') return '1인분 = '+esc(servingBasis(x).text);
+  return '눌러서 바꿀 수 있어요';
+}
+function setShowMode(id, mode){
+  const x = inventory.find(a=>a.id===id);
+  if(!x) return;
+  ensureRough(x);
+  withUndo(()=>{
+    x.show = mode;
+    if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
+    logActivity('show_mode', {item:x.name, mode});
+  }, `${x.name}: ${{count:countWord(x)==='양'?'양으':countWord(x), cups:'컵으', servings:'인분으', cooks:'요리 횟수'}[mode]}로 셀게요`);
+  openItemDetail(id);
+}
+// 처음 넣었을 때 몇 g(ml)였는지: 단위가 g·kg·ml·L이거나, 영수증 이름에 "1kg"처럼 적혀 있으면 알 수 있어요
+function fullGrams(x){
+  const q = Number(x.initialQty>0 ? x.initialQty : x.qty) || 0;
+  if(!(q>0)) return null;
+  const mult = {g:1, kg:1000, ml:1, L:1000};
+  if(mult[x.unit]) return q * mult[x.unit];
+  const m = String((x.note||'')+' '+(x.name||'')).match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|mL|L|l)(?![a-zA-Z])/);
+  if(!m) return null;
+  const per = Number(m[1]) * ({kg:1000, g:1, ml:1, mL:1, L:1000, l:1000}[m[2]]);
+  return per>0 ? q * per : null;
 }
 function fmtNum(n){ return String(Math.round(n*100)/100); }
 // +/− 한 번에 바뀌는 양: L·kg은 0.1, ml·g은 50, 나머지는 1
@@ -1220,17 +1335,31 @@ function amountLabel(x, level, qty){
   ensureRough(x);
   const lv = level ?? x.level;
   if(lv<=0) return ['다 씀','gray','다 썼어요'];
+  const mode = showMode(x);
+  if(mode==='cups'){
+    const q = qty ?? (x.initialQty>0 ? x.initialQty * lv / 100 : x.qty);
+    const n = q / modePer(x, mode);
+    if(n < 0.5) return ['거의 없어요','danger','거의 없어요 (1잔도 안 돼요)'];
+    const r = n < 1.5 ? 1 : Math.round(n), kind = r>=3 ? 'good' : 'warn';
+    return [`컵 ${r}잔쯤`, kind, `컵 ${r}잔쯤 남았어요`];
+  }
+  if(mode==='servings'){
+    const c = cooksLeft(x, lv), w = servingBasis(x).word, pre = w ? w+' ' : '';
+    if(c<0.9) return ['거의 없어요','danger','거의 없어요 (1인분도 안 돼요)'];
+    if(c>=2.5) return [`${pre}3인분 이상`,'good',`${pre}3인분 이상 남았어요`];
+    return [`${pre}1~2인분`,'warn',`${pre}1~2인분 남았어요`];
+  }
   if(isCountable(x)){
-    const q = qty ?? x.qty;
+    const q = qty ?? x.qty, u = x.unit || '개';
     const kind = lv>=60 ? 'good' : lv>=20 ? 'warn' : 'danger';
-    return [`${fmtNum(q)}${x.unit}`, kind, `${fmtNum(q)}${x.unit} 있어요`];
+    return [`${fmtNum(q)}${u}`, kind, `${fmtNum(q)}${u} 남았어요`];
   }
   const c = cooksLeft(x, lv);
-  if(c>=2.5) return ['요리 3번+','good','요리 3번 넘게 할 수 있어요'];
-  if(c>=0.9) return ['요리 1~2번','warn','요리 1~2번 남았어요'];
-  return ['맛내기만','danger','맛내기만 됐어요'];
+  if(c<0.9) return ['거의 없어요','danger','거의 없어요 (요리 1번도 모자라요)'];
+  const n = Math.max(1, Math.round(c));
+  return [`요리 ${n}번쯤`, n>=3 ? 'good' : 'warn', `요리 ${n}번쯤 할 수 있어요`];
 }
-const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 남았어요',2,'warn'],['맛내기만 됐어요 (한 번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
+const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 할 수 있어요',2,'warn'],['거의 없어요 (1번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
 const LEVEL_OPTIONS = [['넉넉해요',80,'good'],['조금 남았어요',40,'warn'],['거의 없어요',10,'danger'],['다 썼어요',0,'gray']];
 function openLevelSheet(id){
   const x = inventory.find(a=>a.id===id);
@@ -1238,23 +1367,36 @@ function openLevelSheet(id){
   ensureRough(x);
   const foot = `<div class="sheet-foot"><button class="text-btn" style="color:var(--muted)" onclick="pickLevel('${x.id}',0,'discarded')">상해서 버렸어요</button><button class="text-btn" onclick="openItemDetail('${x.id}')">자세히 보기 ›</button></div>`;
   if(isCountable(x)){
-    countDraft = Math.max(0, Math.round(x.qty*100)/100); countStep = unitStep(x.unit);
-    openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 지금 ${COUNT_UNITS.indexOf(x.unit)>6 ? '얼마나' : '몇 '+esc(x.unit)} 있어요?</h3>
-      <p class="hint">${countStep===1 ? '세어 보고' : '대충 보고'} 맞춰 주세요. 잘못 눌러도 되돌릴 수 있어요.</p>
-      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(x.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
+    const sp = startStepper(x);
+    openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sp.title}</h3>
+      <p class="hint">${sp.hint}</p>
+      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
       <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCount('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
     return;
   }
   const cur = amountLabel(x)[1];
-  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇 번 더 할 수 있어요?</h3>
-    <p class="hint">${esc(x.name)}처럼 재기 어려운 건 요리 횟수로 적어요. 요리 1번 = 저녁 한 끼에 넣는 만큼, 대충 골라도 괜찮아요.</p>
-    <div class="lv-options">${COOK_OPTIONS.map(([t,c,k])=>{
+  const sv = showMode(x)==='servings';
+  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}</h3>
+    <p class="hint">${sv ? `1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.` : `${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.`}</p>
+    <div class="lv-options">${amountOptions(x).map(([t,c,k])=>{
       const on = x.level>0 && k===cur;
       const w = c>=3 ? 100 : c>=2 ? 55 : c>0 ? 15 : 0;
       return `<button class="lv-opt ${on?'on':''}" onclick="pickCooks('${x.id}',${c})"><span class="lv-meter ${k}"><i style="width:${w}%"></i></span>${t}${on?'<em>지금</em>':''}</button>`;
     }).join('')}</div>${foot}`);
 }
-let countDraft = 0, countStep = 1;
+let countDraft = 0, countStep = 1, countPer = 1;
+// 개수·컵·인분 맞추기 화면 준비: countDraft는 화면 단위, 저장할 땐 × countPer
+function startStepper(x){
+  const mode = showMode(x);
+  if(mode==='cups'){
+    countPer = modePer(x, mode); countStep = 1;
+    const cur = (x.initialQty>0 ? x.initialQty * x.level / 100 : x.qty) / countPer;
+    countDraft = Math.max(0, Math.round(cur));
+    return {unit:'잔', title:'컵 몇 잔쯤 남았어요?', hint:`1잔 = 컵 하나(${CUP_ML}ml)예요. 대충 맞춰도 괜찮아요.`};
+  }
+  countPer = 1; countDraft = Math.max(0, Math.round(x.qty*100)/100); countStep = unitStep(x.unit);
+  return {unit:x.unit||'개', title:`지금 ${COUNT_UNITS.indexOf(x.unit)>6 ? '얼마나' : '몇 '+esc(x.unit||'개')} 있어요?`, hint:`${countStep===1 ? '세어 보고' : '대충 보고'} 맞춰 주세요. 잘못 눌러도 되돌릴 수 있어요.`};
+}
 function stepCount(d){
   const st = countStep || 1, k = countDraft / st;
   const onGrid = Math.abs(k - Math.round(k)) < 1e-6;
@@ -1281,15 +1423,15 @@ function applyCooks(x, cooks){
 function saveCount(id){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
-  const n = countDraft;
+  const shown = countDraft, per = countPer || 1, n = Math.round(shown * per * 1000) / 1000;
   closeModal();
-  if(n===x.qty) return;
+  if(per===1 ? n===x.qty : Math.abs(n - x.qty) < per/2) return;
   if(n<=0){ pickLevel(id, 0); return; }
   const name = x.name;
   withUndo(()=>{
     applyCount(x, n);
     logActivity('manual_adjust', {item:name, qty:n});
-  }, `${name}: ${fmtNum(n)}${x.unit}`);
+  }, `${name}: ${amountLabel(x)[0]}`);
 }
 // 요리 횟수로 고르기 → level로 바꿔 저장
 function pickCooks(id, cooks){
@@ -1305,7 +1447,7 @@ function pickCooks(id, cooks){
   withUndo(()=>{
     applyCooks(x, cooks);
     logActivity('manual_adjust', {item:name, cooks});
-  }, `${name}: ${COOK_OPTIONS.find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`);
+  }, `${name}: ${amountOptions(x).find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`);
 }
 function pickLevel(id, level, reason){
   const x = inventory.find(a=>a.id===id);
@@ -1323,7 +1465,7 @@ function pickLevel(id, level, reason){
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
   }, msg);
 }
-function itemRow(x){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}${isImportant(x)?' <span title="중요 품목" style="color:var(--warning)">★</span>':''} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
+function itemRow(x){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}${isImportant(x)?' <span title="알림 받는 재료" style="color:var(--warning)">★</span>':''} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderHome(){
  normalizeInventory();renderMission();renderRoughHome();
@@ -1342,25 +1484,25 @@ function renderStorage(){
  let q=(document.getElementById('searchInput')?.value||'').toLowerCase(),loc=document.getElementById('storageFilter')?.value||'all',sort=document.getElementById('sortFilter')?.value||'expiry';
  let arr=inventory.filter(x=>(category==='all'||x.category===category)&&(loc==='all'||x.location===loc)&&x.name.toLowerCase().includes(q));
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
- document.getElementById('storageList').innerHTML=arr.length?arr.map(itemRow).join(''):'<div class="empty"><b>등록된 식재료가 없어요</b>재료 등록 버튼으로 냉장고를 채워 보세요.</div>';
+ document.getElementById('storageList').innerHTML=arr.length?arr.map(itemRow).join(''):'<div class="empty"><b>냉장고가 비어 있어요</b>[재료 넣기]를 눌러 채워 보세요.</div>';
 }
 function openModal(content){stopCamera();document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBackdrop').classList.add('show')}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250)}
 function openIngredientModal(){
- openModal(`<h3>식재료 등록</h3>
- <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증, 장 본 재료, 컬리, B마트, 주문 화면 모두 돼요.<br>여러 장도 가능해요</small></span><span class="add-way-go">›</span></button>
+ openModal(`<h3>재료 넣기</h3>
+ <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
  <div class="or-line"><span>또는 직접 적기</span></div>
  <form id="ingredientForm" onsubmit="saveIngredient(event)"><div class="form-grid">
- <div class="field full"><label>식재료명 *</label><input name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
- <div class="field"><label>분류 *</label><select name="category" onchange="this.dataset.touched=1"><option>채소</option><option>과일</option><option>육류</option><option>유제품</option><option>기타</option></select></div>
- <div class="field"><label>보관 위치 *</label><select name="location" onchange="this.dataset.touched=1"><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select></div>
- <div class="field"><label>수량 *</label><input name="qty" type="number" min="0.01" step="any" required value="1"></div>
- <div class="field"><label>단위 *</label><select name="unit" onchange="this.dataset.touched=1"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select></div>
- <div class="field"><label>구매일</label><input name="purchase" type="date" value="${datePlus(0)}"></div>
- <div class="field"><label>소비기한</label><input name="expiry" type="date"></div>
- <div class="field"><label>가격 (원)</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="가계부용 · 선택"></div><div class="field full"><label>메모</label><input name="note" placeholder="예: 개봉 후 밀폐 용기에 보관"></div>
- </div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">저장하기</button></div></form>`);
+ <div class="field full"><label>재료 이름</label><input name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
+ <div class="field"><label>종류</label><select name="category" onchange="this.dataset.touched=1"><option>채소</option><option>과일</option><option value="육류">고기·생선</option><option value="유제품">우유·계란</option><option>기타</option></select></div>
+ <div class="field"><label>어디에 둬요?</label><select name="location" onchange="this.dataset.touched=1"><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select></div>
+ <div class="field"><label>몇 개 있어요?</label><input name="qty" type="number" min="0.01" step="any" required value="1"></div>
+ <div class="field"><label>단위</label><select name="unit" onchange="this.dataset.touched=1"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select></div>
+ <div class="field"><label>산 날</label><input name="purchase" type="date" value="${datePlus(0)}"></div>
+ <div class="field"><label>먹어야 하는 날 (선택)</label><input name="expiry" type="date"></div>
+ <div class="field"><label>가격 (선택)</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="예: 3500"></div><div class="field full"><label>메모</label><input name="note" placeholder="예: 개봉 후 밀폐 용기에 보관"></div>
+ </div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">냉장고에 넣기</button></div></form>`);
 }
 function specificIngredientEmoji(name) {
   const n = String(name || '').trim().replace(/\s+/g, '');
@@ -1722,7 +1864,7 @@ async function handleReceiptFiles(files){
       <div style="font-size:42px;margin-bottom:15px">📷</div>
       <h3>사진 속 재료를 찾고 있어요</h3>
       <p class="hint" style="margin-top:10px">
-        AI가 재료 이름, 개수, 예상 소비기한을 확인하고 있어요.
+        사진 읽는 중이에요. 재료 이름과 개수를 찾고 있어요.
       </p>
       <div class="pill" id="photoProgress" style="margin-top:10px">${files.length>1?`사진 ${files.length}장 · 잠시만 기다려 주세요`:'잠시만 기다려 주세요'}</div>
     </div>
@@ -1781,7 +1923,7 @@ async function handleReceiptFiles(files){
     }, liquidAmount(item.name, Number(item.qty)||1, String(item.unit||'개'), item.original))).filter(item=>item.name.trim());
 
     if(!receiptDraft.length){
-      throw new Error('사진에서 식재료를 찾지 못했어요. 재료나 글씨가 잘 보이게 다시 찍어 주세요.');
+      throw new Error('사진에서 재료를 찾지 못했어요. 재료나 글씨가 잘 보이게 다시 찍어 주세요.');
     }
 
     const purchaseDate = data.purchaseDate || datePlus(0);
@@ -1817,7 +1959,7 @@ function renderReceiptReview(purchaseDate){
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <b style="font-size:14px">${index+1}. ${esc(item.name)}</b>
-        <button type="button" class="text-btn" onclick="removeReceiptItem(${index})">삭제</button>
+        <button type="button" class="text-btn" onclick="removeReceiptItem(${index})">지우기</button>
       </div>
 
       <div class="form-grid">
@@ -1825,14 +1967,14 @@ function renderReceiptReview(purchaseDate){
         <div class="field full">
           <label>재료 이름</label>
           <input id="receipt_name_${index}" value="${esc(item.name)}" required>
-          ${item.original && item.original!==item.name ? `<span class="sub">원래 상품명: ${esc(item.original)}</span>` : ''}
+          ${item.original && item.original!==item.name ? `<span class="sub">영수증에 적힌 이름: ${esc(item.original)}</span>` : ''}
         </div>
 
         <div class="field">
           <label>분류</label>
           <select id="receipt_category_${index}">
             ${['채소','과일','육류','유제품','기타'].map(v=>`
-              <option value="${v}" ${item.category===v?'selected':''}>${v}</option>
+              <option value="${v}" ${item.category===v?'selected':''}>${catLabel(v)}</option>
             `).join('')}
           </select>
         </div>
@@ -1862,7 +2004,7 @@ function renderReceiptReview(purchaseDate){
         </div>
 
         <div class="field full">
-          <label>소비기한 (AI가 짐작한 날짜 · 고칠 수 있어요)</label>
+          <label>먹어야 하는 날 (짐작한 날짜예요)</label>
           <input id="receipt_expiry_${index}" type="date" value="${esc(item.expiry)}">
           <span class="sub">보통 보관하는 걸 기준으로 짐작한 날짜예요. 포장지 날짜와 다르면 고쳐 주세요.</span>
         </div>
@@ -1874,7 +2016,7 @@ function renderReceiptReview(purchaseDate){
   openModal(`
     <h3>🧾 인식 결과 확인</h3>
     <p class="hint">
-      AI가 인식한 식재료를 확인하고 필요한 정보를 수정해 주세요.
+      읽은 재료가 맞는지 보고, 다르면 고쳐 주세요.
     </p>
 
     <div class="field" style="margin-bottom:15px">
@@ -1928,7 +2070,7 @@ function removeReceiptItem(index){
 
   if(!receiptDraft.length){
     closeModal();
-    showToast('등록할 상품이 없습니다.');
+    showToast('넣을 재료가 없어요.');
     return;
   }
 
@@ -1991,7 +2133,7 @@ function collectReceiptItems(){
     const expiry=document.getElementById(`receipt_expiry_${i}`).value;
 
     if(!name || !qty || qty<=0 || !unit){
-      showToast('상품명, 수량, 단위를 확인해 주세요.');
+      showToast('재료 이름과 몇 개인지 적어 주세요.');
       return null;
     }
 
@@ -2006,7 +2148,7 @@ function collectReceiptItems(){
       expiry,
       emoji:ingredientEmoji({name, category, emoji:receiptDraft[i].emoji}),
       price:Number(document.getElementById(`receipt_price_${i}`)?.value)||0,
-      note: receiptDraft[i].original && receiptDraft[i].original!==name ? receiptDraft[i].original : '사진 AI 등록'
+      note: receiptDraft[i].original && receiptDraft[i].original!==name ? receiptDraft[i].original : '사진으로 넣었어요'
     });
   }
 
@@ -2066,17 +2208,18 @@ function openItemDetail(id){
   const x = inventory.find(item => item.id === id);
 
   if(!x){
-    showToast('식재료 정보를 찾을 수 없어요.');
+    showToast('재료를 찾지 못했어요.');
     return;
   }
   ensureRough(x);
   const [status, kind] = expiryStatus(x);
   openModal(`
     <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
-    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>눌러서 바꿀 수 있어요</small></div>${levelChip(x)}</div>
+    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
+    <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
       <div style="display:grid;gap:12px;font-size:13px">
-        <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x).replace('소비기한 ','') : '날짜 미등록'}</b> <span class="pill ${kind === 'good' ? '' : kind}">${status}</span></div>
-        <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(x.category)}</b></div>
+        <div><span class="sub">먹어야 하는 날</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b> <span class="pill ${kind === 'good' ? '' : kind}">${status}</span></div>
+        <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(catLabel(x.category))}</b></div>
         <div><span class="sub">산 날</span><br><b>${esc(x.purchase || '날짜 없음')}</b></div>
         ${x.price?`<div><span class="sub">산 가격</span><br><b>${Number(x.price).toLocaleString()}원</b></div>`:''}
         ${x.note?`<div><span class="sub">메모</span><br><b>${esc(x.note)}</b></div>`:''}
@@ -2085,7 +2228,7 @@ function openItemDetail(id){
 
     <div class="modal-actions">
       <button type="button" class="btn ghost" onclick="closeModal()">닫기</button>
-      <button type="button" class="btn" onclick="editItem('${x.id}')">정보 수정</button>
+      <button type="button" class="btn" onclick="editItem('${x.id}')">고치기</button>
     </div>
   `);
 }
@@ -2108,7 +2251,7 @@ function editItem(id){
         <div class="field full">
           <label for="editCategory">종류</label>
           <select id="editCategory" name="category">
-            ${['채소','과일','육류','유제품','기타'].map(v=>`<option ${x.category===v?'selected':''}>${v}</option>`).join('')}
+            ${['채소','과일','육류','유제품','기타'].map(v=>`<option value="${v}" ${x.category===v?'selected':''}>${catLabel(v)}</option>`).join('')}
           </select>
         </div>
 
@@ -3358,7 +3501,7 @@ function renderMission(){
     ${missionWeekHtml(h)}
     <div class="ms-list">
       ${row('🥬', goal ? `냉장고 재료 확인하기 <em>${checked}/${total}</em>` : '재료 확인하기', goal ? (seenAll ? '재료를 다 확인했어요. 냉장고가 실제와 맞아요' : checkDone ? '미션 끝! 남은 재료도 이어서 확인할 수 있어요' : `${goal}개만 확인해도 미션 끝. 남은 양까지 맞출 수 있어요`) : '재료를 넣으면 확인할 수 있어요', checkDone,
-        goal ? `<button class="todo-btn" onclick="openQuickCheck()">확인</button>` : `<button class="todo-btn" onclick="navigate('storage');openIngredientModal()">재료 넣기</button>`,
+        goal ? `<button class="todo-btn" onclick="openQuickCheck()">재료 확인하기</button>` : `<button class="todo-btn" onclick="navigate('storage');openIngredientModal()">재료 넣기</button>`,
         checkDone && !seenAll ? `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>` : '')}
       ${row('🍳', '오늘 먹은 것 적기', e.meal==='cook' ? `${esc(e.mealName||'요리')} 만들었어요` : e.meal==='skip' ? '오늘은 요리 안 했어요' : '요리했으면 쓴 재료가 알아서 줄어요', !!e.meal,
         `<button class="todo-btn" onclick="missionCook()">요리했어요</button><button class="todo-btn ghost" onclick="missionSkip('meal')">안 했어요</button>`, e.meal==='skip' ? redo('meal') : '')}
@@ -3411,18 +3554,19 @@ function showQuickCheck(){
   ensureRough(x);
   const n = q.ids.length, pct = Math.round(q.i / n * 100);
   const d = daysLeft(x.expiry);
-  const when = d===null ? '소비기한 없음' : d<0 ? `소비기한 ${-d}일 지났어요` : d===0 ? '오늘까지 먹어야 해요' : `${expiryText(x).replace('소비기한 ','')}까지 (${d}일 남음)`;
+  const when = d===null ? '날짜 없음' : d<0 ? `날짜가 ${-d}일 지났어요` : d===0 ? '오늘까지 먹어야 해요' : `${expiryText(x)} (${d}일 남았어요)`;
   const missionLeft = Math.max(0, missionCheckGoal() - (missionDay().check||0));
   let adjust;
   if(isCountable(x)){
-    countDraft = Math.max(0, Math.round(x.qty*100)/100); countStep = unitStep(x.unit);
+    const sp = startStepper(x);
     adjust = `<div class="qc-label">양이 바뀌었으면 맞춰 주세요</div>
-      <div class="stepper qc-stepper"><button type="button" onclick="stepCount(-1)" aria-label="줄이기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(x.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="늘리기">+</button></div>
+      <div class="stepper qc-stepper"><button type="button" onclick="stepCount(-1)" aria-label="줄이기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="늘리기">+</button></div>
       <button class="btn secondary" onclick="answerQuickCheck('set')">이만큼 남았어요</button>`;
   } else {
     const cur = amountLabel(x)[1];
-    adjust = `<div class="qc-label">요리 몇 번 더 할 수 있어요?</div>
-      <div class="qc-cooks">${COOK_OPTIONS.filter(o=>o[1]>0).map(([t,c,k])=>`<button class="lv-opt ${k===cur?'on':''}" onclick="answerQuickCheck('cooks',${c})"><span class="lv-meter ${k}"><i style="width:${c>=3?100:c>=2?55:15}%"></i></span>${t.replace(/ \(.*\)/,'')}${k===cur?'<em>지금</em>':''}</button>`).join('')}</div>`;
+    const sv = showMode(x)==='servings';
+    adjust = `<div class="qc-label">${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}<small style="display:block;font-weight:400;color:var(--muted)">${sv ? '1인분 = '+esc(servingBasis(x).text) : '요리 1번 = '+esc(cookBasis(x).text)}</small></div>
+      <div class="qc-cooks">${amountOptions(x).filter(o=>o[1]>0).map(([t,c,k])=>`<button class="lv-opt ${k===cur?'on':''}" onclick="answerQuickCheck('cooks',${c})"><span class="lv-meter ${k}"><i style="width:${c>=3?100:c>=2?55:15}%"></i></span>${t.replace(/ \(.*\)/,'')}${k===cur?'<em>지금</em>':''}</button>`).join('')}</div>`;
   }
   openModal(`<div class="qc">
     <div class="qc-step">${q.i+1} / ${n}${missionLeft ? ` · ${missionLeft}개 더 하면 미션 끝` : ''}</div>
@@ -3444,7 +3588,7 @@ function answerQuickCheck(ans, val){
   if(x){
     ensureRough(x);
     if(ans==='same') x.lastTouched = datePlus(0);
-    else if(ans==='set'){ if(!isCountable(x)) x.lastTouched = datePlus(0); else if(Math.abs(countDraft - x.qty) < 1e-6) x.lastTouched = datePlus(0); else applyCount(x, countDraft); }
+    else if(ans==='set'){ const per = countPer || 1, nq = Math.round(countDraft * per * 1000) / 1000; if(!isCountable(x)) x.lastTouched = datePlus(0); else if(Math.abs(nq - x.qty) < (per===1 ? 1e-6 : per/2)) x.lastTouched = datePlus(0); else applyCount(x, nq); }
     else if(ans==='cooks') applyCooks(x, val);
     else setLevel(x, 0, ans);
     logActivity('quick_check', {item:x.name, answer:ans, to: ans==='set' ? countDraft : val});
@@ -3556,7 +3700,7 @@ function openPurchaseEdit(id){
       <div class="field full"><label>이름 *</label><input name="name" required value="${x?esc(x.name):''}" placeholder="예: 두부"></div>
       <div class="field"><label>가격 (원)</label><input name="price" type="number" min="0" step="10" inputmode="numeric" value="${x&&x.price?x.price:''}"></div>
       <div class="field"><label>산 날</label><input name="date" type="date" value="${x?x.date:datePlus(0)}"></div>
-      <div class="field full"><label>분류</label><select name="category">${['채소','과일','육류','유제품','기타','생활용품'].map(c=>`<option ${x&&x.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field full"><label>분류</label><select name="category">${['채소','과일','육류','유제품','기타','생활용품'].map(c=>`<option value="${c}" ${x&&x.category===c?'selected':''}>${catLabel(c)}</option>`).join('')}</select></div>
     </div>
     <div class="modal-actions">${x?`<button type="button" class="btn ghost" style="flex:1;color:var(--danger)" onclick="deletePurchase('${id}')">지우기</button>`:''}<button type="button" class="btn ghost" style="flex:1" onclick="closeModal()">취소</button><button class="btn" style="flex:2">저장</button></div></form>`);
 }
@@ -3576,7 +3720,7 @@ function deletePurchase(id){
   withUndo(()=>{ ledger.purchases = ledger.purchases.filter(p=>p.id!==id); }, '기록을 지웠어요');
 }
 function renderShopping(){const nudge=document.getElementById('shopStampNudge');if(nudge){const today=datePlus(0);const n=shopping.filter(x=>x.checked&&x.checkedOn===today).length;const stamped=(ledger.stamps||[]).some(s=>s.date===today);nudge.innerHTML=n&&!stamped?`<div class="stamp-nudge"><span>🧾</span><div class="grow"><b>오늘 ${n}개 사셨네요!</b><small>영수증 한 장이면 가격이 다 적히고 지난번보다 싸게 샀는지 알려 드려요</small></div><button class="btn small" onclick="openReceiptPicker()">찍기</button></div>`:''}document.getElementById('shoppingList').innerHTML=shopping.length?shopping.map(x=>`<div class="shopping-row ${x.checked?'done':''}"><input type="checkbox" ${x.checked?'checked':''} onchange="toggleShopping('${x.id}',this.checked)"><div class="grow"><b style="font-size:13px">${esc(x.name)}</b><div class="sub">${esc(x.qty||'수량 미정')}</div></div><button class="text-btn" onclick="removeShopping('${x.id}')">삭제</button></div>`).join(''):'<div class="empty"><b>장보기 목록이 비어 있어요</b>필요한 재료를 추가해 보세요.</div>'}
-function addShoppingItem(){openModal(`<h3>장보기 항목 추가</h3><p class="hint">구매할 식재료를 입력하세요.</p><form onsubmit="saveShopping(event)"><div class="form-grid"><div class="field full"><label>식재료명 *</label><input name="name" required placeholder="예: 우유"></div><div class="field full"><label>수량</label><input name="qty" placeholder="예: 1팩"></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">추가하기</button></div></form>`)}
+function addShoppingItem(){openModal(`<h3>장보기에 넣기</h3><p class="hint">살 재료를 적어 주세요.</p><form onsubmit="saveShopping(event)"><div class="form-grid"><div class="field full"><label>재료 이름</label><input name="name" required placeholder="예: 우유"></div><div class="field full"><label>몇 개 (선택)</label><input name="qty" placeholder="예: 1팩"></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">장보기에 넣기</button></div></form>`)}
 function saveShopping(e){e.preventDefault();let f=new FormData(e.target);shopping.push({id:uid(),name:f.get('name'),qty:f.get('qty'),checked:false});save();closeModal();renderShopping();renderHome()}
 function toggleShopping(id,v){
   const x = shopping.find(a=>a.id===id);
@@ -3593,7 +3737,7 @@ function toggleShopping(id,v){
 }
 function removeShopping(id){shopping=shopping.filter(x=>x.id!==id);save();renderShopping();renderHome()}
 function addShortages(){let used=new Set();let count=0;getWeekDates().forEach(d=>{let m=mealPlan[d],r=m&&recipes.find(x=>x.id===m.recipeId);if(!r)return;r.ingredients.forEach(([n,q,u])=>{let have=inventory.filter(x=>sameIngredient(x.name,n)).reduce((s,x)=>s+x.qty,0);if(have<(q||1)&&!used.has(n)){used.add(n);if(!shopping.some(x=>x.name===n&&!x.checked)){shopping.push({id:uid(),name:n,qty:q?`${Math.max(0,q-have)}${u}`:'',checked:false});count++}}})});save();renderShopping();renderHome();showToast(count?`${count}개 부족 재료를 추가했어요`:'추가할 부족 재료가 없어요')}
-function resetDemo(){if(!confirm('샘플 데이터로 초기화할까요? 현재 브라우저에 저장된 변경 내용은 사라집니다.'))return;inventory=structuredClone(seedInventory);shopping=[];mealPlan={};save();renderAll();showToast('샘플 데이터를 초기화했어요')}
+function resetDemo(){if(!confirm('처음 예시 재료로 되돌릴까요? 지금 적은 내용은 지워져요.'))return;inventory=structuredClone(seedInventory);shopping=[];mealPlan={};save();renderAll();showToast('샘플 데이터를 초기화했어요')}
 // ===== 우리 가족 · 아기 이유식 =====
 // 가족 구성원은 앱 사용자와 따로예요. 폰이 없는 아기·부모님도 넣을 수 있어요.
 // family = { members:[{id,name,kind:'adult'|'baby',birth?,due?}], tried:[{id,baby,name,date,reaction:'ok'|'bad'}] }
@@ -3764,7 +3908,7 @@ function renderMemberSheet(){
          <button type="button" class="text-btn" style="padding-left:0" onclick="memberField('unborn',true)">○ 아직 안 태어났어요 (예정일 넣기)</button>`) : ''}
     <div class="modal-actions" style="margin-top:16px">
       ${d.id?`<button class="btn danger" style="flex:1" onclick="removeMember('${d.id}')">빼기</button>`:'<button class="btn ghost" style="flex:1" onclick="closeModal()">취소</button>'}
-      <button class="btn" style="flex:2" onclick="saveMember()">${d.id?'저장':'추가하기'}</button>
+      <button class="btn" style="flex:2" onclick="saveMember()">${d.id?'저장하기':'추가하기'}</button>
     </div>`);
 }
 function memberField(k,v){
@@ -4822,7 +4966,7 @@ function subscribeFamily() {
           showToast(`${who}님이 ${household}에 들어왔어요`);
         }
 
-        setSyncStatus('가족 변경 반영됨');
+        setSyncStatus('가족이 바꾼 내용이 들어왔어요');
       }
     )
     .subscribe((status) => {
