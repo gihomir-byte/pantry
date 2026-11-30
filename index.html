@@ -1493,7 +1493,7 @@ function openIngredientModal(){
  <div class="field"><label>산 날</label><input name="purchase" type="date" value="${datePlus(0)}"></div>
  <div class="field"><label>먹어야 하는 날 (선택)</label><input name="expiry" type="date"></div>
  <div class="field"><label>가격 (선택)</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="예: 3500"></div><div class="field full"><label>메모</label><input name="note" placeholder="예: 개봉 후 밀폐 용기에 보관"></div>
- </div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">저장하기</button></div></form>`);
+ </div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">냉장고에 넣기</button></div></form>`);
 }
 function specificIngredientEmoji(name) {
   const n = String(name || '').trim().replace(/\s+/g, '');
