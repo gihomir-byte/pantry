@@ -7,5 +7,5 @@ window.APP_CONFIG = {
   KAKAO_LOGIN: false,
   // 스토어 앱 안에서 초대 링크·메일 링크·개인정보 처리방침을 열 웹 주소예요.
   // 도메인을 사면 여기만 바꾸면 돼요. (끝에 / 없이)
-  WEB_URL: "https://orange-zebra-sigma.vercel.app"
+  WEB_URL: "https://fridzip.com"
 };

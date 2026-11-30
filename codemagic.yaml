@@ -1,0 +1,91 @@
+# 냉큼 스토어 앱 클라우드 빌드 (Codemagic)
+# 맥 없이 아이폰·안드로이드 앱 파일을 만들어서 TestFlight·구글 플레이(내부 테스트)에 올려요.
+#
+# 처음 한 번 Codemagic 화면에서 할 일
+#  1) Team settings → Integrations → Developer Portal(App Store Connect API 키) 연결
+#     이름을 "naengkeum_asc" 로 지어 주세요 (아래 integrations 와 같아야 해요).
+#  2) Team settings → Code signing identities
+#     - iOS: 배포 인증서 만들기(Generate) + kr.naengkeum.app App Store 프로필 가져오기
+#     - Android: 키스토어 올리기, 이름(reference)을 "naengkeum_keystore" 로
+#  3) App settings → Environment variables → 그룹 "google_play" 에
+#     GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (구글 플레이 서비스 계정 JSON) 넣기
+#
+# 웹 화면(index.html)은 저장소 맨 위 파일을 그대로 www/ 로 복사해서 써요.
+
+workflows:
+  ios-testflight:
+    name: 아이폰 앱 → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: naengkeum_asc
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: kr.naengkeum.app
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: 0   # App Store Connect에서 앱을 만든 뒤 "Apple ID" 숫자로 바꿔요
+    triggering:
+      events: []   # 버튼을 눌러서만 만들어요
+    scripts:
+      - name: 패키지 설치
+        script: npm ci
+      - name: 웹 화면 복사 + iOS에 반영
+        script: |
+          npm run web:copy
+          npx cap sync ios
+      - name: 서명 설정
+        script: xcode-project use-profiles
+      - name: 빌드 번호 올리기
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          cd ios/App && agvtool new-version -all $((LATEST + 1))
+      - name: 앱 파일(ipa) 만들기
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-internal:
+    name: 안드로이드 앱 → 구글 플레이 내부 테스트
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      node: 22
+      java: 21
+      android_signing:
+        - naengkeum_keystore
+      groups:
+        - google_play
+      vars:
+        PACKAGE_NAME: kr.naengkeum.app
+    triggering:
+      events: []
+    scripts:
+      - name: 패키지 설치
+        script: npm ci
+      - name: 웹 화면 복사 + 안드로이드에 반영
+        script: |
+          npm run web:copy
+          npx cap sync android
+      - name: Android SDK 위치
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: 앱 파일(aab) 만들기
+        script: |
+          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" --tracks internal || echo 0)
+          export VERSION_CODE=$((LATEST + 1))
+          cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
