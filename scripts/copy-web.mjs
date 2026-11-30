@@ -2,7 +2,7 @@
 // 웹(Vercel)은 지금처럼 저장소 맨 위 파일을 그대로 써요.
 import { cpSync, rmSync, mkdirSync, existsSync } from "node:fs";
 
-const files = ["index.html", "config.js", "manifest.json", "privacy.html", "icons"];
+const files = ["index.html", "config.js", "manifest.json", "privacy.html", "icons", "vendor"];
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www");
 for (const f of files) {
