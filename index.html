@@ -246,6 +246,15 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .tut-ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--soft);color:var(--soft-ink)}
 .tut-ava.b{background:var(--warn-bg);color:var(--warn-ink)}
 .tut-fam .brand-mark{width:52px;height:52px;border-radius:var(--r-l)}
+.tut-how{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--border)}
+.tut-how:first-child{border-top:0;padding-top:0}
+.tut-how .grow{flex:1;min-width:0}.tut-how b{display:block;font-size:15px;line-height:1.45;margin:2px 0 8px}
+.tut-no{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.tut-srcs{display:flex;flex-wrap:wrap;gap:8px}.tut-srcs span{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);padding:4px 12px;font-size:13px;font-weight:600}
+span.tut-btn{display:grid;place-items:center}
+.tut-pm{width:32px;height:32px;border:1px solid var(--border);border-radius:var(--r-m);display:grid;place-items:center;font-size:17px;color:var(--muted)}
+.tut-step .tut-pm{min-width:0}
+.tut-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.tut-target,.tut-ok,.tut-row.new{animation:none}.tut-target{outline:2px solid var(--primary);outline-offset:2px}}
 </style>
 </head>
@@ -5623,7 +5632,7 @@ function closeTutorial(how){
 }
 function tutGo(i){ if(!tut) return; tut.i = Math.max(0, Math.min(TUT_STEPS, i)); tut.s.msg = ''; renderTutorial(); document.getElementById('tut').scrollTop = 0; }
 function tutDots(i){ return `<div class="tut-dots" aria-label="${i}/${TUT_STEPS}단계">${Array.from({length:TUT_STEPS},(_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`; }
-const tutPractice = '<div class="tut-badge">연습이에요 · 진짜 냉장고는 그대로예요</div>';
+const tutPractice = '<div class="tut-badge">연습이라 진짜 냉장고는 그대로예요</div>';
 const tutAsk = t => `<p class="tut-ask">${TUT_ICO.tap}${t}</p>`;
 const tutOk = t => `<div class="tut-ok" role="status">${TUT_ICO.ok}<span>${t}</span></div>`;
 
@@ -5635,7 +5644,7 @@ function renderTutorial(){
     el.innerHTML = `
       <div class="tut-top"><span></span><button class="tut-skip" onclick="closeTutorial('skip')">건너뛰기</button></div>
       <h2 class="tut-title" id="tutTitle">냉큼 사용법을<br>알려 드릴게요</h2>
-      <p class="tut-desc">직접 눌러 보면서 1분이면 배워요. 연습이라 진짜 냉장고는 그대로예요.</p>
+      <p class="tut-desc">직접 눌러 보면서 1분이면 배워요<br>연습이라 진짜 냉장고는 그대로예요</p>
       <ol class="tut-list">
         <li><span>1</span>재료 넣기</li>
         <li><span>2</span>요리하면 재료가 줄어요</li>
@@ -5658,7 +5667,7 @@ function renderTutorial(){
     done = picks.length > 0;
     const foods = [['🥕','당근','2개'],['🧅','양파','3개'],['🍎','사과','4개']];
     title = '재료는 이렇게 넣어요';
-    desc = '영수증이나 장 본 사진을 찍으면 한 번에 들어가요. 하나씩 직접 넣어도 돼요.';
+    desc = '영수증이나 장 본 사진을 찍으면 한 번에 들어가요<br>하나씩 직접 넣어도 돼요';
     stage = `${tutPractice}
       <div class="tut-ways">
         <div class="tut-way">${TUT_ICO.receipt}영수증</div>
@@ -5678,7 +5687,7 @@ function renderTutorial(){
   if(i === 2){
     done = !!s.cooked;
     title = '요리하면 재료가 줄어요';
-    desc = '오늘의 미션에서 [요리했어요]를 누르면 쓴 만큼 줄어요. 남은 양은 개수·컵·인분으로 보여요.';
+    desc = '오늘의 미션에서 [요리했어요]를 누르면 쓴 만큼 줄어요<br>남은 양은 개수, 컵, 인분으로 보여요';
     const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     stage = `${tutPractice}
       <div class="tut-card">
@@ -5696,21 +5705,20 @@ function renderTutorial(){
   }
 
   if(i === 3){
-    const n = s.serv || 1;
-    done = !!s.got && n !== 1;
+    // 링크 가져오기는 연습으로 해 보기 어려워서, 무엇을 하고 어떻게 쓰는지 그림으로 보여 줘요.
+    done = true;
     title = '레시피를 모아 둬요';
-    desc = '요리 영상 링크를 넣으면 재료와 순서를 정리해요. 몇 인분인지 바꾸면 양도 바뀌어요.';
-    const ings = [['밥', `${n}공기`],['김치', `${100*n}g`],['계란', `${n}개`],['식용유', `${n}큰술`]];
-    stage = `${tutPractice}
-      <p class="tut-label">레시피 링크 넣기</p>
-      <div class="tut-link"><input value="https://youtu.be/연습용" readonly aria-label="레시피 링크 (연습용)"><button class="tut-btn ${s.got?'':'tut-target'}" ${s.got?'disabled':''} onclick="tutImport()">가져오기</button></div>
-      ${s.got ? `<div class="tut-card new">
-        <div class="tut-recipe-top"><span class="em">🍳</span><div><b>김치볶음밥</b><small>재료 ${ings.length}개</small></div>
-          <div class="tut-step"><button aria-label="1인분 줄이기" onclick="tutServ(-1)" ${n<=1?'disabled':''}>−</button><span>${n}인분</span><button class="${n===1?'tut-target':''}" aria-label="1인분 늘리기" onclick="tutServ(1)">＋</button></div></div>
-        ${ings.map(([a,b])=>`<div class="tut-row"><div class="grow">${a}</div><span class="amt">${b}</span></div>`).join('')}
-      </div>` : tutAsk('[가져오기]를 눌러 보세요')}
-      ${s.got && n === 1 ? tutAsk('＋를 눌러 2인분으로 바꿔 보세요') : ''}
-      ${done ? tutOk(`${n}인분으로 바꾸니 양도 ${n}배가 됐어요`) : ''}`;
+    desc = '요리 영상이나 블로그 링크만 넣으면<br>재료와 순서를 알아서 정리해 줘요';
+    const how = (no, head, body) => `<div class="tut-how"><span class="tut-no">${no}</span><div class="grow"><b>${head}</b>${body}</div></div>`;
+    stage = `
+      ${how(1, '마음에 드는 요리 링크를 복사해요', '<div class="tut-srcs"><span>유튜브</span><span>인스타그램</span><span>블로그</span></div>')}
+      ${how(2, '레시피 탭에 붙여 넣고 [가져오기]', '<div class="tut-link"><input value="https://youtu.be/…" readonly tabindex="-1" aria-hidden="true"><span class="tut-btn" aria-hidden="true">가져오기</span></div>')}
+      ${how(3, '재료와 만드는 순서가 정리돼요', `<div class="tut-card" style="margin-top:8px">
+        <div class="tut-recipe-top"><span class="em">🍳</span><div><b>김치볶음밥</b><small>재료 4개</small></div><div class="tut-step" aria-hidden="true"><span class="tut-pm">−</span><span>2인분</span><span class="tut-pm">＋</span></div></div>
+        <div class="tut-row"><div class="grow">밥</div><span class="amt">2공기</span></div>
+        <div class="tut-row"><div class="grow">김치</div><span class="amt">200g</span></div>
+        <div class="tut-row"><div class="grow">계란</div><span class="amt">2개</span></div>
+      </div><p class="tut-note">몇 인분인지 바꾸면 재료 양도 같이 바뀌어요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`)}`;
   }
 
   if(i === 4){
@@ -5719,7 +5727,7 @@ function renderTutorial(){
     const items = [['🥛','우유','1팩', 2800],['🧅','양파','1망', 3500]];
     const sum = items.filter(x=>got.includes(x[1])).reduce((a,x)=>a+x[3],0);
     title = '장보기와 가계부';
-    desc = '산 재료를 누르면 냉장고에 바로 들어가요. 영수증을 찍으면 가계부에 가격이 적혀요.';
+    desc = '산 재료를 누르면 냉장고에 바로 들어가요<br>영수증을 찍으면 가계부에 가격이 적혀요';
     stage = `${tutPractice}
       <div class="tut-card">
         <div class="tut-card-head"><span>살 재료</span><span>${items.length - got.length}개 남았어요</span></div>
@@ -5737,7 +5745,7 @@ function renderTutorial(){
     done = true;
     const fam = !!currentHouseholdId;
     title = '가족과 같이 봐요';
-    desc = '가족을 초대하면 같은 냉장고를 함께 봐요. 이 안내는 내 정보에서 다시 볼 수 있어요.';
+    desc = '가족을 초대하면 같은 냉장고를 함께 봐요<br>이 안내는 내 정보에서 다시 볼 수 있어요';
     stage = `<div class="tut-fam"><span class="tut-ava">나</span><div class="brand-mark" data-logo>${LOGO_SVG}</div><span class="tut-ava b">짝꿍</span></div>
       <div class="tut-card">
         <div class="tut-row"><span class="em">🥛</span><div class="grow">짝꿍이 우유를 넣었어요<small>방금</small></div></div>
@@ -5767,8 +5775,6 @@ function renderTutorial(){
 }
 function tutAdd(n){ if(!tut) return; tut.s.add = (tut.s.add||[]).concat(n); tut.s.last = n; renderTutorial(); }
 function tutCook(){ if(!tut) return; tut.s.cooked = true; renderTutorial(); }
-function tutImport(){ if(!tut) return; tut.s.got = true; tut.s.serv = 1; renderTutorial(); }
-function tutServ(d){ if(!tut) return; tut.s.serv = Math.max(1, Math.min(4, (tut.s.serv||1)+d)); renderTutorial(); }
 function tutBuy(n){ if(!tut) return; tut.s.bought = (tut.s.bought||[]).concat(n); tut.s.last = n; renderTutorial(); }
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
