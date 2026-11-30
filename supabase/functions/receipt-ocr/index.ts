@@ -3,6 +3,7 @@ import { withSupabase } from "jsr:@supabase/server@^1";
 
 interface ReqPayload {
   imageData: string;
+  household_id?: string;
 }
 
 // 사용할 모델 목록. 앞의 모델이 실패하면 다음 모델로 넘어갑니다.
@@ -148,10 +149,12 @@ console.info("receipt-ocr function started");
 
 class HttpError extends Error {
   status: number;
+  code: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code = "error") {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -468,10 +471,40 @@ function normalize(parsed: any) {
   return { source, purchaseDate, store, total, others: source === "photo" ? [] : others, items };
 }
 
+
+// ── AI 횟수 제한 ─────────────────────────────
+// 냉장고마다 한 달에 쓸 수 있는 횟수가 정해져 있어요 (SQL: ai_limits 표).
+// 앱이 household_id 를 같이 보내요. 함수가 아직 설치 안 됐으면 제한 없이 지나가요.
+type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean };
+async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<Credit> {
+  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
+    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
+  }
+  const { data, error } = await ctx.supabase.rpc("use_ai_credit", { p_household_id: householdId, p_kind: kind });
+  if (error) {
+    if (error.code === "PGRST202" || /does not exist|Could not find the function/i.test(error.message || "")) {
+      console.warn("use_ai_credit 함수가 아직 없어요. 횟수 제한 없이 진행해요.");
+      return { ok: true, skipped: true };
+    }
+    if (/NOT_A_MEMBER/.test(error.message || "")) throw new HttpError("이 냉장고 가족이 아니에요.", 403, "not_member");
+    console.error("use_ai_credit 오류:", error);
+    throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
+  }
+  return data as Credit;
+}
+async function refundCredit(ctx: any, householdId: string, kind: string, credit: Credit | null) {
+  if (!credit || !credit.ok || credit.skipped) return;
+  const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
+  if (error) console.warn("refund_ai_credit 오류:", error.message);
+}
+
 export default {
   fetch: withSupabase(
     { auth: "user" },
-    async (req, _ctx) => {
+    async (req, ctx) => {
+      let credit: Credit | null = null;
+      let householdId = "";
+      let done = false;
       try {
         if (req.method !== "POST") {
           throw new HttpError("POST 요청만 허용됩니다.", 405);
@@ -482,7 +515,7 @@ export default {
           throw new HttpError("Gemini API 키가 설정되지 않았습니다.", 500);
         }
 
-        const { imageData }: ReqPayload = await req.json();
+        const { imageData, household_id }: ReqPayload = await req.json();
 
         if (typeof imageData !== "string" || !imageData.startsWith("data:image/")) {
           throw new HttpError("사진 형식이 올바르지 않습니다.", 400);
@@ -496,6 +529,16 @@ export default {
         );
         if (!match) {
           throw new HttpError("지원하지 않는 이미지 형식입니다.", 400);
+        }
+
+        // 사진이 맞는지 본 다음에 한 번 쓴 것으로 세요. AI가 실패하면 돌려줘요.
+        householdId = String(household_id || "");
+        credit = await useCredit(ctx, household_id, "receipt");
+        if (!credit.ok) {
+          return Response.json({
+            error: `이번 달 사진으로 넣기 ${credit.limit}번을 다 썼어요. 다음 달 1일에 다시 생겨요.`,
+            code: "limit", used: credit.used, limit: credit.limit, left: 0,
+          }, { status: 402 });
         }
 
         const mimeType = match[1];
@@ -555,7 +598,8 @@ export default {
 
             const result = normalize(parsed);
             console.info(`[${model}] 분석 완료: ${result.items.length}개 상품`);
-            return Response.json({ ...result, model });
+            done = true;
+            return Response.json({ ...result, model, credit: !credit || credit.skipped ? null : { left: credit.left, limit: credit.limit } });
           } catch (error) {
             if (error instanceof AttemptError && error.retryable) {
               lastError = error;
@@ -574,8 +618,11 @@ export default {
           ? error.message
           : "사진 분석 중 오류가 발생했습니다.";
 
+        const code = error instanceof HttpError ? error.code : "error";
         console.error(`Receipt OCR error (${status}):`, message);
-        return Response.json({ error: message }, { status });
+        return Response.json({ error: message, code }, { status });
+      } finally {
+        if (!done) await refundCredit(ctx, householdId, "receipt", credit);
       }
     },
   ),

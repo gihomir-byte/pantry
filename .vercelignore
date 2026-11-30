@@ -1,0 +1,9 @@
+# 웹(Vercel)에는 필요 없는 스토어 앱·서버 파일
+android
+ios
+node_modules
+www
+scripts
+supabase
+*.sql
+capacitor.config.json

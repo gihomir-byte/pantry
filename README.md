@@ -54,3 +54,19 @@
 - 브라우저에서 Supabase JS를 CDN으로 불러옵니다. 최초 로딩 및 로그인에는 인터넷 연결이 필요합니다.
 - 이메일/비밀번호 인증을 사용하며, 비밀번호 재설정/초대 링크 딥링크/푸시 알림은 아직 구현하지 않았습니다.
 - RLS 정책은 가족 구성원만 해당 가족 데이터에 접근하도록 제한합니다. 실제 공개 전 Supabase의 Auth/RLS 테스트를 권장합니다.
+
+## 6. 출시 준비 (한 번만)
+1. Supabase **SQL Editor**에서 `supabase/migrations/20261130_launch_ready.sql` 전체를 붙여 넣고 **Run** 합니다.
+   - AI 횟수 제한(냉장고마다 한 달에 영수증 10번, 레시피 가져오기 5번), 가족 동시 저장 합치기, 계정 지우기가 켜져요.
+   - 횟수를 바꾸려면 **Table Editor → ai_limits** 에서 `monthly_limit` 숫자만 바꾸면 돼요.
+2. **Edge Functions**에서 `receipt-ocr`, `recipe-from-link`를 열고, 저장소의 같은 이름 파일 내용으로 통째로 바꾼 뒤 **Deploy** 합니다. (SQL을 먼저 실행하세요)
+3. `privacy.html`의 `[운영자 이름]`, `[연락 이메일]`, `[서버 지역]`을 실제 값으로 바꿉니다. 서버 지역은 Supabase **Project Settings → General**에서 볼 수 있어요.
+
+## 7. 스토어 앱 만들기 (Capacitor)
+웹 화면(`index.html`)을 그대로 앱 안에 넣어요. 웹(Vercel)은 지금처럼 동작해요.
+- 처음 한 번: `npm install`
+- 웹 화면을 고친 뒤: `npm run app:sync` (www/ 로 복사하고 android·ios 폴더에 반영)
+- 안드로이드: `npm run app:android` → Android Studio가 열리면 ▶ 실행 (Android Studio 필요)
+- 아이폰: `npm run app:ios` → Xcode가 열리면 ▶ 실행 (Mac과 Xcode 필요)
+- 앱 안에서는 초대 링크·메일 링크·개인정보 처리방침이 `config.js`의 `WEB_URL` 주소로 열려요. 도메인을 사면 이 값만 바꾸세요.
+- 앱 아이콘: 1024×1024 PNG를 `assets/icon.png`로 넣고 `npx @capacitor/assets generate` 를 실행하면 두 앱 아이콘이 만들어져요.
