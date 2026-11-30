@@ -7,3 +7,4 @@ scripts
 supabase
 *.sql
 capacitor.config.json
+codemagic.yaml
