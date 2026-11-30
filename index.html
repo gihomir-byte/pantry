@@ -119,6 +119,9 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .ob-banner{background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:12px 14px;font-size:14px;line-height:1.5;font-weight:600;margin-bottom:12px}
 .ob-banner.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .ob-banner button{margin-top:8px}
+.offline-bar{position:fixed;left:0;right:0;top:0;z-index:90;background:var(--text);color:var(--surface);font-size:13px;line-height:1.5;text-align:center;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}.offline-bar[hidden],.offline-screen[hidden]{display:none}
+.offline-screen{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center}.offline-screen h2{font-size:22px;margin:8px 0 0}.offline-screen p{margin:0 0 16px;color:var(--muted);font-size:15px}.offline-ico{width:64px;height:64px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}.offline-ico .svg-ico{width:32px;height:32px}
+.ob-check{display:flex;gap:8px;align-items:flex-start;margin-top:16px;font-size:13px;line-height:1.5;color:var(--muted);min-height:44px}.ob-check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--primary)}.ob-check a{color:inherit;text-decoration:underline}
 .ob-legal{margin:8px 0 0;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}.ob-legal a{color:inherit;text-decoration:underline}
 .btn.kakao{background:#FEE500;color:#191919}.btn.kakao:hover{background:#F5DC00}
 .ob-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:18px 16px;color:var(--text);margin-bottom:10px}
@@ -215,6 +218,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
     <form onsubmit="event.preventDefault();authAction(obEmailMode)">
       <div class="field"><label for="authEmail">이메일</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></div>
       <div class="field" style="margin-top:12px"><label for="authPassword">비밀번호 (6자 이상)</label><input id="authPassword" type="password" autocomplete="new-password" placeholder="비밀번호" minlength="6" required></div>
+      <label class="ob-check" id="obAgreeRow"><input type="checkbox" id="obAgree"><span>만 14세 이상이에요. <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의해요.</span></label>
       <p id="authMessage" class="ob-msg"></p>
       <div class="ob-spacer"></div>
       <div class="ob-actions" style="margin-top:20px">
@@ -431,6 +435,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
     <div class="field"><label for="myNameInput">가족에게 보일 내 이름</label><input id="myNameInput" maxlength="10" placeholder="예: 민지, 엄마, 짝꿍" onchange="saveMyName(this.value)"></div>
     <p class="sub" id="myEmail" style="margin:10px 0 0"></p>
     <button class="btn small ghost" style="margin-top:12px" onclick="signOut()">로그아웃</button>
+    <div id="aiConsentRow" style="margin-top:16px"></div>
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <!-- 알림 설정: 아직 동작하는 기능이 없어서 화면에서 뺐어요. 진짜 알림을 만들 때 다시 넣어요. -->
@@ -450,8 +455,15 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 <div class="toast" id="toast"></div>
+<div class="offline-bar" id="offlineBar" role="status" hidden>인터넷이 끊겼어요. 연결되면 다시 저장할게요.</div>
+<div class="offline-screen" id="offlineScreen" hidden>
+  <div class="offline-ico" aria-hidden="true"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg></div>
+  <h2>인터넷이 끊겼어요</h2>
+  <p>와이파이나 데이터를 켜고 다시 해 주세요.</p>
+  <button class="btn big" onclick="retryOnline()">다시 해 보기</button>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/vendor/supabase-2.119.2.js"></script>
 <script src="/config.js"></script>
 <script>
 const today = new Date(); today.setHours(0,0,0,0);
@@ -1136,7 +1148,80 @@ window.addEventListener('scroll', () => {
   scrollSaveTimer = setTimeout(() => { try{ sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); }catch(_){} }, 150);
 }, {passive:true});
 window.addEventListener('pagehide', () => { try{ sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY))); }catch(_){} });
-function navigate(page, opts){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
+// ── 동의 받기 ─────────────
+// ① AI로 보내기: 사진·레시피 글을 구글 AI로 보내기 전에 한 번 물어봐요 (계정마다).
+let aiConsentNext = null;
+function hasAiConsent(){
+  if(!currentUser) return false;
+  if(currentUser.user_metadata && currentUser.user_metadata.ai_consent) return true;
+  try{ return localStorage.getItem('ms_ai_ok_'+currentUser.id)==='1'; }catch(_){ return false; }
+}
+function withAiConsent(kind, next){
+  if(!currentUser || hasAiConsent()){ next(); return; }
+  aiConsentNext = next;
+  openModal(`<div class="modal-top"><h3>AI가 읽어도 될까요?</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:0">${kind==='photo'?'찍은 사진':'넣은 링크와 글'}을 구글(Google)의 AI로 보내서 읽어요.</p>
+    <div class="note" style="margin-top:12px;line-height:1.7">
+      • 보내는 것: 영수증·재료 사진, 레시피 링크와 글<br>
+      • 받는 곳: Google LLC (미국)<br>
+      • 재료 이름과 가격, 레시피를 정리하는 데만 써요<br>
+      • 사진은 다 읽으면 바로 버려요
+    </div>
+    <p class="hint" style="margin:12px 0 0">안 보내도 재료와 레시피는 직접 적을 수 있어요.</p>
+    <button type="button" class="text-btn" style="padding-left:0;margin-top:4px" onclick="openPrivacy()">개인정보 처리방침 보기</button>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="declineAiConsent()">안 보낼래요</button><button class="btn" style="flex:1" onclick="acceptAiConsent()">동의하고 쓰기</button></div>`);
+}
+function declineAiConsent(){ aiConsentNext = null; closeModal(); showToast('직접 적어서 넣을 수 있어요'); }
+async function acceptAiConsent(){
+  const at = new Date().toISOString();
+  try{ localStorage.setItem('ms_ai_ok_'+currentUser.id, '1'); }catch(_){}
+  currentUser.user_metadata = Object.assign({}, currentUser.user_metadata, {ai_consent: at});
+  if(sb) sb.auth.updateUser({ data: { ai_consent: at } }).catch(e=>console.warn('동의 저장 실패', e));
+  closeModal();
+  const next = aiConsentNext; aiConsentNext = null;
+  if(next) next();
+  renderConsentRow();
+}
+async function revokeAiConsent(){
+  try{ localStorage.removeItem('ms_ai_ok_'+currentUser.id); }catch(_){}
+  currentUser.user_metadata = Object.assign({}, currentUser.user_metadata, {ai_consent: null});
+  if(sb) sb.auth.updateUser({ data: { ai_consent: null } }).catch(e=>console.warn('동의 거두기 실패', e));
+  renderConsentRow();
+  showToast('AI로 보내기 동의를 거뒀어요');
+}
+function renderConsentRow(){
+  const el = document.getElementById('aiConsentRow'); if(!el) return;
+  el.innerHTML = hasAiConsent()
+    ? `<p class="sub" style="margin:0">사진과 레시피 글을 AI로 보내는 데 동의했어요.</p><button class="text-btn" style="padding-left:0" onclick="revokeAiConsent()">동의 거두기</button>`
+    : `<p class="sub" style="margin:0">사진으로 넣기를 처음 쓸 때 한 번 물어봐요.</p>`;
+}
+
+// ② 아기 건강 정보: 아기 정보와 먹어 본 재료·반응(알레르기)은 건강 정보라 따로 물어봐요 (냉장고마다).
+let healthConsentNext = null;
+function hasHealthConsent(){ return !!(family && family.consent && family.consent.health); }
+function askHealthConsent(next){
+  healthConsentNext = next;
+  openModal(`<div class="modal-top"><h3>아기 정보를 저장할까요?</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:0">아기 정보는 건강 정보라서 따로 물어봐요.</p>
+    <div class="note" style="margin-top:12px;line-height:1.7">
+      • 저장하는 것: 아기 이름, 태어난 날이나 예정일<br>
+      • 먹어 본 재료와 반응(알레르기 등)<br>
+      • 이 냉장고 가족만 볼 수 있어요<br>
+      • 아기를 빼면 기록도 같이 지워져요
+    </div>
+    <button type="button" class="text-btn" style="padding-left:0;margin-top:8px" onclick="openPrivacy()">개인정보 처리방침 보기</button>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="declineHealthConsent()">그만두기</button><button class="btn" style="flex:1" onclick="acceptHealthConsent()">동의하고 넣기</button></div>`);
+}
+function declineHealthConsent(){ healthConsentNext = null; closeModal(); }
+function acceptHealthConsent(){
+  normFamily();
+  family.consent = Object.assign({}, family.consent, { health: { at: new Date().toISOString(), by: (typeof myName==='function' ? myName() : '') } });
+  save();
+  closeModal();
+  const next = healthConsentNext; healthConsentNext = null;
+  if(next) next();
+}
+function navigate(page, opts){if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null;
 function showToast(msg, opt){
@@ -1599,7 +1684,7 @@ let receiptDraft = [];
 let receiptMeta = {store:'', total:0, others:[]}; // 영수증 가게 이름과 맨 아래 합계
 
 // [사진으로 넣기]는 앱 안 카메라를 바로 열어요. 앨범은 카메라 화면 위 버튼으로.
-function openReceiptPicker(){ openCamera(); }
+function openReceiptPicker(){ withAiConsent('photo', openCamera); }
 function openAlbumPicker(){
   const input = document.getElementById('receiptInput');
   if(input){ input.value = ''; input.click(); }
@@ -1844,6 +1929,7 @@ async function invokeReceipt(imageData){
   }
 }
 async function handleReceiptFiles(files){
+  if(files && files.length && !hasAiConsent()){ withAiConsent('photo', ()=>handleReceiptFiles(files)); return; }
 
   if(!files.length)return;
 
@@ -2896,6 +2982,7 @@ function importRecipeFromInput(){
 let importToken = 0;
 function cancelImport(){ importToken++; closeModal(); }
 async function importRecipe(payload){
+  if(!hasAiConsent()){ withAiConsent('link', ()=>importRecipe(payload)); return; }
   if(payload.url){
     const dup = recipes.find(r=>r.url && linkKey(r.url)===linkKey(payload.url));
     if(dup){ showToast('이미 저장한 레시피예요'); showRecipe(dup.id); return; }
@@ -3879,7 +3966,7 @@ function syncBabyNav(){
 }
 
 // ----- 내 정보: 우리 가족 -----
-function renderFamily(){
+function renderFamily(){renderConsentRow();
   normFamily();
   const el = document.getElementById('familyList'); if(!el) return;
   const me = myName ? myName() : '';
@@ -3925,6 +4012,7 @@ function saveMember(){
   const baby = d.kind==='baby';
   if(baby && !d.unborn && !d.birth){ showToast('태어난 날을 넣어 주세요'); return; }
   if(baby && d.unborn && !d.due){ showToast('예정일을 넣어 주세요'); return; }
+  if(baby && !hasHealthConsent()){ askHealthConsent(saveMember); return; }
   const hadBaby = hasBaby();
   const rec = {id:d.id||uid(), kind:d.kind, name};
   if(baby){ if(d.unborn) rec.due = d.due; else { rec.birth = d.birth; if(d.due) rec.due = d.due; } }
@@ -4210,6 +4298,7 @@ function obGo(screen, opts = {}) {
     document.getElementById('obEmailTitle').textContent = signup ? '이메일로 시작해요' : '다시 오셨네요';
     document.getElementById('obEmailDesc').textContent = signup ? '이메일과 비밀번호만 있으면 돼요.' : '가입할 때 쓴 이메일로 로그인해 주세요.';
     document.getElementById('obEmailSubmit').textContent = signup ? '가입하고 시작하기' : '로그인하기';
+    document.getElementById('obAgreeRow').style.display = signup ? '' : 'none';
     document.getElementById('obEmailSwitch').innerHTML = signup ? '이미 계정이 있어요 · <b>로그인</b>' : '처음이에요 · <b>이메일로 시작하기</b>';
     document.getElementById('authPassword').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
     obMsg('authMessage', '');
@@ -4575,8 +4664,9 @@ function initSupabase() {
     !APP_CONFIG.SUPABASE_URL ||
     !APP_CONFIG.SUPABASE_ANON_KEY
   ) {
-    setSyncStatus('설정 필요');
-    showAuth(true, '서버 설정을 확인해 주세요. config.js 파일이 필요해요.');
+    console.error('Supabase를 불러오지 못했어요', { lib: !!window.supabase, config: !!window.APP_CONFIG });
+    setSyncStatus('연결 오류');
+    showOfflineScreen();
     return false;
   }
 
@@ -4589,7 +4679,26 @@ function initSupabase() {
 }
 
 // 앱 시작
+// ── 인터넷이 끊겼을 때 ─────────────
+// 처음 열 때 끊겨 있고 이 휴대폰에 저장된 냉장고도 없으면 안내 화면을 보여 줘요.
+// 쓰는 중에 끊기면 위쪽에 한 줄로 알려 주고, 다시 연결되면 저장해요.
+function showOfflineScreen(){ document.getElementById('offlineScreen').hidden = false; }
+function updateOfflineBar(){ document.getElementById('offlineBar').hidden = navigator.onLine; }
+function retryOnline(){
+  if(!navigator.onLine){ showToast('아직 인터넷이 끊겨 있어요'); return; }
+  location.reload();
+}
+window.addEventListener('offline', updateOfflineBar);
+window.addEventListener('online', () => {
+  updateOfflineBar();
+  if (!document.getElementById('offlineScreen').hidden) { location.reload(); return; }
+  if (currentUser && !cloudReady) afterLogin();
+  else if (cloudReady) queueCloudSave();
+});
+
 async function initApp() {
+  updateOfflineBar();
+  if (!navigator.onLine && !localStorage.getItem('ms_hid')) { showOfflineScreen(); return; }
   captureInviteFromUrl();
   captureSharedLink();
   load();
@@ -4674,6 +4783,10 @@ async function authAction(action) {
 
   if (!email || password.length < 6) {
     obMsg('authMessage', '이메일과 6자 이상의 비밀번호를 넣어 주세요.');
+    return;
+  }
+  if (action === 'signup' && !document.getElementById('obAgree').checked) {
+    obMsg('authMessage', '만 14세 이상만 가입할 수 있어요. 위 칸을 눌러 주세요.');
     return;
   }
 
@@ -5082,7 +5195,8 @@ async function persistCloudState() {
   } catch (error) {
     console.error('가족 데이터 저장 오류:', error);
     setSyncStatus('저장 실패');
-    showToast('저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
+    // 끊겨 있으면 위쪽 줄이 알려 주고, 다시 연결되면 저장해요
+    if (navigator.onLine) showToast('저장하지 못했어요. 잠시 뒤 다시 해 볼게요.');
   } finally {
     cloudSaving = false;
     if (cloudSaveAgain) { cloudSaveAgain = false; queueCloudSave(); }
