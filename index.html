@@ -256,6 +256,50 @@ span.tut-btn{display:grid;place-items:center}
 .tut-pm{width:32px;height:32px;border:1px solid var(--border);border-radius:var(--r-m);display:grid;place-items:center;font-size:17px;color:var(--muted)}
 .tut-step .tut-pm{min-width:0}
 .tut-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+/* 사용법 안내 v2: 색은 꼭 필요한 곳(버튼, 체크)만. 나머지는 흰 바탕 + 얇은 선으로 묶어요 */
+#tut{background:var(--bg)!important}
+.tut-stage{background:none!important;box-shadow:none!important;border:1px solid var(--border);padding:16px}
+.tut-badge{background:none;border:1px solid var(--border);color:var(--muted)}
+.tut-ok{background:none;color:var(--text);padding:12px 0 0;border-top:1px solid var(--border);border-radius:0}
+.tut-ok .svg-ico{color:var(--primary-ink)}
+.tut-list li{background:none!important;border:0!important;border-top:1px solid var(--border)!important;border-radius:0;padding:12px 0;align-items:flex-start}
+.tut-list li:first-child{border-top:0!important}
+.tut-list li span{background:none;border:1px solid var(--border);color:var(--text)}
+.tut-list li b{display:block;font-size:15px;font-weight:600}.tut-list li small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+.tut-no{background:none!important;border:1px solid var(--text);color:var(--text)!important}
+.tut-ask{color:var(--text)}
+.tut-way.on,.tut-chip.on{background:none}
+.tut-tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.tut-tabs::-webkit-scrollbar{display:none}
+.tut-tab{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tut-tab .svg-ico{width:16px;height:16px}
+.tut-tab.on{border-color:var(--text);color:var(--text)}
+.tut-photo{display:block;width:100%;border:1px dashed var(--faint);border-radius:var(--r-l);background:var(--surface-2);padding:16px 16px 12px;font-family:inherit;text-align:left;color:var(--text)}
+.tut-photo-go{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font-size:13px;font-weight:700;color:var(--primary-ink)}
+.tut-photo-go .svg-ico{width:16px;height:16px}
+.tut-photo-sm .tut-receipt p:nth-of-type(n+3):not(.sum){display:none}
+.tut-receipt{max-width:220px;margin:0 auto;background:#fff;border:1px solid var(--border);padding:12px;font-size:12px;line-height:1.6;transform:rotate(-1.5deg);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tut-receipt b{display:block;text-align:center;font-size:13px}.tut-receipt small{display:block;text-align:center;color:var(--muted);margin-bottom:8px}
+.tut-receipt p{display:flex;justify-content:space-between;margin:0}.tut-receipt p.sum{border-top:1px dashed var(--faint);margin-top:4px;padding-top:4px;font-weight:700}
+.tut-order{max-width:240px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:var(--r-l);padding:12px;font-size:13px}
+.tut-order-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.tut-order-head small{color:var(--muted);font-size:12px}
+.tut-order p{display:flex;align-items:center;gap:8px;margin:0;padding:4px 0;border-top:1px solid var(--border)}
+.tut-order .th{width:28px;height:28px;border-radius:var(--r-m);background:var(--surface-2);display:grid;place-items:center}
+.tut-shot{max-width:240px;margin:0 auto;aspect-ratio:4/3;border-radius:var(--r-m);background:linear-gradient(180deg,#EDE6DA 0,#E2D7C6 100%);display:grid;grid-template-columns:repeat(2,1fr);place-items:center;font-size:40px;padding:12px}
+.tut-reading{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;font-size:15px;font-weight:600;color:var(--muted)}
+.tut-spin{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--primary-ink);border-radius:50%;animation:tutspin .8s linear infinite}
+@keyframes tutspin{to{transform:rotate(360deg)}}
+.tut-note{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0 0}
+.tut-note-line{border-top:1px solid var(--border);padding-top:12px}
+.tut-recipe-top small.ok{color:var(--primary-ink);font-weight:600}
+.tut-row .yes{font-size:13px;font-weight:600;color:var(--primary-ink)}.tut-row .no{font-size:13px;font-weight:600;color:var(--warn-ink)}
+.tut-save{font-size:15px;color:var(--muted);margin:4px 0 8px}.tut-save.on{color:var(--text)}.tut-save b{color:var(--primary-ink)}
+.tut-phones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tut-phone{border:1px solid var(--border);border-radius:var(--r-l);padding:8px 12px;min-height:150px}
+.tut-phone .tut-row{font-size:13px}.tut-phone .tut-row .em{font-size:20px;width:24px}
+.tut-phone-head .svg-ico{width:16px;height:16px}.tut-phone-head{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.tut-phone .tut-ava{width:24px;height:24px;font-size:12px;background:none;border:1px solid var(--border);color:var(--text)}
+.tut-phone .tut-ava.b{background:none;color:var(--text)}
+@media (prefers-reduced-motion:reduce){.tut-spin{animation:none}}
 @media (prefers-reduced-motion:reduce){.tut-target,.tut-ok,.tut-row.new{animation:none}.tut-target{outline:2px solid var(--primary-ink);outline-offset:2px}}
 </style>
 </head>
@@ -5605,6 +5649,7 @@ const TUT_ICO = {
   tap: '<svg class="svg-ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   receipt: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
   camera: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  phone: '<svg class="svg-ico" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
   pen: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>'
 };
 
@@ -5638,6 +5683,22 @@ const tutPractice = '<div class="tut-badge">연습이라 진짜 냉장고는 그
 const tutAsk = t => `<p class="tut-ask">${TUT_ICO.tap}${t}</p>`;
 const tutOk = t => `<div class="tut-ok" role="status">${TUT_ICO.ok}<span>${t}</span></div>`;
 
+// 단계마다 "와, 이게 돼?" 싶은 한 가지를 크게 보여 주고, 직접 한 번 눌러 봐요.
+// 연습은 모두 미리 만들어 둔 예시라 사진 읽기·링크 가져오기 횟수를 쓰지 않아요.
+const TUT_SRC = {
+  receipt: { label: '영수증', ico: 'receipt' },
+  app:     { label: '쇼핑 앱', ico: 'phone' },
+  photo:   { label: '재료 사진', ico: 'camera' }
+};
+const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['🧈','두부','1모','12월 4일까지']];
+function tutSourceArt(k){
+  if(k === 'receipt') return `<div class="tut-receipt"><b>OO마트</b><small>11월 30일 18:42</small>
+      <p><span>서울우유 1L</span><span>2,800</span></p><p><span>특란 10구</span><span>4,900</span></p><p><span>양파 1망(3입)</span><span>3,500</span></p><p><span>국산콩 두부</span><span>1,500</span></p>
+      <p class="sum"><span>합계</span><span>12,700원</span></p></div>`;
+  if(k === 'app') return `<div class="tut-order"><div class="tut-order-head"><b>주문 내역</b><small>내일 아침 도착</small></div>
+      ${TUT_READ.map(([e,n,q])=>`<p><span class="th">${e}</span><span>${n} ${q}</span></p>`).join('')}</div>`;
+  return `<div class="tut-shot" aria-label="식탁 위 재료 사진">${TUT_READ.map(([e])=>`<span>${e}</span>`).join('')}</div>`;
+}
 function renderTutorial(){
   if(!tut) return;
   const el = document.getElementById('tutBody');
@@ -5648,11 +5709,11 @@ function renderTutorial(){
       <h2 class="tut-title" id="tutTitle">냉큼 사용법을<br>알려 드릴게요</h2>
       <p class="tut-desc">직접 눌러 보면서 1분이면 배워요<br>연습이라 진짜 냉장고는 그대로예요</p>
       <ol class="tut-list">
-        <li><span>1</span>재료 넣기</li>
-        <li><span>2</span>요리하면 재료가 줄어요</li>
-        <li><span>3</span>내 레시피북</li>
-        <li><span>4</span>장보기와 가계부</li>
-        <li><span>5</span>가족과 같이 보기</li>
+        <li><span>1</span><div><b>사진 한 장이면 정리 끝</b><small>영수증, 주문 내역, 재료 사진</small></div></li>
+        <li><span>2</span><div><b>요리하면 알아서 줄어요</b><small>남은 양을 고칠 필요 없어요</small></div></li>
+        <li><span>3</span><div><b>링크 하나로 내 레시피북</b><small>있는 재료로 만들 요리부터</small></div></li>
+        <li><span>4</span><div><b>얼마 아꼈는지 보여요</b><small>영수증 한 장이면 가계부도 끝</small></div></li>
+        <li><span>5</span><div><b>둘이 함께 관리해요</b><small>한 냉장고를 두 사람 폰에서</small></div></li>
       </ol>
       <div class="ob-spacer"></div>
       <div class="ob-actions">
@@ -5662,34 +5723,29 @@ function renderTutorial(){
     return;
   }
   const top = `<div class="tut-top">${i>1||tut.first?`<button class="ob-back" aria-label="뒤로" onclick="tutGo(${i-1})">${TUT_ICO.back}</button>`:'<span></span>'}${tutDots(i)}<button class="tut-skip" onclick="closeTutorial('skip')">${tut.first?'건너뛰기':'닫기'}</button></div>`;
-  let title = '', desc = '', stage = '', done = false;
+  let title = '', desc = '', stage = '', done = false, last = false;
 
   if(i === 1){
-    const picks = s.add || [];
-    done = picks.length > 0;
-    const foods = [['🥕','당근','2개'],['🧅','양파','3개'],['🍎','사과','4개']];
-    title = '재료는 이렇게 넣어요';
-    desc = '영수증이나 장 본 사진을 찍으면 한 번에 들어가요<br>하나씩 직접 넣어도 돼요';
+    const src = s.src || 'receipt';
+    done = !!s.read;
+    title = '사진 한 장이면 정리 끝';
+    desc = '하나씩 적지 않아도 찍기만 하면 돼요<br>재료, 개수, 먹어야 하는 날까지 알아서 채워요';
     stage = `${tutPractice}
-      <div class="tut-ways">
-        <div class="tut-way">${TUT_ICO.receipt}영수증</div>
-        <div class="tut-way">${TUT_ICO.camera}사진</div>
-        <div class="tut-way on">${TUT_ICO.pen}직접 넣기</div>
-      </div>
-      <p class="tut-label">무엇을 넣을까요?</p>
-      <div class="tut-chips">${foods.map(([e,n])=>{const on=picks.includes(n);return `<button class="tut-chip ${on?'on':''} ${!done?'tut-target':''}" ${on?'disabled':''} onclick="tutAdd('${n}')">${e} ${n}</button>`}).join('')}</div>
-      ${done ? '' : tutAsk('재료 하나를 눌러 보세요')}
-      <div class="tut-card">
-        <div class="tut-card-head"><span>냉장고</span><span>있는 재료 ${picks.length}개</span></div>
-        ${picks.length ? picks.map(n=>{const f=foods.find(x=>x[1]===n);return `<div class="tut-row ${s.last===n?'new':''}"><span class="em">${f[0]}</span><div class="grow">${n}<small>오늘 넣었어요</small></div><span class="amt">${f[2]}</span></div>`}).join('') : '<div class="tut-empty">아직 비어 있어요</div>'}
-      </div>
-      ${done ? tutOk(`${josa(s.last,'을/를')} 냉장고에 넣었어요`) : ''}`;
+      <div class="tut-tabs" role="tablist">${Object.entries(TUT_SRC).map(([k,v])=>`<button role="tab" aria-selected="${k===src}" class="tut-tab ${k===src?'on':''}" onclick="tutSrc('${k}')">${TUT_ICO[v.ico]}${v.label}</button>`).join('')}</div>
+      ${s.reading ? `<div class="tut-reading" role="status"><span class="tut-spin"></span>사진 읽는 중이에요</div>`
+        : done ? `<div class="tut-card new">
+            <div class="tut-card-head"><span>냉장고에 넣은 재료</span><span>${TUT_READ.length}개</span></div>
+            ${TUT_READ.map(([e,n,q,d])=>`<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}<small>${d}</small></div><span class="amt">${q}</span></div>`).join('')}
+          </div>`
+        : `<button class="tut-photo tut-target" onclick="tutRead()" aria-label="이 사진으로 넣어 보기">${tutSourceArt(src)}<span class="tut-photo-go">${TUT_ICO.camera}이 사진으로 넣어 보기</span></button>`}
+      ${done ? tutOk('사진 한 장으로 재료 4개를 넣었어요') : s.reading ? '' : tutAsk('예시 사진을 눌러 보세요')}
+      <p class="tut-note">사진으로 넣기는 냉장고마다 한 달에 10번까지 돼요<br>지금 연습은 횟수에서 빠지지 않아요</p>`;
   }
 
   if(i === 2){
     done = !!s.cooked;
-    title = '요리하면 재료가 줄어요';
-    desc = '오늘의 미션에서 [요리했어요]를 누르면 쓴 만큼 줄어요<br>남은 양은 개수, 컵, 인분으로 보여요';
+    title = '요리하면 알아서 줄어요';
+    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요<br>냉장고를 열어 보지 않아도 남은 양을 알아요';
     const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     stage = `${tutPractice}
       <div class="tut-card">
@@ -5699,85 +5755,81 @@ function renderTutorial(){
       ${done ? '' : tutAsk('[요리했어요]를 눌러 보세요')}
       <div class="tut-card">
         <div class="tut-card-head"><span>냉장고</span><span>남은 양</span></div>
-        ${row('🥚','계란','6개','3개')}
-        ${row('🥛','우유','컵 4잔쯤','컵 3잔쯤')}
-        ${row('🍚','쌀','밥 3인분 이상','밥 3인분 이상')}
+        ${row('🥚','계란','10개','7개')}
+        ${row('🥛','우유','컵 5잔쯤','컵 4잔쯤')}
+        ${row('🧅','양파','3개','2개')}
       </div>
-      ${done ? tutOk('계란말이에 쓴 계란 3개, 우유 1잔이 줄었어요') : ''}`;
+      ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요') : ''}`;
   }
 
   if(i === 3){
-    // 링크 가져오기는 연습으로 해 보기 어려워서, 무엇을 하고 어떻게 쓰는지 그림으로 보여 줘요.
     done = true;
-    title = '레시피를 모아 둬요';
-    desc = '요리 영상이나 블로그 링크만 넣으면<br>재료와 순서를 알아서 정리해 줘요';
+    title = '링크 하나로 내 레시피북';
+    desc = '유튜브, 인스타그램, 블로그에서 본 레시피<br>링크만 붙이면 재료와 순서까지 정리해서 저장해요';
     const how = (no, head, body) => `<div class="tut-how"><span class="tut-no">${no}</span><div class="grow"><b>${head}</b>${body}</div></div>`;
     stage = `
       ${how(1, '마음에 드는 요리 링크를 복사해요', '<div class="tut-srcs"><span>유튜브</span><span>인스타그램</span><span>블로그</span></div>')}
       ${how(2, '레시피 탭에 붙여 넣고 [가져오기]', '<div class="tut-link"><input value="https://youtu.be/…" readonly tabindex="-1" aria-hidden="true"><span class="tut-btn" aria-hidden="true">가져오기</span></div>')}
-      ${how(3, '재료와 만드는 순서가 정리돼요', `<div class="tut-card" style="margin-top:8px">
-        <div class="tut-recipe-top"><span class="em">🍳</span><div><b>김치볶음밥</b><small>재료 4개</small></div><div class="tut-step" aria-hidden="true"><span class="tut-pm">−</span><span>2인분</span><span class="tut-pm">＋</span></div></div>
-        <div class="tut-row"><div class="grow">밥</div><span class="amt">2공기</span></div>
-        <div class="tut-row"><div class="grow">김치</div><span class="amt">200g</span></div>
-        <div class="tut-row"><div class="grow">계란</div><span class="amt">2개</span></div>
-      </div><p class="tut-note">몇 인분인지 바꾸면 재료 양도 같이 바뀌어요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`)}`;
+      ${how(3, '내 냉장고와 비교해서 보여 줘요', `<div class="tut-card" style="margin-top:0">
+        <div class="tut-recipe-top"><span class="em">🍳</span><div><b>김치볶음밥</b><small class="ok">있는 재료 3개 · 사야 할 재료 1개</small></div></div>
+        <div class="tut-row"><div class="grow">밥 2공기</div><span class="yes">있어요</span></div>
+        <div class="tut-row"><div class="grow">김치 200g</div><span class="yes">있어요</span></div>
+        <div class="tut-row"><div class="grow">계란 2개</div><span class="yes">있어요</span></div>
+        <div class="tut-row"><div class="grow">대파 1대</div><span class="no">사야 해요</span></div>
+      </div><p class="tut-note">몇 인분인지 바꾸면 재료 양도 같이 바뀌어요</p>`)}
+      <p class="tut-note tut-note-line">링크로 가져오기는 냉장고마다 한 달에 5번까지 돼요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`;
   }
 
   if(i === 4){
-    const got = s.bought || [];
-    done = got.length > 0;
-    const items = [['🥛','우유','1팩', 2800],['🧅','양파','1망', 3500]];
-    const sum = items.filter(x=>got.includes(x[1])).reduce((a,x)=>a+x[3],0);
-    title = '장보기와 가계부';
-    desc = '산 재료를 누르면 냉장고에 바로 들어가요<br>영수증을 찍으면 가계부에 가격이 적혀요';
+    done = !!s.ledger;
+    title = '얼마 아꼈는지 보여요';
+    desc = '장 본 영수증 한 장이면 냉장고도 가계부도 끝<br>지난달보다 얼마 덜 썼는지 한눈에 알아요';
     stage = `${tutPractice}
-      <div class="tut-card">
-        <div class="tut-card-head"><span>살 재료</span><span>${items.length - got.length}개 남았어요</span></div>
-        ${items.map(([e,n,q])=>{const on=got.includes(n);return `<button class="tut-check ${on?'done':''}" ${on?'disabled':''} onclick="tutBuy('${n}')"><i class="${!done?'tut-target':''}">${on?'✓':''}</i><span class="em" style="font-size:22px">${e}</span><span class="grow"><b>${n}</b><small>${on?'냉장고에 넣었어요':q}</small></span></button>`}).join('')}
+      ${done ? '' : `<button class="tut-photo tut-photo-sm tut-target" onclick="tutLedger()" aria-label="예시 영수증 넣어 보기">${tutSourceArt('receipt')}<span class="tut-photo-go">${TUT_ICO.receipt}이 영수증 넣어 보기</span></button>${tutAsk('예시 영수증을 눌러 보세요')}`}
+      <div class="tut-card ${done?'new':''}">
+        <div class="tut-card-head"><span>${today.getMonth()+1}월에 쓴 돈</span><span>가계부</span></div>
+        <div class="tut-total">${done ? '134,500원' : '121,800원'}</div>
+        <div class="tut-save ${done?'on':''}">${done ? '지난달보다 <b>18,000원</b> 덜 썼어요' : '지난달 152,500원'}</div>
+        ${done ? `<div class="tut-row"><span class="em">🥛</span><div class="grow">우유<small>지난번 3,100원</small></div><span class="amt down">300원 싸게 샀어요</span></div>
+        <div class="tut-row"><span class="em">🥚</span><div class="grow">계란<small>지난번 4,900원</small></div><span class="amt">값이 같아요</span></div>` : ''}
       </div>
-      ${done ? '' : tutAsk('산 재료를 눌러 보세요')}
-      <div class="tut-card">
-        <div class="tut-card-head"><span>${today.getMonth()+1}월 가계부</span><span>영수증을 찍으면 적혀요</span></div>
-        <div class="tut-total">${sum.toLocaleString()}원</div>
-      </div>
-      ${done ? tutOk(`${josa(s.last,'을/를')} 냉장고에 넣었어요`) : ''}`;
+      ${done ? tutOk('영수증 한 장으로 냉장고와 가계부를 채웠어요') : ''}`;
   }
 
   if(i === 5){
-    done = true;
-    const fam = !!currentHouseholdId;
-    title = '가족과 같이 봐요';
-    desc = '가족을 초대하면 같은 냉장고를 함께 봐요<br>이 안내는 내 정보에서 다시 볼 수 있어요';
-    stage = `<div class="tut-fam"><span class="tut-ava">나</span><div class="brand-mark" data-logo>${LOGO_SVG}</div><span class="tut-ava b">짝꿍</span></div>
-      <div class="tut-card">
-        <div class="tut-row"><span class="em">🥛</span><div class="grow">짝꿍이 우유를 넣었어요<small>방금</small></div></div>
-        <div class="tut-row"><span class="em">🥚</span><div class="grow">내가 계란 3개를 썼어요<small>오늘 아침</small></div></div>
-      </div>
-      <p class="tut-ask" style="color:var(--muted);font-weight:400">누가 넣고 썼는지 바로 보여요</p>`;
-    el.innerHTML = `${top}
-      <h2 class="tut-title" id="tutTitle">${title}</h2>
-      <p class="tut-desc">${desc}</p>
-      <div class="tut-stage">${stage}</div>
-      <div class="ob-spacer"></div>
-      <div class="ob-actions" style="margin-top:16px">
-        <button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
-        ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}
-      </div>`;
-    return;
+    done = !!s.fam; last = true;
+    title = '둘이 함께 관리해요';
+    desc = '같이 사는 사람을 초대하면 한 냉장고를 같이 써요<br>누가 넣고 써도 두 사람 폰에 바로 보여요';
+    const list = who => `<div class="tut-phone"><div class="tut-phone-head">${TUT_ICO.phone}${who==='나'?'내':who} 폰</div>
+        ${done ? `<div class="tut-row new"><span class="em">🥛</span><div class="grow">우유<small>짝꿍이 넣었어요</small></div></div>` : ''}
+        <div class="tut-row"><span class="em">🥚</span><div class="grow">계란<small>내가 넣었어요</small></div></div></div>`;
+    stage = `${tutPractice}
+      <div class="tut-phones">${list('나')}${list('짝꿍')}</div>
+      ${done ? tutOk('짝꿍이 넣은 우유가 내 폰에도 바로 보여요') : `<button class="btn big ghost tut-target" style="margin-top:12px" onclick="tutFam()">짝꿍 폰에서 우유 넣기</button>`}
+      <p class="tut-note">장보기 목록도 같이 봐서 같은 걸 두 번 사지 않아요</p>`;
   }
 
+  const fam = !!currentHouseholdId;
   el.innerHTML = `${top}
     <h2 class="tut-title" id="tutTitle">${title}</h2>
     <p class="tut-desc">${desc}</p>
     <div class="tut-stage">${stage}</div>
     <div class="ob-spacer"></div>
     <div class="ob-actions" style="margin-top:16px">
-      <button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">${done?'다음 보기':'넘어가기'}</button>
+      ${last ? `<button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
+        ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}`
+      : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">${done?'다음 보기':'넘어가기'}</button>`}
     </div>`;
 }
-function tutAdd(n){ if(!tut) return; tut.s.add = (tut.s.add||[]).concat(n); tut.s.last = n; renderTutorial(); }
+function tutSrc(k){ if(!tut || tut.s.reading) return; tut.s.src = k; tut.s.read = false; renderTutorial(); }
+function tutRead(){
+  if(!tut || tut.s.reading) return;
+  tut.s.reading = true; renderTutorial();
+  setTimeout(()=>{ if(!tut) return; tut.s.reading = false; tut.s.read = true; renderTutorial(); }, 900);
+}
+function tutLedger(){ if(!tut) return; tut.s.ledger = true; renderTutorial(); }
+function tutFam(){ if(!tut) return; tut.s.fam = true; renderTutorial(); }
 function tutCook(){ if(!tut) return; tut.s.cooked = true; renderTutorial(); }
-function tutBuy(n){ if(!tut) return; tut.s.bought = (tut.s.bought||[]).concat(n); tut.s.last = n; renderTutorial(); }
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
