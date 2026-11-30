@@ -1249,8 +1249,9 @@ function withUndo(fn, msg, opt){
   const snap = JSON.stringify({inventory, shopping, mealPlan, cookStats, recipes, pantry, ledger, actLen: activity.length});
   const ret = fn();
   save(); renderAll();
-  showToast(typeof msg === 'function' ? msg(ret) : msg, Object.assign({undo:true}, opt||{}));
-  undoSnap = snap;
+  const o = Object.assign({undo:true}, opt||{});
+  showToast(typeof msg === 'function' ? msg(ret) : msg, o);
+  undoSnap = o.undo ? snap : null;
   return ret;
 }
 function undoLast(){
@@ -1527,7 +1528,7 @@ function saveCount(id){
   withUndo(()=>{
     applyCount(x, n);
     logActivity('manual_adjust', {item:name, qty:n});
-  }, `${name}: ${amountLabel(x)[0]}`);
+  }, `${name}: ${amountLabel(x)[0]}`, {undo:false}); // 양은 바로 다시 고칠 수 있어서 되돌리기는 안 보여요
 }
 // 요리 횟수로 고르기 → level로 바꿔 저장
 function pickCooks(id, cooks){
@@ -1543,7 +1544,7 @@ function pickCooks(id, cooks){
   withUndo(()=>{
     applyCooks(x, cooks);
     logActivity('manual_adjust', {item:name, cooks});
-  }, `${name}: ${amountOptions(x).find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`);
+  }, `${name}: ${amountOptions(x).find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`, {undo:false});
 }
 function pickLevel(id, level, reason){
   const x = inventory.find(a=>a.id===id);
@@ -1559,7 +1560,7 @@ function pickLevel(id, level, reason){
   withUndo(()=>{
     setLevel(x, level, reason || 'used');
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
-  }, msg);
+  }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
 function itemRow(x){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}${isImportant(x)?' <span title="알림 받는 재료" style="color:var(--warning)">★</span>':''} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -3767,7 +3768,7 @@ function saveCookEdit(){
     });
     missionEdit(e=>{ e.used = keep; });
     logActivity('cook_edit', {items:changed.length});
-  }, '쓴 재료를 고쳤어요');
+  }, '쓴 재료를 고쳤어요', {undo:false});
 }
 // 재료 확인: 냉장고 재료를 하나씩 전부. 그대로인지, 지금 얼마나 남았는지 자세히 맞춰요.
 let quickCheck = null;
