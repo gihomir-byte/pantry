@@ -70,7 +70,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .day-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.day-btn{border:1.5px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:12px;text-align:left;color:var(--text);min-height:64px}.day-btn b{display:block;font-size:15px}.day-btn small{font-size:12px;color:var(--muted)}.day-btn em{display:block;font-style:normal;font-size:11px;color:var(--warn-ink);margin-top:3px}.day-btn:disabled{opacity:.45}
 .cook-list{display:grid;gap:8px}.cook-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface-2);border-radius:var(--r-m);cursor:pointer}.cook-row input{accent-color:var(--primary);width:22px;height:22px;flex-shrink:0}.cook-row .grow{flex:1;min-width:0}.cook-row b{display:block;font-size:14px}.cook-row small{font-size:13px;color:var(--muted)}.cook-row strong.warn{color:var(--warn-ink)}.cook-row strong.danger,.cook-row strong.gray{color:var(--danger-ink)}.cook-row strong.good{color:var(--soft-ink)}.cook-row:has(input:not(:checked)){opacity:.5}
 .rc-search-btn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:12px 13px;color:var(--faint);font-size:14px;margin:0 0 6px;text-align:left}.rc-search-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.rb-add{border-color:var(--primary);background:var(--soft)}.rb-add-label{display:block;font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px;color:var(--soft-ink)}.rb-add-row{display:flex;gap:8px}.rb-add-row input{flex:1;min-width:0;background:var(--surface);font-size:16px;padding:12px}.rb-add-row .btn{flex:none}.rb-add-sub{display:flex;justify-content:space-between;gap:4px 12px;margin-top:8px;flex-wrap:wrap}.rb-add-sub .text-btn{min-height:44px;padding:8px 4px;color:var(--soft-ink);font-weight:600}
+.rb-add{border-color:var(--primary);background:var(--soft)}.rb-add-label{display:block;font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px;color:var(--soft-ink)}.rb-add-row{display:flex;gap:8px}.rb-add-row input{flex:1;min-width:0;background:var(--surface);font-size:16px;padding:12px}.rb-add-row .btn{flex:none}.rb-add-sub{display:flex;justify-content:flex-end;gap:4px 12px;margin-top:8px;flex-wrap:wrap}.rb-add-sub .text-btn{min-height:44px;padding:8px 4px;color:var(--soft-ink);font-weight:600}
 .rb-empty{padding:24px 16px;text-align:center}.rb-empty b{display:block;font-size:17px;line-height:1.4;font-weight:700;margin-bottom:4px}.rb-empty p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}.rb-find{display:flex;justify-content:center}.rb-find a{text-decoration:none}
 .rb-list{display:grid}.rb-item{display:flex;gap:12px;align-items:center;padding:12px 0;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;width:100%;color:var(--text);font:inherit;cursor:pointer;min-height:44px}.rb-item:last-child{border-bottom:0}.rb-item:active{background:var(--surface-2)}.rb-thumb{flex:none;width:64px;height:64px;border-radius:var(--r-m);background:var(--surface-2);display:grid;place-items:center;font-size:32px;overflow:hidden}.rb-thumb img{width:100%;height:100%;object-fit:cover}.rb-item .grow{flex:1;min-width:0}.rb-item b{display:block;font-size:15px;line-height:1.4;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rb-item small{display:block;font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px}.rb-item small.ok{color:var(--primary);font-weight:600}.rb-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .rb-src{display:inline-flex;align-items:center;font-size:12px;line-height:1.45;font-weight:600;color:var(--muted);background:var(--surface-2);border-radius:var(--r-s);padding:2px 8px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rb-src.fav{background:var(--soft);color:var(--soft-ink)}
@@ -385,7 +385,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
       <input class="search" id="recipeLinkInput" type="url" inputmode="url" autocomplete="off" placeholder="예: https://youtu.be/…" onkeydown="if(event.key==='Enter'){event.preventDefault();importRecipeFromInput()}">
       <button class="btn" onclick="importRecipeFromInput()">가져오기</button>
     </div>
-    <div class="rb-add-sub"><button class="text-btn" id="pasteLinkBtn" onclick="pasteRecipeLink()">복사한 링크 넣기</button><button class="text-btn" onclick="openRecipeEditor()">링크 없이 직접 쓰기</button></div>
+    <div class="rb-add-sub"><button class="text-btn" onclick="openRecipeEditor()">링크 없이 직접 쓰기</button></div>
   </div>
   <div id="recipeBook"></div>
 </section>
@@ -2698,18 +2698,6 @@ function searchRecipe(name){
 }
 
 // --- 링크로 가져오기 ---
-async function pasteRecipeLink(){
-  const input = document.getElementById('recipeLinkInput');
-  try{
-    const t = (await navigator.clipboard.readText() || '').trim();
-    if(!t){ showToast('복사한 링크가 없어요'); return; }
-    input.value = pickUrl(t) || t;
-    importRecipeFromInput();
-  }catch(_){
-    showToast('칸을 길게 눌러 붙여 넣어 주세요');
-    input?.focus();
-  }
-}
 function importRecipeFromInput(){
   const input = document.getElementById('recipeLinkInput');
   const v = (input?.value || '').trim();
