@@ -1,0 +1,21 @@
+{
+  "name": "naengkeum",
+  "private": true,
+  "version": "1.0.0",
+  "description": "냉큼 스토어 앱 (Capacitor로 웹 화면을 감싸요)",
+  "scripts": {
+    "web:copy": "node scripts/copy-web.mjs",
+    "app:sync": "node scripts/copy-web.mjs && npx cap sync",
+    "app:android": "node scripts/copy-web.mjs && npx cap sync android && npx cap open android",
+    "app:ios": "node scripts/copy-web.mjs && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
