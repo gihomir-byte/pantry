@@ -749,7 +749,7 @@ function planCook(recipe){
     if(!x || seen.has(x.id)) return;
     seen.add(x.id);
     let after, qty;
-    const qq = q && unit ? convertQty(q, unit, x.unit) : null;
+    const qq = q && unit ? convertQty(q, unit, x.unit, name) : null;
     if(qq!=null && x.initialQty>0){
       qty = Math.max(0, Math.round((x.qty - qq)*100)/100);
       after = Math.round(qty / x.initialQty * 100);
@@ -1191,11 +1191,18 @@ function fmtNum(n){ return String(Math.round(n*100)/100); }
 // +/− 한 번에 바뀌는 양: L·kg은 0.1, ml·g은 50, 나머지는 1
 function unitStep(unit){ return unit==='L'||unit==='kg' ? 0.1 : unit==='ml'||unit==='g' ? 50 : 1; }
 // g↔kg, ml↔L 바꾸기 (바꿀 수 없으면 null)
-function convertQty(q, from, to){
+function convertQty(q, from, to, name){
   if(from===to) return q;
-  const f = {g:['w',1],kg:['w',1000],ml:['v',1],L:['v',1000]};
-  if(!f[from] || !f[to] || f[from][0]!==f[to][0]) return null;
-  return q * f[from][1] / f[to][1];
+  const f = {g:['w',1],kg:['w',1000],ml:['v',1],L:['v',1000],'컵':['v',180],'큰술':['v',15],'작은술':['v',5]};
+  if(f[from] && f[to] && f[from][0]===f[to][0]) return q * f[from][1] / f[to][1];
+  // 레시피는 "두부 90g", 냉장고는 "두부 1모"처럼 다를 때: 1모가 몇 g인지로 맞춰요
+  const pc = name && typeof pieceOf==='function' ? pieceOf(name) : null;
+  if(!pc) return null;
+  const toG = (v,u)=> u===pc[1] ? v*pc[2] : (f[u] && f[u][0]==='w') ? v*f[u][1] : null;
+  const g = toG(q, from); if(g==null) return null;
+  if(to===pc[1]) return g/pc[2];
+  if(f[to] && f[to][0]==='w') return g/f[to][1];
+  return null;
 }
 // 우유·주스는 개수 대신 L로: "서울우유 900ml" 1팩 → 0.9L, 이름에 용량이 없으면 1팩 = 1L로 봐요.
 function liquidAmount(name, qty, unit, hint){
@@ -2435,9 +2442,12 @@ function lineToIng(line){
   let name = (m && m[1] || s).replace(/[:：,]$/,'').trim(), amt = (m && m[2] || '').trim();
   if(!name){ name = s; amt = ''; }
   name = name.replace(/\([^)]*\)/g,'').trim() || name;
-  const qty = parseQty(amt);
+  let qty = parseQty(amt);
   const um = amt.replace(/^[\d./\s]+/,'').match(/^([^\s(,]+)/);
   let unit = qty!==null && um ? um[1].slice(0,10) : '';
+  // "1개 반" → 1.5개, "반 개" → 0.5개
+  if(qty!==null && /^\d+\s*\S*\s*반/.test(amt) && Number.isInteger(qty)) qty += 0.5;
+  if(qty===null && /^반\s*(\S+)/.test(amt)){ qty = 0.5; unit = amt.match(/^반\s*([^\s(,]+)/)[1].slice(0,10); }
   // 계량 단위 통일: T·밥숟가락 → 큰술, t·티스푼 → 작은술, cc → ml
   const conv = {'근':[600,'g'], '종이컵':[180,'ml']}[unit];
   if(conv && qty!==null) return [name.slice(0,30), qty*conv[0], conv[1], `${name} ${fmtQty(qty*conv[0])}${conv[1]}`.slice(0,60)];
@@ -2453,6 +2463,88 @@ function fmtQty(q){
   const fr = {0.25:'1/4', 0.33:'1/3', 0.5:'1/2', 0.67:'2/3', 0.75:'3/4'}[Math.round(q*100)/100];
   if(fr) return fr;
   return String(Math.round(q*100)/100);
+}
+// ===== 생활 계량: g·ml 대신 큰술·컵·개로 보여 줘요 (계산은 그대로 g·ml로 해요) =====
+// 재료 1개(1대, 1모…)가 대략 몇 g인지. 긴 이름부터 찾아요 (청양고추가 고추보다 먼저).
+const PIECE_G = [
+  ['애호박','개',300],['호박','개',300],['단호박','개',800],['양파','개',200],['대파','대',100],['쪽파','줌',50],['부추','줌',50],
+  ['연두부','모',300],['순두부','봉',350],['두부','모',300],['청양고추','개',10],['홍고추','개',10],['풋고추','개',15],['꽈리고추','개',5],['고추','개',10],
+  ['느타리버섯','줌',50],['팽이버섯','봉',150],['표고버섯','개',20],['새송이버섯','개',80],['양송이버섯','개',20],['버섯','줌',50],
+  ['감자','개',200],['고구마','개',200],['당근','개',200],['오이','개',200],['가지','개',150],['브로콜리','송이',300],['파프리카','개',150],['피망','개',100],
+  ['방울토마토','개',15],['토마토','개',200],['통마늘','쪽',5],['깐마늘','쪽',5],['생강','톨',15],['계란','개',50],['달걀','개',50],['메추리알','개',10],
+  ['국물용멸치','줌',15],['멸치','줌',15],['콩나물','줌',50],['숙주','줌',50],['시금치','줌',50],['깻잎','장',2],['상추','장',10],['배추잎','장',30],['양배추잎','장',30],
+  ['청경채','개',30],['레몬','개',100],['사과','개',250],['밥','공기',210],['식빵','장',35],['슬라이스치즈','장',18],['어묵','장',30],['스팸','캔',200],['참치캔','캔',150]
+].sort((a,b)=>b[0].length-a[0].length);
+// 양념 1큰술이 대략 몇 g인지 (가루는 가볍고 장은 무거워요). 없으면 15g으로 봐요.
+const SPOON_G = [['고춧가루',7],['후추',6],['깨',8],['통깨',8],['설탕',12],['소금',15],['밀가루',8],['전분',8],['부침가루',8],['카레가루',8],['다시다',8],
+  ['된장',18],['고추장',18],['쌈장',18],['춘장',18],['물엿',20],['올리고당',20],['꿀',20],['마늘',12],['간마늘',12],['다진마늘',12],['생강',12],['버터',12],['마요네즈',14]]
+  .sort((a,b)=>b[0].length-a[0].length);
+const LIQUID_RE = /^(물|육수|멸치육수|다시마물|쌀뜨물|우유|두유|생크림|맥주|소주|사이다)$/;
+function pieceOf(name){
+  const n = normIngredientName(name);
+  if(!n || isSeasoningName(n)) return null;
+  return PIECE_G.find(([k])=>n===k || n.endsWith(k)) || null;
+}
+function gPerSpoon(name){
+  const n = normIngredientName(name);
+  const hit = SPOON_G.find(([k])=>n===k || n.includes(k));
+  return hit ? hit[1] : 15;
+}
+// 보기 좋은 양: 0.3 → "1/3", 1.5 → "1 … 반", 6.2 → "6"
+function niceAmount(q, unit){
+  if(!(q>0)) return '';
+  // 줌·장·쪽처럼 손으로 세는 건 1/2 아니면 정수로만
+  if(['줌','장','쪽','톨','공기','캔','송이','봉'].includes(unit)){
+    if(q < 0.75) return `1/2${unit}`;
+    if(['장','쪽'].includes(unit)) return Math.max(1, Math.round(q))+unit;
+    q = Math.max(1, q);
+  }
+  if(q < 0.9){
+    const opts = [[0.25,'1/4'],[1/3,'1/3'],[0.5,'1/2'],[2/3,'2/3'],[0.75,'3/4']];
+    const best = opts.reduce((a,b)=>Math.abs(b[0]-q)<Math.abs(a[0]-q)?b:a);
+    return best[1]+unit;
+  }
+  if(q >= 5) return Math.round(q)+unit;
+  const h = Math.round(q*2)/2;
+  return h % 1 ? `${Math.floor(h)}${unit} 반` : `${h}${unit}`;
+}
+// [이름, 양, 단위] → "1/3개", "2큰술", "2컵", "200g". 바꿀 수 없으면 null
+function houseAmount(name, q, unit){
+  if(q==null || !(q>0)) return null;
+  const g = unit==='kg' ? q*1000 : unit==='g' ? q : null;
+  const ml = unit==='L' ? q*1000 : unit==='ml' ? q : null;
+  const n = normIngredientName(name);
+  if(ml!=null){
+    if(LIQUID_RE.test(n) || ml >= 90) return ml >= 90 ? niceAmount(ml/180, '컵') : spoonText(ml/15);
+    return spoonText(ml/15);
+  }
+  if(g!=null){
+    const pc = pieceOf(name);
+    if(pc) return niceAmount(g/pc[2], pc[1]);
+    if(isSeasoningName(name) || /가루|다진|간마늘|간생강/.test(String(name))) return spoonText(g/gPerSpoon(name));
+    return null; // 고기·생선처럼 g이 더 익숙한 건 그대로
+  }
+  if(unit==='큰술') return spoonText(q);
+  if(unit==='작은술') return spoonText(q/3);
+  if(unit==='컵') return niceAmount(q, '컵');
+  return niceAmount(q, unit);
+}
+// 큰술이 1개가 안 되면 작은술로. 작은술은 1/2 단위로만 (2/3작은술처럼 재기 어려운 양은 안 써요)
+function spoonText(tbsp){
+  const tsp = tbsp*3;
+  if(tsp < 0.35) return '약간';
+  if(tsp < 0.75) return '1/2작은술';
+  if(tbsp < 0.8){ const h = Math.round(tsp*2)/2; return h % 1 ? `${Math.floor(h)}작은술 반` : `${h}작은술`; }
+  return niceAmount(Math.max(1, tbsp), '큰술');
+}
+// 화면에 보이는 한 줄: "애호박 1/4개"
+function amountLine(x, scaled){
+  const [name, q, unit, label] = x;
+  if(q==null) return label || name;
+  const conv = ['g','kg','ml','L'].includes(unit) || scaled;
+  if(!conv) return label || name;
+  const h = houseAmount(name, q, unit);
+  return `${name} ${h || fmtQty(roundQty(q, unit))+unit}`;
 }
 // ===== 인분 바꾸기: 레시피 양을 우리 집 사람 수에 맞춰요 =====
 function householdEaters(){
@@ -2471,8 +2563,8 @@ function roundQty(q, unit){
 }
 function scaleItem(x, k){
   if(x[1]==null || k===1) return x;
-  const q = roundQty(x[1]*k, x[2]);
-  return [x[0], q, x[2], `${x[0]} ${fmtQty(q)}${x[2]}`];
+  const q = Math.round(x[1]*k*1000)/1000;
+  return [x[0], q, x[2], amountLine([x[0], q, x[2], x[3]], true)];
 }
 function scaledRecipe(r, n){
   const k = (n || viewServings(r)) / baseServings(r);
@@ -2676,7 +2768,7 @@ async function importRecipe(payload){
   const draft = {
     name: d.name, emoji: d.emoji, image: d.image, url: d.url || payload.url || '',
     source: payload.url ? (d.sourceType && SOURCE_INFO[d.sourceType] ? d.sourceType : sourceOfUrl(payload.url)) : 'text',
-    sourceName: d.sourceName || '', time: d.time, servings: d.servings,
+    sourceName: d.sourceName || '', time: d.time, servings: d.servings, cat: d.category || '',
     ingredients: (d.ingredients||[]).map(x=>lineToIng(`${x.name} ${x.amount||''}`)).filter(Boolean),
     seasonings: (d.seasonings||[]).map(x=>lineToIng(`${x.name} ${x.amount||''}`)).filter(Boolean),
     steps: d.steps || []
@@ -2711,7 +2803,7 @@ function openRecipeEditor(draft, opts){
   opts = opts || {};
   recipeDraft = Object.assign({id:'', name:'', emoji:'🍽️', image:'', url:'', source:'text', sourceName:'', time:null, servings:null, ingredients:[], seasonings:[], steps:[]}, draft||{});
   const d = recipeDraft, editing = !!d.id;
-  const lines = arr => esc((arr||[]).map(x=>Array.isArray(x) ? (x[3]||x[0]) : x).join('\n'));
+  const lines = arr => esc((arr||[]).map(x=>Array.isArray(x) ? amountLine(x) : x).join('\n'));
   const rows = n => Math.min(12, Math.max(4, n + 1));
   openModal(`<h3>${opts.fresh ? '이렇게 정리했어요' : editing ? '레시피 고치기' : '레시피 직접 쓰기'}</h3>
     <p class="hint">${opts.fresh ? '틀린 곳은 고친 다음 저장해 주세요. ' : ''}한 줄에 하나씩 적어 주세요.</p>
@@ -2722,7 +2814,7 @@ function openRecipeEditor(draft, opts){
     <div class="field"><label for="reName">요리 이름</label><input id="reName" maxlength="30" value="${esc(d.name)}" placeholder="예: 김치볶음밥"></div>
     ${(()=>{ const cur = d.cat || (d.name ? autoRecipeCat(Object.assign({id:'draft'}, d)) : ''); const list = [...new Set(DEFAULT_RECIPE_CATS.concat(recipeCatList()).concat(cur?[cur]:[]))];
       return `<div class="field" style="margin-top:12px"><label for="reCat">종류</label><select id="reCat" onchange="document.getElementById('reCatNew').hidden=this.value!=='__new';if(this.value==='__new')document.getElementById('reCatNew').focus()">
-        <option value="">알아서 고르기</option>${list.map(c=>`<option ${c===d.cat?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">새 종류 만들기</option></select>
+        ${cur ? '' : '<option value="">알아서 고르기</option>'}${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">새 종류 만들기</option></select>
         <input id="reCatNew" maxlength="12" placeholder="예: 손님상" aria-label="새 종류 이름" hidden></div>`; })()}
     <div class="field" style="margin-top:12px"><label for="reIng">재료</label><textarea id="reIng" rows="${rows(d.ingredients.length)}" placeholder="예: 돼지고기 200g&#10;김치 1컵">${lines(d.ingredients)}</textarea></div>
     <div class="field" style="margin-top:12px"><label for="reSea">양념</label><textarea id="reSea" rows="${rows(d.seasonings.length)}" placeholder="예: 간장 2큰술&#10;고춧가루 1큰술">${lines(d.seasonings)}</textarea></div>
@@ -2803,7 +2895,7 @@ function startCooking(id){
   withUndo(()=>{
     let n = 0;
     const sc = scaledRecipe(r);
-    r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? fmtQty(x[1])+x[2] : '')) n++; });
+    r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? amountLine(x, true).slice(name.length+1) : '')) n++; });
     r.sOut.forEach(k=>{ if(addShoppingOnce(k)) n++; });
     base.cooking = datePlus(0);
     logActivity('cook_start', {recipe: r.name});
@@ -2868,14 +2960,14 @@ function showRecipe(id, fallbackName){
 
   const ingredientRows=sc.ingredients.map(([name,qty,unit,label])=>{
     const have=hasStock(name);
-    return `<div class="rd-ing"><span>${esc(label||name)}</span><span class="yn ${have?'have':'no'}">${have?'있어요':'없어요'}</span></div>`;
+    return `<div class="rd-ing"><span>${esc(amountLine([name,qty,unit,label], scaled))}</span><span class="yn ${have?'have':'no'}">${have?'있어요':'없어요'}</span></div>`;
   }).join('');
   const seasonRows=(sc.seasonings||[]).map(x=>{
     const st = seasonStatus(seasonKey(x[0]));
     const k = seasonKey(x[0]);
     const tag = st==='have' ? `<span class="yn-acts"><button type="button" class="yn-out" onclick="markSeasoningOut('${k}','${r.id}')" aria-label="${esc(k)} 다 썼어요">다 썼어요</button><span class="yn have">있어요</span></span>`
       : st==='out' ? `<span class="yn no">${shopping.some(s=>!s.checked && seasonKey(s.name)===k) ? '장보기에 있어요' : '없어요'}</span>` : '';
-    return `<div class="rd-ing"><span>${esc(x[3]||x[0])}</span>${tag}</div>`;
+    return `<div class="rd-ing"><span>${esc(amountLine(x, scaled))}</span>${tag}</div>`;
   }).join('');
   const needBuy = r.missing.length + r.sOut.length;
   const sub = [r.time ? `${r.time}분` : '', `재료 ${r.ingredients.length}가지`, r.steps.length ? `${r.steps.length}단계` : ''].filter(Boolean).join(' · ');
@@ -2896,7 +2988,7 @@ function showRecipe(id, fallbackName){
       <div class="rd-sec-head"><b>재료</b>${r.ingredients.length ? `<small>있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개</small>` : ''}</div>
       ${ingredientRows || '<p class="hint" style="margin:8px 0">적어 둔 재료가 없어요.</p>'}
     </div>
-    ${seasonRows ? `<div class="rd-sec"><div class="rd-sec-head"><b>양념</b>${pantry.setup?'':'<button class="text-btn" onclick="openPantrySheet()">우리 집 양념 고르기</button>'}</div>${scaled ? '<p class="hint" style="margin:0 0 4px">양념은 조금 적게 넣고 맛보며 더해 주세요.</p>' : ''}${seasonRows}</div>` : ''}
+    ${seasonRows ? `<div class="rd-sec"><div class="rd-sec-head"><b>양념</b>${pantry.setup?'':'<button class="text-btn" onclick="openPantrySheet()">우리 집 양념 고르기</button>'}</div>${scaled ? '<p class="hint" style="margin:0 0 4px">양념은 조금 적게 넣고 맛보며 더해 주세요.</p>' : ''}${/\d컵/.test(seasonRows+ingredientRows) ? '<p class="hint" style="margin:0 0 4px">1컵은 종이컵 1컵(180ml)이에요.</p>' : ''}${seasonRows}</div>` : ''}
     ${r.steps.length ? `<div class="rd-sec-head"><b>만드는 법</b><small>${r.steps.length}단계</small></div>
     <ol class="rd-steps">
       ${r.steps.map((step,i)=>`<li><span class="rd-num">${i+1}</span><div class="grow"><p>${esc(step)}</p></div></li>`).join('')}
