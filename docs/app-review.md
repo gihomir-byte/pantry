@@ -25,8 +25,6 @@ Main features
   Before the first photo or recipe link is sent, the app shows a consent screen
   naming the recipient (Google LLC, USA). Consent can be withdrawn in
   내 정보 > 내 계정 > 동의 거두기.
-- Baby food (이유식): optional. Baby allergy/reaction info is health data, so the app
-  asks for separate consent before saving it.
 
 Account deletion: 내 정보 > 내 계정 > 계정 지우기 (deletes immediately).
 Privacy policy: https://fridzip.com/privacy.html
@@ -39,7 +37,6 @@ No in-app purchases in this version.
 | 애플이 보는 것 | 앱에 넣은 것 |
 |---|---|
 | 정보를 다른 회사 AI로 보내기 전 동의 (5.1.2) | 사진으로 넣기·링크로 가져오기 처음 쓸 때 동의 화면, 내 계정에서 거두기 |
-| 건강 정보 따로 동의 | 아기 정보를 처음 넣을 때 따로 동의 |
 | 나이 | 가입할 때 "만 14세 이상" 칸 |
 | 계정 지우기 (5.1.1(v)) | 내 계정 > 계정 지우기 |
 | 개인정보 처리방침 | 가입 화면·서비스 정보에 링크, 국외 이전 표 포함 |

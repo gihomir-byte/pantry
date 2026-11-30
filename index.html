@@ -425,7 +425,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn" onclick="openInviteFromMenu()">가족 초대하기</button><button class="btn ghost" onclick="openCodeFromMenu()">초대 번호 넣기</button></div>
     <p class="sub" id="familyMessage" style="line-height:1.6;margin:12px 0 0"></p>
   </div>
-  <div class="panel">
+  <div class="panel" id="familyPanel" hidden>
     <div class="panel-head"><h3>우리 가족</h3></div>
     <p class="sub" style="margin:-6px 0 12px;line-height:1.55">이유식 먹는 아기가 있으면 넣어 주세요. 아직 안 태어났으면 예정일만 넣어도 돼요.</p>
     <div id="familyList" class="fam-list"></div>
@@ -1221,7 +1221,7 @@ function acceptHealthConsent(){
   const next = healthConsentNext; healthConsentNext = null;
   if(next) next();
 }
-function navigate(page, opts){if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page, opts){if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null;
 function showToast(msg, opt){
@@ -3839,7 +3839,9 @@ function normFamily(){
   if(!Array.isArray(family.tried)) family.tried = [];
 }
 const babies = () => family.members.filter(m=>m.kind==='baby');
-const hasBaby = () => babies().length>0;
+// 아기 이유식 기능 스위치. 출시 버전에서는 꺼 둬요 (true로 바꾸면 다시 켜져요). 켤 때는 건강 정보 동의와 처리방침 문구도 같이 다시 넣어요.
+const BABY_ON = false;
+const hasBaby = () => BABY_ON && babies().length>0;
 let currentBabyId = null;
 function currentBaby(){ const b = babies(); return b.find(x=>x.id===currentBabyId) || b[0] || null; }
 
@@ -3967,6 +3969,8 @@ function syncBabyNav(){
 
 // ----- 내 정보: 우리 가족 -----
 function renderFamily(){renderConsentRow();
+  const fp = document.getElementById('familyPanel'); if(fp) fp.hidden = !BABY_ON;
+  if(!BABY_ON) return;
   normFamily();
   const el = document.getElementById('familyList'); if(!el) return;
   const me = myName ? myName() : '';
@@ -3981,6 +3985,7 @@ function renderFamily(){renderConsentRow();
 }
 let memberDraft = null;
 function openMemberSheet(id){
+  if(!BABY_ON) return;
   normFamily();
   const m = id ? family.members.find(x=>x.id===id) : null;
   memberDraft = m ? {...m, unborn: !m.birth && !!m.due} : {id:null, kind:'baby', name:'', birth:'', due:'', unborn:false};
@@ -4034,6 +4039,7 @@ function removeMember(id){
 // ----- 아기 탭 -----
 function pickBaby(id){ currentBabyId = id; renderBaby(); }
 function renderBaby(){
+  if(!BABY_ON){ const e = document.getElementById('babyContent'); if(e) e.innerHTML = ''; return; }
   normFamily();
   const el = document.getElementById('babyContent'); if(!el) return;
   const b = currentBaby();
@@ -4158,6 +4164,7 @@ function deleteTried(id){
 // ----- 홈: 이유식 시작할 때 알려주기 -----
 function renderBabyNudge(){
   const el = document.getElementById('homeBabyNudge'); if(!el) return;
+  if(!BABY_ON){ el.hidden = true; el.innerHTML = ''; return; }
   normFamily();
   const msgs = [];
   babies().forEach(b=>{
@@ -5425,7 +5432,7 @@ function askDeleteAccount(){
   openModal(`<h3>계정을 지울까요?</h3>
     <div class="note" style="margin-top:12px;line-height:1.7">
       • 내 계정과 이메일이 지워져요. 되돌릴 수 없어요.<br>
-      • <b>혼자 쓰던 냉장고</b>는 재료, 가계부, 아기 정보까지 모두 지워져요.<br>
+      • <b>혼자 쓰던 냉장고</b>는 재료와 가계부까지 모두 지워져요.<br>
       • <b>가족과 같이 쓰던 냉장고</b>는 가족이 계속 쓸 수 있어요. 나만 빠져요.
     </div>
     <p id="delAccMsg" class="ob-msg" style="margin-top:8px"></p>
