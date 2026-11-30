@@ -580,10 +580,8 @@ function levelLabel(level){
 // 재료 종류별로 "요리 몇 번 분량"인지 대략치
 //  - 김치·양념처럼 덜어 먹는 재료는 무게를 알면 "요리 1번 양"으로 나눠요 (김치 1kg ÷ 200g = 5번)
 function defaultUses(x){
-  if(!isCountable(x)){
-    const g = fullGrams(x), b = cookBasis(x);
-    if(g && b.per) return Math.max(1, Math.min(40, Math.round(g / b.per)));
-  }
+  const m = showMode(x);
+  if(m==='cooks' || m==='servings') return fullUnits(x, m);
   if(x.unit==='개' && x.qty>=2) return Math.min(12, Math.round(x.qty));
   return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
 }
@@ -622,9 +620,11 @@ function normalizeInventory(){
     ensureRough(x);
     // 덜어 먹는 재료는 무게로 요리 횟수를 다시 셈 (예전엔 종류마다 똑같이 5번이었어요)
     if(!x.usesByWeight){
-      if(!isCountable(x)){ const g = fullGrams(x), b = cookBasis(x); if(g && b.per) x.uses = Math.max(1, Math.min(40, Math.round(g / b.per))); }
+      if(showMode(x)==='cooks'){ const g = fullGrams(x), b = cookBasis(x); if(g && b.per) x.uses = Math.max(1, Math.min(40, Math.round(g / b.per))); }
       x.usesByWeight = true;
     }
+    // 쌀·면은 인분으로: 처음에 몇 인분이었는지 한 번 다시 셈
+    if(!x.servingsSet){ if(showMode(x)==='servings') x.uses = fullUnits(x, 'servings'); x.servingsSet = true; }
   });
 }
 
@@ -1194,11 +1194,11 @@ function levelChip(x){
   return `<button class="lv-btn ${kind}" onclick="openLevelSheet('${x.id}')" aria-label="${esc(x.name)} 남은 양 바꾸기">${label}${CHEVRON}</button>`;
 }
 // 남은 양 보여주기 기준 (수량을 고쳐도 기준은 안 바뀌어요)
-//  - 김치·양념·가루·쌀처럼 덜어 먹는 재료 → "요리 몇 번 더" (요리 1번 양은 COOK_BASIS)
+//  - 김치·양념·가루처럼 덜어 먹는 재료 → "요리 몇 번 더" (요리 1번 양은 COOK_BASIS)
 //  - 나머지는 단위가 무엇이든(개·송이·봉·g·L …) 실제 남은 양: "2개", "1송이", "0.5L"
 const COUNT_UNITS = ['개','모','병','캔','팩','대','봉','g','kg','ml','L'];
 const UNIT_OPTIONS = ['개','모','팩','봉','병','캔','대','g','kg','ml','L'];
-const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|쌀|케첩|마요|양념|드레싱/;
+const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|케첩|마요|양념|드레싱/;
 const BUNCH_UNITS = ['송이','손','묶음','다발'];
 const BANANAS_PER_BUNCH = 5;
 // 종류 이름: 저장은 그대로, 화면에는 쉬운 말로
@@ -1206,12 +1206,12 @@ function catLabel(c){ return {'육류':'고기·생선','유제품':'우유·계
 // 남은 양을 보는 방법 4가지 (재료마다 사용자가 바꿀 수 있어요, x.show)
 //  count    하나씩 꺼내 먹는 것 (과일·계란·라면) → "3개"
 //  cups     마시는 것 (우유·주스) → "컵 4잔쯤" (1잔 = 200ml)
-//  servings 쌀·면 → "밥 6인분쯤" (1인분 = 쌀 90g, 면 100g)
+//  servings 쌀·면 → "밥 3인분 이상" · "1~2인분" (대충 구간으로, 사용자 결정. 1인분 = 쌀 90g, 면 100g)
 //  cooks    덜어 쓰는 것 (김치·양념) → "요리 5번쯤"
 const DRINK_NAME = /우유|주스|두유|음료|요구르트|식혜|커피$|탄산수|콜라|사이다/;
-const SERVING_BASIS = [[/쌀|현미|잡곡/, 90, '밥', '밥 1공기(쌀 약 90g)'], [/국수|소면|중면|파스타|스파게티|메밀면|쌀국수|우동면|당면/, 100, '', '한 그릇(면 약 100g)']];
+const SERVING_BASIS = [[/쌀|현미|잡곡/, 90, '밥', '밥 1공기(쌀 약 90g)', 20], [/국수|소면|중면|파스타|스파게티|메밀면|쌀국수|우동면|당면/, 100, '', '한 그릇(면 약 100g)', 4]];
 const CUP_ML = 200;
-function servingBasis(x){ const n = String(x.name||'').replace(/\s/g,''); const h = SERVING_BASIS.find(([re])=>re.test(n)); return h ? {per:h[1], word:h[2], text:h[3]} : null; }
+function servingBasis(x){ const n = String(x.name||'').replace(/\s/g,''); const h = SERVING_BASIS.find(([re])=>re.test(n)); return h ? {per:h[1], word:h[2], text:h[3], dflt:h[4]} : null; }
 // 단위 1개가 몇 g(ml)인지: g·kg·ml·L은 바로, 아니면 영수증 이름의 "1kg"으로
 function gramsPerUnit(x){
   const mult = {g:1, kg:1000, ml:1, L:1000};
@@ -1224,7 +1224,7 @@ function gramsPerUnit(x){
 function modeOptions(x){
   const o = ['count'], g = gramsPerUnit(x);
   if(g && (['ml','L'].includes(x.unit) || DRINK_NAME.test(String(x.name)))) o.push('cups');
-  if(g && servingBasis(x)) o.push('servings');
+  if(servingBasis(x)) o.push('servings');
   o.push('cooks');
   return o;
 }
@@ -1241,10 +1241,20 @@ const MODE_WORD = {count:'개수', cups:'컵', servings:'인분', cooks:'요리 
 function modePer(x, mode){
   const g = gramsPerUnit(x);
   if(mode==='cups') return CUP_ML / g;
-  if(mode==='servings') return servingBasis(x).per / g;
   return 1;
 }
-function isCountable(x){ return showMode(x) !== 'cooks'; }
+function isCountable(x){ const m = showMode(x); return m==='count' || m==='cups'; }
+// 요리 횟수·인분은 "처음에 몇 번(몇 인분)"을 x.uses에 두고 남은 정도(level)로 세요
+function fullUnits(x, mode){
+  const g = fullGrams(x);
+  if(mode==='servings'){ const sb = servingBasis(x); return g ? Math.max(1, Math.min(200, Math.round(g / sb.per))) : sb.dflt; }
+  const b = cookBasis(x), base = Number(x.initialQty>0 ? x.initialQty : x.qty) || 1;
+  if(g && b.per) return Math.max(1, Math.min(40, Math.round(g / b.per)));
+  if(x.unit==='개' && base>=2) return Math.min(12, Math.round(base));
+  return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
+}
+const SERVING_OPTIONS = [['3인분 이상 남았어요',3,'good'],['1~2인분 남았어요',2,'warn'],['거의 없어요 (1인분도 안 돼요)',0.5,'danger'],['다 썼어요',0,'gray']];
+function amountOptions(x){ return showMode(x)==='servings' ? SERVING_OPTIONS : COOK_OPTIONS; }
 const MEAT_NAME = /고기|삼겹|목살|앞다리|등심|안심|닭|갈비|불고기|다짐육|베이컨|오리/;
 // 덜어 먹는 재료의 "요리 1번" 양 [이름, 1번에 쓰는 g(ml), 설명]
 const COOK_BASIS = [
@@ -1276,12 +1286,7 @@ function setShowMode(id, mode){
   ensureRough(x);
   withUndo(()=>{
     x.show = mode;
-    if(mode==='cooks'){
-      const g = fullGrams(x), b = cookBasis(x), base = Number(x.initialQty>0 ? x.initialQty : x.qty) || 1;
-      x.uses = g && b.per ? Math.max(1, Math.min(40, Math.round(g / b.per)))
-        : (x.unit==='개' && base>=2) ? Math.min(12, Math.round(base))
-        : ({'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4);
-    }
+    if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
     logActivity('show_mode', {item:x.name, mode});
   }, `${x.name}: ${{count:countWord(x)==='양'?'양으':countWord(x), cups:'컵으', servings:'인분으', cooks:'요리 횟수'}[mode]}로 셀게요`);
   openItemDetail(id);
@@ -1331,14 +1336,18 @@ function amountLabel(x, level, qty){
   const lv = level ?? x.level;
   if(lv<=0) return ['다 씀','gray','다 썼어요'];
   const mode = showMode(x);
-  if(mode==='cups' || mode==='servings'){
+  if(mode==='cups'){
     const q = qty ?? (x.initialQty>0 ? x.initialQty * lv / 100 : x.qty);
     const n = q / modePer(x, mode);
-    if(n < 0.5) return ['거의 없어요','danger', mode==='cups' ? '거의 없어요 (1잔도 안 돼요)' : '거의 없어요 (1인분도 안 돼요)'];
+    if(n < 0.5) return ['거의 없어요','danger','거의 없어요 (1잔도 안 돼요)'];
     const r = n < 1.5 ? 1 : Math.round(n), kind = r>=3 ? 'good' : 'warn';
-    if(mode==='cups') return [`컵 ${r}잔쯤`, kind, `컵 ${r}잔쯤 남았어요`];
-    const w = servingBasis(x).word;
-    return [`${w ? w+' ' : ''}${r}인분쯤`, kind, `${w ? w+' ' : ''}${r}인분쯤 남았어요`];
+    return [`컵 ${r}잔쯤`, kind, `컵 ${r}잔쯤 남았어요`];
+  }
+  if(mode==='servings'){
+    const c = cooksLeft(x, lv), w = servingBasis(x).word, pre = w ? w+' ' : '';
+    if(c<0.9) return ['거의 없어요','danger','거의 없어요 (1인분도 안 돼요)'];
+    if(c>=2.5) return [`${pre}3인분 이상`,'good',`${pre}3인분 이상 남았어요`];
+    return [`${pre}1~2인분`,'warn',`${pre}1~2인분 남았어요`];
   }
   if(isCountable(x)){
     const q = qty ?? x.qty, u = x.unit || '개';
@@ -1366,9 +1375,10 @@ function openLevelSheet(id){
     return;
   }
   const cur = amountLabel(x)[1];
-  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇 번 더 할 수 있어요?</h3>
-    <p class="hint">${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.</p>
-    <div class="lv-options">${COOK_OPTIONS.map(([t,c,k])=>{
+  const sv = showMode(x)==='servings';
+  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}</h3>
+    <p class="hint">${sv ? `1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.` : `${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.`}</p>
+    <div class="lv-options">${amountOptions(x).map(([t,c,k])=>{
       const on = x.level>0 && k===cur;
       const w = c>=3 ? 100 : c>=2 ? 55 : c>0 ? 15 : 0;
       return `<button class="lv-opt ${on?'on':''}" onclick="pickCooks('${x.id}',${c})"><span class="lv-meter ${k}"><i style="width:${w}%"></i></span>${t}${on?'<em>지금</em>':''}</button>`;
@@ -1378,12 +1388,11 @@ let countDraft = 0, countStep = 1, countPer = 1;
 // 개수·컵·인분 맞추기 화면 준비: countDraft는 화면 단위, 저장할 땐 × countPer
 function startStepper(x){
   const mode = showMode(x);
-  if(mode==='cups' || mode==='servings'){
+  if(mode==='cups'){
     countPer = modePer(x, mode); countStep = 1;
     const cur = (x.initialQty>0 ? x.initialQty * x.level / 100 : x.qty) / countPer;
     countDraft = Math.max(0, Math.round(cur));
-    if(mode==='cups') return {unit:'잔', title:'컵 몇 잔쯤 남았어요?', hint:`1잔 = 컵 하나(${CUP_ML}ml)예요. 대충 맞춰도 괜찮아요.`};
-    return {unit:'인분', title:'몇 인분쯤 남았어요?', hint:`1인분 = ${servingBasis(x).text}예요. 대충 맞춰도 괜찮아요.`};
+    return {unit:'잔', title:'컵 몇 잔쯤 남았어요?', hint:`1잔 = 컵 하나(${CUP_ML}ml)예요. 대충 맞춰도 괜찮아요.`};
   }
   countPer = 1; countDraft = Math.max(0, Math.round(x.qty*100)/100); countStep = unitStep(x.unit);
   return {unit:x.unit||'개', title:`지금 ${COUNT_UNITS.indexOf(x.unit)>6 ? '얼마나' : '몇 '+esc(x.unit||'개')} 있어요?`, hint:`${countStep===1 ? '세어 보고' : '대충 보고'} 맞춰 주세요. 잘못 눌러도 되돌릴 수 있어요.`};
@@ -1438,7 +1447,7 @@ function pickCooks(id, cooks){
   withUndo(()=>{
     applyCooks(x, cooks);
     logActivity('manual_adjust', {item:name, cooks});
-  }, `${name}: ${COOK_OPTIONS.find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`);
+  }, `${name}: ${amountOptions(x).find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`);
 }
 function pickLevel(id, level, reason){
   const x = inventory.find(a=>a.id===id);
@@ -3555,8 +3564,9 @@ function showQuickCheck(){
       <button class="btn secondary" onclick="answerQuickCheck('set')">이만큼 남았어요</button>`;
   } else {
     const cur = amountLabel(x)[1];
-    adjust = `<div class="qc-label">요리 몇 번 더 할 수 있어요?<small style="display:block;font-weight:400;color:var(--muted)">요리 1번 = ${esc(cookBasis(x).text)}</small></div>
-      <div class="qc-cooks">${COOK_OPTIONS.filter(o=>o[1]>0).map(([t,c,k])=>`<button class="lv-opt ${k===cur?'on':''}" onclick="answerQuickCheck('cooks',${c})"><span class="lv-meter ${k}"><i style="width:${c>=3?100:c>=2?55:15}%"></i></span>${t.replace(/ \(.*\)/,'')}${k===cur?'<em>지금</em>':''}</button>`).join('')}</div>`;
+    const sv = showMode(x)==='servings';
+    adjust = `<div class="qc-label">${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}<small style="display:block;font-weight:400;color:var(--muted)">${sv ? '1인분 = '+esc(servingBasis(x).text) : '요리 1번 = '+esc(cookBasis(x).text)}</small></div>
+      <div class="qc-cooks">${amountOptions(x).filter(o=>o[1]>0).map(([t,c,k])=>`<button class="lv-opt ${k===cur?'on':''}" onclick="answerQuickCheck('cooks',${c})"><span class="lv-meter ${k}"><i style="width:${c>=3?100:c>=2?55:15}%"></i></span>${t.replace(/ \(.*\)/,'')}${k===cur?'<em>지금</em>':''}</button>`).join('')}</div>`;
   }
   openModal(`<div class="qc">
     <div class="qc-step">${q.i+1} / ${n}${missionLeft ? ` · ${missionLeft}개 더 하면 미션 끝` : ''}</div>
