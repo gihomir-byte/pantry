@@ -397,6 +397,11 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
   <div id="recipeBook"></div>
 </section>
 
+<style>/* 오늘 쓴 재료 고치기 */
+.ue-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 52px 8px 0}.ue-head span:first-child{padding-left:4px}.ue-list{display:grid;border-top:1px solid var(--border)}.ue-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.ue-txt{flex:1;min-width:0}.ue-txt b{display:block;font-size:15px;font-weight:600}.ue-txt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}.ue-txt small.ue-out{color:var(--danger-ink)}
+.ue-step{display:flex;align-items:center;gap:4px;flex:none}.ue-step button{width:44px;height:44px;border-radius:var(--r-m);border:1px solid var(--border);background:var(--surface);font-size:22px;font-weight:600;color:var(--primary);padding:0}.ue-step b{min-width:48px;text-align:center;font-size:17px;font-weight:700}.ue-step i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+.ue-add{display:block;width:100%;min-height:44px;margin-top:12px;border:1px dashed var(--border);border-radius:var(--r-m);background:none;color:var(--primary);font-size:15px;font-weight:600}
+</style>
 <section class="page" id="page-meal">
   <div class="seg" role="tablist"><button onclick="navigate('recipes')">내 레시피북</button><button class="on" onclick="navigate('meal')">이번 주 식단</button></div>
   <div class="welcome"><div class="eyebrow">레시피</div><h2>앞으로 7일 저녁</h2><p>메뉴를 정해 두고, 요리한 날 [했어요]를 누르면 쓴 재료만큼 냉장고에서 줄어요.</p></div>
@@ -796,9 +801,11 @@ function planCook(recipe){
 }
 function cookAndDeduct(recipe, plan){
   plan = plan || planCook(recipe);
+  const usedLog = [];
   plan.forEach(p=>{
     const x = inventory.find(a=>a.id===p.id);
     if(!x) return;
+    usedLog.push(usedEntry(x, p.emoji, x.level - p.after, (Number(x.qty)||0) - (Number(p.qty)||0)));
     x.level = p.after; x.qty = p.qty; x.lastTouched = datePlus(0);
   });
   plan.filter(p=>p.after===0).forEach(p=>{ const x=inventory.find(a=>a.id===p.id); if(x) finishItem(x,'used'); });
@@ -806,6 +813,7 @@ function cookAndDeduct(recipe, plan){
   const st = cookStats[recipe.name] || {n:0, last:''};
   cookStats[recipe.name] = {n:st.n+1, last:datePlus(0)};
   missionMark('meal', 'cook', {mealName:recipe.name});
+  addMealUsed(usedLog);
   return plan;
 }
 
@@ -3595,7 +3603,7 @@ function renderMission(){
         goal ? `<button class="todo-btn" onclick="openQuickCheck()">재료 확인하기</button>` : `<button class="todo-btn" onclick="navigate('storage');openIngredientModal()">재료 넣기</button>`,
         checkDone && !seenAll ? `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>` : '')}
       ${row('🍳', '오늘 먹은 것 적기', e.meal==='cook' ? `${esc(e.mealName||'요리')} 만들었어요` : e.meal==='skip' ? '오늘은 요리 안 했어요' : '요리했으면 쓴 재료가 알아서 줄어요', !!e.meal,
-        `<button class="todo-btn" onclick="missionCook()">요리했어요</button><button class="todo-btn ghost" onclick="missionSkip('meal')">안 했어요</button>`, e.meal==='skip' ? redo('meal') : '')}
+        `<button class="todo-btn" onclick="missionCook()">요리했어요</button><button class="todo-btn ghost" onclick="missionSkip('meal')">안 했어요</button>`, e.meal==='skip' ? redo('meal') : e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
       ${row('🧾', '장 봤으면 영수증 찍기', e.shop==='receipt' ? '도장을 받았어요' : e.shop==='skip' ? '오늘은 장 안 봤어요' : '가격이 가계부에 적히고 도장을 받아요', !!e.shop,
         `<button class="todo-btn" onclick="openReceiptPicker()">찍기</button><button class="todo-btn ghost" onclick="missionSkip('shop')">안 봤어요</button>`, e.shop==='skip' ? redo('shop') : '')}
     </div>
@@ -3629,6 +3637,137 @@ function openCookPicker(){
 function cookWithoutRecipe(){
   closeModal();
   withUndo(()=>{ logActivity('cook_free', {}); missionMark('meal', 'cook'); }, '오늘 요리한 걸 적었어요');
+}
+// ===== 오늘 먹은 것: 쓴 재료 고치기 =====
+// 요리해서 줄인 재료는 오늘 미션 기록(e.used)에 남겨 둬요. 냉장고마다 따로 저장돼요.
+// 나중에 쓴 양을 고치면, 바뀐 만큼만 냉장고에 돌려주거나 더 줄여요.
+// e.used = [{id, name, emoji, lv:줄인 남은 정도, q:줄인 양(x.unit), item:요리 전 재료 모습}]
+function usedEntry(x, emoji, lv, q){
+  const item = JSON.parse(JSON.stringify(x)); delete item._prevLevel;
+  return {id:x.id, name:x.name, emoji: emoji || ingredientEmoji(x), lv: Math.max(0, lv), q: Math.max(0, Math.round(q*100)/100), item};
+}
+function addMealUsed(list){
+  if(!list || !list.length) return;
+  missionEdit(e=>{
+    e.used = Array.isArray(e.used) ? e.used : [];
+    list.forEach(u=>{
+      const o = e.used.find(a=>a.id===u.id);
+      if(o){ o.lv += u.lv; o.q = Math.round((o.q + u.q)*100)/100; }
+      else e.used.push(u);
+    });
+  });
+}
+// 화면에 보여 줄 단위: 개수·컵은 그 단위로, 덜어 쓰는 재료는 요리 횟수·인분으로
+function usedScale(x){
+  ensureRough(x);
+  const mode = showMode(x);
+  if((mode==='count' || mode==='cups') && x.initialQty>0){
+    const qPer = mode==='cups' ? modePer(x, mode) : 1;
+    return {mode, qPer, lPer: qPer / x.initialQty * 100, step: mode==='cups' ? 1 : unitStep(x.unit), unit: mode==='cups' ? '잔' : (x.unit || '개')};
+  }
+  const m = mode==='servings' ? 'servings' : 'cooks';
+  return {mode:m, qPer:null, lPer: 100 / (x.uses || 4), step:1, unit: m==='servings' ? '인분' : '번'};
+}
+let cookEdit = null;
+function cookEditRow(u){
+  const live = inventory.find(a=>a.id===u.id);
+  const ref = live || JSON.parse(JSON.stringify(u.item || {name:u.name, level:0, qty:0}));
+  const sc = usedScale(ref);
+  const curLv = live ? live.level : 0, curQ = live ? (Number(live.qty)||0) : 0;
+  const shownOf = (lv, q) => sc.qPer ? q / sc.qPer : lv / sc.lPer;
+  const r1 = n => Math.round(n*10)/10;
+  return {id:u.id, name:u.name, emoji:u.emoji || ingredientEmoji(ref), item:u.item || ref, ref, sc, curLv, curQ,
+    oldLv:u.lv||0, oldQ:u.q||0, max: r1(shownOf(curLv + (u.lv||0), curQ + (u.q||0))), shown0: r1(shownOf(u.lv||0, u.q||0)), shown: r1(shownOf(u.lv||0, u.q||0))};
+}
+// 고친 양(shown)으로 바뀔 남은 정도·양 계산
+function cookEditNew(r){
+  const all = r.shown >= r.max - 1e-6;
+  let lv, q;
+  if(all){ lv = r.curLv + r.oldLv; q = r.curQ + r.oldQ; }
+  else if(r.sc.qPer){ q = r.shown * r.sc.qPer; lv = r.shown * r.sc.lPer; }
+  else { lv = r.shown * r.sc.lPer; q = r.ref.initialQty>0 ? r.ref.initialQty * lv / 100 : 0; }
+  const leftLv = Math.max(0, r.curLv + r.oldLv - lv), leftQ = Math.max(0, Math.round((r.curQ + r.oldQ - q)*100)/100);
+  return {lv, q, leftLv: leftLv>0 && leftLv<1 ? 1 : Math.round(leftLv), leftQ, all};
+}
+function openCookEdit(){
+  const e = missionDay();
+  if(e.meal!=='cook') return;
+  normalizeInventory();
+  cookEdit = {rows: (e.used||[]).map(cookEditRow).filter(r=>r.max>0)};
+  showCookEdit();
+}
+function showCookEdit(){
+  const ce = cookEdit; if(!ce) return;
+  const meal = missionDay().mealName;
+  const rows = ce.rows.map((r,i)=>{
+    const n = cookEditNew(r), left = r.shown<=0 ? '안 썼어요' : n.leftLv<=0 ? '다 써서 냉장고에서 빠져요' : '남은 양: ' + amountLabel(r.ref, n.leftLv, n.leftQ)[0];
+    const basis = r.sc.mode==='cooks' ? `요리 1번 = ${esc(cookBasis(r.ref).text)}` : r.sc.mode==='servings' ? `1인분 = ${esc(servingBasis(r.ref).text)}` : '';
+    return `<div class="ue-row">
+      <span class="food-icon">${r.emoji}</span>
+      <span class="ue-txt"><b>${esc(r.name)}</b><small class="${n.leftLv<=0 && r.shown>0 ? 'ue-out' : ''}">${left}</small>${basis ? `<small>${basis}</small>` : ''}</span>
+      <span class="ue-step"><button type="button" onclick="stepCookEdit(${i},-1)" aria-label="${esc(r.name)} 덜 쓰기">−</button><b>${fmtNum(r.shown)}<i>${esc(r.sc.unit)}</i></b><button type="button" onclick="stepCookEdit(${i},1)" aria-label="${esc(r.name)} 더 쓰기">+</button></span>
+    </div>`;
+  }).join('');
+  const others = inventory.filter(x=>x.level>0 && !ce.rows.some(r=>r.id===x.id)).length;
+  openModal(`<div class="modal-top"><h3>오늘 쓴 재료 고치기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeCookEdit()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">${meal ? `${esc(meal)}에 쓴 양이에요. ` : ''}${ce.rows.length ? '쓴 양을 바꾸면 남은 양도 같이 바뀌어요.' : '쓴 재료를 고르면 냉장고에서 줄여요.'}</p>
+    ${ce.rows.length ? `<div class="ue-head"><span>재료</span><span>쓴 양</span></div><div class="ue-list">${rows}</div>` : ''}
+    ${others ? `<button type="button" class="ue-add" onclick="openCookEditAdd()">+ 쓴 재료 더 고르기</button>` : ''}
+    <div class="modal-actions"><button class="btn" style="flex:1" onclick="saveCookEdit()">이렇게 고치기</button></div>`);
+}
+function closeCookEdit(){ cookEdit = null; closeModal(); }
+function stepCookEdit(i, d){
+  const r = cookEdit && cookEdit.rows[i]; if(!r) return;
+  const st = r.sc.step, k = r.shown / st;
+  const onGrid = Math.abs(k - Math.round(k)) < 1e-6;
+  let next = (onGrid ? Math.round(k) + d : (d>0 ? Math.ceil(k) : Math.floor(k))) * st;
+  if(d>0 && r.shown < r.max && next > r.max) next = r.max; // 남은 걸 다 쓴 것까지
+  r.shown = Math.round(Math.max(0, Math.min(r.max, next))*100)/100;
+  showCookEdit();
+}
+// 목록에 없던 재료를 더 골라요 (냉장고에 있는 재료만)
+function openCookEditAdd(){
+  const ce = cookEdit; if(!ce) return;
+  const arr = inventory.filter(x=>x.level>0 && !ce.rows.some(r=>r.id===x.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name), 'ko'));
+  openModal(`<div class="modal-top"><h3>어떤 재료를 썼어요?</h3><button type="button" class="modal-x" aria-label="뒤로" onclick="showCookEdit()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">고른 다음 쓴 양을 맞춰 주세요.</p>
+    <div class="pick-list">${arr.map(x=>`<button class="pick-row" onclick="addCookEditRow('${x.id}')"><span class="pick-emoji">${ingredientEmoji(x)}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><small>지금 ${esc(amountLabel(x)[0])}</small></span></button>`).join('')}</div>`);
+}
+function addCookEditRow(id){
+  const ce = cookEdit, x = inventory.find(a=>a.id===id); if(!ce || !x) return;
+  const r = cookEditRow(usedEntry(x, ingredientEmoji(x), 0, 0));
+  r.shown = Math.min(r.max, r.sc.step); // 처음엔 1개(1번)만큼 쓴 걸로
+  ce.rows.push(r);
+  showCookEdit();
+}
+function saveCookEdit(){
+  const ce = cookEdit; if(!ce) return;
+  const changed = ce.rows.filter(r=>Math.abs(r.shown - r.shown0) > 1e-6);
+  cookEdit = null;
+  closeModal();
+  if(!changed.length) return;
+  withUndo(()=>{
+    const today = datePlus(0), keep = [];
+    ce.rows.forEach(r=>{
+      if(!changed.includes(r)){ if(r.oldLv>0) keep.push({id:r.id, name:r.name, emoji:r.emoji, lv:r.oldLv, q:r.oldQ, item:r.item}); return; }
+      const n = cookEditNew(r);
+      let x = inventory.find(a=>a.id===r.id);
+      if(!x){
+        if(n.leftLv<=0) return;
+        // 다 써서 빠졌던 재료를 다시 냉장고로 (자동으로 넣은 장보기는 빼요)
+        x = JSON.parse(JSON.stringify(r.item)); inventory.push(x);
+        shopping = shopping.filter(s=>!(s.auto && !s.checked && sameIngredient(s.name, x.name)));
+      }
+      x.qty = n.leftQ;
+      x.level = r.sc.qPer && x.initialQty>0 ? (n.leftQ>0 ? Math.max(1, Math.round(n.leftQ / x.initialQty * 100)) : 0) : n.leftLv;
+      if(x.level>0 && x.initialQty>0 && !r.sc.qPer) x.qty = Math.round(x.initialQty * x.level / 100 * 100) / 100;
+      x.lastTouched = today;
+      if(x.level<=0) finishItem(x, 'used');
+      if(r.shown>0) keep.push({id:r.id, name:r.name, emoji:r.emoji, lv:n.lv, q:Math.round(n.q*100)/100, item:r.item});
+    });
+    missionEdit(e=>{ e.used = keep; });
+    logActivity('cook_edit', {items:changed.length});
+  }, '쓴 재료를 고쳤어요');
 }
 // 재료 확인: 냉장고 재료를 하나씩 전부. 그대로인지, 지금 얼마나 남았는지 자세히 맞춰요.
 let quickCheck = null;
