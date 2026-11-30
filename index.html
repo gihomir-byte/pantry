@@ -3023,7 +3023,9 @@ function showRecipe(id, fallbackName){
          <button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>
          <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 냉장고에서 줄여요.</p>`
       : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">${needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>`}
+         <p class="hint" style="text-align:center;margin:8px 0 0">${needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
+         <button class="btn ghost" style="width:100%;margin-top:12px" onclick="openCookConfirm('${r.id}')">이미 만들었어요</button>
+         <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 확인하고 냉장고에서 줄여요.</p>`}
     <div class="modal-actions" style="margin-top:16px">
       <button class="btn ghost" style="flex:1" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</button>
       <button class="btn secondary" style="flex:1" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
