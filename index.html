@@ -181,6 +181,72 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .baby-nudge{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--baby-bg);border:0;border-radius:var(--r-l);padding:14px;margin-bottom:14px;font:inherit;color:var(--text)}
 .baby-nudge b{display:block;font-size:15px}.baby-nudge small{font-size:12.5px;color:var(--muted)}
 .mission-card{background:linear-gradient(180deg,var(--soft) 0,var(--surface) 75%)}.ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ms-head b{display:block;font-size:16px}.ms-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}.ms-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 10px}.ms-day{display:flex;flex-direction:column;align-items:center;gap:3px}.ms-day span{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}.ms-day small{font-size:11px;color:var(--muted)}.ms-day.on span{background:var(--primary);border-color:var(--primary);animation:stampin .35s ease-out}.ms-day.rest span{background:#EEF2F6;border-color:#EEF2F6;font-size:14px}.ms-day.today span{border:2px dashed var(--primary)}.ms-day.today small{color:var(--primary);font-weight:800}.ms-day.miss span{background:var(--surface-2)}.ms-list{display:grid;gap:6px}.ms-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);flex-wrap:wrap}.ms-row.done{background:var(--surface-2);border-color:transparent}.ms-row.done .ms-txt b{color:var(--muted);text-decoration:line-through}.ms-ico{width:34px;height:34px;flex-shrink:0;border-radius:var(--r-s);background:var(--surface-2);display:grid;place-items:center;font-size:18px}.ms-row.done .ms-ico{background:var(--primary);color:#fff;font-weight:900;font-size:16px}.ms-txt{flex:1;min-width:0}.ms-txt b{display:block;font-size:14px}.ms-txt b em{font-style:normal;color:var(--primary);font-size:12px;margin-left:4px}.ms-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.ms-btns{display:flex;gap:5px;flex-shrink:0}.ms-btns.two{width:100%;padding-left:44px}.ms-btns.two .todo-btn{flex:1}.ms-fam{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}.ms-tip{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}.qc{text-align:center}.qc-step{font-size:12px;font-weight:800;color:var(--primary)}.qc-ico{font-size:44px;margin:6px 0 2px}.qc h3{margin:0 0 4px}.qc .hint{margin:0 0 14px}.qc-btns{display:grid;gap:8px}.qc-btns .btn{width:100%}.qc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qc-bar{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin:6px auto 0;max-width:220px}.qc-bar i{display:block;height:100%;background:var(--primary);transition:width .25s}.qc-label{font-size:13px;font-weight:800;color:var(--muted);margin-top:8px}.qc-stepper{margin:4px 0 2px}.qc-cooks{display:grid;gap:6px}.qc-cooks .lv-opt{min-height:48px;padding:10px 12px;font-size:15px}.qc-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.qc-foot .text-btn{min-height:44px;color:var(--muted);font-size:13px}.badge-row{grid-template-columns:repeat(4,1fr)!important;row-gap:12px}
+/* ===== 사용법 안내: 처음 한 번, 연습용 (진짜 냉장고는 건드리지 않아요) ===== */
+#tut{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;overflow-y:auto}
+#tut.show{display:block}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:8px}
+.tut-skip{border:0;background:none;color:var(--muted);font-family:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 12px;margin-right:-12px}
+.tut-dots{display:flex;gap:4px}.tut-dots i{width:16px;height:4px;border-radius:2px;background:var(--border)}.tut-dots i.on{background:var(--primary)}
+.tut-title{font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.4px;margin:4px 0 8px}
+.tut-desc{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+.tut-stage{border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface-2);padding:16px}
+.tut-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1.45;color:var(--soft-ink);background:var(--soft);border-radius:var(--r-m);padding:4px 8px;margin-bottom:12px}
+.tut-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-l);padding:12px;margin-top:12px}
+.tut-card:first-of-type{margin-top:0}
+.tut-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.tut-row{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;border-top:1px solid var(--border);font-size:15px}
+.tut-row:first-of-type{border-top:0}
+.tut-row .grow{flex:1;min-width:0}
+.tut-row .em{font-size:22px;width:28px;text-align:center;flex:none}
+.tut-row small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.tut-row .amt{font-size:15px;font-weight:700;white-space:nowrap}
+.tut-row .amt s{color:var(--faint);font-weight:400;margin-right:4px}
+.tut-row .amt.down{color:var(--primary)}
+.tut-row.new{animation:tutin .25s ease-out}
+@keyframes tutin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tut-empty{font-size:13px;color:var(--muted);text-align:center;padding:12px 0}
+.tut-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tut-way{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);padding:12px 4px;text-align:center;font-size:13px;font-weight:600;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tut-way .svg-ico{width:24px;height:24px;color:var(--primary)}
+.tut-way.on{border-color:var(--primary);background:var(--soft);color:var(--soft-ink)}
+.tut-label{font-size:13px;font-weight:600;color:var(--text);margin:0 0 8px}
+.tut-chips{display:flex;flex-wrap:wrap;gap:8px}
+.tut-chip{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);min-height:44px;padding:8px 12px;font-family:inherit;font-size:15px;font-weight:600;color:var(--text)}
+.tut-chip.on{background:var(--soft);border-color:var(--primary);color:var(--soft-ink)}
+.tut-chip:disabled{opacity:1}
+.tut-btn{border:0;border-radius:var(--r-m);background:var(--primary);color:#fff;font-family:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 16px;white-space:nowrap}
+.tut-btn.ghost{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+.tut-btn:disabled{background:var(--surface-3);color:var(--muted)}
+.tut-link{display:flex;gap:8px}
+.tut-link input{flex:1;min-width:0;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);font-family:inherit;font-size:16px;padding:0 12px;min-height:44px;color:var(--muted)}
+.tut-recipe-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.tut-recipe-top .em{font-size:32px}
+.tut-recipe-top b{display:block;font-size:17px;line-height:1.4}
+.tut-recipe-top small{font-size:12px;color:var(--muted)}
+.tut-step{display:flex;align-items:center;gap:4px;margin-left:auto}
+.tut-step button{width:44px;height:44px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);font-size:22px;line-height:1;color:var(--text);font-family:inherit;padding:0}
+.tut-step span{min-width:52px;text-align:center;font-size:15px;font-weight:700}
+.tut-check{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;border-top:1px solid var(--border);background:none;padding:4px 0;font-family:inherit;font-size:15px;color:var(--text);text-align:left}
+.tut-check:first-of-type{border-top:0}
+.tut-check i{width:24px;height:24px;border-radius:var(--r-m);border:2px solid var(--border);flex:none;display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px;font-weight:700}
+.tut-check.done i{background:var(--primary);border-color:var(--primary)}
+.tut-check.done .grow b{color:var(--muted);text-decoration:line-through}
+.tut-check .grow{flex:1;min-width:0}.tut-check .grow b{font-weight:600}
+.tut-check small{display:block;font-size:12px;color:var(--muted)}
+.tut-total{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.tut-ask{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--primary);margin:12px 0 0;text-align:center}
+.tut-ok{display:flex;gap:8px;align-items:center;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:12px;font-size:15px;font-weight:600;line-height:1.45;margin-top:12px;animation:tutin .25s ease-out}
+.tut-ok .svg-ico{width:20px;height:20px;flex:none}
+.tut-target{animation:tutpulse 1.6s ease-in-out infinite}
+@keyframes tutpulse{0%,100%{box-shadow:0 0 0 0 rgba(8,127,109,.45)}50%{box-shadow:0 0 0 8px rgba(8,127,109,0)}}
+.tut-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.tut-list li{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:var(--r-m);padding:12px;font-size:15px;font-weight:600}
+.tut-list li span{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--soft-ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.tut-fam{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
+.tut-ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--soft);color:var(--soft-ink)}
+.tut-ava.b{background:var(--warn-bg);color:var(--warn-ink)}
+.tut-fam .brand-mark{width:52px;height:52px;border-radius:var(--r-l)}
+@media (prefers-reduced-motion:reduce){.tut-target,.tut-ok,.tut-row.new{animation:none}.tut-target{outline:2px solid var(--primary);outline-offset:2px}}
 </style>
 </head>
 <body>
@@ -330,6 +396,11 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 
 </div>
 </div>
+<!-- 냉큼 사용법 안내: 첫 화면(양념 고르기) 다음에 한 번. 내 정보에서 다시 볼 수 있어요.
+     모든 연습은 이 화면 안에서만 일어나요. 진짜 냉장고·AI 횟수는 건드리지 않아요. -->
+<div id="tut" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+<div class="ob-wrap" id="tutBody"></div>
+</div>
 <div class="app">
 <header>
   <div class="brand"><div class="brand-mark" data-logo></div><div><h1>냉큼</h1><small id="householdLabel">우리 집 냉장고</small></div></div>
@@ -439,7 +510,7 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <!-- 알림 설정: 아직 동작하는 기능이 없어서 화면에서 뺐어요. 진짜 알림을 만들 때 다시 넣어요. -->
-  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><button class="text-btn" style="padding-left:0" onclick="openPrivacy()">개인정보 처리방침 보기</button><a class="text-btn" style="text-decoration:none" href="mailto:fridzip.help@gmail.com?subject=%EB%83%89%ED%81%BC%20%EB%AC%B8%EC%9D%98">궁금한 점 물어보기</a></div><p class="sub" style="margin:4px 0 0">fridzip.help@gmail.com</p></div>
+  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><button class="text-btn" style="padding-left:0" onclick="openTutorial()">사용법 다시 보기</button><button class="text-btn" onclick="openPrivacy()">개인정보 처리방침 보기</button><a class="text-btn" style="text-decoration:none" href="mailto:fridzip.help@gmail.com?subject=%EB%83%89%ED%81%BC%20%EB%AC%B8%EC%9D%98">궁금한 점 물어보기</a></div><p class="sub" style="margin:4px 0 0">fridzip.help@gmail.com</p></div>
 </section>
 <footer>냉큼 · 가족이 함께 보는 냉장고</footer>
 </main>
@@ -1576,7 +1647,7 @@ function renderStorage(){
 }
 function openModal(content){stopCamera();document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBackdrop').classList.add('show')}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
-function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250)}
+function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
 function openIngredientModal(){
  openModal(`<h3>재료 넣기</h3>
  <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
@@ -4617,6 +4688,7 @@ function obSaveSeasonings() {
   navigate('home');
   renderAll();
   showToast(`양념 ${obSeasonDraft.size}개 있다고 저장했어요`);
+  maybeStartTutorial();
 }
 function obSkipSeasonings() {
   pantry.skipped = true;
@@ -4624,12 +4696,15 @@ function obSkipSeasonings() {
   hideOnboard();
   navigate('home');
   showToast('양념은 냉장고 탭에서 언제든 고를 수 있어요');
+  maybeStartTutorial();
 }
 function obMoreSeasonings() {
   obApplySeasonings();
   save();
   hideOnboard();
   navigate('home');
+  // 양념을 다 고르고 창을 닫으면 사용법 안내를 보여 줘요.
+  if (!tutSeen()) tutPendingAfterModal = true;
   setTimeout(() => openPantrySheet(), 200);
 }
 
@@ -5501,6 +5576,200 @@ if ('serviceWorker' in navigator && !isNativeApp()) {
     window.deferredInstallPrompt = event;
   });
 }
+
+// ── 냉큼 사용법 안내 ─────────────
+// 처음 가입한 사람이 양념 고르기를 마치면 한 번 보여 줘요. 내 정보 > [사용법 다시 보기]로 언제든 다시 볼 수 있어요.
+// 연습은 모두 이 화면 안의 가짜 냉장고(tut.s)에서만 일어나요.
+// save()·inventory·recipes를 건드리지 않아서 진짜 냉장고와 가족 데이터는 그대로이고, AI 횟수도 쓰지 않아요.
+// 다 봤는지(건너뛰었는지)는 사람마다 이 휴대폰에만 기억해요. 냉장고 데이터에는 넣지 않아요.
+const TUT_STEPS = 5;
+let tut = null;
+let tutPendingAfterModal = false;
+const tutSeenKey = () => 'ms_tut_seen_' + (currentUser && currentUser.id || 'guest');
+function tutSeen(){ try{ return localStorage.getItem(tutSeenKey()) === '1'; }catch(_){ return false; } }
+function tutMarkSeen(){ try{ localStorage.setItem(tutSeenKey(), '1'); }catch(_){} }
+const TUT_ICO = {
+  back: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  ok: '<svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+  tap: '<svg class="svg-ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  receipt: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  camera: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  pen: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>'
+};
+
+// 첫 화면이 끝날 때 불러요. 이미 본 사람에게는 다시 띄우지 않아요.
+function maybeStartTutorial(){
+  if(tutSeen()) return;
+  if(modalOpen()){ tutPendingAfterModal = true; return; }
+  setTimeout(()=>openTutorial({first:true}), 350);
+}
+function openTutorial(opts){
+  opts = opts || {};
+  tutPendingAfterModal = false;
+  tut = { i: opts.first ? 0 : 1, first: !!opts.first, s: {} };
+  document.getElementById('tut').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  renderTutorial();
+}
+function closeTutorial(how){
+  tutMarkSeen();
+  document.getElementById('tut').classList.remove('show');
+  if(!document.getElementById('onboard').classList.contains('show')) document.body.style.overflow = '';
+  const first = tut && tut.first;
+  tut = null;
+  if(how === 'invite'){ navigate('home'); openInviteFromMenu(); return; }
+  if(how === 'skip' && first) showToast('사용법은 내 정보에서 다시 볼 수 있어요');
+  if(how === 'done' && first){ navigate('home'); showToast('이제 진짜 재료를 넣어 볼까요?'); }
+}
+function tutGo(i){ if(!tut) return; tut.i = Math.max(0, Math.min(TUT_STEPS, i)); tut.s.msg = ''; renderTutorial(); document.getElementById('tut').scrollTop = 0; }
+function tutDots(i){ return `<div class="tut-dots" aria-label="${i}/${TUT_STEPS}단계">${Array.from({length:TUT_STEPS},(_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`; }
+const tutPractice = '<div class="tut-badge">연습이에요 · 진짜 냉장고는 그대로예요</div>';
+const tutAsk = t => `<p class="tut-ask">${TUT_ICO.tap}${t}</p>`;
+const tutOk = t => `<div class="tut-ok" role="status">${TUT_ICO.ok}<span>${t}</span></div>`;
+
+function renderTutorial(){
+  if(!tut) return;
+  const el = document.getElementById('tutBody');
+  const i = tut.i, s = tut.s;
+  if(i === 0){
+    el.innerHTML = `
+      <div class="tut-top"><span></span><button class="tut-skip" onclick="closeTutorial('skip')">건너뛰기</button></div>
+      <h2 class="tut-title" id="tutTitle">냉큼 사용법을<br>알려 드릴게요</h2>
+      <p class="tut-desc">직접 눌러 보면서 1분이면 배워요. 연습이라 진짜 냉장고는 그대로예요.</p>
+      <ol class="tut-list">
+        <li><span>1</span>재료 넣기</li>
+        <li><span>2</span>요리하면 재료가 줄어요</li>
+        <li><span>3</span>내 레시피북</li>
+        <li><span>4</span>장보기와 가계부</li>
+        <li><span>5</span>가족과 같이 보기</li>
+      </ol>
+      <div class="ob-spacer"></div>
+      <div class="ob-actions">
+        <button class="btn big" onclick="tutGo(1)">따라 해 보기</button>
+        <button class="ob-link" onclick="closeTutorial('skip')">건너뛰기</button>
+      </div>`;
+    return;
+  }
+  const top = `<div class="tut-top">${i>1||tut.first?`<button class="ob-back" aria-label="뒤로" onclick="tutGo(${i-1})">${TUT_ICO.back}</button>`:'<span></span>'}${tutDots(i)}<button class="tut-skip" onclick="closeTutorial('skip')">${tut.first?'건너뛰기':'닫기'}</button></div>`;
+  let title = '', desc = '', stage = '', done = false;
+
+  if(i === 1){
+    const picks = s.add || [];
+    done = picks.length > 0;
+    const foods = [['🥕','당근','2개'],['🧅','양파','3개'],['🍎','사과','4개']];
+    title = '재료는 이렇게 넣어요';
+    desc = '영수증이나 장 본 사진을 찍으면 한 번에 들어가요. 하나씩 직접 넣어도 돼요.';
+    stage = `${tutPractice}
+      <div class="tut-ways">
+        <div class="tut-way">${TUT_ICO.receipt}영수증</div>
+        <div class="tut-way">${TUT_ICO.camera}사진</div>
+        <div class="tut-way on">${TUT_ICO.pen}직접 넣기</div>
+      </div>
+      <p class="tut-label">무엇을 넣을까요?</p>
+      <div class="tut-chips">${foods.map(([e,n])=>{const on=picks.includes(n);return `<button class="tut-chip ${on?'on':''} ${!done?'tut-target':''}" ${on?'disabled':''} onclick="tutAdd('${n}')">${e} ${n}</button>`}).join('')}</div>
+      ${done ? '' : tutAsk('재료 하나를 눌러 보세요')}
+      <div class="tut-card">
+        <div class="tut-card-head"><span>냉장고</span><span>있는 재료 ${picks.length}개</span></div>
+        ${picks.length ? picks.map(n=>{const f=foods.find(x=>x[1]===n);return `<div class="tut-row ${s.last===n?'new':''}"><span class="em">${f[0]}</span><div class="grow">${n}<small>오늘 넣었어요</small></div><span class="amt">${f[2]}</span></div>`}).join('') : '<div class="tut-empty">아직 비어 있어요</div>'}
+      </div>
+      ${done ? tutOk(`${josa(s.last,'을/를')} 냉장고에 넣었어요`) : ''}`;
+  }
+
+  if(i === 2){
+    done = !!s.cooked;
+    title = '요리하면 재료가 줄어요';
+    desc = '오늘의 미션에서 [요리했어요]를 누르면 쓴 만큼 줄어요. 남은 양은 개수·컵·인분으로 보여요.';
+    const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
+    stage = `${tutPractice}
+      <div class="tut-card">
+        <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
+        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 먹은 것 적기<small>${done?'계란말이 만들었어요':'요리했으면 쓴 재료가 알아서 줄어요'}</small></div>${done?'':`<button class="tut-btn tut-target" onclick="tutCook()">요리했어요</button>`}</div>
+      </div>
+      ${done ? '' : tutAsk('[요리했어요]를 눌러 보세요')}
+      <div class="tut-card">
+        <div class="tut-card-head"><span>냉장고</span><span>남은 양</span></div>
+        ${row('🥚','계란','6개','3개')}
+        ${row('🥛','우유','컵 4잔쯤','컵 3잔쯤')}
+        ${row('🍚','쌀','밥 3인분 이상','밥 3인분 이상')}
+      </div>
+      ${done ? tutOk('계란말이에 쓴 계란 3개, 우유 1잔이 줄었어요') : ''}`;
+  }
+
+  if(i === 3){
+    const n = s.serv || 1;
+    done = !!s.got && n !== 1;
+    title = '레시피를 모아 둬요';
+    desc = '요리 영상 링크를 넣으면 재료와 순서를 정리해요. 몇 인분인지 바꾸면 양도 바뀌어요.';
+    const ings = [['밥', `${n}공기`],['김치', `${100*n}g`],['계란', `${n}개`],['식용유', `${n}큰술`]];
+    stage = `${tutPractice}
+      <p class="tut-label">레시피 링크 넣기</p>
+      <div class="tut-link"><input value="https://youtu.be/연습용" readonly aria-label="레시피 링크 (연습용)"><button class="tut-btn ${s.got?'':'tut-target'}" ${s.got?'disabled':''} onclick="tutImport()">가져오기</button></div>
+      ${s.got ? `<div class="tut-card new">
+        <div class="tut-recipe-top"><span class="em">🍳</span><div><b>김치볶음밥</b><small>재료 ${ings.length}개</small></div>
+          <div class="tut-step"><button aria-label="1인분 줄이기" onclick="tutServ(-1)" ${n<=1?'disabled':''}>−</button><span>${n}인분</span><button class="${n===1?'tut-target':''}" aria-label="1인분 늘리기" onclick="tutServ(1)">＋</button></div></div>
+        ${ings.map(([a,b])=>`<div class="tut-row"><div class="grow">${a}</div><span class="amt">${b}</span></div>`).join('')}
+      </div>` : tutAsk('[가져오기]를 눌러 보세요')}
+      ${s.got && n === 1 ? tutAsk('＋를 눌러 2인분으로 바꿔 보세요') : ''}
+      ${done ? tutOk(`${n}인분으로 바꾸니 양도 ${n}배가 됐어요`) : ''}`;
+  }
+
+  if(i === 4){
+    const got = s.bought || [];
+    done = got.length > 0;
+    const items = [['🥛','우유','1팩', 2800],['🧅','양파','1망', 3500]];
+    const sum = items.filter(x=>got.includes(x[1])).reduce((a,x)=>a+x[3],0);
+    title = '장보기와 가계부';
+    desc = '산 재료를 누르면 냉장고에 바로 들어가요. 영수증을 찍으면 가계부에 가격이 적혀요.';
+    stage = `${tutPractice}
+      <div class="tut-card">
+        <div class="tut-card-head"><span>살 재료</span><span>${items.length - got.length}개 남았어요</span></div>
+        ${items.map(([e,n,q])=>{const on=got.includes(n);return `<button class="tut-check ${on?'done':''}" ${on?'disabled':''} onclick="tutBuy('${n}')"><i class="${!done?'tut-target':''}">${on?'✓':''}</i><span class="em" style="font-size:22px">${e}</span><span class="grow"><b>${n}</b><small>${on?'냉장고에 넣었어요':q}</small></span></button>`}).join('')}
+      </div>
+      ${done ? '' : tutAsk('산 재료를 눌러 보세요')}
+      <div class="tut-card">
+        <div class="tut-card-head"><span>${today.getMonth()+1}월 가계부</span><span>영수증을 찍으면 적혀요</span></div>
+        <div class="tut-total">${sum.toLocaleString()}원</div>
+      </div>
+      ${done ? tutOk(`${josa(s.last,'을/를')} 냉장고에 넣었어요`) : ''}`;
+  }
+
+  if(i === 5){
+    done = true;
+    const fam = !!currentHouseholdId;
+    title = '가족과 같이 봐요';
+    desc = '가족을 초대하면 같은 냉장고를 함께 봐요. 이 안내는 내 정보에서 다시 볼 수 있어요.';
+    stage = `<div class="tut-fam"><span class="tut-ava">나</span><div class="brand-mark" data-logo>${LOGO_SVG}</div><span class="tut-ava b">짝꿍</span></div>
+      <div class="tut-card">
+        <div class="tut-row"><span class="em">🥛</span><div class="grow">짝꿍이 우유를 넣었어요<small>방금</small></div></div>
+        <div class="tut-row"><span class="em">🥚</span><div class="grow">내가 계란 3개를 썼어요<small>오늘 아침</small></div></div>
+      </div>
+      <p class="tut-ask" style="color:var(--muted);font-weight:400">누가 넣고 썼는지 바로 보여요</p>`;
+    el.innerHTML = `${top}
+      <h2 class="tut-title" id="tutTitle">${title}</h2>
+      <p class="tut-desc">${desc}</p>
+      <div class="tut-stage">${stage}</div>
+      <div class="ob-spacer"></div>
+      <div class="ob-actions" style="margin-top:16px">
+        <button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
+        ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = `${top}
+    <h2 class="tut-title" id="tutTitle">${title}</h2>
+    <p class="tut-desc">${desc}</p>
+    <div class="tut-stage">${stage}</div>
+    <div class="ob-spacer"></div>
+    <div class="ob-actions" style="margin-top:16px">
+      <button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">${done?'다음 보기':'넘어가기'}</button>
+    </div>`;
+}
+function tutAdd(n){ if(!tut) return; tut.s.add = (tut.s.add||[]).concat(n); tut.s.last = n; renderTutorial(); }
+function tutCook(){ if(!tut) return; tut.s.cooked = true; renderTutorial(); }
+function tutImport(){ if(!tut) return; tut.s.got = true; tut.s.serv = 1; renderTutorial(); }
+function tutServ(d){ if(!tut) return; tut.s.serv = Math.max(1, Math.min(4, (tut.s.serv||1)+d)); renderTutorial(); }
+function tutBuy(n){ if(!tut) return; tut.s.bought = (tut.s.bought||[]).concat(n); tut.s.last = n; renderTutorial(); }
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
