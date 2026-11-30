@@ -577,7 +577,12 @@ function levelLabel(level){
 }
 
 // 재료 종류별로 "요리 몇 번 분량"인지 대략치
+//  - 김치·양념처럼 덜어 먹는 재료는 무게를 알면 "요리 1번 양"으로 나눠요 (김치 1kg ÷ 200g = 5번)
 function defaultUses(x){
+  if(!isCountable(x)){
+    const g = fullGrams(x), b = cookBasis(x);
+    if(g && b.per) return Math.max(1, Math.min(40, Math.round(g / b.per)));
+  }
   if(x.unit==='개' && x.qty>=2) return Math.min(12, Math.round(x.qty));
   return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
 }
@@ -607,7 +612,18 @@ function normalizeInventory(){
       x.qty = r.qty; x.unit = r.unit;
     }
     x.literFixed = true;
+    // 바나나는 송이 대신 개수로 세요 (한 송이 = 5개로 보고, 세어서 맞추면 돼요)
+    if(!x.bananaFixed && /바나나/.test(String(x.name)) && !/우유|칩|빵|케이크/.test(String(x.name)) && BUNCH_UNITS.includes(x.unit) && x.qty>0){
+      x.qty = Math.round(x.qty * BANANAS_PER_BUNCH); x.unit = '개';
+      if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * BANANAS_PER_BUNCH);
+    }
+    x.bananaFixed = true;
     ensureRough(x);
+    // 덜어 먹는 재료는 무게로 요리 횟수를 다시 셈 (예전엔 종류마다 똑같이 5번이었어요)
+    if(!x.usesByWeight){
+      if(!isCountable(x)){ const g = fullGrams(x), b = cookBasis(x); if(g && b.per) x.uses = Math.max(1, Math.min(40, Math.round(g / b.per))); }
+      x.usesByWeight = true;
+    }
   });
 }
 
@@ -1177,15 +1193,40 @@ function levelChip(x){
   return `<button class="lv-btn ${kind}" onclick="openLevelSheet('${x.id}')" aria-label="${esc(x.name)} 남은 양 바꾸기">${label}${CHEVRON}</button>`;
 }
 // 남은 양 보여주기 기준 (수량을 고쳐도 기준은 안 바뀌어요)
-//  - 셀 수 있거나 잴 수 있는 단위(개·팩·봉·g·kg·ml·L …) → 실제 남은 양: "3개", "0.5L", "300g"
-//  - 김치·양념·가루처럼 재기 어려운 것, 또는 모르는 단위 → "요리 몇 번 더"
+//  - 김치·양념·가루·쌀처럼 덜어 먹는 재료 → "요리 몇 번 더" (요리 1번 양은 COOK_BASIS)
+//  - 나머지는 단위가 무엇이든(개·송이·봉·g·L …) 실제 남은 양: "2개", "1송이", "0.5L"
 const COUNT_UNITS = ['개','모','병','캔','팩','대','봉','g','kg','ml','L'];
 const UNIT_OPTIONS = ['개','모','팩','봉','병','캔','대','g','kg','ml','L'];
-const HARD_TO_MEASURE = /김치|소스|장$|간장|된장|고추장|쌈장|기름|가루|쌀|케첩|마요|양념|드레싱/;
+const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|쌀|케첩|마요|양념|드레싱/;
+const BUNCH_UNITS = ['송이','손','묶음','다발'];
+const BANANAS_PER_BUNCH = 5;
 function isCountable(x){
-  if(!COUNT_UNITS.includes(x.unit)) return false;
-  if(HARD_TO_MEASURE.test(String(x.name).replace(/\s/g,''))) return false;
-  return true;
+  return !HARD_TO_MEASURE.test(String(x.name).replace(/\s/g,''));
+}
+// 덜어 먹는 재료의 "요리 1번" 양 [이름, 1번에 쓰는 g(ml), 설명]
+const COOK_BASIS = [
+  [/김치|깍두기|섞박지/, 200, '김치찌개 2인분에 넣는 만큼(약 200g)'],
+  [/쌀/, 180, '밥 2공기 짓는 만큼(약 180g)'],
+  [/밀가루|부침가루|튀김가루|전분/, 100, '부침개 한 장 만드는 만큼(약 100g)'],
+  [/고추장|된장|쌈장|춘장/, 20, '찌개 하나에 넣는 만큼(1큰술쯤)'],
+  [/기름/, 15, '프라이팬에 한 번 두르는 만큼(1큰술쯤)'],
+  [/./, 15, '음식 하나에 넣는 만큼(1큰술쯤)']
+];
+function cookBasis(x){
+  const n = String(x.name||'').replace(/\s/g,'');
+  const hit = COOK_BASIS.find(([re])=>re.test(n));
+  return {per: hit[1], text: hit[2]};
+}
+// 처음 넣었을 때 몇 g(ml)였는지: 단위가 g·kg·ml·L이거나, 영수증 이름에 "1kg"처럼 적혀 있으면 알 수 있어요
+function fullGrams(x){
+  const q = Number(x.initialQty>0 ? x.initialQty : x.qty) || 0;
+  if(!(q>0)) return null;
+  const mult = {g:1, kg:1000, ml:1, L:1000};
+  if(mult[x.unit]) return q * mult[x.unit];
+  const m = String((x.note||'')+' '+(x.name||'')).match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|mL|L|l)(?![a-zA-Z])/);
+  if(!m) return null;
+  const per = Number(m[1]) * ({kg:1000, g:1, ml:1, mL:1, L:1000, l:1000}[m[2]]);
+  return per>0 ? q * per : null;
 }
 function fmtNum(n){ return String(Math.round(n*100)/100); }
 // +/− 한 번에 바뀌는 양: L·kg은 0.1, ml·g은 50, 나머지는 1
@@ -1221,16 +1262,16 @@ function amountLabel(x, level, qty){
   const lv = level ?? x.level;
   if(lv<=0) return ['다 씀','gray','다 썼어요'];
   if(isCountable(x)){
-    const q = qty ?? x.qty;
+    const q = qty ?? x.qty, u = x.unit || '개';
     const kind = lv>=60 ? 'good' : lv>=20 ? 'warn' : 'danger';
-    return [`${fmtNum(q)}${x.unit}`, kind, `${fmtNum(q)}${x.unit} 있어요`];
+    return [`${fmtNum(q)}${u}`, kind, `${fmtNum(q)}${u} 남았어요`];
   }
   const c = cooksLeft(x, lv);
-  if(c>=2.5) return ['요리 3번+','good','요리 3번 넘게 할 수 있어요'];
-  if(c>=0.9) return ['요리 1~2번','warn','요리 1~2번 남았어요'];
-  return ['맛내기만','danger','맛내기만 됐어요'];
+  if(c<0.9) return ['거의 없어요','danger','거의 없어요 (요리 1번도 모자라요)'];
+  const n = Math.max(1, Math.round(c));
+  return [`요리 ${n}번쯤`, n>=3 ? 'good' : 'warn', `요리 ${n}번쯤 할 수 있어요`];
 }
-const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 남았어요',2,'warn'],['맛내기만 됐어요 (한 번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
+const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 할 수 있어요',2,'warn'],['거의 없어요 (1번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
 const LEVEL_OPTIONS = [['넉넉해요',80,'good'],['조금 남았어요',40,'warn'],['거의 없어요',10,'danger'],['다 썼어요',0,'gray']];
 function openLevelSheet(id){
   const x = inventory.find(a=>a.id===id);
@@ -1247,7 +1288,7 @@ function openLevelSheet(id){
   }
   const cur = amountLabel(x)[1];
   openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇 번 더 할 수 있어요?</h3>
-    <p class="hint">${esc(x.name)}처럼 재기 어려운 건 요리 횟수로 적어요. 요리 1번 = 저녁 한 끼에 넣는 만큼, 대충 골라도 괜찮아요.</p>
+    <p class="hint">${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.</p>
     <div class="lv-options">${COOK_OPTIONS.map(([t,c,k])=>{
       const on = x.level>0 && k===cur;
       const w = c>=3 ? 100 : c>=2 ? 55 : c>0 ? 15 : 0;
@@ -2073,7 +2114,7 @@ function openItemDetail(id){
   const [status, kind] = expiryStatus(x);
   openModal(`
     <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
-    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>눌러서 바꿀 수 있어요</small></div>${levelChip(x)}</div>
+    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${isCountable(x) ? '눌러서 바꿀 수 있어요' : '요리 1번 = '+esc(cookBasis(x).text)}</small></div>${levelChip(x)}</div>
       <div style="display:grid;gap:12px;font-size:13px">
         <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x).replace('소비기한 ','') : '날짜 미등록'}</b> <span class="pill ${kind === 'good' ? '' : kind}">${status}</span></div>
         <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(x.category)}</b></div>
@@ -3411,7 +3452,7 @@ function showQuickCheck(){
   ensureRough(x);
   const n = q.ids.length, pct = Math.round(q.i / n * 100);
   const d = daysLeft(x.expiry);
-  const when = d===null ? '소비기한 없음' : d<0 ? `소비기한 ${-d}일 지났어요` : d===0 ? '오늘까지 먹어야 해요' : `${expiryText(x).replace('소비기한 ','')}까지 (${d}일 남음)`;
+  const when = d===null ? '날짜 없음' : d<0 ? `소비기한 ${-d}일 지났어요` : d===0 ? '오늘까지 먹어야 해요' : `${expiryText(x).replace('소비기한 ','')}까지 (${d}일 남음)`;
   const missionLeft = Math.max(0, missionCheckGoal() - (missionDay().check||0));
   let adjust;
   if(isCountable(x)){
@@ -3421,7 +3462,7 @@ function showQuickCheck(){
       <button class="btn secondary" onclick="answerQuickCheck('set')">이만큼 남았어요</button>`;
   } else {
     const cur = amountLabel(x)[1];
-    adjust = `<div class="qc-label">요리 몇 번 더 할 수 있어요?</div>
+    adjust = `<div class="qc-label">요리 몇 번 더 할 수 있어요?<small style="display:block;font-weight:400;color:var(--muted)">요리 1번 = ${esc(cookBasis(x).text)}</small></div>
       <div class="qc-cooks">${COOK_OPTIONS.filter(o=>o[1]>0).map(([t,c,k])=>`<button class="lv-opt ${k===cur?'on':''}" onclick="answerQuickCheck('cooks',${c})"><span class="lv-meter ${k}"><i style="width:${c>=3?100:c>=2?55:15}%"></i></span>${t.replace(/ \(.*\)/,'')}${k===cur?'<em>지금</em>':''}</button>`).join('')}</div>`;
   }
   openModal(`<div class="qc">
