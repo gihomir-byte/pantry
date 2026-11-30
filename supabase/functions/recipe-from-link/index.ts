@@ -365,6 +365,42 @@ function cleanList(arr: unknown): { name: string; amount: string }[] {
     .slice(0, 30);
 }
 
+// "넣는다" → "넣어요", "끓인다" → "끓여요", "완성한다" → "완성해요" (예전에 저장한 레시피 말투를 해요체로)
+const HY_SPECIAL: Record<string, string> = {'써':'썰어요','만드':'만들어요','마':'말아요','더':'덜어요','터':'털어요','푸':'풀어요','굽':'구워요','붓':'부어요','젓':'저어요','듣':'들어요','가':'갈아요'};
+function hySyl(c: string): any { const n = c.charCodeAt(0) - 0xAC00; return n<0||n>11171 ? null : {cho: Math.floor(n/588), jung: Math.floor(n%588/28), jong: n%28}; }
+function hyMake(cho: number, jung: number, jong?: number): string { return String.fromCharCode(0xAC00 + cho*588 + jung*28 + (jong||0)); }
+function hyConj(stem: string): string | null {
+  if(HY_SPECIAL[stem.slice(-2)] && stem.length>=2) return stem.slice(0,-2) + HY_SPECIAL[stem.slice(-2)];
+  if(HY_SPECIAL[stem.slice(-1)]) return stem.slice(0,-1) + HY_SPECIAL[stem.slice(-1)];
+  const last = stem.slice(-1), head = stem.slice(0,-1), s = hySyl(last);
+  if(!s) return null;
+  if(last==='하') return head + '해요';
+  if(last==='되') return head + '돼요';
+  if(s.jong){ // 받침 있는 말: 볶아요, 넣어요
+    const yang = s.jung===0 || s.jung===8; // ㅏ, ㅗ
+    return stem + (yang ? '아요' : '어요');
+  }
+  const J = s.jung;
+  if(J===20) return head + hyMake(s.cho, 6) + '요';           // ㅣ → ㅕ: 끓이 → 끓여
+  if(J===8) return head + hyMake(s.cho, 9) + '요';            // ㅗ → ㅘ: 보 → 봐
+  if(J===13) return head + hyMake(s.cho, 14) + '요';          // ㅜ → ㅝ: 주 → 줘
+  if(J===18){                                                  // ㅡ
+    if(last==='르' && head){ const p = hySyl(head.slice(-1)); if(p && !p.jong){ const yang = p.jung===0||p.jung===8; return head.slice(0,-1) + hyMake(p.cho, p.jung, 8) + (yang?'라요':'러요'); } }
+    const p = head ? hySyl(head.slice(-1)) : null; const yang = p && (p.jung===0||p.jung===8);
+    return head + hyMake(s.cho, yang ? 0 : 4) + '요';
+  }
+  return stem + '요';                                          // ㅏ ㅓ ㅐ ㅔ ㅕ: 내요, 켜요, 서요
+}
+function toHaeyo(text: unknown): string {
+  return String(text||'').replace(/([가-힣]+)다(?=[.!~]*(?:\s|$|[,)]))/g, (m: string, w: string)=>{
+    let stem: string | null = null;
+    if(w.endsWith('는') && w.length>1) stem = w.slice(0,-1);
+    else { const s = hySyl(w.slice(-1)); if(s && s.jong===4) stem = w.slice(0,-1) + hyMake(s.cho, s.jung, 0); }
+    if(!stem || /^(있|없|같|많|좋|싫|작|크|적)$/.test(stem)) return m;
+    const out = hyConj(stem);
+    return out || m;
+  }).replace(/(해요|어요|아요|워요|봐요|줘요|여요|돼요|[가-힣]요)\.\s*$/,'$1.');
+}
 const CATS = ["밥·면", "국·찌개", "고기·생선", "반찬", "간식·음료", "기타"];
 function normalize(p: any) {
   const n = (v: unknown, max: number) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x > 0 && x <= max ? x : 0; };
@@ -377,7 +413,7 @@ function normalize(p: any) {
     servings: n(p?.servings, 20),
     ingredients: cleanList(p?.ingredients),
     seasonings: cleanList(p?.seasonings),
-    steps: (Array.isArray(p?.steps) ? p.steps : []).map((s: unknown) => str(s, 300)).filter(Boolean).slice(0, 20),
+    steps: (Array.isArray(p?.steps) ? p.steps : []).map((s: unknown) => toHaeyo(str(s, 300))).filter(Boolean).slice(0, 20),
   };
 }
 

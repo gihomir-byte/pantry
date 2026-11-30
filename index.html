@@ -2409,6 +2409,42 @@ function normIng(x){
   const q = Number(x[1]);
   return [x[0].trim().slice(0,30), x[1]===null || x[1]==='' || !Number.isFinite(q) ? null : q, String(x[2]||'').slice(0,10), String(x[3]||x[0]).slice(0,60)];
 }
+// "넣는다" → "넣어요", "끓인다" → "끓여요", "완성한다" → "완성해요" (예전에 저장한 레시피 말투를 해요체로)
+const HY_SPECIAL = {'써':'썰어요','만드':'만들어요','마':'말아요','더':'덜어요','터':'털어요','푸':'풀어요','굽':'구워요','붓':'부어요','젓':'저어요','듣':'들어요','가':'갈아요'};
+function hySyl(c){ const n = c.charCodeAt(0) - 0xAC00; return n<0||n>11171 ? null : {cho: Math.floor(n/588), jung: Math.floor(n%588/28), jong: n%28}; }
+function hyMake(cho, jung, jong){ return String.fromCharCode(0xAC00 + cho*588 + jung*28 + (jong||0)); }
+function hyConj(stem){
+  if(HY_SPECIAL[stem.slice(-2)] && stem.length>=2) return stem.slice(0,-2) + HY_SPECIAL[stem.slice(-2)];
+  if(HY_SPECIAL[stem.slice(-1)]) return stem.slice(0,-1) + HY_SPECIAL[stem.slice(-1)];
+  const last = stem.slice(-1), head = stem.slice(0,-1), s = hySyl(last);
+  if(!s) return null;
+  if(last==='하') return head + '해요';
+  if(last==='되') return head + '돼요';
+  if(s.jong){ // 받침 있는 말: 볶아요, 넣어요
+    const yang = s.jung===0 || s.jung===8; // ㅏ, ㅗ
+    return stem + (yang ? '아요' : '어요');
+  }
+  const J = s.jung;
+  if(J===20) return head + hyMake(s.cho, 6) + '요';           // ㅣ → ㅕ: 끓이 → 끓여
+  if(J===8) return head + hyMake(s.cho, 9) + '요';            // ㅗ → ㅘ: 보 → 봐
+  if(J===13) return head + hyMake(s.cho, 14) + '요';          // ㅜ → ㅝ: 주 → 줘
+  if(J===18){                                                  // ㅡ
+    if(last==='르' && head){ const p = hySyl(head.slice(-1)); if(p && !p.jong){ const yang = p.jung===0||p.jung===8; return head.slice(0,-1) + hyMake(p.cho, p.jung, 8) + (yang?'라요':'러요'); } }
+    const p = head ? hySyl(head.slice(-1)) : null; const yang = p && (p.jung===0||p.jung===8);
+    return head + hyMake(s.cho, yang ? 0 : 4) + '요';
+  }
+  return stem + '요';                                          // ㅏ ㅓ ㅐ ㅔ ㅕ: 내요, 켜요, 서요
+}
+function toHaeyo(text){
+  return String(text||'').replace(/([가-힣]+)다(?=[.!~]*(?:\s|$|[,)]))/g, (m, w)=>{
+    let stem = null;
+    if(w.endsWith('는') && w.length>1) stem = w.slice(0,-1);
+    else { const s = hySyl(w.slice(-1)); if(s && s.jong===4) stem = w.slice(0,-1) + hyMake(s.cho, s.jung, 0); }
+    if(!stem || /^(있|없|같|많|좋|싫|작|크|적)$/.test(stem)) return m;
+    const out = hyConj(stem);
+    return out || m;
+  }).replace(/(해요|어요|아요|워요|봐요|줘요|여요|돼요|[가-힣]요)\.\s*$/,'$1.');
+}
 // 서버·이 기기에서 읽은 레시피를 안전한 모양으로 맞춰요 (이상한 값이 와도 앱이 멈추지 않게)
 function normRecipes(arr){
   if(!Array.isArray(arr)) return [];
@@ -2424,7 +2460,7 @@ function normRecipes(arr){
       time: Number(r.time)>0 ? Math.round(Number(r.time)) : null, servings: Number(r.servings)>0 ? Math.round(Number(r.servings)) : null,
       ingredients: (Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean),
       seasonings: (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean),
-      steps: (Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==='string' && s.trim()).map(s=>s.trim().slice(0,400)),
+      steps: (Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==='string' && s.trim()).map(s=>toHaeyo(s.trim()).slice(0,400)),
       addedAt: typeof r.addedAt==='string' ? r.addedAt : '', by: String(r.by||'').slice(0,20),
       cooking: /^\d{4}-\d{2}-\d{2}$/.test(r.cooking||'') ? r.cooking : '',
       cat: String(r.cat||'').replace(/[<>"'`&\\]/g,'').trim().slice(0,12),
@@ -2993,7 +3029,7 @@ function showRecipe(id, fallbackName){
       <button class="btn secondary" style="flex:1" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
     </div>
     <div class="rd-more">
-      ${r.cooking ? `<button class="text-btn" onclick="stopCooking('${r.id}')">만들기 그만두기</button>` : `<button class="text-btn" onclick="openCookConfirm('${r.id}')">재료만 줄이기</button>`}
+      ${r.cooking ? `<button class="text-btn" onclick="stopCooking('${r.id}')">만들기 그만두기</button>` : ''}
       <button class="text-btn" onclick="editRecipe('${r.id}')">고치기</button>
       <button class="text-btn danger" onclick="deleteRecipe('${r.id}')">레시피 지우기</button>
     </div>
