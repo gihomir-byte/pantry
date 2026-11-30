@@ -5782,6 +5782,9 @@ function tutBuy(n){ if(!tut) return; tut.s.bought = (tut.s.bought||[]).concat(n)
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
 
+// 주소 끝에 #tutorial을 붙이면 로그인 없이도 사용법 안내를 미리 볼 수 있어요 (연습용이라 데이터는 그대로예요).
+if (location.hash === '#tutorial') setTimeout(() => openTutorial({ first: true }), 600);
+
 
 </script>
 </body>
