@@ -1011,7 +1011,7 @@ function renderRoughHome(){
   const st = stampState();
   const risk = streakAtRisk();
   const askStamp = !!risk; // 영수증 찍기는 '오늘의 냉장고 미션'에서 챙겨요
-  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !(new Date().getHours()>=19 && missionCount(missionDay())<3);
+  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !homeExpired().length && !(setupDone() && new Date().getHours()>=19 && missionCount(missionDay())<3);
   const cookingNow = recipes.filter(r=>r.cooking);
   if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length && !cookingNow.length){ el.innerHTML=''; el.style.display='none'; return; }
   el.style.display='';
@@ -3929,12 +3929,35 @@ function streakAtRisk(){
   return st.streak>0 && !thisWeek && (dow===6 || dow===0) ? {streak:st.streak, last: dow===0} : null;
 }
 function streakRiskText(r){ return `🔥 ${r.streak}주 연속이 끊겨요`; }
+// 종: 지금 챙길 알림을 한 창에 모아 보여 줘요. 시작 준비 중엔 미션 대신 시작 준비를 보여 줘요(홈과 같게).
+function setupDone(){ return inventory.length > 0 && !!pantry.setup; }
+function bellItems(){
+  const out = [];
+  const row = (ico, title, sub, btn, act) => out.push(`<div class="todo-row"><div class="todo-ico">${ico}</div><div class="todo-txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div><button class="todo-btn" onclick="${act}">${btn}</button></div>`);
+  if(!setupDone()){
+    const n = (inventory.length?1:0) + (pantry.setup?1:0);
+    row('🧊', `시작 준비 ${n}/2`, !inventory.length ? '냉장고를 채워 볼까요?' : '있는 양념만 고르면 끝나요', '하러 가기', `closeModal();${!inventory.length ? 'openReceiptPicker()' : 'openPantrySheet({intro:true})'}`);
+  }
+  const exp = homeExpired();
+  if(exp.length) row('🗑️', `먹을 날이 지난 재료 ${exp.length}개`, esc(exp.slice(0,3).map(x=>x.name).join(', ')), '정리하기', 'openExpiredSheet()');
+  const soon = homeSoon();
+  if(soon.length) row('⏰', `곧 먹어야 할 재료 ${soon.length}개`, esc(soon.map(x=>x.name).join(', ')), '보기', "closeModal();navigate('home')");
+  recipes.filter(r=>r.cooking).forEach(r=>row('🍳', `${esc(r.name)} 만드는 중`, '다 만들면 [요리 끝내기]를 눌러 주세요', '보기', `showRecipe('${r.id}')`));
+  const risk = streakAtRisk();
+  if(risk) row('🔥', streakRiskText(risk), `${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요`, '찍기', 'closeModal();openReceiptPicker()');
+  if(setupDone()){
+    const left = 3 - missionCount(missionDay());
+    if(left>0) row('✅', `오늘의 냉장고 미션 ${left}개 남았어요`, '홈 아래에서 하나씩 할 수 있어요', '보기', "closeModal();navigate('home');setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth',block:'start'}),200)");
+  }
+  return out;
+}
 function bellClick(){
-  const r = streakAtRisk();
-  if(r){ showToast(`${streakRiskText(r)} · ${r.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요`); return; }
-  const left = 3 - missionCount(missionDay());
-  if(left>0){ const h = missionHistory(); showToast(`오늘의 냉장고 미션 ${left}개 남았어요${h.streak?` · 🔥 ${h.streak}일 연속 이어 가기`:''}`); navigate('home'); return; }
-  showToast('새로운 알림이 없어요');
+  const items = bellItems();
+  openModal(`<div class="modal-top"><h3>알림</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${items.length ? `<div class="todo-list">${items.join('')}</div>` : '<div class="empty" style="padding:24px 0"><b>새로운 알림이 없어요</b><span class="sub">챙길 게 생기면 여기에 모아 둘게요.</span></div>'}
+    <div id="bellNotif"></div>
+    <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">닫기</button>`);
+  notifState().then(st=>{ const el = document.getElementById('bellNotif'); if(el && st==='prompt') el.innerHTML = `<div class="nt-row" style="margin-top:14px"><div class="grow"><b>휴대폰 알림이 꺼져 있어요</b><small>켜 두면 앱을 안 열어도 알려 드려요</small></div><button class="btn small" onclick="enableNotif()">알림 켜기</button></div>`; });
 }
 // 앱을 열었을 때 한 주에 한 번, 휴대폰 알림으로도 알려요 (알림 허용한 경우)
 function maybeNotifyStreak(){
@@ -6442,7 +6465,7 @@ function renderTutorial(){
   if(i === 2){
     done = !!s.cooked;
     title = '요리하면 알아서 줄어요';
-    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요<br>냉장고를 열어 보지 않아도 남은 양을 알아요';
+    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요';
     const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     stage = `${tutPractice}
       <div class="tut-card">
@@ -6460,7 +6483,6 @@ function renderTutorial(){
       <div class="tut-bell">
         <b>깜빡해도 괜찮아요, 알림이 물어봐요</b>
         <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
-        <p class="tut-note">알림을 켜 두면 쓴 재료를 빠짐없이 적을 수 있어요<br>곧 먹어야 할 재료도 알림으로 알려 드려요</p>
       </div>`;
   }
 
@@ -6532,7 +6554,7 @@ function renderTutorial(){
     <div class="ob-actions" style="margin-top:16px">
       ${last ? `<button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
         ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}`
-      : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">${done?'다음 보기':'넘어가기'}</button>`}
+      : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">다음</button>`}
     </div>`;
 }
 function tutSrc(k){ if(!tut || tut.s.reading) return; tut.s.src = k; tut.s.read = false; renderTutorial(); }
@@ -6662,10 +6684,10 @@ async function renderNotifRow(){
   if(!el) return;
   const st = await notifState();
   const txt = st === 'granted' ? ['알림이 켜져 있어요', '저녁 8시 기록 알림과 곧 먹어야 할 재료 알림이 와요']
-    : st === 'denied' ? ['알림이 꺼져 있어요', '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요']
-    : st === 'unsupported' ? ['휴대폰 앱에서 알림을 켤 수 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요']
+    : st === 'denied' ? ['알림이 막혀 있어요', lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '이 브라우저에서 알림을 막아 뒀어요. 주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꾸면 켜져요']
+    : st === 'unsupported' ? ['여기서는 알림을 켤 수 없어요', '냉큼을 홈 화면에 추가하거나 휴대폰 앱으로 열면 켤 수 있어요']
     : ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'];
-  el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="openNotifSheet('more')">알림 켜기</button>` : ''}</div>`;
+  el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="enableNotif()">알림 켜기</button>` : ''}</div>`;
 }
 // 저녁 8시: 오늘 미션(요리·장보기)을 아직 안 적었을 때만 와요. 다 적으면 오늘 알림은 지우고 내일로 미뤄요.
 async function scheduleDailyNudge(LN){
