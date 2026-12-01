@@ -350,6 +350,8 @@ span.tut-btn{display:grid;place-items:center}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
+.rd-main{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rd-main .btn.big{padding:14px 8px}
+.rd-more2{margin-top:14px;border-top:1px solid var(--border)}.rd-more2 summary{list-style:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;font-size:14px;font-weight:700;color:var(--muted)}.rd-more2 summary::-webkit-details-marker{display:none}.rd-more2[open] summary{color:var(--text)}.rd-more2-list{display:grid;border:1px solid var(--border);border-radius:var(--r-m);overflow:hidden}.rd-more2-list .dr-row{border-radius:0;border-bottom:1px solid var(--border)}.rd-more2-list .dr-row:last-child{border-bottom:0}.rd-more2-list .dr-row small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}.rd-more2-list .dr-row.danger{color:var(--danger-ink)}
 .star-legend{font-size:12.5px;color:var(--muted);margin:0 0 4px}.star-legend span{color:var(--warning)}
 .exp-sum{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--border);background:none;padding:4px 2px 14px;margin-bottom:2px;font:inherit;color:var(--text);text-align:left;min-height:56px}.exp-sum .grow{flex:1;min-width:0}.exp-sum b{display:block;font-size:15px;color:var(--danger-ink)}.exp-sum small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exp-list{display:grid;margin-top:8px}.exp-row{display:flex;align-items:center;gap:12px;padding:12px 0 6px;border-top:1px solid var(--border)}.exp-row .grow{flex:1;min-width:0}.exp-row b{display:block;font-size:15px}.exp-row small{display:block;font-size:12.5px;color:var(--danger-ink)}.exp-acts{display:flex;gap:6px;justify-content:flex-end;padding-bottom:12px}
@@ -638,7 +640,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 
 <section class="page" id="page-recipick">
   <div class="seg seg3" role="tablist"><button class="on" onclick="navigate('recipick')">오늘 추천</button><button onclick="navigate('recipes')">레시피북</button><button onclick="navigate('meal')">식단</button></div>
-  <p class="seg-note">레시피북에 모은 요리 중에서 지금 냉장고로 만들기 좋은 걸 골랐어요.</p>
+  <p class="seg-note">레시피북에 모은 요리 중에서 골랐어요. 냉장고 재료를 많이 쓰는 요리가 먼저 나와요.</p>
   <div id="recipePicks"></div>
 </section>
 
@@ -885,6 +887,7 @@ function normalizeInventory(){
       if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * BANANAS_PER_BUNCH);
     }
     x.bananaFixed = true;
+    fixUnit(x);
     ensureRough(x);
     // 덜어 먹는 재료는 무게로 요리 횟수를 다시 셈 (예전엔 종류마다 똑같이 5번이었어요)
     if(!x.usesByWeight){
@@ -1121,7 +1124,7 @@ function addFromShopping(item){
   item.purchaseId = recordPurchase({name, purchase:datePlus(0)}, 'shopping');
   if(sk){ item.seasoningKey = sk; item.prevSeason = (pantry.items||{})[sk] || ''; setSeasoning(sk,'have'); logActivity('shopping_add', {item:name}); return; }
   const category = guessCategory(name);
-  const x = ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:'개', purchase:datePlus(0), expiry:'', note:'장보기에서 추가', emoji:getIngredientEmoji(name, category)});
+  const x = ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:quickUnit(name), purchase:datePlus(0), expiry:'', note:'장보기에서 추가', emoji:getIngredientEmoji(name, category)});
   inventory.push(x);
   item.addedItemId = x.id;
   logActivity('shopping_add', {item:name});
@@ -1301,14 +1304,38 @@ function guessLocation(name, category){
   if(/감자|고구마|양파|마늘|라면|쌀|밀가루|설탕|소금|식용유|참기름|간장|고추장|된장|통조림|참치캔|스팸|과자|바나나|국수|파스타/.test(n)) return '실온';
   return '냉장';
 }
+// ===== 재료별 단위 기준 (프로젝트 파일 '재료_단위_기준.md'와 같아요) =====
+// [이름, 기본 단위, '개'로 잘못 들어왔을 때 1:1로 바꿔도 되는지]
+const UNIT_RULES = [
+  [/두부/, '모', true],
+  [/대파|쪽파/, '대', true],
+  [/콩나물|숙주|시금치|깻잎|상추|부추|미나리|버섯|어묵|떡$|떡국떡|떡볶이떡/, '봉', true],
+  [/우유|주스|두유/, 'L', false],
+  [/고기|삼겹|목살|앞다리|등심|안심|닭가슴|닭다리|다짐육|불고기|갈비|생선|연어|고등어|새우|오징어/, 'g', false],
+  [/김치|깍두기|섞박지/, 'g', false],
+  [/쌀|현미|잡곡/, 'kg', false],
+  [/치즈/, '장', false],
+  [/배추/, '포기', true],
+  [/계란|달걀|양파|감자|고구마|당근|무$|애호박|호박|오이|가지|파프리카|피망|사과|배$|토마토|레몬|바나나|양배추|브로콜리|마늘|생강/, '개', false]
+];
+function unitRule(name){ const n = String(name||'').replace(/\s/g,''); return UNIT_RULES.find(([re])=>re.test(n)) || null; }
 function guessUnit(name){
-  const n = String(name).replace(/\s/g,'');
-  if(/두부/.test(n)) return '모';
-  if(/우유|주스/.test(n)) return 'L';
-  if(/대파|쪽파/.test(n)) return '대';
-  if(/콩나물|숙주|시금치|깻잎|상추|떡/.test(n)) return '봉';
-  if(/고기|삼겹|목살|앞다리|등심|안심|닭가슴|다짐육/.test(n)) return 'g';
-  return '개';
+  if(/우유|주스/.test(String(name))) return 'L';
+  const r = unitRule(name);
+  return r ? r[1] : '개';
+}
+// 수량 없이 한 개로 넣을 때(장보기에서 샀어요 등): 1:1로 셀 수 있는 단위만, 아니면 '개'(고기는 아래에서 요리 횟수로)
+function quickUnit(name){ const r = unitRule(name); return r && r[2] ? r[1] : '개'; }
+// 이미 넣은 재료 중 단위가 안 맞는 것 한 번만 고치기
+// - 두부 1개 → 1모, 대파 2개 → 2대처럼 1:1로 바꿔도 되는 것만 단위를 바꿔요
+// - 고기·생선·김치가 '개/팩'이면 무게를 모르니 요리 횟수로 보여 줘요 ("돼지고기 1개" 대신 "요리 2번쯤")
+function fixUnit(x){
+  if(x.unitChecked) return;
+  x.unitChecked = true;
+  const r = unitRule(x.name);
+  if(!r || !['개','팩',''].includes(x.unit||'')) return;
+  if(r[2]) { x.unit = r[1]; return; }
+  if(r[1]==='g' && !gramsPerUnit(x) && !x.show) x.show = 'cooks';
 }
 function autoFillIngredient(form){
   const name = form.name.value.trim();
@@ -2850,6 +2877,7 @@ function fmtMD(s){ const [,m,d]=String(s).split('-').map(Number); return `${m}�
 function recipeCard(r){
   const sub = !r.ingredients.length ? '재료를 아직 안 적었어요'
     : r.missing.length===0 ? '냉장고 재료로 바로 만들 수 있어요'
+    : !r.matches.length ? `냉장고 재료로 만들 요리가 아직 없어서 레시피북에서 골랐어요 · 사야 할 재료 ${r.missing.length}개`
     : `있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개`;
   return `<div class="recipe-card">
     <div class="recipe-art">${recipeThumb(r)}</div>
@@ -3563,6 +3591,12 @@ function renameRecipeRefs(oldName, rec){
   if(favorites.includes(oldName)) favorites = favorites.map(n=>n===oldName ? rec.name : n);
   if(cookStats[oldName] && !cookStats[rec.name]){ cookStats[rec.name] = cookStats[oldName]; delete cookStats[oldName]; }
 }
+function askDeleteRecipe(id){
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  openModal(`<h3>${esc(r.name)}, 정말 지울까요?</h3><p class="hint">레시피북에서 빠지고, 이 요리로 짠 식단과 추천에서도 사라져요.</p>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="showRecipe('${r.id}')">아니요</button><button class="btn danger" style="flex:1" onclick="deleteRecipe('${r.id}')">지울게요</button></div>`);
+}
 function deleteRecipe(id){
   const r = recipes.find(x=>x.id===id);
   if(!r) return;
@@ -3643,23 +3677,22 @@ function showRecipe(id, fallbackName){
       ${r.steps.map((step,i)=>`<li><span class="rd-num">${i+1}</span><div class="grow"><p>${esc(step)}</p></div></li>`).join('')}
     </ol>` : ''}
     ${r.url ? '' : `<a class="text-btn" href="${youtubeSearchUrl(r.name)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 0 16px">유튜브에서 영상 찾기</a>`}
-    ${r.cooking
-      ? `<p class="hint" style="text-align:center;margin:0 0 8px">${r.cooking===datePlus(0)?'오늘':fmtMD(r.cooking)}부터 만드는 중이에요. 다 만들면 눌러 주세요.</p>
-         <button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 냉장고에서 줄여요.</p>`
-      : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">${needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
-         <button class="btn ghost" style="width:100%;margin-top:12px" onclick="openCookConfirm('${r.id}')">이미 만들었어요</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 확인하고 냉장고에서 줄여요.</p>`}
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn ghost" style="flex:1" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</button>
-      <button class="btn secondary" style="flex:1" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
+    ${r.cooking ? `<p class="hint" style="text-align:center;margin:0 0 8px">${r.cooking===datePlus(0)?'오늘':fmtMD(r.cooking)}부터 만드는 중이에요. 다 만들면 눌러 주세요.</p>` : ''}
+    <div class="rd-main">
+      ${r.cooking ? `<button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>` : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>`}
+      <button class="btn big secondary" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
     </div>
-    <div class="rd-more">
-      ${r.cooking ? `<button class="text-btn" onclick="stopCooking('${r.id}')">만들기 그만두기</button>` : ''}
-      <button class="text-btn" onclick="editRecipe('${r.id}')">고치기</button>
-      <button class="text-btn danger" onclick="deleteRecipe('${r.id}')">레시피 지우기</button>
-    </div>
+    <p class="hint" style="text-align:center;margin:8px 0 0">${r.cooking ? '다 만들면 쓴 재료를 냉장고에서 줄여요.' : needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
+    <details class="rd-more2">
+      <summary>더 보기 <span aria-hidden="true">⋯</span></summary>
+      <div class="rd-more2-list">
+        ${r.cooking ? `<button class="dr-row" onclick="stopCooking('${r.id}')"><span class="grow">만들기 그만두기</span></button>` : `<button class="dr-row" onclick="openCookConfirm('${r.id}')"><span class="grow">이미 만들었어요<small>쓴 재료를 냉장고에서 줄여요</small></span></button>`}
+        <button class="dr-row" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')"><span class="grow">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</span></button>
+        <button class="dr-row" onclick="editRecipe('${r.id}')"><span class="grow">레시피 고치기</span></button>
+        <button class="dr-row danger" onclick="askDeleteRecipe('${r.id}')"><span class="grow">레시피 지우기</span></button>
+      </div>
+    </details>
+    <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeModal()">닫기</button>
   `);
   document.getElementById('modalContent').parentElement?.scrollTo?.({top:0});
   document.querySelector('.modal')?.scrollTo?.({top:0});
@@ -4479,7 +4512,7 @@ function haveShopping(id){
     shopping = shopping.filter(a=>a.id!==id);
     if(sk){ setSeasoning(sk, 'have'); return; }
     const category = guessCategory(name);
-    inventory.push(ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:'개', purchase:'', expiry:'', note:'', emoji:getIngredientEmoji(name, category)}));
+    inventory.push(ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:quickUnit(name), purchase:'', expiry:'', note:'', emoji:getIngredientEmoji(name, category)}));
   }, sk ? `${josa(name,'을/를')} 양념에 넣었어요` : `${josa(name,'을/를')} 냉장고에 넣었어요`);
 }
 function removeShopping(id){const x=shopping.find(a=>a.id===id);if(!x)return;withUndo(()=>{shopping=shopping.filter(a=>a.id!==id)},`${josa(x.name,'을/를')} 목록에서 지웠어요`)}
@@ -6534,7 +6567,7 @@ function closeMenu(){
   m.hidden = true; document.body.style.overflow = '';
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalOpen()) closeModal(); else closeMenu(); });
 
 // ── 알림 켜기 ─────────────
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
