@@ -299,8 +299,26 @@ span.tut-btn{display:grid;place-items:center}
 .tut-phone-head .svg-ico{width:16px;height:16px}.tut-phone-head{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .tut-phone .tut-ava{width:24px;height:24px;font-size:12px;background:none;border:1px solid var(--border);color:var(--text)}
 .tut-phone .tut-ava.b{background:none;color:var(--text)}
+.tut-free{border:1px solid var(--border);border-radius:var(--r-l);padding:12px 16px;margin:0 0 16px}
+.tut-free>b{display:block;font-size:15px;margin-bottom:4px}.tut-free p{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+.tut-phone{display:flex;flex-direction:column}.tut-phone .tut-btn{margin-top:auto;width:100%;min-height:40px;font-size:13px}.tut-phone .tut-row:last-of-type{margin-bottom:8px}
+.tut-phone s{color:var(--muted)}
+.tut-link-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:8px 0 0}.tut-link-label:before,.tut-link-label:after{content:"";flex:1;height:1px;background:var(--border)}
+.tut-uses{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--border);display:grid;gap:4px}
+.tut-uses li{font-size:13px;line-height:1.5;color:var(--text);padding-left:16px;position:relative}.tut-uses li:before{content:"✓";position:absolute;left:0;color:var(--primary-ink);font-weight:700}
 @media (prefers-reduced-motion:reduce){.tut-spin{animation:none}}
 @media (prefers-reduced-motion:reduce){.tut-target,.tut-ok,.tut-row.new{animation:none}.tut-target{outline:2px solid var(--primary-ink);outline-offset:2px}}
+
+/* 이번 달 무료 횟수: 색 없이 선으로 묶고, 숫자만 굵게 */
+.credit-card{border:1px solid var(--border);border-radius:var(--r-l);padding:12px 16px;margin:0 0 16px;background:var(--surface)}
+.credit-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.credit-row{display:flex;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--border);font-size:15px}
+.credit-row:first-of-type{border-top:0}
+.credit-row .grow{flex:1;min-width:0}
+.credit-row b{font-weight:700}.credit-row b.zero{color:var(--danger-ink)}
+.credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--text)}
+.credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
 </style>
 </head>
 <body>
@@ -471,6 +489,7 @@ span.tut-btn{display:grid;place-items:center}
   </div>
   <div id="homeBabyNudge" hidden></div>
   <div class="panel" id="homeAlerts" style="display:none"></div>
+  <div id="homeCredits"></div>
   <div class="quick-actions">
     <button class="quick" onclick="openIngredientModal()"><b>＋</b><span>재료 넣기</span></button>
     <button class="quick" onclick="navigate('recipes')"><b>🍳</b><span>내 레시피</span></button>
@@ -492,6 +511,7 @@ span.tut-btn{display:grid;place-items:center}
     <button class="btn small" onclick="openIngredientModal()">＋ 재료 넣기</button>
   </div>
 </div>
+<p class="credit-hint" id="storageCredits" hidden></p>
 
 <input
   type="file"
@@ -517,7 +537,7 @@ span.tut-btn{display:grid;place-items:center}
       <input class="search" id="recipeLinkInput" type="url" inputmode="url" autocomplete="off" placeholder="예: https://youtu.be/…" onkeydown="if(event.key==='Enter'){event.preventDefault();importRecipeFromInput()}">
       <button class="btn" onclick="importRecipeFromInput()">가져오기</button>
     </div>
-    <div class="rb-add-sub"><button class="text-btn" onclick="openRecipeEditor()">링크 없이 직접 쓰기</button></div>
+    <div class="rb-add-sub"><span class="credit-hint" id="recipeCredits" hidden></span><button class="text-btn" onclick="openRecipeEditor()">링크 없이 직접 쓰기</button></div>
   </div>
   <div id="recipeBook"></div>
 </section>
@@ -560,6 +580,7 @@ span.tut-btn{display:grid;place-items:center}
     <div class="field"><label for="myNameInput">가족에게 보일 내 이름</label><input id="myNameInput" maxlength="10" placeholder="예: 민지, 엄마, 짝꿍" onchange="saveMyName(this.value)"></div>
     <p class="sub" id="myEmail" style="margin:10px 0 0"></p>
     <button class="btn small ghost" style="margin-top:12px" onclick="signOut()">로그아웃</button>
+    <div id="moreCredits" style="margin-top:16px"></div>
     <div id="aiConsentRow" style="margin-top:16px"></div>
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
@@ -1347,7 +1368,7 @@ function acceptHealthConsent(){
   const next = healthConsentNext; healthConsentNext = null;
   if(next) next();
 }
-function navigate(page, opts){if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page, opts){if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more')renderFamily();if(['home','storage','recipes','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null;
 function showToast(msg, opt){
@@ -2044,6 +2065,7 @@ async function handleReceiptFile(event){
 async function invokeReceipt(imageData){
   for(let attempt=0; attempt<2; attempt++){
     const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: currentHouseholdId } });
+    loadAiCredits(true);
     const st = res.error?.context?.status;
     if(res.error && attempt===0 && [429,502,503,504].includes(st)){
       const prog = document.getElementById('photoProgress');
@@ -3126,6 +3148,7 @@ async function importRecipe(payload){
   let res;
   try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId }) }); }
   catch(e){ res = {error: e}; }
+  loadAiCredits(true);
   if(token !== importToken) return; // 그만하기를 눌렀어요
   if(res.error || !res.data || res.data.error){
     let body = res.data || {};
@@ -4301,7 +4324,7 @@ function renderBabyNudge(){
   el.innerHTML = msgs.map(([b,t,s])=>`<button class="baby-nudge" onclick="currentBabyId='${b.id}';navigate('baby')"><span class="baby-emoji">👶</span><div class="grow"><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="baby-ink">→</span></button>`).join('');
 }
 
-function renderAll(){normalizeInventory();renderHome();renderStorage();renderPantry();renderRecipes();renderMeal();renderShopping();renderLedger();renderFamily();syncBabyNav();renderBaby();renderBabyNudge();tryRestoreScroll();queueExpiryNotice()}
+function renderAll(){normalizeInventory();renderAiCredits();renderHome();renderStorage();renderPantry();renderRecipes();renderMeal();renderShopping();renderLedger();renderFamily();syncBabyNav();renderBaby();renderBabyNudge();tryRestoreScroll();queueExpiryNotice()}
 
 // ── 휴대폰 앱 알림: 저녁 6시에 "곧 먹어야 할 재료"를 알려 줘요 ─────────────
 // 스토어 앱(Capacitor) 안에서만 동작해요. 웹에서는 아무 일도 안 해요.
@@ -5066,6 +5089,7 @@ async function afterLogin(opts = {}) {
 
     setSyncStatus('동기화 완료');
     setFamilyMessage('가족이 넣고 뺀 재료가 바로 보여요.');
+    aiCredits = null; renderAiCredits(); loadAiCredits(true);
     document.getElementById('householdName').value = household;
     renderAll();
 
@@ -5690,6 +5714,15 @@ const TUT_SRC = {
   app:     { label: '쇼핑 앱', ico: 'phone' },
   photo:   { label: '재료 사진', ico: 'camera' }
 };
+// 무료 횟수와 구독 안내 (시작 화면). 숫자는 서버 ai_limits와 같게 맞춰요.
+function tutFreeBox(){
+  return `<div class="tut-free">
+    <b>냉장고마다 매달 무료로 써요</b>
+    <div class="credit-row"><div class="grow">사진으로 넣기</div><span><b>10번</b></span></div>
+    <div class="credit-row"><div class="grow">링크로 가져오기</div><span><b>5번</b></span></div>
+    <p>다 쓰면 다음 달 1일에 다시 채워지고, 남은 횟수는 홈에 보여요<br>더 쓰고 싶으면 냉장고 하나당 한 달 3,900원 구독을 준비하고 있어요</p>
+  </div>`;
+}
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['🧈','두부','1모','12월 4일까지']];
 function tutSourceArt(k){
   if(k === 'receipt') return `<div class="tut-receipt"><b>OO마트</b><small>11월 30일 18:42</small>
@@ -5713,8 +5746,9 @@ function renderTutorial(){
         <li><span>2</span><div><b>요리하면 알아서 줄어요</b><small>남은 양을 고칠 필요 없어요</small></div></li>
         <li><span>3</span><div><b>링크 하나로 내 레시피북</b><small>있는 재료로 만들 요리부터</small></div></li>
         <li><span>4</span><div><b>얼마 아꼈는지 보여요</b><small>영수증 한 장이면 가계부도 끝</small></div></li>
-        <li><span>5</span><div><b>둘이 함께 관리해요</b><small>한 냉장고를 두 사람 폰에서</small></div></li>
+        <li><span>5</span><div><b>둘이 같이 쓰는 냉장고</b><small>누가 넣고 꺼내도 두 폰이 똑같아요</small></div></li>
       </ol>
+      ${tutFreeBox()}
       <div class="ob-spacer"></div>
       <div class="ob-actions">
         <button class="btn big" onclick="tutGo(1)">따라 해 보기</button>
@@ -5739,7 +5773,7 @@ function renderTutorial(){
           </div>`
         : `<button class="tut-photo tut-target" onclick="tutRead()" aria-label="이 사진으로 넣어 보기">${tutSourceArt(src)}<span class="tut-photo-go">${TUT_ICO.camera}이 사진으로 넣어 보기</span></button>`}
       ${done ? tutOk('사진 한 장으로 재료 4개를 넣었어요') : s.reading ? '' : tutAsk('예시 사진을 눌러 보세요')}
-      <p class="tut-note">사진으로 넣기는 냉장고마다 한 달에 10번까지 돼요<br>지금 연습은 횟수에서 빠지지 않아요</p>`;
+      <p class="tut-note">사진으로 넣기는 냉장고마다 한 달에 10번 무료예요<br>지금 연습은 횟수에서 빠지지 않아요</p>`;
   }
 
   if(i === 2){
@@ -5777,7 +5811,7 @@ function renderTutorial(){
         <div class="tut-row"><div class="grow">계란 2개</div><span class="yes">있어요</span></div>
         <div class="tut-row"><div class="grow">대파 1대</div><span class="no">사야 해요</span></div>
       </div><p class="tut-note">몇 인분인지 바꾸면 재료 양도 같이 바뀌어요</p>`)}
-      <p class="tut-note tut-note-line">링크로 가져오기는 냉장고마다 한 달에 5번까지 돼요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`;
+      <p class="tut-note tut-note-line">링크로 가져오기는 냉장고마다 한 달에 5번 무료예요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`;
   }
 
   if(i === 4){
@@ -5797,16 +5831,28 @@ function renderTutorial(){
   }
 
   if(i === 5){
-    done = !!s.fam; last = true;
-    title = '둘이 함께 관리해요';
-    desc = '같이 사는 사람을 초대하면 한 냉장고를 같이 써요<br>누가 넣고 써도 두 사람 폰에 바로 보여요';
-    const list = who => `<div class="tut-phone"><div class="tut-phone-head">${TUT_ICO.phone}${who==='나'?'내':who} 폰</div>
-        ${done ? `<div class="tut-row new"><span class="em">🥛</span><div class="grow">우유<small>짝꿍이 넣었어요</small></div></div>` : ''}
-        <div class="tut-row"><span class="em">🥚</span><div class="grow">계란<small>내가 넣었어요</small></div></div></div>`;
+    // 한 냉장고를 두 사람 폰에서 같이 본다는 걸, 양쪽에서 한 번씩 눌러 보며 느끼게 해요.
+    const egg = !!s.egg, milk = !!s.milk;
+    done = egg && milk; last = true;
+    title = '둘이 같이 쓰는 냉장고';
+    desc = '같이 사는 사람을 초대하면 같은 냉장고를 같이 봐요<br>누가 넣고 꺼내도 두 사람 폰이 똑같이 바뀌어요';
+    const items = () => `
+        <div class="tut-row"><span class="em">🥛</span><div class="grow">${milk?'<s>우유</s>':'우유'}<small>${milk?'짝꿍이 다 마셨어요':'컵 1잔쯤'}</small></div></div>
+        ${egg ? `<div class="tut-row new"><span class="em">🥚</span><div class="grow">계란<small>내가 넣었어요</small></div></div>` : ''}`;
     stage = `${tutPractice}
-      <div class="tut-phones">${list('나')}${list('짝꿍')}</div>
-      ${done ? tutOk('짝꿍이 넣은 우유가 내 폰에도 바로 보여요') : `<button class="btn big ghost tut-target" style="margin-top:12px" onclick="tutFam()">짝꿍 폰에서 우유 넣기</button>`}
-      <p class="tut-note">장보기 목록도 같이 봐서 같은 걸 두 번 사지 않아요</p>`;
+      <div class="tut-phones">
+        <div class="tut-phone"><div class="tut-phone-head">${TUT_ICO.phone}내 폰</div>${items()}
+          <button class="tut-btn ${egg?'':'tut-target'}" ${egg?'disabled':''} onclick="tutFam('egg')">계란 넣기</button></div>
+        <div class="tut-phone"><div class="tut-phone-head">${TUT_ICO.phone}짝꿍 폰</div>${items()}
+          <button class="tut-btn ${!egg||milk?'':'tut-target'}" ${milk?'disabled':''} onclick="tutFam('milk')">우유 다 마시기</button></div>
+      </div>
+      <p class="tut-link-label">같은 냉장고를 보고 있어요</p>
+      ${done ? tutOk('누가 해도 두 사람 폰이 똑같아요') : tutAsk(!egg ? '내 폰에서 [계란 넣기]를 눌러 보세요' : '이번엔 짝꿍 폰에서 눌러 보세요')}
+      <ul class="tut-uses">
+        <li>장 보러 간 짝꿍도 집에 뭐가 있는지 바로 봐요</li>
+        <li>장보기 목록을 같이 써서 같은 걸 두 번 안 사요</li>
+        <li>무료 횟수도 냉장고 하나로 같이 써요</li>
+      </ul>`;
   }
 
   const fam = !!currentHouseholdId;
@@ -5828,8 +5874,38 @@ function tutRead(){
   setTimeout(()=>{ if(!tut) return; tut.s.reading = false; tut.s.read = true; renderTutorial(); }, 900);
 }
 function tutLedger(){ if(!tut) return; tut.s.ledger = true; renderTutorial(); }
-function tutFam(){ if(!tut) return; tut.s.fam = true; renderTutorial(); }
+function tutFam(k){ if(!tut) return; tut.s[k] = true; renderTutorial(); }
 function tutCook(){ if(!tut) return; tut.s.cooked = true; renderTutorial(); }
+
+// ── 이번 달 무료 횟수 (사진으로 넣기 · 링크로 가져오기) ─────────────
+// 냉장고마다 따로 세요. 다른 냉장고로 바꾸면 그 냉장고 숫자만 보여요.
+// 서버(get_ai_credits)가 없거나 실패하면 아무것도 보여 주지 않아요.
+let aiCredits = null;            // { hid, data: { receipt:{used,limit,left}, recipe:{...} }, at }
+async function loadAiCredits(force){
+  if(!sb || !currentUser || !currentHouseholdId) return;
+  const hid = currentHouseholdId;
+  if(!force && aiCredits && aiCredits.hid === hid && Date.now() - aiCredits.at < 60000) return;
+  const { data, error } = await sb.rpc('get_ai_credits', { p_household_id: hid });
+  if(error){ console.warn('남은 횟수를 불러오지 못했어요', error); return; }
+  if(hid !== currentHouseholdId) return;
+  aiCredits = { hid, data: data || {}, at: Date.now() };
+  renderAiCredits();
+}
+function nextMonthFirst(){ const d = new Date(today.getFullYear(), today.getMonth()+1, 1); return `${d.getMonth()+1}월 1일`; }
+function creditText(c, verb){
+  if(!c) return '';
+  return c.left > 0 ? `이번 달 ${verb} ${c.left}번 남았어요` : `이번 달 ${verb}를 다 썼어요 · ${nextMonthFirst()}에 다시 생겨요`;
+}
+function renderAiCredits(){
+  const ok = aiCredits && aiCredits.hid === currentHouseholdId ? aiCredits.data : null;
+  const r = ok && ok.receipt, k = ok && ok.recipe;
+  const row = (name, c) => c ? `<div class="credit-row"><div class="grow">${name}</div><span class="credit-bar" aria-hidden="true"><i style="width:${c.limit ? Math.round(c.left/c.limit*100) : 0}%"></i></span><span><b class="${c.left?'':'zero'}">${c.left}번</b> <small style="color:var(--muted)">/ ${c.limit}번</small></span></div>` : '';
+  const card = (r || k) ? `<div class="credit-card" aria-label="이번 달 무료로 남은 횟수"><div class="credit-head"><span>이번 달 무료로 남은 횟수</span><span>${nextMonthFirst()}에 다시 채워져요</span></div>${row('사진으로 넣기', r)}${row('링크로 가져오기', k)}</div>` : '';
+  const home = document.getElementById('homeCredits'); if(home) home.innerHTML = card;
+  const more = document.getElementById('moreCredits'); if(more) more.innerHTML = card ? card + '<p class="credit-hint" style="margin-top:-8px">냉장고를 같이 쓰는 가족과 함께 써요</p>' : '';
+  const st = document.getElementById('storageCredits'); if(st){ st.hidden = !r; st.textContent = creditText(r, '사진으로 넣기'); }
+  const rc = document.getElementById('recipeCredits'); if(rc){ rc.hidden = !k; rc.textContent = k ? (k.left > 0 ? `이번 달 ${k.left}번 남았어요` : `이번 달은 다 썼어요`) : ''; }
+}
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
