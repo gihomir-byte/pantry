@@ -135,6 +135,10 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .ob-check{display:flex;gap:8px;align-items:flex-start;margin-top:16px;font-size:13px;line-height:1.5;color:var(--muted);min-height:44px}.ob-check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--primary)}.ob-check a{color:inherit;text-decoration:underline}
 .ob-legal{margin:8px 0 0;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}.ob-legal a{color:inherit;text-decoration:underline}
 .btn.kakao{background:#FEE500;color:#191919}.btn.kakao:hover{background:#F5DC00}
+.btn.apple{background:#000;color:#fff}.btn.apple:hover{background:#222}
+.btn.google{background:#fff;color:#1F1F1F;border:1px solid #DADCE0}.btn.google:hover{background:#F7F8F8}
+.btn.sns{display:flex;align-items:center;justify-content:center;gap:8px}.btn.sns svg{width:20px;height:20px;flex:none}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:64px}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;min-height:44px;min-width:52px}
 .ob-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:18px 16px;color:var(--text);margin-bottom:10px}
 .ob-card:hover{border-color:var(--primary);background:var(--surface-2)}
 .ob-card .ob-ico{width:44px;height:44px;border-radius:var(--r-m);background:var(--soft);color:var(--primary-ink);display:grid;place-items:center;flex-shrink:0;font-size:22px}
@@ -382,8 +386,9 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </head>
 <body>
 
-<!-- 냉큼 첫 화면: ① 시작 → (이메일) → ② 길 고르기 → ③ 이름 짓기 → ④ 가족 부르기 → ⑧ 완료
-     초대받은 가족: ① 시작(초대 띠) → (이메일) → ⑥ 초대 확인 → ⑧ 완료 / 링크가 안 될 때 ⑦ 초대 번호 넣기 -->
+<!-- 냉큼 첫 화면: ① 시작(카카오·애플·구글·이메일) → 로그인되면 "우리 집 냉장고"를 바로 만들고 홈으로
+     초대받은 가족: ① 시작(초대 띠) → 로그인 → ⑥ 초대 확인 → 홈 / 링크가 안 될 때 ⑦ 초대 번호 넣기
+     양념 고르기·가족 부르기는 홈의 "시작하려면" 카드와 메뉴에서 해요. -->
 <div id="onboard" aria-live="polite">
 <div class="ob-wrap">
 
@@ -400,10 +405,14 @@ header .icon-btn .svg-ico{width:24px;height:24px}
       <p class="ob-tagline">냉장고에 뭐가 있는지,<br>가족이랑 <em>냉큼</em> 확인해요</p>
     </div>
     <div class="ob-actions">
-      <button class="btn big kakao" id="obKakaoBtn" style="display:none" onclick="startKakao()">카카오로 시작하기</button>
-      <button class="btn big" onclick="obGo('email',{mode:'signup'})">이메일로 시작하기</button>
+      <button class="btn big sns kakao" id="obSnsKakao" style="display:none" onclick="startOAuth('kakao')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.29.25.52.5.35l3.93-2.6c.51.07 1.04.11 1.57.11 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>카카오로 시작하기</button>
+      <button class="btn big sns apple" id="obSnsApple" style="display:none" onclick="startOAuth('apple')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.6 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.32-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>Apple로 시작하기</button>
+      <button class="btn big sns google" id="obSnsGoogle" style="display:none" onclick="startOAuth('google')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.33-.17-1.96H12v3.7h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.32 2.98-7.26z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.24-2.5c-.9.6-2.04.95-3.38.95-2.6 0-4.8-1.76-5.59-4.12H3.07v2.58A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.41 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96l3.34-2.58z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52l3.34 2.58C7.2 7.74 9.4 5.98 12 5.98z"/></svg>Google로 시작하기</button>
+      <button class="btn big" id="obEmailStart" onclick="obGo('email',{mode:'signup'})">이메일로 시작하기</button>
+      <p class="ob-msg" id="obStartMsg" style="margin:0;min-height:0"></p>
       <button class="ob-link" onclick="obGo('email',{mode:'signin'})">이미 계정이 있어요 · <b>로그인</b></button>
-      <p class="ob-legal">시작하면 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
+      <button class="ob-link" style="padding-top:0" onclick="obGo('code')">가족에게 초대 번호를 받았어요</button>
+      <p class="ob-legal">시작하면 만 14세 이상이고 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
     </div>
   </section>
 
@@ -414,13 +423,14 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <p class="ob-desc" id="obEmailDesc">이메일과 비밀번호만 있으면 돼요.</p>
     <form onsubmit="event.preventDefault();authAction(obEmailMode)">
       <div class="field"><label for="authEmail">이메일</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></div>
-      <div class="field" style="margin-top:12px"><label for="authPassword">비밀번호 (6자 이상)</label><input id="authPassword" type="password" autocomplete="new-password" placeholder="비밀번호" minlength="6" required></div>
+      <div class="field" style="margin-top:12px"><label for="authPassword" id="authPasswordLabel">비밀번호 (8자 이상, 영문과 숫자 섞기)</label><div class="pw-wrap"><input id="authPassword" type="password" autocomplete="new-password" placeholder="비밀번호" required><button type="button" class="pw-eye" onclick="togglePw('authPassword',this)">보기</button></div></div>
       <label class="ob-check" id="obAgreeRow"><input type="checkbox" id="obAgree"><span>만 14세 이상이에요. <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의해요.</span></label>
       <p id="authMessage" class="ob-msg"></p>
       <div class="ob-spacer"></div>
       <div class="ob-actions" style="margin-top:20px">
         <button class="btn big" id="obEmailSubmit" type="submit">가입하고 시작하기</button>
         <button class="ob-link" type="button" id="obEmailSwitch" onclick="obGo('email',{mode: obEmailMode==='signup'?'signin':'signup'})"></button>
+        <button class="ob-link" type="button" id="obForgotPw" style="padding-top:0" onclick="sendPasswordReset()">비밀번호를 잊었어요</button>
       </div>
     </form>
   </section>
@@ -436,32 +446,27 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div class="ob-actions"><button class="btn big ghost" onclick="obGo('email',{mode:'signin'})">인증했어요 · 로그인하기</button></div>
   </section>
 
-  <!-- ② 길 고르기 -->
-  <section class="ob-screen" data-screen="choose">
+  <!-- 냉장고 만드는 중 (로그인 직후 자동) -->
+  <section class="ob-screen" data-screen="making">
     <div class="ob-top"><span></span><button class="ob-link" style="padding:8px" onclick="signOut()">로그아웃</button></div>
-    <h2 class="ob-title">어떻게 시작할까요?</h2>
-    <p class="ob-desc">하나만 고르면 돼요.</p>
-    <button class="ob-card" onclick="obGo('name')"><span class="ob-ico">🧊</span><span><b>우리 집 냉장고 만들기</b><small>내가 처음 시작해요</small></span><svg class="svg-ico chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="ob-card" onclick="obGo('code')"><span class="ob-ico">💌</span><span><b>초대받았어요</b><small>가족이 보낸 초대장이 있어요</small></span><svg class="svg-ico chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div class="ob-note" style="margin-top:6px">가족이 이미 만들었다면 ‘초대받았어요’를 눌러 주세요. 따로 만들면 다른 냉장고가 돼요.</div>
+    <div class="ob-done-ico"><span style="font-size:32px">🧊</span></div>
+    <h2 class="ob-title">우리 집 냉장고를<br>만들고 있어요</h2>
+    <p class="ob-desc">잠깐이면 돼요. 이름은 나중에 바꿀 수 있어요.</p>
+    <p class="ob-msg" id="obMakingMsg"></p>
+    <div class="ob-spacer"></div>
+    <div class="ob-actions"><button class="btn big" id="obMakingRetry" style="display:none" onclick="autoCreateFridge()">다시 하기</button></div>
   </section>
 
-  <!-- ③ 이름 짓기 -->
-  <section class="ob-screen" data-screen="name">
-    <div class="ob-top"><button class="ob-back" aria-label="뒤로" onclick="obGo('choose')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ob-steps-dots"><i class="on"></i><i></i><i></i></div></div>
-    <h2 class="ob-title">냉장고 이름을 지어 주세요</h2>
-    <p class="ob-desc">가족이 들어올 때 이 이름이 보여요. 나중에 바꿀 수 있어요.</p>
-    <div class="field"><label for="obMyName">가족에게 보일 내 이름</label><input id="obMyName" maxlength="10" placeholder="예: 민지, 엄마, 짝꿍" oninput="obSyncFridgeName()"></div>
-    <div class="field" style="margin-top:14px"><label for="obFridgeName">냉장고 이름</label><input id="obFridgeName" maxlength="20" placeholder="우리 집 냉장고" oninput="obFridgeTouched=true"></div>
-    <div class="ob-chips">
-      <button type="button" class="ob-chip" onclick="obPickName(this)">우리 집 냉장고</button>
-      <button type="button" class="ob-chip" onclick="obPickName(this)">신혼집 냉장고</button>
-      <button type="button" class="ob-chip" onclick="obPickName(this)">자취방 냉장고</button>
-      <button type="button" class="ob-chip" onclick="obPickName(this)">둘이 쓰는 냉장고</button>
-    </div>
-    <p class="ob-msg" id="obNameMsg"></p>
-    <div class="ob-spacer"></div>
-    <div class="ob-actions"><button class="btn big" id="obCreateBtn" onclick="createFamily()">냉장고 만들기</button></div>
+  <!-- 새 비밀번호 정하기 (비밀번호 잊었을 때 메일 링크로 들어옴) -->
+  <section class="ob-screen" data-screen="newpw">
+    <h2 class="ob-title" style="margin-top:24px">새 비밀번호를 정해 주세요</h2>
+    <p class="ob-desc">8자 이상, 영문과 숫자를 섞어 주세요.</p>
+    <form onsubmit="event.preventDefault();saveNewPassword()">
+      <div class="field"><label for="newPassword">새 비밀번호</label><div class="pw-wrap"><input id="newPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호" required><button type="button" class="pw-eye" onclick="togglePw('newPassword',this)">보기</button></div></div>
+      <p class="ob-msg" id="obNewPwMsg"></p>
+      <div class="ob-spacer"></div>
+      <div class="ob-actions" style="margin-top:20px"><button class="btn big" id="obNewPwBtn" type="submit">비밀번호 바꾸기</button></div>
+    </form>
   </section>
 
   <!-- ④ 가족 부르기 -->
@@ -507,21 +512,6 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div class="ob-actions">
       <button class="btn big" id="obJoinBtn" onclick="joinFamily()">가족 냉장고 들어가기</button>
       <button class="ob-link" id="obConfirmCancel" style="display:none" onclick="obCancelInvite()">들어가지 않을게요</button>
-    </div>
-  </section>
-
-  <!-- ⑧ 완료 -->
-  <section class="ob-screen" data-screen="done">
-    <div class="ob-top"><span></span><div class="ob-steps-dots" id="obDoneDots"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
-    <h2 class="ob-title" id="obDoneTitle">집에 있는 양념을<br>골라 주세요</h2>
-    <p class="ob-desc" id="obDoneDesc">있는 것만 누르면 돼요. 레시피를 볼 때 없는 양념을 알려 드려요.</p>
-    <p class="ob-help" id="obSeasonCount" style="margin-top:4px"></p>
-    <div class="ob-chips" id="obSeasonChips"></div>
-    <button class="ob-link" style="margin-top:10px;text-align:left;padding-left:0" onclick="obMoreSeasonings()">더 많은 양념 보기 (76가지)</button>
-    <div class="ob-spacer"></div>
-    <div class="ob-actions">
-      <button class="btn big" id="obSeasonSave" onclick="obSaveSeasonings()">이대로 시작하기</button>
-      <button class="ob-link" onclick="obSkipSeasonings()">나중에 할게요</button>
     </div>
   </section>
 
@@ -4728,8 +4718,8 @@ const IS_ANDROID = /Android/i.test(navigator.userAgent);
 let obEmailMode = 'signup';
 let obContext = 'onboarding';           // 'onboarding' | 'menu'
 let obPendingCode = '';
-let obFridgeTouched = false;
 let obInviteCache = null;               // { code, expires_at }
+let pwRecovery = false;                 // 비밀번호 잊었을 때 메일 링크로 들어온 경우
 
 const setSyncStatus = (status) => {
   const el = document.getElementById('syncStatus');
@@ -4798,19 +4788,10 @@ function obGo(screen, opts = {}) {
     document.getElementById('obAgreeRow').style.display = signup ? '' : 'none';
     document.getElementById('obEmailSwitch').innerHTML = signup ? '이미 계정이 있어요 · <b>로그인</b>' : '처음이에요 · <b>이메일로 시작하기</b>';
     document.getElementById('authPassword').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    document.getElementById('authPasswordLabel').textContent = signup ? '비밀번호 (8자 이상, 영문과 숫자 섞기)' : '비밀번호';
+    document.getElementById('obForgotPw').style.display = signup ? 'none' : '';
     obMsg('authMessage', '');
     setTimeout(() => document.getElementById('authEmail').focus(), 50);
-  }
-
-  if (screen === 'name') {
-    const nameEl = document.getElementById('obMyName');
-    const fridgeEl = document.getElementById('obFridgeName');
-    if (!nameEl.value) nameEl.value = myName();
-    if (!fridgeEl.value) {
-      obFridgeTouched = false;
-      fridgeEl.value = nameEl.value ? `${nameEl.value}네 냉장고` : '우리 집 냉장고';
-    }
-    obMsg('obNameMsg', '');
   }
 
   if (screen === 'invite') {
@@ -4822,29 +4803,23 @@ function obGo(screen, opts = {}) {
     loadInviteCode();
   }
 
+  if (screen === 'newpw') {
+    obMsg('obNewPwMsg', '');
+    setTimeout(() => document.getElementById('newPassword').focus(), 50);
+  }
+
   if (screen === 'code') {
     obMsg('obCodeMsg', '');
     setTimeout(() => document.getElementById('inviteCode').focus(), 50);
   }
-
-  if (screen === 'done') {
-    document.getElementById('obDoneDots').style.display = opts.joined ? 'none' : '';
-    obSeasonDraft = new Set(POPULAR_SEASONINGS.filter(k => seasonStatus(k) === 'have'));
-    const fam = opts.joined && pantry.setup;
-    document.getElementById('obDoneTitle').innerHTML = fam ? '가족이 골라 둔<br>양념이에요' : '집에 있는 양념을<br>골라 주세요';
-    document.getElementById('obDoneDesc').textContent = fam ? '빠진 게 있으면 눌러서 고쳐 주세요.' : '있는 것만 누르면 돼요. 레시피를 볼 때 없는 양념을 알려 드려요.';
-    renderObSeasonings();
-  }
 }
 
 function obInviteLaterClick() {
-  if (obContext === 'menu') hideOnboard();
-  else obGo('done');
+  hideOnboard();
 }
 
 function renderStartScreen() {
-  const kakaoBtn = document.getElementById('obKakaoBtn');
-  kakaoBtn.style.display = (window.APP_CONFIG && APP_CONFIG.KAKAO_LOGIN) ? '' : 'none';
+  renderSnsButtons();
 
   const inApp = document.getElementById('obInAppBanner');
   if (IS_KAKAO_INAPP) {
@@ -5015,6 +4990,12 @@ function obCodeInput(el) {
 async function obCheckCode() {
   const code = extractInviteCode(document.getElementById('inviteCode').value);
   if (code.length < 6) { obMsg('obCodeMsg', '초대 번호 6자리를 넣어 주세요.'); return; }
+  // 아직 로그인 전이면 번호를 기억해 두고 시작 화면으로 가요. 로그인하면 바로 가족 냉장고로 들어가요.
+  if (!currentUser) {
+    localStorage.setItem(INVITE_KEY, code);
+    obGo('start');
+    return;
+  }
   obMsg('obCodeMsg', '확인하고 있어요…', false);
   const preview = await fetchInvitePreview(code);
   if (preview && preview.status === 'invalid') {
@@ -5042,26 +5023,16 @@ function showConfirm(preview, fromLink) {
 }
 
 function obBackFromCode() {
-  if (obContext === 'menu' || currentHouseholdId) hideOnboard();
-  else obGo('choose');
+  if (!currentUser) obGo('start');
+  else if (obContext === 'menu' || currentHouseholdId) hideOnboard();
+  else autoCreateFridge();
 }
 
 function obCancelInvite() {
   localStorage.removeItem(INVITE_KEY);
   obPendingCode = '';
   if (currentHouseholdId) hideOnboard();
-  else obGo('choose');
-}
-
-function obSyncFridgeName() {
-  if (obFridgeTouched) return;
-  const n = document.getElementById('obMyName').value.trim();
-  document.getElementById('obFridgeName').value = n ? `${n}네 냉장고` : '우리 집 냉장고';
-}
-
-function obPickName(btn) {
-  document.getElementById('obFridgeName').value = btn.textContent;
-  obFridgeTouched = true;
+  else autoCreateFridge();
 }
 
 function obQuickAdd(btn, name, cat, unit, qty) {
@@ -5080,61 +5051,6 @@ function obQuickAdd(btn, name, cat, unit, qty) {
   showToast(`${name}을(를) 냉장고에 넣었어요`);
 }
 
-// 3단계: 처음 쓰는 사람도 바로 할 수 있게 양념부터 골라요
-let obSeasonDraft = new Set();
-function renderObSeasonings() {
-  const el = document.getElementById('obSeasonChips');
-  if (!el) return;
-  el.innerHTML = POPULAR_SEASONINGS.map(k => `<button type="button" class="ob-chip ${obSeasonDraft.has(k) ? 'on' : ''}" data-k="${esc(k)}" onclick="obToggleSeason(this)">${esc(k)}</button>`).join('');
-  document.getElementById('obSeasonCount').textContent = `자주 쓰는 양념 ${POPULAR_SEASONINGS.length}가지 · ${obSeasonDraft.size}개 있음`;
-  document.getElementById('obSeasonSave').textContent = obSeasonDraft.size ? `${obSeasonDraft.size}개 있음으로 시작하기` : '이대로 시작하기';
-}
-function obToggleSeason(btn) {
-  const k = btn.dataset.k;
-  if (obSeasonDraft.has(k)) obSeasonDraft.delete(k); else obSeasonDraft.add(k);
-  renderObSeasonings();
-}
-function obApplySeasonings() {
-  // 자주 쓰는 목록에서 고른 것만 바꾸고, 목록 밖 양념은 그대로 둬요.
-  pantry.items = pantry.items || {};
-  POPULAR_SEASONINGS.forEach(k => setSeasoning(k, obSeasonDraft.has(k) ? 'have' : 'out'));
-  pantry.setup = true;
-}
-function obSaveSeasonings() {
-  obApplySeasonings();
-  save();
-  hideOnboard();
-  navigate('home');
-  renderAll();
-  showToast(`양념 ${obSeasonDraft.size}개 있다고 저장했어요`);
-  maybeStartTutorial();
-}
-function obSkipSeasonings() {
-  pantry.skipped = true;
-  save();
-  hideOnboard();
-  navigate('home');
-  showToast('양념은 냉장고 탭에서 언제든 고를 수 있어요');
-  maybeStartTutorial();
-}
-function obMoreSeasonings() {
-  obApplySeasonings();
-  save();
-  hideOnboard();
-  navigate('home');
-  // 양념을 다 고르고 창을 닫으면 사용법 안내를 보여 줘요.
-  if (!tutSeen()) tutPendingAfterModal = true;
-  setTimeout(() => openPantrySheet(), 200);
-}
-
-function obFinish(kind) {
-  hideOnboard();
-  if (kind === 'receipt') { navigate('storage'); openReceiptPicker(); return; }
-  if (kind === 'manual') { navigate('storage'); openIngredientModal(); return; }
-  navigate('home');
-  if (!pantry.setup && !pantry.skipped) setTimeout(()=>openPantrySheet({intro:true}), 300);
-}
-
 function openInviteFromMenu() {
   if (!currentHouseholdId) { showToast('냉장고를 먼저 만들어 주세요'); return; }
   obContext = 'menu';
@@ -5147,14 +5063,179 @@ function openCodeFromMenu() {
   showOnboard('code');
 }
 
-async function startKakao() {
+// ── 카카오·애플·구글 로그인 ─────────────
+// Supabase에서 켜 둔 로그인만 버튼을 보여 줘요. 키를 넣고 켜면 앱을 다시 고치지 않아도 버튼이 나타나요.
+const NATIVE_LOGIN_URL = 'kr.naengkeum.app://login';
+let authProviders = null;   // { kakao:true, apple:false, google:true ... }
+
+async function loadAuthProviders() {
+  if (!window.APP_CONFIG) return;
+  try {
+    const res = await fetch(APP_CONFIG.SUPABASE_URL.replace(/\/+$/,'') + '/auth/v1/settings', {
+      headers: { apikey: APP_CONFIG.SUPABASE_ANON_KEY }
+    });
+    if (!res.ok) throw new Error('settings ' + res.status);
+    const j = await res.json();
+    authProviders = (j && j.external) || {};
+  } catch (e) {
+    console.warn('로그인 종류를 불러오지 못했어요', e);
+    authProviders = {};
+  }
+  renderSnsButtons();
+}
+
+function renderSnsButtons() {
+  const p = authProviders || {};
+  const show = {
+    kakao: !!p.kakao,
+    // 애플 로그인은 아이폰·웹에서만 보여 줘요. (안드로이드는 애플 계정이 거의 없어요)
+    apple: !!p.apple && !IS_ANDROID,
+    // 구글은 카카오톡 안 브라우저에서 로그인을 막아요.
+    google: !!p.google && !IS_KAKAO_INAPP
+  };
+  const set = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  set('obSnsKakao', show.kakao);
+  set('obSnsApple', show.apple);
+  set('obSnsGoogle', show.google);
+  const any = show.kakao || show.apple || show.google;
+  const emailBtn = document.getElementById('obEmailStart');
+  if (emailBtn) emailBtn.classList.toggle('ghost', any);
+}
+
+async function startOAuth(provider) {
   if (!sb) return;
+  obMsg('obStartMsg', '');
   const code = localStorage.getItem(INVITE_KEY);
-  const { error } = await sb.auth.signInWithOAuth({
-    provider: 'kakao',
-    options: { redirectTo: code ? inviteLink(code) : appOrigin() }
-  });
-  if (error) obMsg('authMessage', '카카오 로그인을 열지 못했어요. 이메일로 시작해 주세요.');
+  const native = isNativeApp();
+  const opts = { redirectTo: native ? NATIVE_LOGIN_URL : (code ? inviteLink(code) : appOrigin()) };
+  if (native) opts.skipBrowserRedirect = true;
+  try {
+    const { data, error } = await sb.auth.signInWithOAuth({ provider, options: opts });
+    if (error) throw error;
+    if (native && data && data.url) {
+      const Browser = window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+      if (Browser) await Browser.open({ url: data.url, presentationStyle: 'popover' });
+      else window.open(data.url, '_system');
+    }
+  } catch (e) {
+    console.error('OAuth 시작 실패', provider, e);
+    obMsg('obStartMsg', '로그인 창을 열지 못했어요. 이메일로 시작해 주세요.');
+  }
+}
+
+// 스토어 앱: 로그인을 마친 브라우저가 kr.naengkeum.app://login#access_token=... 로 앱을 다시 열어요.
+async function handleLoginDeepLink(url) {
+  if (!url || url.indexOf(NATIVE_LOGIN_URL) !== 0 || !sb) return;
+  const Browser = window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+  if (Browser) Browser.close().catch(() => {});
+  const q = new URLSearchParams((url.split('#')[1] || '') + '&' + (url.split('?')[1] || '').split('#')[0]);
+  try {
+    if (q.get('access_token') && q.get('refresh_token')) {
+      const { error } = await sb.auth.setSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token') });
+      if (error) throw error;
+    } else if (q.get('code')) {
+      const { error } = await sb.auth.exchangeCodeForSession(q.get('code'));
+      if (error) throw error;
+    } else {
+      throw new Error(q.get('error_description') || q.get('error') || 'no token');
+    }
+  } catch (e) {
+    console.error('앱으로 돌아온 로그인 처리 실패', e);
+    showOnboard('start');
+    obMsg('obStartMsg', '로그인하지 못했어요. 다시 해 주세요.');
+  }
+}
+
+function listenLoginDeepLink() {
+  const App = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (!App) return;
+  App.addListener('appUrlOpen', ev => handleLoginDeepLink(ev && ev.url));
+}
+
+// ── 로그인 직후 냉장고를 바로 만들어요 ─────────────
+// 이름 짓기·양념 고르기 없이 "우리 집 냉장고"로 시작해요. 이름은 메뉴에서 언제든 바꿀 수 있어요.
+let autoFridgePromise = null;
+function autoCreateFridge() {
+  if (autoFridgePromise) return autoFridgePromise;
+  autoFridgePromise = (async () => {
+    if (!currentUser) { showOnboard('start'); return; }
+    showOnboard('making');
+    document.getElementById('obMakingRetry').style.display = 'none';
+    obMsg('obMakingMsg', '');
+    try {
+      const name = '우리 집 냉장고';
+      // 다시 하기를 눌렀을 때 이미 만들어졌으면 또 만들지 않아요.
+      const mine = await sb.from('household_members').select('household_id').eq('user_id', currentUser.id).limit(1);
+      if (mine.error) throw mine.error;
+      if (!mine.data || !mine.data.length) {
+        const { data, error } = await sb.rpc('create_household', {
+          p_name: name,
+          p_state: { inventory: [], shopping: [], mealPlan: {} }
+        });
+        if (error) throw error;
+        household = name;
+        if (data) localStorage.setItem(PREF_HOUSEHOLD_KEY, data);
+      }
+      obInviteCache = null;
+      await afterLogin({ keepOnboard: true });
+      if (!currentHouseholdId) throw new Error('household not found after create');
+      hideOnboard();
+      navigate('home');
+      renderAll();
+      maybeStartTutorial();
+    } catch (error) {
+      console.error('냉장고 자동 만들기 실패', error);
+      obMsg('obMakingMsg', '냉장고를 만들지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
+      document.getElementById('obMakingRetry').style.display = '';
+      autoFridgePromise = null;   // 실패했을 때만 다시 할 수 있게 풀어요. (성공하면 두 번 만들지 않게 그대로 둬요)
+    }
+  })();
+  return autoFridgePromise;
+}
+
+// ── 비밀번호 ─────────────
+// 가입할 때: 8자 이상, 영문과 숫자를 섞어요. (예전에 6자로 가입한 사람도 로그인은 그대로 돼요)
+function pwProblem(pw) {
+  if (pw.length < 8) return '비밀번호는 8자 이상으로 정해 주세요.';
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return '비밀번호에 영문과 숫자를 섞어 주세요.';
+  return '';
+}
+
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.textContent = show ? '숨기기' : '보기';
+}
+
+async function sendPasswordReset() {
+  if (!sb) return;
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) { obMsg('authMessage', '위 칸에 가입한 이메일을 먼저 넣어 주세요.'); return; }
+  obMsg('authMessage', '잠시만요…', false);
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appOrigin() });
+  if (error) { console.error(error); obMsg('authMessage', authErrorText(error, 'signin')); return; }
+  obMsg('authMessage', `${email}로 메일을 보냈어요. 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요.`, false);
+}
+
+async function saveNewPassword() {
+  const pw = document.getElementById('newPassword').value;
+  const bad = pwProblem(pw);
+  if (bad) { obMsg('obNewPwMsg', bad); return; }
+  const btn = document.getElementById('obNewPwBtn');
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) throw error;
+    pwRecovery = false;
+    hideOnboard();
+    showToast('새 비밀번호로 바꿨어요');
+  } catch (e) {
+    console.error(e);
+    obMsg('obNewPwMsg', /different|same/i.test((e && e.message) || '') ? '예전과 다른 비밀번호로 정해 주세요.' : '바꾸지 못했어요. 잠시 후 다시 해 주세요.');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // Supabase 연결
@@ -5215,8 +5296,13 @@ async function initApp() {
       .catch(error => console.warn('Service Worker 등록 실패:', error));
   }
 
+  // 비밀번호 다시 정하기 메일 링크로 들어왔는지 (주소 뒤 #...type=recovery)
+  pwRecovery = /type=recovery/.test(location.hash);
+
   // Supabase 연결
   if (!initSupabase()) return;
+  loadAuthProviders();
+  listenLoginDeepLink();
 
   // 로그인 상태 확인
   const { data, error } = await sb.auth.getSession();
@@ -5230,12 +5316,17 @@ async function initApp() {
   if (data.session) {
     currentUser = data.session.user;
     await afterLogin();
+    if (pwRecovery) showOnboard('newpw');
   } else {
     showOnboard('start');
   }
 
   // 로그인 상태 변경 감지
   sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      pwRecovery = true;
+      setTimeout(() => showOnboard('newpw'), 0);
+    }
     if (session && !currentUser) {
       currentUser = session.user;
 
@@ -5249,6 +5340,7 @@ async function initApp() {
       currentHouseholdId = null;
       cloudReady = false;
       obInviteCache = null;
+      autoFridgePromise = null;
 
       if (realtimeChannel) {
         sb.removeChannel(realtimeChannel);
@@ -5266,7 +5358,7 @@ function authErrorText(error, mode) {
   if (/invalid login credentials/i.test(m)) return '이메일이나 비밀번호가 맞지 않아요. 처음이라면 아래 ‘이메일로 시작하기’를 눌러 주세요.';
   if (/email not confirmed/i.test(m)) return '메일함에서 인증 링크를 먼저 눌러 주세요.';
   if (/already registered|already been registered/i.test(m)) return '이미 가입한 이메일이에요. 로그인해 주세요.';
-  if (/password/i.test(m)) return '비밀번호는 6자 이상으로 정해 주세요.';
+  if (/password/i.test(m)) return mode === 'signup' ? '비밀번호는 8자 이상, 영문과 숫자를 섞어 주세요.' : '이메일이나 비밀번호가 맞지 않아요.';
   if (/rate limit|too many/i.test(m)) return '요청이 많았어요. 1분 뒤에 다시 해 주세요.';
   if (/valid email|invalid email/i.test(m)) return '이메일 주소를 다시 확인해 주세요.';
   return mode === 'signup' ? '가입하지 못했어요. 잠시 후 다시 해 주세요.' : '로그인하지 못했어요. 잠시 후 다시 해 주세요.';
@@ -5282,9 +5374,13 @@ async function authAction(action) {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
 
-  if (!email || password.length < 6) {
-    obMsg('authMessage', '이메일과 6자 이상의 비밀번호를 넣어 주세요.');
+  if (!email || !password) {
+    obMsg('authMessage', '이메일과 비밀번호를 넣어 주세요.');
     return;
+  }
+  if (action === 'signup') {
+    const bad = pwProblem(password);
+    if (bad) { obMsg('authMessage', bad); return; }
   }
   if (action === 'signup' && !document.getElementById('obAgree').checked) {
     obMsg('authMessage', '만 14세 이상만 가입할 수 있어요. 위 칸을 눌러 주세요.');
@@ -5363,7 +5459,13 @@ async function afterLogin(opts = {}) {
   const nameInput = document.getElementById('myNameInput');
   if (nameInput) nameInput.value = myName();
   const emailEl = document.getElementById('myEmail');
-  if (emailEl) emailEl.textContent = currentUser.email ? '로그인한 계정: ' + currentUser.email : '';
+  if (emailEl) {
+    const prov = (currentUser.app_metadata && currentUser.app_metadata.provider) || 'email';
+    const how = { kakao: '카카오', apple: 'Apple', google: 'Google' }[prov];
+    emailEl.textContent = how
+      ? `${how}로 로그인했어요` + (currentUser.email ? ` (${currentUser.email})` : '')
+      : (currentUser.email ? '로그인한 계정: ' + currentUser.email : '');
+  }
 
   try {
     const { data: memberships, error } = await sb
@@ -5401,7 +5503,7 @@ async function afterLogin(opts = {}) {
         return;
       }
 
-      if (!opts.keepOnboard) showOnboard('choose');
+      if (!opts.keepOnboard) await autoCreateFridge();
       return;
     }
 
@@ -5767,45 +5869,6 @@ function subscribeFamily() {
     });
 }
 
-// ③ 냉장고 만들기
-async function createFamily() {
-  if (!currentUser) { showOnboard('start'); return; }
-
-  const name = document.getElementById('obFridgeName').value.trim() || '우리 집 냉장고';
-  const btn = document.getElementById('obCreateBtn');
-
-  btn.disabled = true;
-  obMsg('obNameMsg', '냉장고를 만들고 있어요…', false);
-
-  try {
-    await saveMyName(document.getElementById('obMyName').value);
-
-    const { data, error } = await sb.rpc('create_household', {
-      p_name: name,
-      p_state: { inventory: [], shopping: [], mealPlan: {} }
-    });
-
-    if (error) throw error;
-
-    household = name;
-    if (data) localStorage.setItem(PREF_HOUSEHOLD_KEY, data);
-    obInviteCache = null;
-
-    await afterLogin({ keepOnboard: true });
-
-    if (!currentHouseholdId) throw new Error('household not found after create');
-
-    obContext = 'onboarding';
-    obGo('invite');
-
-  } catch (error) {
-    console.error(error);
-    obMsg('obNameMsg', '냉장고를 만들지 못했어요. 잠시 후 다시 해 주세요.');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
 function joinErrorText(error) {
   const m = (error && error.message) || '';
   // 예전 12자리 코드는 이미 냉장고가 있는 사람을 받지 않아요.
@@ -5881,7 +5944,10 @@ async function joinFamily() {
     save();
 
     showToast(`${household}에 들어왔어요`);
-    obGo('done', { joined: true });
+    hideOnboard();
+    navigate('home');
+    renderAll();
+    maybeStartTutorial();
 
   } catch (error) {
     console.error('joinFamily failed', error);
