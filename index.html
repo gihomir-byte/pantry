@@ -319,6 +319,11 @@ span.tut-btn{display:grid;place-items:center}
 .credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--text)}
 .credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
+.photo-cta{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;border-radius:var(--r-l);background:var(--primary);color:var(--on-primary);padding:12px 16px;margin:4px 0 12px;text-align:left;font-family:inherit}
+.photo-cta:active{background:var(--primary-dark)}
+.photo-cta-ico{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;flex:none}.photo-cta-ico .svg-ico{width:22px;height:22px}
+.photo-cta .grow{flex:1;min-width:0}.photo-cta b{display:block;font-size:17px;font-weight:700}.photo-cta small{display:block;font-size:13px;opacity:.85}
+.photo-cta-go{font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
@@ -491,7 +496,7 @@ span.tut-btn{display:grid;place-items:center}
   <div class="panel" id="homeAlerts" style="display:none"></div>
   <div id="homeCredits"></div>
   <div class="quick-actions">
-    <button class="quick" onclick="openIngredientModal()"><b>＋</b><span>재료 넣기</span></button>
+    <button class="quick" onclick="openReceiptPicker()"><b>📷</b><span>사진으로 넣기</span></button>
     <button class="quick" onclick="navigate('recipes')"><b>🍳</b><span>내 레시피</span></button>
     <button class="quick" onclick="navigate('shopping')"><b>🛒</b><span>장보기</span></button>
   </div>
@@ -506,12 +511,11 @@ span.tut-btn{display:grid;place-items:center}
   <div class="panel">
 <div class="panel-head">
   <h3>있는 재료</h3>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button class="btn small secondary" onclick="openReceiptPicker()">📷 사진으로 넣기</button>
-    <button class="btn small" onclick="openIngredientModal()">＋ 재료 넣기</button>
-  </div>
+  <button class="text-btn" onclick="openIngredientModal()">＋ 직접 넣기</button>
 </div>
-<p class="credit-hint" id="storageCredits" hidden></p>
+<!-- 재료는 사진으로 넣는 게 기본이에요. 직접 넣기는 작게 둬요. -->
+<button class="photo-cta" onclick="openReceiptPicker()"><span class="photo-cta-ico" aria-hidden="true"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="grow"><b>사진으로 넣기</b><small>영수증, 쇼핑 앱 주문 내역, 재료 사진</small></span><span class="photo-cta-go" aria-hidden="true">›</span></button>
+<p class="credit-hint" id="storageCredits" style="margin:-4px 0 12px" hidden></p>
 
 <input
   type="file"
