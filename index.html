@@ -76,7 +76,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .lv-meter{width:38px;height:8px;border-radius:9px;background:var(--surface-3);overflow:hidden;flex-shrink:0}.lv-meter i{display:block;height:100%;background:var(--primary)}.lv-meter.warn i{background:var(--warning)}.lv-meter.danger i{background:var(--danger)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 6px}.stepper button{width:56px;height:56px;border-radius:var(--r-l);border:1.5px solid var(--border);background:var(--surface);font-size:28px;font-weight:700;color:var(--primary-ink)}.stepper div{min-width:90px;text-align:center}.stepper b{font-size:40px;font-weight:800}.stepper span{font-size:16px;color:var(--muted);margin-left:4px}
 .sheet-foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:var(--r-m);padding:4px;margin:4px 0 16px}.seg button{border:0;background:transparent;border-radius:var(--r-s);padding:10px 8px;font-weight:700;color:var(--muted);font-size:14px;min-height:42px}.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,28,26,.12)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:var(--r-m);padding:4px;margin:4px 0 16px}.seg button{border:0;background:transparent;border-radius:var(--r-s);padding:10px 8px;font-weight:700;color:var(--muted);font-size:14px;min-height:42px}.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,28,26,.12)}.seg3{grid-template-columns:1fr 1fr 1fr;margin-bottom:8px}.seg3 button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 2px;white-space:nowrap;font-size:13.5px;letter-spacing:-.2px}.seg3 i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:11px;font-weight:700;line-height:1}.seg3 .on i{border-color:var(--text)}.seg-note{font-size:13px;line-height:1.55;color:var(--muted);margin:0 2px 14px}.seg-note b{color:var(--text);font-weight:700}.stock-chips{display:flex;flex-wrap:wrap;gap:6px}.stock-chip{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:6px 10px;font:inherit;font-size:13px;color:var(--text);min-height:36px}.stock-chip.more{color:var(--muted)}
 .day-list{display:grid;gap:8px}.meal-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:12px;background:var(--surface-2);border-radius:var(--r-m)}.meal-row.today{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--text)}.meal-day b{display:block;font-size:15px}.meal-day small{font-size:11px;color:var(--muted)}.meal-name{font-size:14px;font-weight:700;min-width:0;border:0;background:transparent;text-align:left;padding:0;color:var(--text)}.meal-name.none{color:var(--faint);font-weight:600}.meal-acts{display:flex;gap:4px}.meal-row.done .meal-name{color:var(--muted)}.meal-row.has{grid-template-columns:62px 1fr;row-gap:8px}.meal-row.has .meal-day{grid-row:span 2}.meal-row.has .meal-acts{grid-column:2}.meal-row.has .meal-acts .btn{flex:1}.meal-row.has.done .meal-acts{display:none}
 .pick-list{display:grid;gap:6px;max-height:50vh;overflow:auto}.pick-row{display:flex;align-items:center;gap:12px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:10px 12px;text-align:left;width:100%;color:var(--text)}.pick-row .pick-emoji{font-size:24px;width:32px;text-align:center}.pick-row b{display:block;font-size:14px}.pick-row small{font-size:12px;color:var(--muted)}
 .day-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.day-btn{border:1.5px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:12px;text-align:left;color:var(--text);min-height:64px}.day-btn b{display:block;font-size:15px}.day-btn small{font-size:12px;color:var(--muted)}.day-btn em{display:block;font-style:normal;font-size:11px;color:var(--warn-ink);margin-top:3px}.day-btn:disabled{opacity:.45}
@@ -540,7 +540,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <div class="dr-sec" id="menuCreditsSec" hidden><div id="menuCredits" class="dr-credit"></div></div>
 <div class="dr-sec"><div class="dr-h">더 보기</div>
 <button class="dr-row" onclick="closeMenu();navigate('ledger')"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="grow">가계부</span><span class="go" aria-hidden="true">›</span></button>
-<button class="dr-row" onclick="closeMenu();openPantrySheet()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 3h6M10 3v4l-4 5v8a1 1 0 001 1h10a1 1 0 001-1v-8l-4-5V3"/></svg><span class="grow">우리 집 양념</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();navigate('pantry')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 3h6M10 3v4l-4 5v8a1 1 0 001 1h10a1 1 0 001-1v-8l-4-5V3"/></svg><span class="grow">우리 집 양념</span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec"><div class="dr-h">도움</div>
 <button class="dr-row" onclick="closeMenu();openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button>
@@ -556,16 +556,19 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <section class="page active" id="page-home">
   <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2>오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
   <div id="homeSetup"></div>
-  <div class="panel mission-card" id="homeMission"></div>
-  <div id="homeBabyNudge" hidden></div>
-  <div class="panel" id="homeAlerts" style="display:none"></div>
+  <!-- 홈 순서: ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 그다음 챙길 것·미션 -->
   <div class="dashboard-cols">
     <div class="panel"><div class="panel-head"><h3>먼저 먹으면 좋은 재료</h3><button class="text-btn" onclick="navigate('storage')">전체 보기 →</button></div><div id="homeExpiry" class="item-list"></div></div>
-    <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipes')">더 보기 →</button></div><div id="homeRecipe"></div></div>
+    <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
   </div>
+  <div class="panel" id="homeStock" hidden></div>
+  <div id="homeBabyNudge" hidden></div>
+  <div class="panel" id="homeAlerts" style="display:none"></div>
+  <div class="panel mission-card" id="homeMission"></div>
 </section>
 
 <section class="page" id="page-storage">
+  <div class="seg" role="tablist"><button class="on" onclick="navigate('storage')">재료</button><button onclick="navigate('pantry')">양념</button></div>
   <div class="welcome"><div class="eyebrow">냉장고</div><h2>냉장고에 있는 재료</h2><p>먼저 먹어야 할 재료가 위에 있어요.</p></div>
   <div class="panel">
 <div class="panel-head">
@@ -588,11 +591,17 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div class="tabs" id="categoryTabs"><button class="tab active" data-cat="all" onclick="setCategory('all',this)">전체</button><button class="tab" data-cat="채소" onclick="setCategory('채소',this)">채소</button><button class="tab" data-cat="과일" onclick="setCategory('과일',this)">과일</button><button class="tab" data-cat="육류" onclick="setCategory('육류',this)">고기·생선</button><button class="tab" data-cat="유제품" onclick="setCategory('유제품',this)">우유·계란</button><button class="tab" data-cat="기타" onclick="setCategory('기타',this)">기타</button></div>
     <div id="storageList" class="item-list" style="margin-top:13px"></div>
   </div>
+</section>
+
+<section class="page" id="page-pantry">
+  <div class="seg" role="tablist"><button onclick="navigate('storage')">재료</button><button class="on" onclick="navigate('pantry')">양념</button></div>
+  <div class="welcome"><div class="eyebrow">냉장고</div><h2>우리 집 양념</h2><p>있는 양념을 알려 주면 레시피에서 없는 양념만 알려 드려요.</p></div>
   <div class="panel" id="pantryPanel"></div>
 </section>
 
 <section class="page" id="page-recipes">
-  <div class="seg" role="tablist"><button class="on" onclick="navigate('recipes')">내 레시피북</button><button onclick="navigate('meal')">이번 주 식단</button></div>
+  <div class="seg seg3" role="tablist"><button class="on" onclick="navigate('recipes')"><i>1</i>레시피북</button><button onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
+  <p class="seg-note">레시피북에 모은 요리로 <b>오늘 추천</b>과 <b>이번 주 식단</b>을 만들어요.</p>
   <div class="welcome" id="recipeWelcome"><div class="eyebrow">레시피</div><h2>내 레시피북</h2><p>요리 영상 링크를 넣으면 재료와 순서를 정리해요.</p></div>
   <div class="panel rb-add">
     <label class="rb-add-label" for="recipeLinkInput">레시피 링크 넣기</label>
@@ -605,6 +614,12 @@ header .icon-btn .svg-ico{width:24px;height:24px}
   <div id="recipeBook"></div>
 </section>
 
+<section class="page" id="page-recipick">
+  <div class="seg seg3" role="tablist"><button onclick="navigate('recipes')"><i>1</i>레시피북</button><button class="on" onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
+  <p class="seg-note">레시피북에 모은 요리 중에서 지금 냉장고로 만들기 좋은 걸 골랐어요.</p>
+  <div id="recipePicks"></div>
+</section>
+
 <style>/* 오늘 쓴 재료 고치기 */
 .ue-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 52px 8px 0}.ue-head span:first-child{padding-left:4px}.ue-list{display:grid;border-top:1px solid var(--border)}.ue-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.ue-txt{flex:1;min-width:0}.ue-txt b{display:block;font-size:15px;font-weight:600}.ue-txt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}.ue-txt small.ue-out{color:var(--danger-ink)}
 .ue-step{display:flex;align-items:center;gap:4px;flex:none}.ue-step button{width:44px;height:44px;border-radius:var(--r-m);border:1px solid var(--border);background:var(--surface);font-size:22px;font-weight:600;color:var(--primary-ink);padding:0}.ue-step b{min-width:48px;text-align:center;font-size:17px;font-weight:700}.ue-step i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
@@ -612,8 +627,8 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .ue-add{display:block;width:100%;min-height:44px;margin-top:12px;border:1px dashed var(--border);border-radius:var(--r-m);background:none;color:var(--primary-ink);font-size:15px;font-weight:600}
 </style>
 <section class="page" id="page-meal">
-  <div class="seg" role="tablist"><button onclick="navigate('recipes')">내 레시피북</button><button class="on" onclick="navigate('meal')">이번 주 식단</button></div>
-  <div class="welcome"><div class="eyebrow">레시피</div><h2>앞으로 7일 저녁</h2><p>메뉴를 정해 두고, 요리한 날 [했어요]를 누르면 쓴 재료만큼 냉장고에서 줄어요.</p></div>
+  <div class="seg seg3" role="tablist"><button onclick="navigate('recipes')"><i>1</i>레시피북</button><button onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button class="on" onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
+  <div class="welcome"><div class="eyebrow">레시피</div><h2>앞으로 7일 저녁</h2><p>레시피북에 모은 요리로 메뉴를 정해요. 요리한 날 [했어요]를 누르면 쓴 재료만큼 냉장고에서 줄어요.</p></div>
   <div class="panel"><div class="panel-head"><h3 id="weekTitle">앞으로 7일 저녁</h3><button class="btn small" onclick="generateMealPlan()">일주일 식단 짜 주기</button></div><div class="day-list" id="weekGrid"></div><p class="sub" style="margin:12px 0 0;line-height:1.6">메뉴만 정해 두면 재료는 줄지 않아요.</p></div>
 </section>
 
@@ -664,7 +679,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <nav class="bottom-nav"><div class="nav-inner">
 <button class="nav-btn active" data-page="home" onclick="navigate('home')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>홈</button>
 <button class="nav-btn" data-page="storage" onclick="navigate('storage')"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9.5 5.5v1.5M9.5 12.5v3"/></svg>냉장고</button>
-<button class="nav-btn" data-page="recipes" onclick="navigate('recipes')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 01-16 0z"/><path d="M9 7.5c0-1.5 1-1.5 1-3M14 7.5c0-1.5 1-1.5 1-3"/></svg>레시피</button>
+<button class="nav-btn" data-page="recipes" onclick="navigate(recipes.length?'recipick':'recipes')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 01-16 0z"/><path d="M9 7.5c0-1.5 1-1.5 1-3M14 7.5c0-1.5 1-1.5 1-3"/></svg>레시피</button>
 <button class="nav-btn baby" data-page="baby" id="navBaby" hidden onclick="navigate('baby')"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M9.5 10.5h.01M14.5 10.5h.01M10 14c1.2 1 2.8 1 4 0"/><path d="M12 4c-1 0-1.5-1-1-1.8"/></svg>아기</button>
 <button class="nav-btn" data-page="shopping" onclick="navigate('shopping')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>장보기</button>
 </div></nav>
@@ -957,7 +972,8 @@ function addToShoppingFromAlert(id){
 }
 
 function renderRoughHome(){
-  const alerts = importantAlerts();
+  const soonIds = new Set(homeSoon().map(x=>x.id));
+  const alerts = importantAlerts().filter(a=>!(a.kind==='expiry' && soonIds.has(a.x.id)));
   const stale = staleItems().slice(0,3);
   const el = document.getElementById('homeAlerts');
   if(!el) return;
@@ -1202,7 +1218,7 @@ function addCustomSeasoning(name){
 function skipPantrySetup(){
   pantry.skipped = true;
   save(); closeModal(); renderPantry();
-  showToast('냉장고 탭 맨 아래에서 언제든 설정할 수 있어요');
+  showToast('냉장고 탭의 [양념]에서 언제든 고를 수 있어요');
 }
 function savePantrySheet(){
   const draft = pantryDraft; pantryDraft = null;
@@ -1234,6 +1250,9 @@ function renderPantry(){
   // 장보기에 담아 둔 양념이 있으면 보여 주고, 없으면 사용 안내
   const buyKeys = allSeasoningKeys().filter(k=>shopping.some(s=>!s.checked && seasonKey(s.name)===k));
   el.innerHTML = `<div class="pantry-row"><span class="food-icon">🧂</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 [고치기]에서 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><button class="btn small secondary" onclick="openPantrySheet()">고치기</button></div>`;
+  // 양념 화면에서는 있는 양념 이름을 한눈에 보여 줘요 (누르면 고치기 창)
+  const haveKeys = allSeasoningKeys().filter(k=>seasonStatus(k)==='have');
+  if(haveKeys.length) el.innerHTML += `<div class="stock-chips" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">${haveKeys.map(k=>`<button class="stock-chip" onclick="openPantrySheet()">${esc(k)}</button>`).join('')}</div>`;
 }
 // ===== 가계부: 산 기록 =====
 function recordPurchase(it, source, store){
@@ -1420,7 +1439,7 @@ function acceptHealthConsent(){
   const next = healthConsentNext; healthConsentNext = null;
   if(next) next();
 }
-function navigate(page, opts){if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(page==='meal'?'recipes':page==='ledger'?'shopping':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes')renderRecipes();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}if(['home','storage','recipes','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page, opts){if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null;
 function showToast(msg, opt){
@@ -1776,12 +1795,27 @@ function renderSetupCard(){
     ${row(2, season, '있는 양념 고르기', '있는 것만 누르면 1분이면 끝나요', `<button class="su-btn${filled?'':' ghost'}" onclick="openPantrySheet({intro:true})">양념 고르기</button>`)}
   </div>`;
 }
+// 홈 '먼저 먹으면 좋은 재료': 7일 안에 먹어야 하는 재료 중 급한 3개
+function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
+// 홈 '있는 재료': 위에 보여 준 재료 말고 나머지를 이름만 짧게 (먹어야 하는 날 순)
+function renderHomeStock(soon){
+ const el=document.getElementById('homeStock'); if(!el) return;
+ const shown=new Set((soon||[]).map(x=>x.id));
+ const all=inventory;
+ if(!all.length){el.hidden=true;el.innerHTML='';return;}
+ const rest=all.filter(x=>!shown.has(x.id)).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999));
+ const MAX=8, more=rest.length-MAX;
+ el.hidden=false;
+ el.innerHTML=`<div class="panel-head"><h3>있는 재료 ${all.length}가지</h3><button class="text-btn" onclick="navigate('storage')">냉장고 보기 →</button></div>`+
+  (rest.length?`<div class="stock-chips">${rest.slice(0,MAX).map(x=>`<button class="stock-chip" onclick="openItemDetail('${x.id}')">${esc(x.name)}</button>`).join('')}${more>0?`<button class="stock-chip more" onclick="navigate('storage')">+${more}개 더</button>`:''}</div>`:'<p class="sub" style="margin:0">위에 보이는 재료가 전부예요.</p>');
+}
 function renderHome(){renderSetupCard();
  normalizeInventory();renderMission();renderRoughHome();
  document.getElementById('householdLabel').textContent=household;{const mh=document.getElementById('menuHousehold');if(mh)mh.textContent=household;}
  {const eb=document.getElementById('homeEyebrow');if(eb)eb.textContent=household;}
- let soon=inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3);
+ let soon=homeSoon();
  document.getElementById('homeExpiry').innerHTML=soon.length?soon.map(itemRow).join(''):'<div class="empty"><b>급하게 먹어야 할 재료가 없어요</b>냉장고가 잘 관리되고 있어요.</div>';
+ renderHomeStock(soon);
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
@@ -3104,11 +3138,18 @@ function renderRecipes(){
   if(!el) return;
   const welcome = document.getElementById('recipeWelcome');
   if(welcome) welcome.hidden = recipes.length > 0;
+  // ① 레시피북(모으기)과 ② 오늘 추천은 화면을 나눠 그려요. 추천은 레시피북에 모은 요리에서 골라요.
+  const picksEl = document.getElementById('recipePicks');
   if(!recipes.length){
     el.innerHTML = `<div class="panel rb-empty">
       <b>레시피북이 비어 있어요</b>
       <p>영상에서 [공유 → 링크 복사]를 누르고 위 칸에 넣어 주세요.</p>
       ${recipeFindLinks()}
+    </div>`;
+    if(picksEl) picksEl.innerHTML = `<div class="panel rb-empty">
+      <b>아직 추천할 요리가 없어요</b>
+      <p>레시피북에 요리를 모으면, 냉장고 재료로 만들기 좋은 요리를 여기서 골라 드려요.</p>
+      <button class="btn" style="margin-top:12px" onclick="navigate('recipes')">레시피 모으러 가기</button>
     </div>`;
     return;
   }
@@ -3117,11 +3158,16 @@ function renderRecipes(){
   const almost = ranked.filter(r=>r.missing.length>=1 && r.missing.length<=2 && r.matches.length>0 && r.course!=='간식');
   const row = (title, desc, arr) => arr.length ? `<section class="rc-row"><div class="rc-row-head"><h3>${title}<small>${desc}</small></h3></div><div class="rc-scroll">${arr.slice(0,12).map(bookMini).join('')}</div></section>` : '';
   const cooking = ranked.filter(r=>r.cooking);
-  el.innerHTML =
+  const pick = todayPick();
+  const old = ranked.filter(r=>{ const d = lastCooked(r); return d && (new Date(datePlus(0)) - new Date(d))/86400000 >= 14; }).sort((a,b)=>recipeStars(b)-recipeStars(a));
+  if(picksEl) picksEl.innerHTML =
     (cooking.length ? `<div class="panel" style="margin:16px 0 4px"><div class="panel-head"><h3>만드는 중인 요리</h3></div>${cooking.map(r=>`<div class="todo-row"><button type="button" class="todo-link" onclick="showRecipe('${r.id}')"><div class="todo-ico">${esc(safeEmoji(r.emoji))}</div><div class="todo-txt"><b>${esc(r.name)}</b><small>눌러서 만드는 법 보기 ›</small></div></button><button class="btn small" onclick="openCookConfirm('${r.id}')">요리 끝내기</button></div>`).join('')}</div>` : '') +
+    (pick ? `<div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3></div>${recipeCard(pick)}</div>` : '') +
     row('바로 만들 요리', '냉장고 재료로 다 돼요', ready) +
     row('조금만 사면 될 요리', '재료 1~2개만 사면 돼요', almost) +
-    row('오래 안 먹은 요리', '해 먹은 지 2주가 지났어요', ranked.filter(r=>{ const d = lastCooked(r); return d && (new Date(datePlus(0)) - new Date(d))/86400000 >= 14; }).sort((a,b)=>recipeStars(b)-recipeStars(a))) +
+    row('오래 안 먹은 요리', '해 먹은 지 2주가 지났어요', old) +
+    `<div class="panel" style="margin-top:16px;text-align:center"><p class="sub" style="margin:0 0 10px;line-height:1.6">마음에 드는 요리는 이번 주 식단에 넣어 두세요.</p><button class="btn secondary" style="width:100%" onclick="navigate('meal')">이번 주 식단 보기</button></div>`;
+  el.innerHTML =
     `<div class="panel" style="margin-top:16px"><div class="panel-head"><h3>모은 레시피 ${recipes.length}개</h3></div>
       <input class="search" id="recipeSearch" type="search" aria-label="요리 이름, 재료, 메모로 찾기" style="width:100%;margin-bottom:8px;font-size:16px" placeholder="예: 김치, 두부" value="${esc(recipeQuery)}" oninput="recipeQuery=this.value;renderRecipeList()">
       <div class="chips" id="rbCats" style="margin-bottom:4px"></div>
