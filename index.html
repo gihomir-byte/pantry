@@ -63,7 +63,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 #buySoon .panel-head h3 small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .sh-menu{display:grid;gap:8px;margin-top:8px}.sh-menu button{text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:14px 16px;min-height:56px;color:var(--text)}.sh-menu b{display:block;font-size:15px}.sh-menu small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.sh-menu .danger b{color:var(--danger-ink)}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:center}
-.nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--faint);padding:6px 2px;border-radius:var(--r-m);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
+.nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:var(--r-m);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
 .mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}
@@ -346,6 +346,12 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta .grow{flex:1;min-width:0}.photo-cta b{display:block;font-size:17px;font-weight:700}.photo-cta small{display:block;font-size:13px;opacity:.85}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
+.su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}
+.home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
+.no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
+.tonight-row{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface);padding:14px 16px;margin:0 0 14px;font:inherit;color:var(--text);text-align:left;min-height:56px}.tonight-row[hidden]{display:none}.tn-ico{font-size:22px;flex:none}.tonight-row .grow{flex:1;min-width:0}.tonight-row small{display:block;font-size:12px;color:var(--muted)}.tonight-row b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn-go{flex:none;font-size:13px;font-weight:700;color:var(--text)}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}.hdr-fam{display:inline-flex;align-items:center;border:0;background:none;padding:4px 2px;min-height:36px;flex:none}.hdr-fam[hidden]{display:none}.hdr-fam span{width:26px;height:26px;border-radius:50%;background:var(--surface-3);border:2px solid var(--surface);margin-left:-7px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--text)}.hdr-fam span:first-child{margin-left:0}.hdr-fam span.more{font-size:10.5px;color:var(--muted)}
+.rb-steps b{display:block;font-size:16px;margin-bottom:10px}.rb-steps ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.rb-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.55}.rb-steps li>span{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--text);display:grid;place-items:center;font-size:13px;font-weight:700}.rb-steps .rb-find{margin-top:8px;display:flex;justify-content:flex-start;text-align:left}
 .su-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.su-head b{font-size:17px}.su-head span{font-size:13px;color:var(--muted);font-weight:600}
 .su-desc{font-size:13px;line-height:1.5;color:var(--muted);margin:4px 0 8px}
 .su-bar{height:4px;border-radius:2px;background:var(--surface-3);margin:0 0 4px;overflow:hidden}.su-bar i{display:block;height:100%;background:var(--primary);transition:width .25s}
@@ -536,7 +542,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </div>
 <div class="app">
 <header>
-  <h1 class="hdr-title" id="householdLabel">우리 집 냉장고</h1>
+  <div class="hdr-left"><h1 class="hdr-title" id="householdLabel">우리 집 냉장고</h1><button class="hdr-fam" id="hdrFamily" hidden onclick="navigate('more')"></button></div>
   <div class="header-actions"><button class="icon-btn" title="알림" aria-label="알림" onclick="bellClick()"><span class="bell-dot" id="bellDot" hidden></span><svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 16V11a6 6 0 10-12 0v5l-1.5 2h15z"/><path d="M10 20.5a2 2 0 004 0"/></svg></button><button class="icon-btn" title="메뉴" aria-label="메뉴 열기" aria-controls="nkMenu" aria-expanded="false" id="menuBtn" onclick="openMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 </header>
 <!-- 三 메뉴: 오른쪽에서 나와요. 내 정보 화면에 있던 것 + 찾기 어려운 화면 바로 가기 -->
@@ -566,13 +572,14 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </div>
 <main>
 <section class="page active" id="page-home">
-  <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2>오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
+  <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
   <div id="homeSetup"></div>
   <!-- 홈 순서: ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 그다음 챙길 것·미션 -->
   <div class="dashboard-cols">
     <div class="panel"><div class="panel-head"><h3>먼저 먹으면 좋은 재료</h3><button class="text-btn" onclick="navigate('storage')">전체 보기 →</button></div><div id="homeExpiry" class="item-list"></div></div>
     <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
   </div>
+  <button class="tonight-row" id="homeTonight" hidden onclick="navigate('meal')"></button>
   <div class="panel" id="homeStock" hidden></div>
   <div id="homeBabyNudge" hidden></div>
   <div class="panel" id="homeAlerts" style="display:none"></div>
@@ -612,9 +619,8 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </section>
 
 <section class="page" id="page-recipes">
-  <div class="seg seg3" role="tablist"><button class="on" onclick="navigate('recipes')"><i>1</i>레시피북</button><button onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
-  <p class="seg-note">레시피북에 모은 요리로 <b>오늘 추천</b>과 <b>이번 주 식단</b>을 만들어요.</p>
-  <div class="welcome" id="recipeWelcome"><div class="eyebrow">레시피</div><h2>내 레시피북</h2><p>요리 영상 링크를 넣으면 재료와 순서를 정리해요.</p></div>
+  <div class="seg seg3" role="tablist"><button onclick="navigate('recipick')">오늘 추천</button><button class="on" onclick="navigate('recipes')">레시피북</button><button onclick="navigate('meal')">식단</button></div>
+  <div class="welcome" id="recipeWelcome"><div class="eyebrow">레시피</div><h2>좋아하는 요리를 모아 보세요</h2><p>요리 영상 링크만 넣으면 재료와 만드는 순서를 정리해 드려요.</p></div>
   <div class="panel rb-add">
     <label class="rb-add-label" for="recipeLinkInput">레시피 링크 넣기</label>
     <div class="rb-add-row">
@@ -627,7 +633,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </section>
 
 <section class="page" id="page-recipick">
-  <div class="seg seg3" role="tablist"><button onclick="navigate('recipes')"><i>1</i>레시피북</button><button class="on" onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
+  <div class="seg seg3" role="tablist"><button class="on" onclick="navigate('recipick')">오늘 추천</button><button onclick="navigate('recipes')">레시피북</button><button onclick="navigate('meal')">식단</button></div>
   <p class="seg-note">레시피북에 모은 요리 중에서 지금 냉장고로 만들기 좋은 걸 골랐어요.</p>
   <div id="recipePicks"></div>
 </section>
@@ -639,9 +645,9 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .ue-add{display:block;width:100%;min-height:44px;margin-top:12px;border:1px dashed var(--border);border-radius:var(--r-m);background:none;color:var(--primary-ink);font-size:15px;font-weight:600}
 </style>
 <section class="page" id="page-meal">
-  <div class="seg seg3" role="tablist"><button onclick="navigate('recipes')"><i>1</i>레시피북</button><button onclick="navigate('recipick')"><i>2</i>오늘 추천</button><button class="on" onclick="navigate('meal')"><i>3</i>이번 주 식단</button></div>
+  <div class="seg seg3" role="tablist"><button onclick="navigate('recipick')">오늘 추천</button><button onclick="navigate('recipes')">레시피북</button><button class="on" onclick="navigate('meal')">식단</button></div>
   <div class="welcome"><div class="eyebrow">레시피</div><h2>앞으로 7일 저녁</h2><p>레시피북에 모은 요리로 메뉴를 정해요. 요리한 날 [했어요]를 누르면 쓴 재료만큼 냉장고에서 줄어요.</p></div>
-  <div class="panel"><div class="panel-head"><h3 id="weekTitle">앞으로 7일 저녁</h3><button class="btn small" onclick="generateMealPlan()">일주일 식단 짜 주기</button></div><div class="day-list" id="weekGrid"></div><p class="sub" style="margin:12px 0 0;line-height:1.6">메뉴만 정해 두면 재료는 줄지 않아요.</p></div>
+  <div class="panel"><div class="panel-head"><h3 id="weekTitle">앞으로 7일 저녁</h3><button class="btn small" id="mealGenBtn" onclick="generateMealPlan()">일주일 식단 짜 주기</button></div><div class="day-list" id="weekGrid"></div><p class="sub" style="margin:12px 0 0;line-height:1.6">메뉴만 정해 두면 재료는 줄지 않아요.</p></div>
 </section>
 
 <section class="page" id="page-shopping">
@@ -1797,6 +1803,15 @@ function renderSetupCard(){
   if(!el) return;
   const filled = inventory.length > 0, season = !!pantry.setup;
   if(filled && season){ el.innerHTML = ''; return; }
+  if(!filled){
+    el.innerHTML = `<div class="su-card su-big" aria-label="냉장고 채우기">
+      <b class="su-big-t">먼저 냉장고를 채워 볼까요?</b>
+      <p class="su-desc">영수증, 쇼핑 앱 주문 내역, 냉장고 사진 한 장이면 재료가 한 번에 들어가요. 그다음부터 먼저 먹을 재료와 만들 요리를 알려 드려요.</p>
+      <button class="btn big" onclick="openReceiptPicker()">사진으로 넣기</button>
+      <button class="text-btn su-alt" onclick="navigate('storage');openIngredientModal()">＋ 직접 넣기</button>
+    </div>`;
+    return;
+  }
   const n = (filled?1:0) + (season?1:0);
   const row = (no, ok, title, sub, btn) => `<div class="su-row ${ok?'done':''}"><span class="su-no">${ok?'✓':no}</span><div class="grow"><b>${title}</b><small>${ok?'다 했어요':sub}</small></div>${ok?'':btn}</div>`;
   el.innerHTML = `<div class="su-card" aria-label="시작 준비">
@@ -1809,6 +1824,44 @@ function renderSetupCard(){
 }
 // 홈 '먼저 먹으면 좋은 재료': 7일 안에 먹어야 하는 재료 중 급한 3개
 function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
+// 홈 '오늘 저녁' 한 줄: 식단으로 가는 입구 (레시피가 있을 때만)
+function renderTonight(){
+ const el=document.getElementById('homeTonight'); if(!el) return;
+ if(!recipes.length){el.hidden=true;return;}
+ const m=mealPlan[datePlus(0)];
+ el.hidden=false;
+ el.innerHTML=`<span class="tn-ico" aria-hidden="true">🍽️</span><span class="grow"><small>오늘 저녁</small><b>${m?esc(m.name)+(m.done?' · 먹었어요':''):'아직 안 정했어요'}</b></span><span class="tn-go">이번 주 식단 ›</span>`;
+}
+// 위쪽 냉장고 이름 옆: 2명 이상 함께 쓸 때만 이름 첫 글자 동그라미
+let hhMembers = [];
+async function loadHhMembers(){
+ if(!sb||!currentUser||!currentHouseholdId) return;
+ try{
+  const {data,error}=await sb.from('household_members').select('user_id').eq('household_id',currentHouseholdId);
+  if(error||!data) return;
+  hhMembers=data.map(r=>r.user_id);
+  rememberMyName();
+  renderHeaderFamily();
+ }catch(_){}
+}
+// 가족이 서로 이름을 볼 수 있게 냉장고 데이터에 내 이름을 적어 둬요 (냉장고마다 따로)
+function rememberMyName(){
+ if(!currentUser) return;
+ family.people = family.people && typeof family.people==='object' ? family.people : {};
+ const nm = myName();
+ if(nm && family.people[currentUser.id]!==nm){ family.people[currentUser.id]=nm; save(); }
+}
+function renderHeaderFamily(){
+ const el=document.getElementById('hdrFamily'); if(!el) return;
+ const ids=hhMembers||[];
+ if(ids.length<2){el.hidden=true;el.innerHTML='';return;}
+ const people=(family&&family.people)||{};
+ const meFirst=ids.slice().sort((a,b)=>(b===(currentUser&&currentUser.id))-(a===(currentUser&&currentUser.id)));
+ const shown=meFirst.slice(0,3).map(id=>`<span>${esc((people[id]||'가족').slice(0,1))}</span>`).join('');
+ el.innerHTML=shown+(ids.length>3?`<span class="more">+${ids.length-3}</span>`:'');
+ el.setAttribute('aria-label',`가족 ${ids.length}명이 같이 써요`);
+ el.hidden=false;
+}
 // 홈 '있는 재료': 위에 보여 준 재료 말고 나머지를 이름만 짧게 (먹어야 하는 날 순)
 function renderHomeStock(soon){
  const el=document.getElementById('homeStock'); if(!el) return;
@@ -1829,6 +1882,9 @@ function renderHome(){renderSetupCard();
  document.getElementById('homeExpiry').innerHTML=soon.length?soon.map(itemRow).join(''):'<div class="empty"><b>급하게 먹어야 할 재료가 없어요</b>냉장고가 잘 관리되고 있어요.</div>';
  renderHomeStock(soon);
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
+ document.body.classList.toggle('home-empty', !inventory.length);
+ {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = inventory.length ? '오늘 먼저 먹을 건<br>무엇일까요?' : '반가워요!<br>냉장고부터 채워 볼까요?';}
+ renderTonight(); renderHeaderFamily();
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
 function setCategory(c,el){category=c;document.querySelectorAll('#categoryTabs .tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderStorage()}
@@ -1836,13 +1892,13 @@ function renderStorage(){
  let q=(document.getElementById('searchInput')?.value||'').toLowerCase(),loc=document.getElementById('storageFilter')?.value||'all',sort=document.getElementById('sortFilter')?.value||'expiry';
  let arr=inventory.filter(x=>(category==='all'||x.category===category)&&(loc==='all'||x.location===loc)&&x.name.toLowerCase().includes(q));
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
- document.getElementById('storageList').innerHTML=arr.length?arr.map(itemRow).join(''):'<div class="empty"><b>냉장고가 비어 있어요</b>[재료 넣기]를 눌러 채워 보세요.</div>';
+ document.getElementById('storageList').innerHTML=arr.length?arr.map(itemRow).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
 }
 function openModal(content){stopCamera();document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBackdrop').classList.add('show')}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
 function openIngredientModal(){
- openModal(`<h3>재료 넣기</h3>
+ openModal(`<h3>직접 넣기</h3>
  <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
  <div class="or-line"><span>또는 직접 적기</span></div>
  <form id="ingredientForm" onsubmit="saveIngredient(event)"><div class="form-grid">
@@ -3150,13 +3206,17 @@ function renderRecipes(){
   if(!el) return;
   const welcome = document.getElementById('recipeWelcome');
   if(welcome) welcome.hidden = recipes.length > 0;
+  document.body.classList.toggle('no-recipes', !recipes.length);
   // ① 레시피북(모으기)과 ② 오늘 추천은 화면을 나눠 그려요. 추천은 레시피북에 모은 요리에서 골라요.
   const picksEl = document.getElementById('recipePicks');
   if(!recipes.length){
-    el.innerHTML = `<div class="panel rb-empty">
-      <b>레시피북이 비어 있어요</b>
-      <p>영상에서 [공유 → 링크 복사]를 누르고 위 칸에 넣어 주세요.</p>
-      ${recipeFindLinks()}
+    el.innerHTML = `<div class="panel rb-steps">
+      <b>이렇게 시작해요</b>
+      <ol>
+        <li><span>1</span><div>유튜브에서 해 먹고 싶은 요리 영상을 찾아요${recipeFindLinks()}</div></li>
+        <li><span>2</span><div>영상 아래 [공유]를 누르고 [링크 복사]를 눌러요</div></li>
+        <li><span>3</span><div>위 칸에 붙여 넣고 [가져오기]를 눌러요</div></li>
+      </ol>
     </div>`;
     if(picksEl) picksEl.innerHTML = `<div class="panel rb-empty">
       <b>아직 추천할 요리가 없어요</b>
@@ -3580,7 +3640,12 @@ function renderMeal(){
   const dates = getWeekDates();
   const t = document.getElementById('weekTitle');
   if(t) t.textContent = `${dayLabel(dates[0]).date} ~ ${dayLabel(dates[6]).date}`;
-  const hint = recipes.length ? '' : `<div class="note" style="margin-bottom:12px;justify-content:space-between"><span>레시피북에 요리가 있어야 식단을 짤 수 있어요.</span><button class="text-btn" onclick="navigate('recipes')">레시피 넣기</button></div>`;
+  const gen = document.getElementById('mealGenBtn'); if(gen) gen.hidden = !recipes.length;
+  if(!recipes.length){
+    document.getElementById('weekGrid').innerHTML = `<div class="empty"><b>레시피북에 요리가 있어야 식단을 짤 수 있어요</b>좋아하는 요리 링크를 먼저 넣어 주세요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
+    return;
+  }
+  const hint = '';
   document.getElementById('weekGrid').innerHTML = hint + dates.map(d=>{
     const m = mealPlan[d], L = dayLabel(d);
     const name = m
@@ -3870,7 +3935,7 @@ function renderMission(){
     ${missionWeekHtml(h)}
     <div class="ms-list">
       ${row('🥬', goal ? `냉장고 재료 확인하기 <em>${checked}/${total}</em>` : '재료 확인하기', goal ? (seenAll ? '재료를 다 확인했어요. 냉장고가 실제와 맞아요' : checkDone ? '미션 끝! 남은 재료도 이어서 확인할 수 있어요' : `${goal}개만 확인해도 미션 끝. 남은 양까지 맞출 수 있어요`) : '재료를 넣으면 확인할 수 있어요', checkDone,
-        goal ? `<button class="todo-btn" onclick="openQuickCheck()">재료 확인하기</button>` : `<button class="todo-btn" onclick="navigate('storage');openIngredientModal()">재료 넣기</button>`,
+        goal ? `<button class="todo-btn" onclick="openQuickCheck()">재료 확인하기</button>` : `<button class="todo-btn" onclick="openReceiptPicker()">사진으로 넣기</button>`,
         checkDone && !seenAll ? `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>` : '')}
       ${row('🍳', '오늘 먹은 것 적기', e.meal==='cook' ? `${esc(e.mealName||'요리')} 만들었어요` : e.meal==='skip' ? '오늘은 요리 안 했어요' : '요리했으면 쓴 재료가 알아서 줄어요', !!e.meal,
         `<button class="todo-btn" onclick="missionCook()">요리했어요</button><button class="todo-btn ghost" onclick="missionSkip('meal')">안 했어요</button>`, e.meal==='skip' ? redo('meal') : e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
@@ -4808,6 +4873,7 @@ async function saveMyName(name) {
     currentUser = data.user;
     const el = document.getElementById('myNameInput');
     if (el) el.value = name;
+    rememberMyName(); renderHeaderFamily();
   }
 }
 
@@ -5586,6 +5652,7 @@ async function afterLogin(opts = {}) {
     await pullCloudState();
     subscribeFamily();
     cloudReady = true;
+    loadHhMembers();
 
     // 재방문 측정: 하루에 한 번 "앱 열기" 기록
     const me = currentUser.id.slice(0,8);
