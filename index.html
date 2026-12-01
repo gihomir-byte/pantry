@@ -127,6 +127,13 @@ footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25p
 .ob-logo span{font-size:34px;font-weight:800;letter-spacing:-1.2px}
 .ob-tagline{font-size:22px;line-height:1.45;font-weight:700;letter-spacing:-.6px;margin:0}
 .ob-tagline em{font-style:normal;color:var(--primary-ink)}
+/* 시작 화면: 냉큼이 해 주는 일 세 줄 */
+.ob-feats{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:16px;width:100%}
+.ob-feats li{display:flex;align-items:center;gap:12px}
+.ob-feat-ico{width:44px;height:44px;flex:none;border-radius:var(--r-m);border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--text)}.ob-feat-ico svg{width:22px;height:22px}
+.ob-feats b{display:block;font-size:15px;font-weight:600;line-height:1.4}.ob-feats small{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px}
+/* 로그인 전·첫 화면이 떠 있을 때는 뒤의 홈 화면을 그리지 않아요 */
+body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .ob-banner{background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:12px 14px;font-size:14px;line-height:1.5;font-weight:600;margin-bottom:12px}
 .ob-banner.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .ob-banner button{margin-top:8px}
@@ -384,7 +391,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .nt-row{display:flex;align-items:center;gap:12px}
 </style>
 </head>
-<body>
+<body class="auth-pending">
 
 <!-- 냉큼 첫 화면: ① 시작(카카오·애플·구글·이메일) → 로그인되면 "우리 집 냉장고"를 바로 만들고 홈으로
      초대받은 가족: ① 시작(초대 띠) → 로그인 → ⑥ 초대 확인 → 홈 / 링크가 안 될 때 ⑦ 초대 번호 넣기
@@ -403,6 +410,11 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div class="ob-hero">
       <div class="ob-logo"><div class="brand-mark" data-logo></div><span>냉큼</span></div>
       <p class="ob-tagline">냉장고에 뭐가 있는지,<br>가족이랑 <em>냉큼</em> 확인해요</p>
+      <ul class="ob-feats">
+        <li><span class="ob-feat-ico"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span><b>사진 한 장이면 재료가 들어가요</b><small>영수증, 장보기 앱 주문 내역도 돼요</small></span></li>
+        <li><span class="ob-feat-ico"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>먼저 먹을 재료를 알려 줘요</b><small>버리는 음식이 줄어요</small></span></li>
+        <li><span class="ob-feat-ico"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7z"/><path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5"/></svg></span><span><b>있는 재료로 요리를 골라 줘요</b><small>장보기 목록은 가족과 함께 봐요</small></span></li>
+      </ul>
     </div>
     <div class="ob-actions">
       <button class="btn big sns kakao" id="obSnsKakao" style="display:none" onclick="startOAuth('kakao')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.29.25.52.5.35l3.93-2.6c.51.07 1.04.11 1.57.11 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>카카오로 시작하기</button>
@@ -4799,8 +4811,11 @@ async function saveMyName(name) {
   }
 }
 
+function authDecided() { document.body.classList.remove('auth-pending'); }
+
 function showOnboard(screen, opts) {
   document.getElementById('onboard').classList.add('show');
+  authDecided();
   document.body.style.overflow = 'hidden';
   obGo(screen, opts);
 }
@@ -5310,7 +5325,7 @@ function initSupabase() {
 // ── 인터넷이 끊겼을 때 ─────────────
 // 처음 열 때 끊겨 있고 이 휴대폰에 저장된 냉장고도 없으면 안내 화면을 보여 줘요.
 // 쓰는 중에 끊기면 위쪽에 한 줄로 알려 주고, 다시 연결되면 저장해요.
-function showOfflineScreen(){ document.getElementById('offlineScreen').hidden = false; }
+function showOfflineScreen(){ document.getElementById('offlineScreen').hidden = false; authDecided(); }
 function updateOfflineBar(){ document.getElementById('offlineBar').hidden = navigator.onLine; }
 function retryOnline(){
   if(!navigator.onLine){ showToast('아직 인터넷이 끊겨 있어요'); return; }
@@ -5325,6 +5340,8 @@ window.addEventListener('online', () => {
 });
 
 async function initApp() {
+  // 로그인 확인이 오래 걸려도 6초 뒤에는 화면을 보여 줘요.
+  setTimeout(authDecided, 6000);
   updateOfflineBar();
   if (!navigator.onLine && !localStorage.getItem('ms_hid')) { showOfflineScreen(); return; }
   captureInviteFromUrl();
@@ -5361,6 +5378,7 @@ async function initApp() {
 
   if (data.session) {
     currentUser = data.session.user;
+    authDecided();
     await afterLogin();
     if (pwRecovery) showOnboard('newpw');
   } else {
