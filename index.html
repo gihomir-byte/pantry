@@ -160,6 +160,7 @@ body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .ob-chip.on:hover{color:var(--on-primary)}
 .ob-help{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
 .ob-code{background:var(--surface-2);border-radius:var(--r-l);padding:20px 16px;text-align:center;margin-top:16px}
+.ob-howto{margin:12px 2px 0;font-size:14px;line-height:1.6;color:var(--muted)}.ob-howto b{display:block;color:var(--text);margin-bottom:2px}
 .ob-code small{display:block;font-size:13px;color:var(--muted);font-weight:600}
 .ob-code strong{display:block;font-size:32px;letter-spacing:5px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
 .ob-code-input{width:100%;border:2px solid var(--border);border-radius:var(--r-m);padding:16px;font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;text-transform:uppercase;outline:none;color:var(--text);background:var(--surface)}
@@ -350,6 +351,9 @@ span.tut-btn{display:grid;place-items:center}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
+.rd-done{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:14px;font-weight:600}.rd-done .btn{flex:none}
+.rd-main{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rd-main .btn.big{padding:14px 8px}
+.rd-more2{margin-top:14px;border-top:1px solid var(--border)}.rd-more2 summary{list-style:none;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;font-size:14px;font-weight:700;color:var(--muted)}.rd-more2 summary::-webkit-details-marker{display:none}.rd-more2[open] summary{color:var(--text)}.rd-more2-list{display:grid;border:1px solid var(--border);border-radius:var(--r-m);overflow:hidden}.rd-more2-list .dr-row{border-radius:0;border-bottom:1px solid var(--border)}.rd-more2-list .dr-row:last-child{border-bottom:0}.rd-more2-list .dr-row small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}.rd-more2-list .dr-row.danger{color:var(--danger-ink)}
 .star-legend{font-size:12.5px;color:var(--muted);margin:0 0 4px}.star-legend span{color:var(--warning)}
 .exp-sum{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--border);background:none;padding:4px 2px 14px;margin-bottom:2px;font:inherit;color:var(--text);text-align:left;min-height:56px}.exp-sum .grow{flex:1;min-width:0}.exp-sum b{display:block;font-size:15px;color:var(--danger-ink)}.exp-sum small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exp-list{display:grid;margin-top:8px}.exp-row{display:flex;align-items:center;gap:12px;padding:12px 0 6px;border-top:1px solid var(--border)}.exp-row .grow{flex:1;min-width:0}.exp-row b{display:block;font-size:15px}.exp-row small{display:block;font-size:12.5px;color:var(--danger-ink)}.exp-acts{display:flex;gap:6px;justify-content:flex-end;padding-bottom:12px}
@@ -501,6 +505,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
       <strong id="obCode">······</strong>
       <small id="obCodeExpiry"></small>
     </div>
+    <p class="ob-howto"><b>받은 사람은 이렇게 해요</b>카톡 초대장을 누르면 바로 들어와요. 링크가 안 열리면 냉큼 첫 화면의 [가족에게 초대 번호를 받았어요]를 눌러 이 번호를 넣으면 돼요.</p>
     <p class="ob-msg" id="obInviteMsg"></p>
     <div class="ob-spacer"></div>
     <div class="ob-actions">
@@ -578,7 +583,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <section class="page active" id="page-home">
   <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
   <div id="homeSetup"></div>
-  <!-- 홈 순서: ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 그다음 챙길 것·미션 -->
+  <!-- 홈 순서: (미션 남았으면 오늘의 냉장고 미션) ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 챙길 것 → (미션 끝났으면 미션) -->
   <div class="dashboard-cols">
     <div class="panel"><div class="panel-head"><h3>먼저 먹으면 좋은 재료</h3><button class="text-btn" onclick="navigate('storage')">전체 보기 →</button></div><div id="homeExpiry" class="item-list"></div></div>
     <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
@@ -638,7 +643,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 
 <section class="page" id="page-recipick">
   <div class="seg seg3" role="tablist"><button class="on" onclick="navigate('recipick')">오늘 추천</button><button onclick="navigate('recipes')">레시피북</button><button onclick="navigate('meal')">식단</button></div>
-  <p class="seg-note">레시피북에 모은 요리 중에서 지금 냉장고로 만들기 좋은 걸 골랐어요.</p>
+  <p class="seg-note">레시피북에 모은 요리 중에서 골랐어요. 냉장고 재료를 많이 쓰는 요리가 먼저 나와요.</p>
   <div id="recipePicks"></div>
 </section>
 
@@ -757,7 +762,7 @@ let ledger={purchases:[], stamps:[]}; // 가계부: 산 기록과 영수증 도�
 let cookStats={}; // 해 먹은 기록: {요리 이름: {n:횟수, last:'YYYY-MM-DD'}}
 
 // ===== 외부 레시피(식품안전나라) 재료 정리 =====
-const SEASONINGS = ['소금','설탕','간장','진간장','국간장','양조간장','식용유','올리브유','올리브오일','참기름','들기름','후추','후춧가루','통깨','깨','참깨','물','식초','고춧가루','다진마늘','마늘','다진생강','생강','맛술','미림','청주','물엿','올리고당','꿀','고추장','된장','쌈장','케첩','마요네즈','굴소스','버터','무염버터','전분','녹말','밀가루','부침가루','튀김가루','빵가루','카레가루','소스','육수','멸치육수','다시마물','레몬즙','식초물','포도씨유','카놀라유','저염간장','저염된장','소금물'];
+const SEASONINGS = ['소금','설탕','간장','진간장','국간장','양조간장','식용유','올리브유','올리브오일','참기름','들기름','후추','후춧가루','통깨','깨','참깨','물','식초','고춧가루','다진마늘','간마늘','다진생강','생강','맛술','미림','청주','물엿','올리고당','꿀','고추장','된장','쌈장','케첩','마요네즈','굴소스','버터','무염버터','전분','녹말','밀가루','부침가루','튀김가루','빵가루','카레가루','소스','육수','멸치육수','다시마물','레몬즙','식초물','포도씨유','카놀라유','저염간장','저염된장','소금물'];
 const SEASONING_SET = new Set(SEASONINGS);
 
 function normIngredientName(name){
@@ -789,7 +794,7 @@ function parseIngredientItem(raw){
   const unit = qty!==null && unitMatch ? unitMatch[1] : '';
   const base = normIngredientName(name);
   if(!base) return null;
-  return { name, base, qty, unit, note: rest, seasoning: SEASONING_SET.has(base) || !!seasonKey(base) };
+  return { name, base, qty, unit, note: rest, seasoning: SEASONING_SET.has(base) || !!seasonKey(base) || !!seasonKey(name) };
 }
 
 function parseIngredientsText(text, title){
@@ -885,6 +890,7 @@ function normalizeInventory(){
       if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * BANANAS_PER_BUNCH);
     }
     x.bananaFixed = true;
+    fixUnit(x);
     ensureRough(x);
     // 덜어 먹는 재료는 무게로 요리 횟수를 다시 셈 (예전엔 종류마다 똑같이 5번이었어요)
     if(!x.usesByWeight){
@@ -1005,7 +1011,7 @@ function renderRoughHome(){
   const st = stampState();
   const risk = streakAtRisk();
   const askStamp = !!risk; // 영수증 찍기는 '오늘의 냉장고 미션'에서 챙겨요
-  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !(new Date().getHours()>=19 && missionCount(missionDay())<3);
+  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !homeExpired().length && !(setupDone() && new Date().getHours()>=19 && missionCount(missionDay())<3);
   const cookingNow = recipes.filter(r=>r.cooking);
   if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length && !cookingNow.length){ el.innerHTML=''; el.style.display='none'; return; }
   el.style.display='';
@@ -1121,7 +1127,7 @@ function addFromShopping(item){
   item.purchaseId = recordPurchase({name, purchase:datePlus(0)}, 'shopping');
   if(sk){ item.seasoningKey = sk; item.prevSeason = (pantry.items||{})[sk] || ''; setSeasoning(sk,'have'); logActivity('shopping_add', {item:name}); return; }
   const category = guessCategory(name);
-  const x = ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:'개', purchase:datePlus(0), expiry:'', note:'장보기에서 추가', emoji:getIngredientEmoji(name, category)});
+  const x = ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:quickUnit(name), purchase:datePlus(0), expiry:'', note:'장보기에서 추가', emoji:getIngredientEmoji(name, category)});
   inventory.push(x);
   item.addedItemId = x.id;
   logActivity('shopping_add', {item:name});
@@ -1136,11 +1142,11 @@ const SEASONING_CATS = [
   ['식초·단맛', [['식초',['식초','양조식초','사과식초','현미식초','감식초','허브식초','식초물','홍초','화이트와인식초']],['발사믹식초',['발사믹식초','발사믹소스','발사믹','발사믹글레이즈']],['올리고당',['올리고당','요리당','알룰로스','스테비아']],['물엿',['물엿','조청']],['꿀',['꿀']],['매실청',['매실청','매실액','매실원액']],['유자청',['유자청']],['생강청',['생강청']],['레몬즙',['레몬즙','레몬주스']]]],
   ['소스', [['굴소스',['굴소스']],['케첩',['케첩','케찹','토마토케첩']],['마요네즈',['마요네즈','마요']],['머스터드',['머스터드','홀그레인머스터드','씨겨자','디종머스터드','머스타드','홀그레인머스터즈','르네디종홀그레인머스터']],['연겨자',['연겨자','겨자','겨자가루','겨자분말']],['와사비',['와사비','고추냉이']],['칠리소스',['칠리소스','스위트칠리','스위트칠리소스']],['스리라차',['스리라차','스리라차소스']],['돈가스소스',['돈가스소스','돈까스소스']],['토마토소스',['토마토소스','파스타소스']],['토마토페이스트',['토마토페이스트']],['데리야끼소스',['데리야끼소스','데리야키소스']],['노두유',['노두유']],['우스터소스',['우스터소스','우스타소스']],['땅콩버터',['땅콩버터','땅콩잼']]]],
   ['가루', [['고춧가루',['고춧가루','고운고춧가루','굵은고춧가루']],['밀가루',['밀가루','중력분','박력분','강력분']],['전분',['전분','녹말','녹말가루','감자전분','옥수수전분','물녹말','물전분','전분물']],['부침가루',['부침가루']],['튀김가루',['튀김가루']],['빵가루',['빵가루']],['카레가루',['카레가루','카레']],['들깻가루',['들깻가루','들깨가루']],['베이킹파우더',['베이킹파우더']]]],
-  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['마늘',['마늘','다진마늘','통마늘','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
+  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['다진 마늘',['다진마늘','간마늘','다진마늘양념','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
 ];
 const SEASONING_GROUPS = SEASONING_CATS.flatMap(c=>c[1]);
 // 처음 화면에 먼저 보여 줄 자주 쓰는 양념
-const POPULAR_SEASONINGS = ['소금','설탕','후추','간장','국간장','고추장','된장','쌈장','고춧가루','참기름','들기름','식용유','올리브유','식초','올리고당','물엿','마늘','깨','맛술','굴소스','케첩','마요네즈','다시다','멸치액젓','까나리액젓','부침가루','튀김가루','전분'];
+const POPULAR_SEASONINGS = ['소금','설탕','후추','간장','국간장','고추장','된장','쌈장','고춧가루','참기름','들기름','식용유','올리브유','식초','올리고당','물엿','다진 마늘','깨','맛술','굴소스','케첩','마요네즈','다시다','멸치액젓','까나리액젓','부침가루','튀김가루','전분'];
 // 처음 시작할 때 대부분의 집에 있을 법한 기본 양념만 있음으로 둬요.
 const DEFAULT_HAVE = ['소금','설탕','후추','간장','식용유','참기름','고춧가루','고추장'];
 const SEASONING_ALIAS = new Map();
@@ -1156,10 +1162,13 @@ function seasonKey(name){
 }
 function migratePantry(){
   const it = pantry.items || {};
-  if(it['다진마늘'] && !it['마늘']){ it['마늘'] = it['다진마늘']; }
-  delete it['다진마늘'];
+  // 마늘: 다진 마늘(간마늘)은 양념, 통마늘·마늘 알은 냉장고 재료 (2026-12-01)
+  const g = it['다진 마늘'] || it['다진마늘'] || it['마늘'];
+  if(g) it['다진 마늘'] = g;
+  delete it['다진마늘']; delete it['마늘'];
   pantry.items = it;
 }
+const STOCK_COUNTS_AS = {'다진 마늘':['마늘','통마늘','깐마늘']};
 function seasoningAliases(key){
   const g = SEASONING_GROUPS.find(x=>x[0]===key);
   return g ? g[1] : [key];
@@ -1169,10 +1178,10 @@ function seasonStatus(key){
   if(!key) return 'skip';
   const v = (pantry.items||{})[key];
   if(v==='have') return v;
-  if(v==='out') return seasoningAliases(key).some(hasStock) ? 'have' : 'out';
+  if(v==='out') return seasoningAliases(key).concat(STOCK_COUNTS_AS[key]||[]).some(hasStock) ? 'have' : 'out';
   if(DEFAULT_HAVE.includes(key)) return 'have';
-  // 냉장고 목록에 마늘·버터처럼 따로 넣어 둔 게 있으면 있음
-  if(seasoningAliases(key).some(hasStock)) return 'have';
+  // 냉장고 목록에 마늘·버터처럼 따로 넣어 둔 게 있으면 있음 (통마늘이 있으면 다져 쓰면 돼요)
+  if(seasoningAliases(key).concat(STOCK_COUNTS_AS[key]||[]).some(hasStock)) return 'have';
   return pantry.setup ? 'out' : 'unknown';
 }
 function recipeSeasonKeys(r){
@@ -1195,7 +1204,7 @@ function openPantrySheet(opts){
   pantryDraft = new Set(allSeasoningKeys().filter(k=>seasonStatus(k)==='have'));
   pantryTab = '자주 쓰는';
   openModal(`<h3>🧂 우리 집 양념</h3>
-    <p class="hint">${pantryIntro ? '처음 한 번만 설정해요. <b>지금 생각나는 것만</b> 눌러 주세요. 쓰다가 언제든 냉장고 탭에서 고칠 수 있어요.' : '있는 양념을 눌러 주세요. 양이나 기한은 안 적어도 돼요.'}</p>
+    <p class="hint">${!pantry.setup ? '<b>많이 쓰는 양념을 미리 골라 뒀어요.</b> 없는 건 눌러서 빼 주세요. 쓰다가 언제든 냉장고 탭에서 고칠 수 있어요.' : '있는 양념을 눌러 주세요. 양이나 기한은 안 적어도 돼요.'}</p>
     <input class="search" id="pantrySearch" style="width:100%" placeholder="양념 이름 찾기 (예: 참치액젓)" oninput="renderPantrySheet()">
     <div class="ptabs" id="pantryTabs"></div>
     <div class="ptab-head" id="pantryTabHead"></div>
@@ -1221,10 +1230,10 @@ function renderPantrySheet(){
   let html = keys.map(chip).join('');
   if(q && !SEASONING_ALIAS.has(q) && !(pantry.custom||[]).includes(q)) html += `<button type="button" class="chip" style="border-style:dashed" onclick="addCustomSeasoning('${esc(q).replace(/'/g,'')}')">＋ '${esc(q)}' 추가</button>`;
   const head = document.getElementById('pantryTabHead');
-  if(head) head.innerHTML = q ? `'${esc(q)}' 찾은 결과` : `${esc(pantryTab)} 양념 ${keys.length}가지 · <b>${keys.filter(k=>pantryDraft.has(k)).length}가지 있음</b> <span>눌러서 있음/없음</span>`;
+  if(head) head.innerHTML = q ? `'${esc(q)}' 찾은 결과` : `있는 양념 모두 <b>${pantryDraft.size}가지</b> <span>눌러서 있음/없음</span>`;
   document.getElementById('pantryChips').innerHTML = html || '<div class="sub">찾는 양념이 없어요</div>';
   const b = document.getElementById('pantrySaveBtn');
-  if(b) b.textContent = `${pantryDraft.size}개 있음으로 저장`;
+  if(b) b.textContent = '이렇게 저장';
 }
 function togglePantryDraft(el){
   const k = el.dataset.k;
@@ -1301,14 +1310,39 @@ function guessLocation(name, category){
   if(/감자|고구마|양파|마늘|라면|쌀|밀가루|설탕|소금|식용유|참기름|간장|고추장|된장|통조림|참치캔|스팸|과자|바나나|국수|파스타/.test(n)) return '실온';
   return '냉장';
 }
+// ===== 재료별 단위 기준 (프로젝트 파일 '재료_단위_기준.md'와 같아요) =====
+// [이름, 기본 단위, '개'로 잘못 들어왔을 때 1:1로 바꿔도 되는지]
+const UNIT_RULES = [
+  [/두부/, '모', true],
+  [/대파|쪽파/, '대', true],
+  [/콩나물|숙주|시금치|깻잎|상추|부추|미나리|버섯|어묵|떡$|떡국떡|떡볶이떡/, '봉', true],
+  [/우유|주스|두유/, 'L', false],
+  [/고기|삼겹|목살|앞다리|등심|안심|닭가슴|닭다리|다짐육|불고기|갈비|생선|연어|고등어|새우|오징어/, 'g', false],
+  [/김치|깍두기|섞박지/, 'g', false],
+  [/쌀|현미|잡곡/, 'kg', false],
+  [/치즈/, '장', false],
+  [/배추/, '포기', true],
+  [/계란|달걀|양파|감자|고구마|당근|무$|애호박|호박|오이|가지|파프리카|피망|사과|배$|토마토|레몬|바나나|양배추|브로콜리|생강/, '개', false],
+  [/마늘/, '알', false]
+];
+function unitRule(name){ const n = String(name||'').replace(/\s/g,''); return UNIT_RULES.find(([re])=>re.test(n)) || null; }
 function guessUnit(name){
-  const n = String(name).replace(/\s/g,'');
-  if(/두부/.test(n)) return '모';
-  if(/우유|주스/.test(n)) return 'L';
-  if(/대파|쪽파/.test(n)) return '대';
-  if(/콩나물|숙주|시금치|깻잎|상추|떡/.test(n)) return '봉';
-  if(/고기|삼겹|목살|앞다리|등심|안심|닭가슴|다짐육/.test(n)) return 'g';
-  return '개';
+  if(/우유|주스/.test(String(name))) return 'L';
+  const r = unitRule(name);
+  return r ? r[1] : '개';
+}
+// 수량 없이 한 개로 넣을 때(장보기에서 샀어요 등): 1:1로 셀 수 있는 단위만, 아니면 '개'(고기는 아래에서 요리 횟수로)
+function quickUnit(name){ const r = unitRule(name); return r && r[2] ? r[1] : '개'; }
+// 이미 넣은 재료 중 단위가 안 맞는 것 한 번만 고치기
+// - 두부 1개 → 1모, 대파 2개 → 2대처럼 1:1로 바꿔도 되는 것만 단위를 바꿔요
+// - 고기·생선·김치가 '개/팩'이면 무게를 모르니 요리 횟수로 보여 줘요 ("돼지고기 1개" 대신 "요리 2번쯤")
+function fixUnit(x){
+  if(x.unitChecked) return;
+  x.unitChecked = true;
+  const r = unitRule(x.name);
+  if(!r || !['개','팩',''].includes(x.unit||'')) return;
+  if(r[2]) { x.unit = r[1]; return; }
+  if(r[1]==='g' && !gramsPerUnit(x) && !x.show) x.show = 'cooks';
 }
 function autoFillIngredient(form){
   const name = form.name.value.trim();
@@ -1501,7 +1535,7 @@ function listenBackButton(){
 }
 function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
-let toastTimer = null, undoSnap = null;
+let toastTimer = null, undoSnap = null, undoSeq = 0;
 function showToast(msg, opt){
   const el = document.getElementById('toast');
   clearTimeout(toastTimer);
@@ -1519,6 +1553,7 @@ function showToast(msg, opt){
 }
 // 바꾸기 전 상태를 기억해 두고, 바꾼 뒤 [되돌리기]를 보여줍니다.
 function withUndo(fn, msg, opt){
+  undoSeq++;
   const snap = JSON.stringify({inventory, shopping, mealPlan, cookStats, recipes, pantry, ledger, actLen: activity.length});
   const ret = fn();
   save(); renderAll();
@@ -1946,7 +1981,7 @@ function renderStorage(){
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
  document.getElementById('storageList').innerHTML=arr.length?arr.map(x=>itemRow(x)).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
 }
-function openModal(content){stopCamera();document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBackdrop').classList.add('show')}
+function openModal(content){stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show')}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
 function openIngredientModal(){
@@ -2849,7 +2884,8 @@ function fmtMD(s){ const [,m,d]=String(s).split('-').map(Number); return `${m}�
 // 홈 화면 '오늘의 추천 메뉴' 카드
 function recipeCard(r){
   const sub = !r.ingredients.length ? '재료를 아직 안 적었어요'
-    : r.missing.length===0 ? '냉장고 재료로 바로 만들 수 있어요'
+    : r.missing.length===0 ? (r.sOut.length ? `재료는 다 있어요 · 양념 ${r.sOut.length}개 필요` : '냉장고 재료로 바로 만들 수 있어요')
+    : !r.matches.length ? `냉장고 재료로 만들 요리가 아직 없어서 레시피북에서 골랐어요 · 사야 할 재료 ${r.missing.length}개`
     : `있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개`;
   return `<div class="recipe-card">
     <div class="recipe-art">${recipeThumb(r)}</div>
@@ -2858,7 +2894,7 @@ function recipeCard(r){
       <p>${esc(sub)}</p>
       <div class="recipe-meta">
         ${r.source?`<span class="pill">${esc(sourceLabel(r))}</span>`:''}${r.time?`<span class="pill">${r.time}분</span>`:''}
-        ${r.urgent.length?'<span class="pill warn">곧 먹을 재료 써요</span>':''}${r.sOut.length?`<span class="pill gray">양념 ${r.sOut.length}개 없어요</span>`:''}
+        ${r.urgent.length?'<span class="pill warn">곧 먹을 재료 써요</span>':''}${r.sOut.length && r.missing.length?`<span class="pill gray">양념 ${r.sOut.length}개 필요</span>`:''}
       </div>
       <button class="btn small" style="width:100%;margin-top:11px" onclick="showRecipe('${r.id}')">레시피 보기</button>
     </div>
@@ -3051,6 +3087,14 @@ function toHaeyo(text){
   }).replace(/(해요|어요|아요|워요|봐요|줘요|여요|돼요|[가-힣]요)\.\s*$/,'$1.');
 }
 // 서버·이 기기에서 읽은 레시피를 안전한 모양으로 맞춰요 (이상한 값이 와도 앱이 멈추지 않게)
+// 마늘: '다진 마늘·간마늘'은 양념, '마늘 3쪽·통마늘'은 재료로 나눠요
+function splitGarlic(ing, sea){
+  const isG = x => /마늘/.test(String(x[0])), minced = x => !!seasonKey(x[0]);
+  return {
+    ingredients: ing.filter(x=>!(isG(x) && minced(x))).concat(sea.filter(x=>isG(x) && !minced(x))),
+    seasonings: sea.filter(x=>!(isG(x) && !minced(x))).concat(ing.filter(x=>isG(x) && minced(x)))
+  };
+}
 function normRecipes(arr){
   if(!Array.isArray(arr)) return [];
   const seen = new Set();
@@ -3063,8 +3107,7 @@ function normRecipes(arr){
       url: safeLink(r.url), source: SOURCE_INFO[r.source] ? r.source : (r.url ? sourceOfUrl(r.url) : 'text'),
       sourceName: String(r.sourceName||'').slice(0,40),
       time: Number(r.time)>0 ? Math.round(Number(r.time)) : null, servings: Number(r.servings)>0 ? Math.round(Number(r.servings)) : null,
-      ingredients: (Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean),
-      seasonings: (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean),
+      ...splitGarlic((Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean), (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean)),
       steps: (Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==='string' && s.trim()).map(s=>toHaeyo(s.trim()).slice(0,400)),
       addedAt: typeof r.addedAt==='string' ? r.addedAt : '', by: String(r.by||'').slice(0,20),
       cooking: /^\d{4}-\d{2}-\d{2}$/.test(r.cooking||'') ? r.cooking : '',
@@ -3216,9 +3259,7 @@ function changeServings(id, d){
   const r = recipes.find(x=>x.id===id);
   if(!r) return;
   servingsView[id] = Math.max(1, Math.min(12, viewServings(r) + d));
-  const m = document.querySelector('.modal'), y = m ? m.scrollTop : 0;
   showRecipe(id);
-  const m2 = document.querySelector('.modal'); if(m2) m2.scrollTop = y;
 }
 const isSeasoningName = n => !!seasonKey(n) || SEASONING_SET.has(normIngredientName(n));
 function recipeThumb(r){
@@ -3329,7 +3370,7 @@ function renderRecipeList(ranked){
 }
 function haveText(r){
   if(!r.ingredients.length) return '<small>적어 둔 재료가 없어요</small>';
-  if(r.missing.length===0) return r.sOut.length ? `<small>양념 ${r.sOut.length}개만 없어요</small>` : '<small class="ok">지금 바로 만들 수 있어요</small>';
+  if(r.missing.length===0) return r.sOut.length ? `<small>재료는 다 있어요 · 양념 ${r.sOut.length}개 필요</small>` : '<small class="ok">지금 바로 만들 수 있어요</small>';
   return `<small>있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개</small>`;
 }
 function bookRow(r){
@@ -3338,7 +3379,7 @@ function bookRow(r){
   return `<button class="rb-item" onclick="showRecipe('${r.id}')"><span class="rb-thumb">${recipeThumb(r)}</span><span class="grow"><b>${esc(r.name)}</b>${hist}${haveText(r)}<span class="rb-tags">${favorites.includes(r.name)?'<span class="rb-src fav">단골</span>':''}<span class="rb-src">${esc(recipeCat(r))}</span><span class="rb-src">${esc(sourceLabel(r))}</span></span></span></button>`;
 }
 function bookMini(r){
-  const sub = r.missing.length===0 ? (r.sOut.length ? `<small>양념 ${r.sOut.length}개만 없어요</small>` : '<small class="ok">바로 만들 수 있어요</small>') : `<small>${esc(r.missing.slice(0,2).map(x=>x[0]).join(', '))}만 사면 돼요</small>`;
+  const sub = r.missing.length===0 ? (r.sOut.length ? `<small>재료는 다 있어요 · 양념 ${r.sOut.length}개 필요</small>` : '<small class="ok">바로 만들 수 있어요</small>') : `<small>${esc(r.missing.slice(0,2).map(x=>x[0]).join(', '))}만 사면 돼요</small>`;
   return `<div class="rc-mini" role="button" tabindex="0" onclick="showRecipe('${r.id}')"><div class="art">${recipeThumb(r)}</div><b>${esc(r.name)}</b>${sub}</div>`;
 }
 function toggleFavorite(id){
@@ -3510,6 +3551,7 @@ function saveRecipeDraft(){
   // 재료 칸에 적은 양념(간장, 소금…)은 양념으로 옮겨요
   sea = sea.concat(ing.filter(x=>isSeasoningName(x[0])));
   ing = ing.filter(x=>!isSeasoningName(x[0]));
+  ({ingredients: ing, seasonings: sea} = splitGarlic(ing, sea));
   const steps = lines('reSteps').map(s=>s.replace(/^\d+\s*[.)]\s*/,'')).filter(Boolean).slice(0,30);
   if(!ing.length && !sea.length && !steps.length){ showToast('재료나 만드는 법을 적어 주세요'); return; }
   const old = d.id && recipes.find(r=>r.id===d.id);
@@ -3549,19 +3591,41 @@ function startCooking(id){
     base.cooking = datePlus(0);
     logActivity('cook_start', {recipe: r.name});
     return {n, need: r.missing.length + r.sOut.length};
-  }, ({n, need}) => need ? (n ? `없는 재료 ${n}개를 장보기에 넣었어요` : '없는 재료는 이미 장보기에 있어요') : '재료가 다 있어요. 맛있게 만들어요', {ms:3500});
+  }, ({n, need}) => setRecipeNote(id, need ? (n ? `없는 재료 ${n}개를 장보기에 넣었어요` : '없는 재료는 이미 장보기에 있어요') : '재료가 다 있어요. 맛있게 만들어요'), {ms:3500});
   showRecipe(id);
+}
+// 레시피 창 안에 방금 한 일을 남겨 둬요 (알림이 사라져도 보이고, 거기서 되돌릴 수 있게)
+let recipeNote = null;
+function setRecipeNote(id, text){ setTimeout(()=>{ recipeNote = {id, text, snap: undoSnap, seq: undoSeq}; if(modalOpen() && document.getElementById('modalContent').dataset.rid===id) showRecipe(id); }, 0); return text; }
+function recipeNoteHtml(id){
+  if(!recipeNote || recipeNote.id!==id) return '';
+  const canUndo = recipeNote.snap && undoSeq===recipeNote.seq;
+  return `<div class="rd-done" role="status"><span>✓ ${esc(recipeNote.text)}</span>${canUndo?`<button type="button" class="btn small ghost" onclick="undoInRecipe('${id}')">되돌리기</button>`:''}</div>`;
+}
+function undoInRecipe(id){
+  const y = document.getElementById('modalContent').scrollTop;
+  const n = recipeNote; recipeNote = null;
+  if(n && n.snap && undoSeq===n.seq) undoSnap = n.snap;
+  undoLast();
+  showRecipe(id);
+  document.getElementById('modalContent').scrollTop = y;
 }
 function stopCooking(id){
   const base = recipes.find(x=>x.id===id);
   if(!base) return;
-  withUndo(()=>{ base.cooking = ''; }, '만들기를 그만뒀어요');
+  withUndo(()=>{ base.cooking = ''; }, ()=>setRecipeNote(id, '만들기를 그만뒀어요'));
   showRecipe(id);
 }
 // 이름을 바꾸면 단골·해 먹은 기록도 따라가요
 function renameRecipeRefs(oldName, rec){
   if(favorites.includes(oldName)) favorites = favorites.map(n=>n===oldName ? rec.name : n);
   if(cookStats[oldName] && !cookStats[rec.name]){ cookStats[rec.name] = cookStats[oldName]; delete cookStats[oldName]; }
+}
+function askDeleteRecipe(id){
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  openModal(`<h3>${esc(r.name)}, 정말 지울까요?</h3><p class="hint">레시피북에서 빠지고, 이 요리로 짠 식단과 추천에서도 사라져요.</p>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="showRecipe('${r.id}')">아니요</button><button class="btn danger" style="flex:1" onclick="deleteRecipe('${r.id}')">지울게요</button></div>`);
 }
 function deleteRecipe(id){
   const r = recipes.find(x=>x.id===id);
@@ -3598,13 +3662,17 @@ function youtubeSearchUrl(name){
 // 상세에서 [다 썼어요]를 누르면 없다고 표시하고 장보기에 넣어요
 function markSeasoningOut(k, recipeId){
   if(!k) return;
-  withUndo(()=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); }, `${josa(k,'을/를')} 장보기에 넣었어요`);
+  withUndo(()=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); }, ()=>setRecipeNote(recipeId, `${josa(k,'을/를')} 장보기에 넣었어요`));
   showRecipe(recipeId);
 }
 function showRecipe(id, fallbackName){
   const all = rankRecipes();
   const r = all.find(x=>x.id===id) || (fallbackName && all.find(x=>x.name===fallbackName));
   if(!r){showToast('레시피북에서 지운 요리예요');return;}
+  // 같은 레시피 창을 다시 그릴 땐 보던 자리 그대로 (버튼 누르면 맨 위로 튀지 않게)
+  const mBox = document.querySelector('.modal'), mc0 = document.getElementById('modalContent');
+  const keepY = modalOpen() && mc0.dataset.rid === r.id && mBox ? mBox.scrollTop : null;
+  if(keepY==null) recipeNote = null;
   const nServ = viewServings(r), sc = scaledRecipe(r, nServ), scaled = nServ !== baseServings(r);
 
   const ingredientRows=sc.ingredients.map(([name,qty,unit,label])=>{
@@ -3643,26 +3711,28 @@ function showRecipe(id, fallbackName){
       ${r.steps.map((step,i)=>`<li><span class="rd-num">${i+1}</span><div class="grow"><p>${esc(step)}</p></div></li>`).join('')}
     </ol>` : ''}
     ${r.url ? '' : `<a class="text-btn" href="${youtubeSearchUrl(r.name)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 0 16px">유튜브에서 영상 찾기</a>`}
-    ${r.cooking
-      ? `<p class="hint" style="text-align:center;margin:0 0 8px">${r.cooking===datePlus(0)?'오늘':fmtMD(r.cooking)}부터 만드는 중이에요. 다 만들면 눌러 주세요.</p>
-         <button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 냉장고에서 줄여요.</p>`
-      : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">${needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
-         <button class="btn ghost" style="width:100%;margin-top:12px" onclick="openCookConfirm('${r.id}')">이미 만들었어요</button>
-         <p class="hint" style="text-align:center;margin:8px 0 0">쓴 재료를 확인하고 냉장고에서 줄여요.</p>`}
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="btn ghost" style="flex:1" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</button>
-      <button class="btn secondary" style="flex:1" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
+    ${recipeNoteHtml(r.id)}
+    ${r.cooking ? `<p class="hint" style="text-align:center;margin:0 0 8px">${r.cooking===datePlus(0)?'오늘':fmtMD(r.cooking)}부터 만드는 중이에요. 다 만들면 눌러 주세요.</p>` : ''}
+    <div class="rd-main">
+      ${r.cooking ? `<button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>` : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>`}
+      <button class="btn big secondary" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
     </div>
-    <div class="rd-more">
-      ${r.cooking ? `<button class="text-btn" onclick="stopCooking('${r.id}')">만들기 그만두기</button>` : ''}
-      <button class="text-btn" onclick="editRecipe('${r.id}')">고치기</button>
-      <button class="text-btn danger" onclick="deleteRecipe('${r.id}')">레시피 지우기</button>
-    </div>
+    <p class="hint" style="text-align:center;margin:8px 0 0">${r.cooking ? '다 만들면 쓴 재료를 냉장고에서 줄여요.' : needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
+    <details class="rd-more2">
+      <summary>더 보기 <span aria-hidden="true">⋯</span></summary>
+      <div class="rd-more2-list">
+        ${r.cooking ? `<button class="dr-row" onclick="stopCooking('${r.id}')"><span class="grow">만들기 그만두기</span></button>` : `<button class="dr-row" onclick="openCookConfirm('${r.id}')"><span class="grow">이미 만들었어요<small>쓴 재료를 냉장고에서 줄여요</small></span></button>`}
+        <button class="dr-row" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')"><span class="grow">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</span></button>
+        <button class="dr-row" onclick="editRecipe('${r.id}')"><span class="grow">레시피 고치기</span></button>
+        <button class="dr-row danger" onclick="askDeleteRecipe('${r.id}')"><span class="grow">레시피 지우기</span></button>
+      </div>
+    </details>
+    <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeModal()">닫기</button>
   `);
-  document.getElementById('modalContent').parentElement?.scrollTo?.({top:0});
-  document.querySelector('.modal')?.scrollTo?.({top:0});
+  const mc = document.getElementById('modalContent');
+  mc.dataset.rid = r.id;
+  mc.parentElement?.scrollTo?.({top:0});
+  mc.scrollTop = keepY != null ? keepY : 0;
 }
 
 const DOW = ['일','월','화','수','목','금','토'];
@@ -3859,12 +3929,35 @@ function streakAtRisk(){
   return st.streak>0 && !thisWeek && (dow===6 || dow===0) ? {streak:st.streak, last: dow===0} : null;
 }
 function streakRiskText(r){ return `🔥 ${r.streak}주 연속이 끊겨요`; }
+// 종: 지금 챙길 알림을 한 창에 모아 보여 줘요. 시작 준비 중엔 미션 대신 시작 준비를 보여 줘요(홈과 같게).
+function setupDone(){ return inventory.length > 0 && !!pantry.setup; }
+function bellItems(){
+  const out = [];
+  const row = (ico, title, sub, btn, act) => out.push(`<div class="todo-row"><div class="todo-ico">${ico}</div><div class="todo-txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div><button class="todo-btn" onclick="${act}">${btn}</button></div>`);
+  if(!setupDone()){
+    const n = (inventory.length?1:0) + (pantry.setup?1:0);
+    row('🧊', `시작 준비 ${n}/2`, !inventory.length ? '냉장고를 채워 볼까요?' : '있는 양념만 고르면 끝나요', '하러 가기', `closeModal();${!inventory.length ? 'openReceiptPicker()' : 'openPantrySheet({intro:true})'}`);
+  }
+  const exp = homeExpired();
+  if(exp.length) row('🗑️', `먹을 날이 지난 재료 ${exp.length}개`, esc(exp.slice(0,3).map(x=>x.name).join(', ')), '정리하기', 'openExpiredSheet()');
+  const soon = homeSoon();
+  if(soon.length) row('⏰', `곧 먹어야 할 재료 ${soon.length}개`, esc(soon.map(x=>x.name).join(', ')), '보기', "closeModal();navigate('home')");
+  recipes.filter(r=>r.cooking).forEach(r=>row('🍳', `${esc(r.name)} 만드는 중`, '다 만들면 [요리 끝내기]를 눌러 주세요', '보기', `showRecipe('${r.id}')`));
+  const risk = streakAtRisk();
+  if(risk) row('🔥', streakRiskText(risk), `${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요`, '찍기', 'closeModal();openReceiptPicker()');
+  if(setupDone()){
+    const left = 3 - missionCount(missionDay());
+    if(left>0) row('✅', `오늘의 냉장고 미션 ${left}개 남았어요`, '홈 맨 위에서 하나씩 할 수 있어요', '보기', "closeModal();navigate('home');setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth',block:'start'}),200)");
+  }
+  return out;
+}
 function bellClick(){
-  const r = streakAtRisk();
-  if(r){ showToast(`${streakRiskText(r)} · ${r.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요`); return; }
-  const left = 3 - missionCount(missionDay());
-  if(left>0){ const h = missionHistory(); showToast(`오늘의 냉장고 미션 ${left}개 남았어요${h.streak?` · 🔥 ${h.streak}일 연속 이어 가기`:''}`); navigate('home'); return; }
-  showToast('새로운 알림이 없어요');
+  const items = bellItems();
+  openModal(`<div class="modal-top"><h3>알림</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${items.length ? `<div class="todo-list">${items.join('')}</div>` : '<div class="empty" style="padding:24px 0"><b>새로운 알림이 없어요</b><span class="sub">챙길 게 생기면 여기에 모아 둘게요.</span></div>'}
+    <div id="bellNotif"></div>
+    <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">닫기</button>`);
+  notifState().then(st=>{ const el = document.getElementById('bellNotif'); if(el && st==='prompt') el.innerHTML = `<div class="nt-row" style="margin-top:14px"><div class="grow"><b>휴대폰 알림이 꺼져 있어요</b><small>켜 두면 앱을 안 열어도 알려 드려요</small></div><button class="btn small" onclick="enableNotif()">알림 켜기</button></div>`; });
 }
 // 앱을 열었을 때 한 주에 한 번, 휴대폰 알림으로도 알려요 (알림 허용한 경우)
 function maybeNotifyStreak(){
@@ -3980,6 +4073,9 @@ function renderMission(){
   const checked = Math.min(e.check||0, total), seenAll = total>0 && (e.ids||[]).filter(id=>inventory.some(x=>x.id===id && x.level>0)).length >= total;
   // 냉장고가 비어 있으면 확인할 게 없으니 '완료'로 치지 않아요.
   const checkDone = goal > 0 && checked >= goal, left = 3 - missionCount(e);
+  // 미션이 남았으면 홈 맨 위(시작 카드 바로 아래), 다 끝나면 홈 맨 아래로 (사용자 요청 2026-12-01)
+  const home = document.getElementById('page-home'), anchor = document.getElementById('homeSetup');
+  if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
   // after: 끝난 줄에도 붙이는 작은 버튼 (더 확인하기, 다시 고르기)
   const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico">${done?'✓':ico}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const redo = k => `<button class="todo-btn ghost" onclick="missionUnskip('${k}')">다시 고르기</button>`;
@@ -4479,7 +4575,7 @@ function haveShopping(id){
     shopping = shopping.filter(a=>a.id!==id);
     if(sk){ setSeasoning(sk, 'have'); return; }
     const category = guessCategory(name);
-    inventory.push(ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:'개', purchase:'', expiry:'', note:'', emoji:getIngredientEmoji(name, category)}));
+    inventory.push(ensureRough({id:uid(), name, category, location: category==='기타' ? '실온' : '냉장', qty:1, unit:quickUnit(name), purchase:'', expiry:'', note:'', emoji:getIngredientEmoji(name, category)}));
   }, sk ? `${josa(name,'을/를')} 양념에 넣었어요` : `${josa(name,'을/를')} 냉장고에 넣었어요`);
 }
 function removeShopping(id){const x=shopping.find(a=>a.id===id);if(!x)return;withUndo(()=>{shopping=shopping.filter(a=>a.id!==id)},`${josa(x.name,'을/를')} 목록에서 지웠어요`)}
@@ -6372,7 +6468,7 @@ function renderTutorial(){
   if(i === 2){
     done = !!s.cooked;
     title = '요리하면 알아서 줄어요';
-    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요<br>냉장고를 열어 보지 않아도 남은 양을 알아요';
+    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요';
     const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     stage = `${tutPractice}
       <div class="tut-card">
@@ -6390,7 +6486,6 @@ function renderTutorial(){
       <div class="tut-bell">
         <b>깜빡해도 괜찮아요, 알림이 물어봐요</b>
         <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
-        <p class="tut-note">알림을 켜 두면 쓴 재료를 빠짐없이 적을 수 있어요<br>곧 먹어야 할 재료도 알림으로 알려 드려요</p>
       </div>`;
   }
 
@@ -6462,7 +6557,7 @@ function renderTutorial(){
     <div class="ob-actions" style="margin-top:16px">
       ${last ? `<button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
         ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}`
-      : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">${done?'다음 보기':'넘어가기'}</button>`}
+      : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">다음</button>`}
     </div>`;
 }
 function tutSrc(k){ if(!tut || tut.s.reading) return; tut.s.src = k; tut.s.read = false; renderTutorial(); }
@@ -6534,7 +6629,7 @@ function closeMenu(){
   m.hidden = true; document.body.style.overflow = '';
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalOpen()) closeModal(); else closeMenu(); });
 
 // ── 알림 켜기 ─────────────
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
@@ -6592,10 +6687,10 @@ async function renderNotifRow(){
   if(!el) return;
   const st = await notifState();
   const txt = st === 'granted' ? ['알림이 켜져 있어요', '저녁 8시 기록 알림과 곧 먹어야 할 재료 알림이 와요']
-    : st === 'denied' ? ['알림이 꺼져 있어요', '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요']
-    : st === 'unsupported' ? ['휴대폰 앱에서 알림을 켤 수 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요']
+    : st === 'denied' ? ['알림이 막혀 있어요', lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '이 브라우저에서 알림을 막아 뒀어요. 주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꾸면 켜져요']
+    : st === 'unsupported' ? ['여기서는 알림을 켤 수 없어요', '냉큼을 홈 화면에 추가하거나 휴대폰 앱으로 열면 켤 수 있어요']
     : ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'];
-  el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="openNotifSheet('more')">알림 켜기</button>` : ''}</div>`;
+  el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="enableNotif()">알림 켜기</button>` : ''}</div>`;
 }
 // 저녁 8시: 오늘 미션(요리·장보기)을 아직 안 적었을 때만 와요. 다 적으면 오늘 알림은 지우고 내일로 미뤄요.
 async function scheduleDailyNudge(LN){
