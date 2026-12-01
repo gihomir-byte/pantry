@@ -6,25 +6,27 @@
    ========================================================= */
 
 :root {
-  /* ---------- 색: 브랜드 (민트 한 가지) ---------- */
-  --nk-brand: #087F6D;          /* 버튼, 링크, 선택된 것 */
-  --nk-brand-strong: #066A5B;   /* 누르는 순간 */
-  --nk-brand-soft: #E3F5F0;     /* 연한 배경 (선택된 칩, 안내 띠) */
-  --nk-brand-ink: #065F52;      /* 연한 배경 위 글자 (6.7:1) */
-  --nk-on-brand: #FFFFFF;       /* 브랜드 배경 위 글자 (4.9:1) */
-  --nk-logo: #12B89A;           /* 로고 전용. 글자·버튼에는 쓰지 않아요 (흰 글자 대비 2.5:1) */
+  /* ---------- 색: 브랜드 (쨍한 초록 한 가지, 2026-11-30) ----------
+     버튼은 밝은 초록 바탕 + 진한 초록 글자예요. 흰 글자는 초록 바탕에 쓰지 않아요 (1.7:1).
+     흰 바탕 위 초록 글자·링크는 --nk-brand-ink를 써요. */
+  --nk-brand: #19E664;          /* 버튼 바탕, 선택된 것, 막대 */
+  --nk-brand-strong: #11D057;   /* 누르는 순간 */
+  --nk-brand-soft: #E7FDEF;     /* 연한 배경 (선택된 칩, 안내 띠) */
+  --nk-brand-ink: #006826;      /* 초록 글자·링크 (흰 바탕 7.0:1, 연한 배경 6.6:1) */
+  --nk-on-brand: #003D16;       /* 브랜드 바탕 위 글자 (7.5:1) */
+  --nk-logo: #16DA5E;           /* 로고 전용 바탕 */
 
-  /* ---------- 색: 회색 10단계 (살짝 민트 기운) ---------- */
-  --nk-gray-50:  #F4F7F6;  /* 회색 바탕 줄, 입력 비활성 바탕 */
-  --nk-gray-100: #EBF0EE;  /* 누른 바탕, 스켈레톤 */
-  --nk-gray-200: #E4EAE8;  /* 테두리, 구분선 */
+  /* ---------- 색: 회색 10단계 (초록 기운 없는 맑은 회색) ---------- */
+  --nk-gray-50:  #F5F6F8;  /* 회색 바탕 줄, 입력 비활성 바탕 */
+  --nk-gray-100: #ECEEF1;  /* 누른 바탕, 스켈레톤 */
+  --nk-gray-200: #E5E8EB;  /* 테두리, 구분선 */
   --nk-gray-300: #CBD4D1;  /* 진한 테두리, 비활성 버튼 바탕 */
   --nk-gray-400: #A3AEAB;  /* 장식 아이콘 (글자에 쓰지 않아요) */
   --nk-gray-500: #7D8986;  /* 입력 예시 글자, 비활성 글자 (3.6:1) */
-  --nk-gray-600: #5F6B68;  /* 보조 글자 — 글자는 여기까지만 연하게 (흰 바탕 5.5:1, 회색 바탕 4.8:1 이상) */
+  --nk-gray-600: #646B73;  /* 보조 글자 — 글자는 여기까지만 연하게 (흰 바탕 5.5:1, 회색 바탕 4.8:1 이상) */
   --nk-gray-700: #46514E;
   --nk-gray-800: #2C3634;
-  --nk-gray-900: #16201E;  /* 본문 글자. 순수 #000은 쓰지 않아요 */
+  --nk-gray-900: #17191C;  /* 본문 글자. 순수 #000은 쓰지 않아요 */
 
   /* ---------- 색: 의미 (성공은 브랜드와 같아요) ---------- */
   --nk-success: var(--nk-brand);
@@ -108,12 +110,12 @@
    지금 화면에는 아직 다크모드가 없어서, 실수로 반쯤 어두워지지 않게
    <html data-theme="dark"> 이거나 <html data-theme="auto"> + 폰이 다크일 때만 켜져요. */
 :root[data-theme="dark"] {
-  --nk-brand: #2BC2A4;
-  --nk-brand-strong: #4FD3B8;
-  --nk-brand-soft: #123A32;
-  --nk-brand-ink: #7CE6CF;
-  --nk-on-brand: #06201B;
-  --nk-logo: #2BC2A4;
+  --nk-brand: #19E664;
+  --nk-brand-strong: #4BED86;
+  --nk-brand-soft: #0E3A1F;
+  --nk-brand-ink: #6BF29C;
+  --nk-on-brand: #003D16;
+  --nk-logo: #19E664;
 
   --nk-gray-50:  #1C2422;
   --nk-gray-100: #232C2A;
@@ -141,7 +143,7 @@
   --nk-overlay: rgba(0, 0, 0, .6);
   --nk-toast-bg: #EEF3F1;
   --nk-toast-text: #16201E;
-  --nk-toast-action: #065F52;
+  --nk-toast-action: #006826;
 
   --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
   --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
@@ -150,12 +152,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] {
-    --nk-brand: #2BC2A4;
-    --nk-brand-strong: #4FD3B8;
-    --nk-brand-soft: #123A32;
-    --nk-brand-ink: #7CE6CF;
-    --nk-on-brand: #06201B;
-    --nk-logo: #2BC2A4;
+    --nk-brand: #19E664;
+    --nk-brand-strong: #4BED86;
+    --nk-brand-soft: #0E3A1F;
+    --nk-brand-ink: #6BF29C;
+    --nk-on-brand: #003D16;
+    --nk-logo: #19E664;
 
     --nk-gray-50:  #1C2422;
     --nk-gray-100: #232C2A;
@@ -183,7 +185,7 @@
     --nk-overlay: rgba(0, 0, 0, .6);
     --nk-toast-bg: #EEF3F1;
     --nk-toast-text: #16201E;
-    --nk-toast-action: #065F52;
+    --nk-toast-action: #006826;
 
     --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
     --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);

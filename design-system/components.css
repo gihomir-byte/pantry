@@ -48,7 +48,7 @@
 .nk-btn--secondary { background: var(--nk-brand-soft); color: var(--nk-brand-ink); }
 .nk-btn--secondary:active:not(:disabled) { background: var(--nk-surface-pressed); }
 
-.nk-btn--text { background: transparent; color: var(--nk-brand); min-height: var(--nk-touch); padding: 0 var(--nk-space-8); }
+.nk-btn--text { background: transparent; color: var(--nk-brand-ink); min-height: var(--nk-touch); padding: 0 var(--nk-space-8); }
 .nk-btn--text:active:not(:disabled) { background: var(--nk-surface-pressed); }
 
 /* 지우기·나가기처럼 되돌리기 어려운 동작: 어떤 종류든 빨간 글자 하나로 */
@@ -74,7 +74,7 @@
 }
 .nk-btn--primary[aria-busy="true"]::after { border-color: var(--nk-on-brand); border-right-color: transparent; }
 .nk-btn--secondary[aria-busy="true"]::after { border-color: var(--nk-brand-ink); border-right-color: transparent; }
-.nk-btn--text[aria-busy="true"]::after { border-color: var(--nk-brand); border-right-color: transparent; }
+.nk-btn--text[aria-busy="true"]::after { border-color: var(--nk-brand-ink); border-right-color: transparent; }
 @keyframes nk-spin { to { transform: rotate(360deg); } }
 
 /* 버튼 두 개 나란히: 왼쪽 보조, 오른쪽 주요(1:2) */
@@ -98,7 +98,7 @@
   transition: border-color var(--nk-duration-fast) var(--nk-ease), box-shadow var(--nk-duration-fast) var(--nk-ease);
 }
 .nk-field__input::placeholder { color: var(--nk-text-disabled); opacity: 1; }
-.nk-field__input:focus { border-color: var(--nk-brand); box-shadow: 0 0 0 3px var(--nk-brand-soft); }
+.nk-field__input:focus { border-color: var(--nk-brand-ink); box-shadow: 0 0 0 3px var(--nk-brand-soft); }
 .nk-field__input:disabled { background: var(--nk-surface-muted); color: var(--nk-text-disabled); }
 .nk-field__input[aria-invalid="true"] { border-color: var(--nk-danger); }
 .nk-field__input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--nk-danger-soft); }
