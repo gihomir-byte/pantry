@@ -6,15 +6,15 @@
    ========================================================= */
 
 :root {
-  /* ---------- 색: 브랜드 (쨍한 초록 한 가지, 2026-11-30) ----------
-     버튼은 밝은 초록 바탕 + 진한 초록 글자예요. 흰 글자는 초록 바탕에 쓰지 않아요 (1.7:1).
-     흰 바탕 위 초록 글자·링크는 --nk-brand-ink를 써요. */
-  --nk-brand: #19E664;          /* 버튼 바탕, 선택된 것, 막대 */
-  --nk-brand-strong: #11D057;   /* 누르는 순간 */
-  --nk-brand-soft: #E7FDEF;     /* 연한 배경 (선택된 칩, 안내 띠) */
-  --nk-brand-ink: #006826;      /* 초록 글자·링크 (흰 바탕 7.0:1, 연한 배경 6.6:1) */
-  --nk-on-brand: #003D16;       /* 브랜드 바탕 위 글자 (7.5:1) */
-  --nk-logo: #16DA5E;           /* 로고 전용 바탕 */
+  /* ---------- 색: 브랜드 (숲 초록 한 가지, 2026-12-01) ----------
+     버튼은 숲 초록 바탕 + 흰 글자예요 (5.4:1). 로고도 같은 색 한 가지, 그라데이션·그림자 없이.
+     강조는 초록 글자보다 검정 굵기로 해요. */
+  --nk-brand: #13785A;          /* 버튼 바탕, 선택된 것, 막대 */
+  --nk-brand-strong: #0F6449;   /* 누르는 순간 */
+  --nk-brand-soft: #EAF4EF;     /* 연한 배경 (선택된 칩, 안내 띠) */
+  --nk-brand-ink: #13785A;      /* 초록 글자·링크 (흰 바탕 5.4:1, 연한 배경 4.9:1) */
+  --nk-on-brand: #FFFFFF;       /* 브랜드 바탕 위 글자 (5.4:1) */
+  --nk-logo: #13785A;           /* 로고 전용 바탕 */
 
   /* ---------- 색: 회색 10단계 (초록 기운 없는 맑은 회색) ---------- */
   --nk-gray-50:  #F5F6F8;  /* 회색 바탕 줄, 입력 비활성 바탕 */
@@ -110,12 +110,12 @@
    지금 화면에는 아직 다크모드가 없어서, 실수로 반쯤 어두워지지 않게
    <html data-theme="dark"> 이거나 <html data-theme="auto"> + 폰이 다크일 때만 켜져요. */
 :root[data-theme="dark"] {
-  --nk-brand: #19E664;
-  --nk-brand-strong: #4BED86;
-  --nk-brand-soft: #0E3A1F;
-  --nk-brand-ink: #6BF29C;
-  --nk-on-brand: #003D16;
-  --nk-logo: #19E664;
+  --nk-brand: #3FB58A;
+  --nk-brand-strong: #5CC79F;
+  --nk-brand-soft: #12352A;
+  --nk-brand-ink: #7FD3B2;
+  --nk-on-brand: #062A1E;
+  --nk-logo: #13785A;
 
   --nk-gray-50:  #1C2422;
   --nk-gray-100: #232C2A;
@@ -143,7 +143,7 @@
   --nk-overlay: rgba(0, 0, 0, .6);
   --nk-toast-bg: #EEF3F1;
   --nk-toast-text: #16201E;
-  --nk-toast-action: #006826;
+  --nk-toast-action: #13785A;
 
   --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
   --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
@@ -152,12 +152,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] {
-    --nk-brand: #19E664;
-    --nk-brand-strong: #4BED86;
-    --nk-brand-soft: #0E3A1F;
-    --nk-brand-ink: #6BF29C;
-    --nk-on-brand: #003D16;
-    --nk-logo: #19E664;
+    --nk-brand: #3FB58A;
+    --nk-brand-strong: #5CC79F;
+    --nk-brand-soft: #12352A;
+    --nk-brand-ink: #7FD3B2;
+    --nk-on-brand: #062A1E;
+    --nk-logo: #13785A;
 
     --nk-gray-50:  #1C2422;
     --nk-gray-100: #232C2A;
@@ -185,7 +185,7 @@
     --nk-overlay: rgba(0, 0, 0, .6);
     --nk-toast-bg: #EEF3F1;
     --nk-toast-text: #16201E;
-    --nk-toast-action: #006826;
+    --nk-toast-action: #13785A;
 
     --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
     --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);

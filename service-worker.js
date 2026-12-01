@@ -1,5 +1,5 @@
-const CACHE_NAME = 'naengkeum-shell-v40';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=3', '/icons/icon-512.png?v=3'];
+const CACHE_NAME = 'naengkeum-shell-v41';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=4', '/icons/icon-512.png?v=4'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
