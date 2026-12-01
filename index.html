@@ -583,7 +583,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <section class="page active" id="page-home">
   <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
   <div id="homeSetup"></div>
-  <!-- 홈 순서: ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 그다음 챙길 것·미션 -->
+  <!-- 홈 순서: (미션 남았으면 오늘의 냉장고 미션) ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 챙길 것 → (미션 끝났으면 미션) -->
   <div class="dashboard-cols">
     <div class="panel"><div class="panel-head"><h3>먼저 먹으면 좋은 재료</h3><button class="text-btn" onclick="navigate('storage')">전체 보기 →</button></div><div id="homeExpiry" class="item-list"></div></div>
     <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
@@ -3947,7 +3947,7 @@ function bellItems(){
   if(risk) row('🔥', streakRiskText(risk), `${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요`, '찍기', 'closeModal();openReceiptPicker()');
   if(setupDone()){
     const left = 3 - missionCount(missionDay());
-    if(left>0) row('✅', `오늘의 냉장고 미션 ${left}개 남았어요`, '홈 아래에서 하나씩 할 수 있어요', '보기', "closeModal();navigate('home');setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth',block:'start'}),200)");
+    if(left>0) row('✅', `오늘의 냉장고 미션 ${left}개 남았어요`, '홈 맨 위에서 하나씩 할 수 있어요', '보기', "closeModal();navigate('home');setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth',block:'start'}),200)");
   }
   return out;
 }
@@ -4073,6 +4073,9 @@ function renderMission(){
   const checked = Math.min(e.check||0, total), seenAll = total>0 && (e.ids||[]).filter(id=>inventory.some(x=>x.id===id && x.level>0)).length >= total;
   // 냉장고가 비어 있으면 확인할 게 없으니 '완료'로 치지 않아요.
   const checkDone = goal > 0 && checked >= goal, left = 3 - missionCount(e);
+  // 미션이 남았으면 홈 맨 위(시작 카드 바로 아래), 다 끝나면 홈 맨 아래로 (사용자 요청 2026-12-01)
+  const home = document.getElementById('page-home'), anchor = document.getElementById('homeSetup');
+  if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
   // after: 끝난 줄에도 붙이는 작은 버튼 (더 확인하기, 다시 고르기)
   const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico">${done?'✓':ico}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const redo = k => `<button class="todo-btn ghost" onclick="missionUnskip('${k}')">다시 고르기</button>`;
