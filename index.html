@@ -547,7 +547,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </div>
 <div class="dr-sec"><div class="dr-h">도움</div>
 <button class="dr-row" onclick="closeMenu();openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button>
-<a class="dr-row" href="mailto:fridzip.help@gmail.com?subject=%EB%83%89%ED%81%BC%20%EB%AC%B8%EC%9D%98" onclick="closeMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></a>
+<button class="dr-row" onclick="closeMenu();openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec"><div class="dr-h">설정</div>
 <button class="dr-row" onclick="closeMenu();navigate('more')"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span class="grow">내 정보</span><span class="go" aria-hidden="true">›</span></button>
@@ -663,7 +663,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <!-- 알림 설정: 아직 동작하는 기능이 없어서 화면에서 뺐어요. 진짜 알림을 만들 때 다시 넣어요. -->
-  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><button class="text-btn" style="padding-left:0" onclick="openTutorial()">사용법 다시 보기</button><button class="text-btn" onclick="openPrivacy()">개인정보 처리방침 보기</button><a class="text-btn" style="text-decoration:none" href="mailto:fridzip.help@gmail.com?subject=%EB%83%89%ED%81%BC%20%EB%AC%B8%EC%9D%98">궁금한 점 물어보기</a></div><p class="sub" style="margin:4px 0 0">fridzip.help@gmail.com</p></div>
+  <div class="panel"><div class="panel-head"><h3>서비스 정보</h3></div><p class="sub" style="line-height:1.7;margin:0">냉큼<br>냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><button class="text-btn" style="padding-left:0" onclick="openTutorial()">사용법 다시 보기</button><button class="text-btn" onclick="openPrivacy()">개인정보 처리방침 보기</button><button class="text-btn" onclick="openHelp()">궁금한 점 물어보기</button></div><p class="sub" style="margin:4px 0 0">fridzip.help@gmail.com</p></div>
 </section>
 <footer>냉큼 · 가족이 함께 보는 냉장고</footer>
 </main>
@@ -6073,6 +6073,21 @@ function renderAiCredits(){
   const rc = document.getElementById('recipeCredits'); if(rc){ rc.hidden = !k; rc.textContent = k ? (k.left > 0 ? `이번 달 ${k.left}번 남았어요` : `이번 달은 다 썼어요`) : ''; }
 }
 
+
+
+// 궁금한 점 물어보기: 메일 앱이 없는 폰·PC도 있어서 바로 mailto로 보내지 않고, 주소를 먼저 보여 줘요.
+const HELP_MAIL = 'fridzip.help@gmail.com';
+function openHelp(){
+  const sub = encodeURIComponent('냉큼 문의');
+  openModal(`<div class="modal-top"><h3>궁금한 점 물어보기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="sub" style="line-height:1.6;margin:8px 0 16px">아래 메일 주소로 보내 주세요<br>메일 앱이 없으면 주소를 복사해서 써 주세요</p>
+    <div class="ob-code" style="margin:0 0 16px"><b style="font-size:17px;user-select:all">${HELP_MAIL}</b></div>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="copyHelpMail()">주소 복사하기</button><a class="btn" style="flex:1;display:grid;place-items:center;text-decoration:none" href="mailto:${HELP_MAIL}?subject=${sub}">메일 쓰기</a></div>`);
+}
+async function copyHelpMail(){
+  try { await navigator.clipboard.writeText(HELP_MAIL); showToast('메일 주소를 복사했어요'); }
+  catch(e){ showToast('주소를 길게 눌러 복사해 주세요'); }
+}
 
 // 三 메뉴 열기·닫기
 function openMenu(){
