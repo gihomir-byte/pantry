@@ -349,6 +349,10 @@ span.tut-btn{display:grid;place-items:center}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
+.home-setup #homeMission{display:none!important}
+.star-legend{font-size:12.5px;color:var(--muted);margin:0 0 4px}.star-legend span{color:var(--warning)}
+.exp-sum{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--border);background:none;padding:4px 2px 14px;margin-bottom:2px;font:inherit;color:var(--text);text-align:left;min-height:56px}.exp-sum .grow{flex:1;min-width:0}.exp-sum b{display:block;font-size:15px;color:var(--danger-ink)}.exp-sum small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-list{display:grid;margin-top:8px}.exp-row{display:flex;align-items:center;gap:12px;padding:12px 0 6px;border-top:1px solid var(--border)}.exp-row .grow{flex:1;min-width:0}.exp-row b{display:block;font-size:15px}.exp-row small{display:block;font-size:12.5px;color:var(--danger-ink)}.exp-acts{display:flex;gap:6px;justify-content:flex-end;padding-bottom:12px}
 .tonight-row{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface);padding:14px 16px;margin:0 0 14px;font:inherit;color:var(--text);text-align:left;min-height:56px}.tonight-row[hidden]{display:none}.tn-ico{font-size:22px;flex:none}.tonight-row .grow{flex:1;min-width:0}.tonight-row small{display:block;font-size:12px;color:var(--muted)}.tonight-row b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn-go{flex:none;font-size:13px;font-weight:700;color:var(--text)}
 .hdr-left{display:flex;align-items:center;gap:10px;min-width:0}.hdr-fam{display:inline-flex;align-items:center;border:0;background:none;padding:4px 2px;min-height:36px;flex:none}.hdr-fam[hidden]{display:none}.hdr-fam span{width:26px;height:26px;border-radius:50%;background:var(--surface-3);border:2px solid var(--surface);margin-left:-7px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--text)}.hdr-fam span:first-child{margin-left:0}.hdr-fam span.more{font-size:10.5px;color:var(--muted)}
 .rb-steps b{display:block;font-size:16px;margin-bottom:10px}.rb-steps ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.rb-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.55}.rb-steps li>span{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--text);display:grid;place-items:center;font-size:13px;font-weight:700}.rb-steps .rb-find{margin-top:8px;display:flex;justify-content:flex-start;text-align:left}
@@ -580,7 +584,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
     <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
   </div>
   <button class="tonight-row" id="homeTonight" hidden onclick="navigate('meal')"></button>
-  <div class="panel" id="homeStock" hidden></div>
+  <button class="tonight-row" id="homeStock" hidden onclick="navigate('storage')"></button>
   <div id="homeBabyNudge" hidden></div>
   <div class="panel" id="homeAlerts" style="display:none"></div>
   <div class="panel mission-card" id="homeMission"></div>
@@ -990,9 +994,9 @@ function addToShoppingFromAlert(id){
 }
 
 function renderRoughHome(){
-  const soonIds = new Set(homeSoon().map(x=>x.id));
+  const soonIds = new Set(homeSoon().map(x=>x.id).concat(homeExpired().map(x=>x.id)));
   const alerts = importantAlerts().filter(a=>!(a.kind==='expiry' && soonIds.has(a.x.id)));
-  const stale = staleItems().slice(0,3);
+  const stale = staleItems().filter(x=>!soonIds.has(x.id)).slice(0,3);
   const el = document.getElementById('homeAlerts');
   if(!el) return;
   const st = stampState();
@@ -1793,7 +1797,7 @@ function pickLevel(id, level, reason){
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
   }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
-function itemRow(x){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}${isImportant(x)?' <span title="알림 받는 재료" style="color:var(--warning)">★</span>':''} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
+function itemRow(x, opt){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // ── 처음 쓰는 냉장고: 꼭 해야 할 2가지 ─────────────
 // 냉장고가 비어 있거나 양념을 아직 안 골랐으면 홈 맨 위에 보여 줘요. 둘 다 하면 저절로 사라져요.
@@ -1823,7 +1827,15 @@ function renderSetupCard(){
   </div>`;
 }
 // 홈 '먼저 먹으면 좋은 재료': 7일 안에 먹어야 하는 재료 중 급한 3개
-function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
+function homeExpired(){return inventory.filter(x=>{const d=daysLeft(x.expiry);return d!==null&&d<0}).sort((a,b)=>(daysLeft(a.expiry)??0)-(daysLeft(b.expiry)??0))}
+function openExpiredSheet(){
+ const arr=homeExpired();
+ if(!arr.length){closeModal();return;}
+ openModal(`<h3>먹을 날이 지난 재료 ${arr.length}개</h3><p class="hint">괜찮은지 보고 하나씩 정리해 주세요. 아직 괜찮으면 [날짜 고치기]를 눌러요.</p>
+  <div class="exp-list">${arr.map(x=>`<div class="exp-row"><span class="food-icon">${ingredientEmoji(x)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(expiryText(x))}</small></span></div><div class="exp-acts"><button class="todo-btn ghost" onclick="openItemDetail('${x.id}')">날짜 고치기</button><button class="todo-btn ghost" onclick="pickLevel('${x.id}',0)">다 먹었어요</button><button class="todo-btn" onclick="pickLevel('${x.id}',0,'discarded')">버렸어요</button></div>`).join('')}</div>
+  <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
+}
+function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d>=0&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
 // 홈 '오늘 저녁' 한 줄: 식단으로 가는 입구 (레시피가 있을 때만)
 function renderTonight(){
  const el=document.getElementById('homeTonight'); if(!el) return;
@@ -1865,24 +1877,26 @@ function renderHeaderFamily(){
 // 홈 '있는 재료': 위에 보여 준 재료 말고 나머지를 이름만 짧게 (먹어야 하는 날 순)
 function renderHomeStock(soon){
  const el=document.getElementById('homeStock'); if(!el) return;
- const shown=new Set((soon||[]).map(x=>x.id));
+ const shown=new Set((soon||[]).map(x=>x.id).concat(homeExpired().map(x=>x.id)));
  const all=inventory;
  if(!all.length){el.hidden=true;el.innerHTML='';return;}
  const rest=all.filter(x=>!shown.has(x.id)).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999));
  const MAX=8, more=rest.length-MAX;
  el.hidden=false;
- el.innerHTML=`<div class="panel-head"><h3>있는 재료 ${all.length}가지</h3><button class="text-btn" onclick="navigate('storage')">냉장고 보기 →</button></div>`+
-  (rest.length?`<div class="stock-chips">${rest.slice(0,MAX).map(x=>`<button class="stock-chip" onclick="openItemDetail('${x.id}')">${esc(x.name)}</button>`).join('')}${more>0?`<button class="stock-chip more" onclick="navigate('storage')">+${more}개 더</button>`:''}</div>`:'<p class="sub" style="margin:0">위에 보이는 재료가 전부예요.</p>');
+ const names=rest.slice(0,3).map(x=>x.name);
+ el.innerHTML=`<span class="tn-ico" aria-hidden="true">🧺</span><span class="grow"><small>있는 재료 ${all.length}가지</small><b>${names.length?esc(names.join(', '))+(rest.length>3?' 외':''):'위에 보이는 재료가 전부예요'}</b></span><span class="tn-go">냉장고 보기 ›</span>`;
 }
 function renderHome(){renderSetupCard();
  normalizeInventory();renderMission();renderRoughHome();
  document.getElementById('householdLabel').textContent=household;{const mh=document.getElementById('menuHousehold');if(mh)mh.textContent=household;}
  {const eb=document.getElementById('homeEyebrow');if(eb)eb.textContent=household;}
- let soon=homeSoon();
- document.getElementById('homeExpiry').innerHTML=soon.length?soon.map(itemRow).join(''):'<div class="empty"><b>급하게 먹어야 할 재료가 없어요</b>냉장고가 잘 관리되고 있어요.</div>';
+ let soon=homeSoon(), expired=homeExpired();
+ const expRow = expired.length ? `<button class="exp-sum" onclick="openExpiredSheet()"><span class="grow"><b>정리할 재료 ${expired.length}개</b><small>먹을 날이 지났어요 · ${esc(expired.slice(0,3).map(x=>x.name).join(', '))}${expired.length>3?' 외':''}</small></span><span class="tn-go">정리하기 ›</span></button>` : '';
+ document.getElementById('homeExpiry').innerHTML=expRow+(soon.length?soon.map(x=>itemRow(x,{noStar:true})).join(''):(expired.length?'':'<div class="empty"><b>급하게 먹어야 할 재료가 없어요</b>냉장고가 잘 관리되고 있어요.</div>'));
  renderHomeStock(soon);
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
  document.body.classList.toggle('home-empty', !inventory.length);
+ document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
  {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = inventory.length ? '오늘 먼저 먹을 건<br>무엇일까요?' : '반가워요!<br>냉장고부터 채워 볼까요?';}
  renderTonight(); renderHeaderFamily();
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
@@ -1892,7 +1906,7 @@ function renderStorage(){
  let q=(document.getElementById('searchInput')?.value||'').toLowerCase(),loc=document.getElementById('storageFilter')?.value||'all',sort=document.getElementById('sortFilter')?.value||'expiry';
  let arr=inventory.filter(x=>(category==='all'||x.category===category)&&(loc==='all'||x.location===loc)&&x.name.toLowerCase().includes(q));
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
- document.getElementById('storageList').innerHTML=arr.length?arr.map(itemRow).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
+ document.getElementById('storageList').innerHTML=arr.length?arr.map(x=>itemRow(x)).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
 }
 function openModal(content){stopCamera();document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBackdrop').classList.add('show')}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
@@ -1915,7 +1929,7 @@ function openIngredientModal(){
 function specificIngredientEmoji(name) {
   const n = String(name || '').trim().replace(/\s+/g, '');
   const emojiMap = {
-    '두부':'⬜','계란':'🥚','달걀':'🥚',
+    '계란':'🥚','달걀':'🥚',
     '대파':'🌱','쪽파':'🌱','양파':'🧅','마늘':'🧄','생강':'🫚',
     '감자':'🥔','고구마':'🍠','당근':'🥕','무':'🥕',
     '배추':'🥬','양배추':'🥬','상추':'🥬','양상추':'🥬',
@@ -1938,7 +1952,7 @@ function specificIngredientEmoji(name) {
   const rules = [
     [/닭|치킨/, '🍗'], [/소고기|돼지고기|고기/, '🥩'],
     [/계란|달걀/, '🥚'], [/우유|요거트|요구르트/, '🥛'],
-    [/버섯/, '🍄'], [/토마토/, '🍅'], [/양파/, '🧅'],
+    [/버섯/, '🍄'], [/토마토/, '🍅'], [/양파/, '🧅'], [/치즈/, '🧀'], [/마늘/, '🧄'], [/버터/, '🧈'],
     [/대파|쪽파|파/, '🌱'], [/감자/, '🥔'], [/당근/, '🥕'],
     [/고추/, '🌶️'], [/사과/, '🍎'], [/바나나/, '🍌'],
     [/새우/, '🦐'], [/연어/, '🍣'], [/참치|고등어|생선/, '🐟']
@@ -1953,17 +1967,17 @@ function getIngredientEmoji(name, category) {
   const specific = specificIngredientEmoji(name);
   if (specific) return specific;
 
-  const defaults = {
-    '채소':'🥦','과일':'🍎','육류':'🥩','유제품':'🥛','기타':'🥫'
-  };
-  return defaults[category] || '🥫';
+  return DEFAULT_FOOD_EMOJI; // 모르는 재료는 분류로 짐작하지 않고 기본 아이콘 하나로 (치즈에 우유 그림이 나오지 않게)
 }
 
 // 이름을 우선 판별하고, 알 수 없는 재료는 영수증 AI 아이콘을 보존
+const DEFAULT_FOOD_EMOJI = '🍽️';
+// 예전에 분류로 짐작해 저장한 아이콘(우유·브로콜리 등)과 깨져 보이는 ⬜는 믿지 않아요
+const GUESSED_EMOJI = new Set(['🥬','🥦','🍎','🥩','🥛','🥫','⬜']);
 function ingredientEmoji(item) {
   const specific = specificIngredientEmoji(item.name);
   if (specific) return specific;
-  if (item.emoji && item.emoji !== '🥬') return item.emoji;
+  if (item.emoji && !GUESSED_EMOJI.has(item.emoji)) return item.emoji;
   return getIngredientEmoji(item.name, item.category);
 }
 
