@@ -324,6 +324,16 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-ico{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;flex:none}.photo-cta-ico .svg-ico{width:22px;height:22px}
 .photo-cta .grow{flex:1;min-width:0}.photo-cta b{display:block;font-size:17px;font-weight:700}.photo-cta small{display:block;font-size:13px;opacity:.85}
 .photo-cta-go{font-size:22px;font-weight:700}
+.su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
+.su-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.su-head b{font-size:17px}.su-head span{font-size:13px;color:var(--muted);font-weight:600}
+.su-desc{font-size:13px;line-height:1.5;color:var(--muted);margin:4px 0 8px}
+.su-bar{height:4px;border-radius:2px;background:var(--surface-3);margin:0 0 4px;overflow:hidden}.su-bar i{display:block;height:100%;background:var(--primary);transition:width .25s}
+.su-row{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--border)}.su-row:first-of-type{border-top:0}
+.su-no{width:28px;height:28px;border-radius:50%;border:1px solid var(--text);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.su-row.done .su-no{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}.su-row.done b{color:var(--muted)}
+.su-row .grow{flex:1;min-width:0}.su-row b{display:block;font-size:15px}.su-row small{display:block;font-size:12px;color:var(--muted)}
+.su-btn{border:0;border-radius:var(--r-m);background:var(--primary);color:var(--on-primary);font-family:inherit;font-weight:700;font-size:13px;min-height:44px;padding:0 12px;white-space:nowrap}
+.su-btn.ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 </style>
 </head>
 <body>
@@ -486,6 +496,7 @@ span.tut-btn{display:grid;place-items:center}
 <main>
 <section class="page active" id="page-home">
   <div class="welcome"><div class="eyebrow" id="homeEyebrow">우리 집 냉장고</div><h2>오늘 먼저 먹을 건<br>무엇일까요?</h2><p>가지고 있는 재료를 확인하고 오늘의 식탁을 준비해 보세요.</p></div>
+  <div id="homeSetup"></div>
   <div class="panel mission-card" id="homeMission"></div>
   <div class="grid stats">
     <div class="stat"><span class="label">있는 재료</span><strong id="statTotal">0</strong><em>가지 있어요</em></div>
@@ -1706,7 +1717,25 @@ function pickLevel(id, level, reason){
 }
 function itemRow(x){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}${isImportant(x)?' <span title="알림 받는 재료" style="color:var(--warning)">★</span>':''} ${expiryPill(x)}</b><small>${esc(x.location)}${x.expiry?' · '+expiryText(x):''}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderHome(){
+// ── 처음 쓰는 냉장고: 꼭 해야 할 2가지 ─────────────
+// 냉장고가 비어 있거나 양념을 아직 안 골랐으면 홈 맨 위에 보여 줘요. 둘 다 하면 저절로 사라져요.
+// 냉장고 데이터로만 판단해서, 가족이 이미 채운 냉장고에 들어오면 처음부터 안 보여요.
+function renderSetupCard(){
+  const el = document.getElementById('homeSetup');
+  if(!el) return;
+  const filled = inventory.length > 0, season = !!pantry.setup;
+  if(filled && season){ el.innerHTML = ''; return; }
+  const n = (filled?1:0) + (season?1:0);
+  const row = (no, ok, title, sub, btn) => `<div class="su-row ${ok?'done':''}"><span class="su-no">${ok?'✓':no}</span><div class="grow"><b>${title}</b><small>${ok?'다 했어요':sub}</small></div>${ok?'':btn}</div>`;
+  el.innerHTML = `<div class="su-card" aria-label="시작 준비">
+    <div class="su-head"><b>시작하려면 2가지만 해 주세요</b><span>${n}/2</span></div>
+    <p class="su-desc">이것만 하면 레시피와 장보기가 내 냉장고에 딱 맞춰져요</p>
+    <div class="su-bar" aria-hidden="true"><i style="width:${n*50}%"></i></div>
+    ${row(1, filled, '냉장고 채우기', '영수증이나 냉장고 사진 한 장이면 돼요', `<button class="su-btn" onclick="openReceiptPicker()">사진으로 넣기</button>`)}
+    ${row(2, season, '있는 양념 고르기', '있는 것만 누르면 1분이면 끝나요', `<button class="su-btn ghost" onclick="openPantrySheet({intro:true})">양념 고르기</button>`)}
+  </div>`;
+}
+function renderHome(){renderSetupCard();
  normalizeInventory();renderMission();renderRoughHome();
  document.getElementById('householdLabel').textContent=household;
  {const eb=document.getElementById('homeEyebrow');if(eb)eb.textContent=household;}
