@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 카카오·구글·애플 로그인이 끝나면 앱으로 돌아오는 주소 (kr.naengkeum.app://login) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kr.naengkeum.app" android:host="login" />
+            </intent-filter>
+
         </activity>
 
         <provider

@@ -8,6 +8,17 @@
 	<string>앨범에 있는 영수증이나 레시피 사진을 고르려고 사진을 봐요.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>kr.naengkeum.app.login</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kr.naengkeum.app</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
