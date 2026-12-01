@@ -611,8 +611,8 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 
 <style>/* 오늘 쓴 재료 고치기 */
 .ue-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 52px 8px 0}.ue-head span:first-child{padding-left:4px}.ue-list{display:grid;border-top:1px solid var(--border)}.ue-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.ue-txt{flex:1;min-width:0}.ue-txt b{display:block;font-size:15px;font-weight:600}.ue-txt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}.ue-txt small.ue-out{color:var(--danger-ink)}
-.ue-step{display:flex;align-items:center;gap:4px;flex:none}.ue-step button{width:44px;height:44px;border-radius:var(--r-m);border:1px solid var(--border);background:var(--surface);font-size:22px;font-weight:600;color:var(--primary);padding:0}.ue-step b{min-width:48px;text-align:center;font-size:17px;font-weight:700}.ue-step i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
-.ue-add{display:block;width:100%;min-height:44px;margin-top:12px;border:1px dashed var(--border);border-radius:var(--r-m);background:none;color:var(--primary);font-size:15px;font-weight:600}
+.ue-step{display:flex;align-items:center;gap:4px;flex:none}.ue-step button{width:44px;height:44px;border-radius:var(--r-m);border:1px solid var(--border);background:var(--surface);font-size:22px;font-weight:600;color:var(--primary-ink);padding:0}.ue-step b{min-width:48px;text-align:center;font-size:17px;font-weight:700}.ue-step i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+.ue-add{display:block;width:100%;min-height:44px;margin-top:12px;border:1px dashed var(--border);border-radius:var(--r-m);background:none;color:var(--primary-ink);font-size:15px;font-weight:600}
 </style>
 <section class="page" id="page-meal">
   <div class="seg" role="tablist"><button onclick="navigate('recipes')">내 레시피북</button><button class="on" onclick="navigate('meal')">이번 주 식단</button></div>
@@ -1026,49 +1026,26 @@ function cookAndDeduct(recipe, plan){
   logActivity('cook', {recipe:recipe.name, items:plan.length});
   const st = cookStats[recipe.name] || {n:0, last:''};
   cookStats[recipe.name] = {n:st.n+1, last:datePlus(0)};
-  missionMark('meal', 'cook', {mealName:recipe.name});
+  missionMark('meal', 'cook', {mealName:recipe.name, mealRecipeId:recipe.id});
   addMealUsed(usedLog);
   return plan;
 }
 
-// [이 요리 했어요] → 줄어들 재료를 먼저 보여주고, 확인하면 줄여요.
-let cookPending = null;
+// [요리 끝내기] → 확인 창 없이 레시피만큼 바로 줄여요.
+// 레시피와 다르게 썼으면 알림의 [고치기]나 미션의 [재료 고치기]에서 그것만 고쳐요.
 function openCookConfirm(recipeId, mealDate){
   const r0 = recipes.find(x=>x.id===recipeId);
   const r = r0 && scaledRecipe(r0);
   if(!r){ showToast('레시피를 찾을 수 없어요'); return; }
   normalizeInventory();
-  const plan = planCook(r);
-  cookPending = {recipeId, mealDate: mealDate || '', plan};
-  const rows = plan.map((p,i)=>{
-    const x0 = inventory.find(a=>a.id===p.id) || {};
-    const b = amountLabel(x0, p.before, x0.qty)[0], [a, k] = amountLabel(x0, p.after, p.qty);
-    const line = b===a ? `조금 써요 · 아직 ${a}` : `${b} → <strong class="${k}">${a}</strong>`;
-    return `<label class="cook-row"><input type="checkbox" checked data-i="${i}"><span class="food-icon">${p.emoji}</span><span class="grow"><b>${esc(p.name)}</b><small>${line}</small></span></label>`;
-  }).join('');
-  openModal(`<h3>${esc(r.name)} 다 만들었어요?</h3>
-    <p class="hint">${plan.length ? '냉장고 재료를 이렇게 줄여요. 안 쓴 재료는 눌러서 빼 주세요.' : '냉장고에서 줄일 재료가 없어요.'}</p>
-    ${plan.length ? `<div class="cook-list">${rows}</div>` : ''}
-    ${(()=>{ const ks = recipeSeasonKeys(r).filter(k=>seasonStatus(k)!=='out'); return ks.length ? `<b style="font-size:15px;display:block;margin-top:16px">다 쓴 양념이 있으면 눌러 주세요</b><div class="chips wrap" id="usedUpChips" style="margin-top:8px">${ks.map(k=>`<button type="button" class="chip" data-k="${k}" onclick="this.classList.toggle('on')">${k}</button>`).join('')}</div><p class="hint" style="margin:8px 0 0">누른 양념은 장보기에 넣어요.</p>` : ''; })()}
-    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">취소</button><button class="btn" style="flex:2" onclick="confirmCook()">${plan.length ? '재료 줄이기' : '요리 끝내기'}</button></div>`);
-}
-function confirmCook(){
-  if(!cookPending) return;
-  const {recipeId, mealDate, plan} = cookPending;
-  cookPending = null;
-  const r = recipes.find(x=>x.id===recipeId);
-  if(!r) return;
-  const keep = [...document.querySelectorAll('.cook-row input')].filter(c=>c.checked).map(c=>plan[Number(c.dataset.i)]);
-  const usedUp = [...document.querySelectorAll('#usedUpChips .chip.on')].map(c=>c.dataset.k);
   closeModal();
-  withUndo(()=>{
-    cookAndDeduct(r, keep);
-    r.cooking = '';
-    usedUp.forEach(k=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); });
-    const key = mealDate || datePlus(0);
-    if(mealPlan[key] && (mealDate || mealPlan[key].recipeId===r.id)) mealPlan[key].done = true;
-  }, (keep.length ? `재료 ${keep.length}가지를 줄였어요` : '요리를 끝냈어요') + (usedUp.length ? ` · 양념 ${usedUp.length}개 장보기에` : ''));
-  setTimeout(()=>openCookLog(r.id), 250);
+  const plan = cookAndDeduct(r0, planCook(r));
+  r0.cooking = '';
+  const key = mealDate || datePlus(0);
+  if(mealPlan[key] && (mealDate || mealPlan[key].recipeId===r0.id)) mealPlan[key].done = true;
+  save(); renderAll();
+  showToast(plan.length ? `재료 ${plan.length}가지를 레시피만큼 줄였어요` : '요리를 끝냈어요', {action:{label:'고치기', run:'openCookEdit()'}, ms:6000});
+  setTimeout(()=>openCookLog(r0.id), 250);
 }
 // 요리 기록: 해 먹을 때마다 별점과 한 줄 메모가 차곡차곡 쌓여요 (덮어쓰지 않아요)
 let cookLogStars = 0;
@@ -1449,14 +1426,17 @@ let toastTimer = null, undoSnap = null;
 function showToast(msg, opt){
   const el = document.getElementById('toast');
   clearTimeout(toastTimer);
-  if(opt && opt.undo){
+  if(opt && opt.action){ // 예: {label:'고치기', run:'openCookEdit()'}
+    el.innerHTML = `<span>${esc(msg)}</span><button class="toast-undo" onclick="document.getElementById('toast').classList.remove('show');${opt.action.run}">${esc(opt.action.label)}</button>`;
+    el.classList.add('has-action'); undoSnap = null;
+  } else if(opt && opt.undo){
     el.innerHTML = `<span>${esc(msg)}</span><button class="toast-undo" onclick="undoLast()">되돌리기</button>`;
     el.classList.add('has-action');
   } else {
     el.textContent = msg; el.classList.remove('has-action'); undoSnap = null;
   }
   el.classList.add('show');
-  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, opt && opt.ms ? opt.ms : opt && opt.undo ? 5000 : 2200);
+  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, opt && opt.ms ? opt.ms : opt && (opt.undo || opt.action) ? 5000 : 2200);
 }
 // 바꾸기 전 상태를 기억해 두고, 바꾼 뒤 [되돌리기]를 보여줍니다.
 function withUndo(fn, msg, opt){
@@ -3928,7 +3908,9 @@ function openCookEdit(){
   const e = missionDay();
   if(e.meal!=='cook') return;
   normalizeInventory();
-  cookEdit = {rows: (e.used||[]).map(cookEditRow).filter(r=>r.max>0)};
+  const rec = recipes.find(r=>r.id===e.mealRecipeId);
+  // 다 쓴 양념: 오늘 만든 요리에 들어간 양념 중 아직 '있음'인 것
+  cookEdit = {rows: (e.used||[]).map(cookEditRow).filter(r=>r.max>0), seasons: rec ? recipeSeasonKeys(rec).filter(k=>seasonStatus(k)!=='out') : [], out: new Set()};
   showCookEdit();
 }
 function showCookEdit(){
@@ -3948,7 +3930,13 @@ function showCookEdit(){
     <p class="hint">${meal ? `${esc(meal)}에 쓴 양이에요. ` : ''}${ce.rows.length ? '쓴 양을 바꾸면 남은 양도 같이 바뀌어요.' : '쓴 재료를 고르면 냉장고에서 줄여요.'}</p>
     ${ce.rows.length ? `<div class="ue-head"><span>재료</span><span>쓴 양</span></div><div class="ue-list">${rows}</div>` : ''}
     ${others ? `<button type="button" class="ue-add" onclick="openCookEditAdd()">+ 쓴 재료 더 고르기</button>` : ''}
+    ${ce.seasons.length ? `<b style="font-size:15px;display:block;margin-top:20px">다 쓴 양념이 있으면 눌러 주세요</b><div class="chips wrap" style="margin-top:8px">${ce.seasons.map((k,i)=>`<button type="button" class="chip ${ce.out.has(k)?'on':''}" onclick="toggleCookEditSeason(${i})">${esc(k)}</button>`).join('')}</div><p class="hint" style="margin:8px 0 0">누른 양념은 장보기에 넣어요.</p>` : ''}
     <div class="modal-actions"><button class="btn" style="flex:1" onclick="saveCookEdit()">이렇게 고치기</button></div>`);
+}
+function toggleCookEditSeason(i){
+  const ce = cookEdit, k = ce && ce.seasons[i]; if(!k) return;
+  if(ce.out.has(k)) ce.out.delete(k); else ce.out.add(k);
+  showCookEdit();
 }
 function closeCookEdit(){ cookEdit = null; closeModal(); }
 function stepCookEdit(i, d){
@@ -3980,8 +3968,10 @@ function saveCookEdit(){
   const changed = ce.rows.filter(r=>Math.abs(r.shown - r.shown0) > 1e-6);
   cookEdit = null;
   closeModal();
-  if(!changed.length) return;
+  const outs = [...(ce.out||[])];
+  if(!changed.length && !outs.length) return;
   withUndo(()=>{
+    outs.forEach(k=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); });
     const today = datePlus(0), keep = [];
     ce.rows.forEach(r=>{
       if(!changed.includes(r)){ if(r.oldLv>0) keep.push({id:r.id, name:r.name, emoji:r.emoji, lv:r.oldLv, q:r.oldQ, item:r.item}); return; }
@@ -4002,7 +3992,7 @@ function saveCookEdit(){
     });
     missionEdit(e=>{ e.used = keep; });
     logActivity('cook_edit', {items:changed.length});
-  }, '쓴 재료를 고쳤어요', {undo:false});
+  }, changed.length ? '쓴 재료를 고쳤어요' : `양념 ${outs.length}개를 장보기에 넣었어요`, {undo:false});
 }
 // 재료 확인: 냉장고 재료를 하나씩 전부. 그대로인지, 지금 얼마나 남았는지 자세히 맞춰요.
 let quickCheck = null;
