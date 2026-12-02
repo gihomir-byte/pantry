@@ -74,7 +74,8 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .lv-btn{flex-shrink:0;border:0;border-radius:var(--r-s);padding:8px 9px 8px 11px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:3px;min-height:38px;white-space:nowrap;background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}.lv-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.lv-btn.warn{background:var(--warn-bg);color:var(--warn-ink);box-shadow:none}.lv-btn.danger{background:var(--danger-bg);color:var(--danger-ink);box-shadow:none}.lv-btn.gray{background:var(--surface-3);color:var(--muted);box-shadow:none}
 .lv-options{display:grid;gap:8px}.lv-opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:14px;font-size:16px;font-weight:700;text-align:left;width:100%;color:var(--text);min-height:56px}.lv-opt.on{border-color:var(--primary);background:var(--soft)}.lv-opt em{margin-left:auto;font-style:normal;font-size:12px;color:var(--primary-ink);font-weight:800}
 .lv-meter{width:38px;height:8px;border-radius:9px;background:var(--surface-3);overflow:hidden;flex-shrink:0}.lv-meter i{display:block;height:100%;background:var(--primary)}.lv-meter.warn i{background:var(--warning)}.lv-meter.danger i{background:var(--danger)}
-.stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 6px}.stepper button{width:56px;height:56px;border-radius:var(--r-l);border:1.5px solid var(--border);background:var(--surface);font-size:28px;font-weight:700;color:var(--primary-ink)}.stepper div{min-width:90px;text-align:center}.stepper b{font-size:40px;font-weight:800}.stepper span{font-size:16px;color:var(--muted);margin-left:4px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 6px}.stepper button{width:56px;height:56px;border-radius:var(--r-l);border:1.5px solid var(--border);background:var(--surface);font-size:28px;font-weight:700;color:var(--primary-ink)}.stepper div{min-width:90px;text-align:center}.stepper b{font-size:40px;font-weight:800}
+.stepper .count-input{width:96px;font-size:40px;font-weight:800;line-height:1.2;text-align:center;border:0;border-bottom:2px dashed var(--border);border-radius:0;background:transparent;color:var(--text);font-family:inherit;padding:0 2px}.stepper .count-input:focus{outline:none;border-bottom-color:var(--primary)}.stepper span{font-size:16px;color:var(--muted);margin-left:4px}
 .sheet-foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:var(--r-m);padding:4px;margin:4px 0 16px}.seg button{border:0;background:transparent;border-radius:var(--r-s);padding:10px 8px;font-weight:700;color:var(--muted);font-size:14px;min-height:42px}.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,28,26,.12)}.seg3{grid-template-columns:1fr 1fr 1fr;margin-bottom:8px}.seg3 button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 2px;white-space:nowrap;font-size:13.5px;letter-spacing:-.2px}.seg3 i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:11px;font-weight:700;line-height:1}.seg3 .on i{border-color:var(--text)}.seg-note{font-size:13px;line-height:1.55;color:var(--muted);margin:0 2px 14px}.seg-note b{color:var(--text);font-weight:700}.stock-chips{display:flex;flex-wrap:wrap;gap:6px}.stock-chip{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:6px 10px;font:inherit;font-size:13px;color:var(--text);min-height:36px}.stock-chip.more{color:var(--muted)}
 .day-list{display:grid;gap:8px}.meal-row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;padding:12px;background:var(--surface-2);border-radius:var(--r-m)}.meal-row.today{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--text)}.meal-day b{display:block;font-size:15px}.meal-day small{font-size:11px;color:var(--muted)}.meal-name{font-size:14px;font-weight:700;min-width:0;border:0;background:transparent;text-align:left;padding:0;color:var(--text)}.meal-name.none{color:var(--faint);font-weight:600}.meal-acts{display:flex;gap:4px}.meal-row.done .meal-name{color:var(--muted)}.meal-row.has{grid-template-columns:62px 1fr;row-gap:8px}.meal-row.has .meal-day{grid-row:span 2}.meal-row.has .meal-acts{grid-column:2}.meal-row.has .meal-acts .btn{flex:1}.meal-row.has.done .meal-acts{display:none}
@@ -1711,11 +1712,11 @@ function setShowMode(id, mode){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
   ensureRough(x);
-  withUndo(()=>{
-    x.show = mode;
-    if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
-    logActivity('show_mode', {item:x.name, mode});
-  }, `${x.name}: ${{count:countWord(x)==='양'?'양으':countWord(x), cups:'컵으', servings:'인분으', cooks:'요리 횟수'}[mode]}로 셀게요`);
+  // 고른 칸이 바로 바뀌어 보여서 알림(토스트)은 띄우지 않아요 (사용자 요청 2026-12-02)
+  x.show = mode;
+  if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
+  logActivity('show_mode', {item:x.name, mode});
+  save(); renderAll();
   openItemDetail(id);
 }
 // 처음 넣었을 때 몇 g(ml)였는지: 단위가 g·kg·ml·L이거나, 영수증 이름에 "1kg"처럼 적혀 있으면 알 수 있어요
@@ -1797,7 +1798,7 @@ function openLevelSheet(id){
     const sp = startStepper(x);
     openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sp.title}</h3>
       <p class="hint">${sp.hint}</p>
-      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
+      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div>${countInputHtml()}<span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
       <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCount('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
     return;
   }
@@ -1829,7 +1830,20 @@ function stepCount(d){
   const onGrid = Math.abs(k - Math.round(k)) < 1e-6;
   const next = onGrid ? Math.round(k) + d : (d>0 ? Math.ceil(k) : Math.floor(k));
   countDraft = Math.max(0, Math.round(next * st * 100) / 100);
-  const el = document.getElementById('countValue'); if(el) el.textContent = fmtNum(countDraft);
+  const el = document.getElementById('countValue'); if(el){ if(el.tagName==='INPUT') el.value = fmtNum(countDraft); else el.textContent = fmtNum(countDraft); }
+}
+// 숫자를 직접 써서 고칠 수도 있어요. 소수점 첫째 자리까지 (사용자 요청 2026-12-02)
+function countInputHtml(){
+  return `<input id="countValue" class="count-input" type="text" inputmode="decimal" autocomplete="off" value="${fmtNum(countDraft)}" aria-label="숫자 직접 쓰기" onfocus="this.select()" oninput="typeCount(this)">`;
+}
+function typeCount(el){
+  const raw = String(el.value).replace(/,/g, '.');
+  const m = raw.match(/^\d{0,4}(\.\d?)?/);   // 숫자 4자리 + 소수점 한 자리까지만
+  const clean = m ? m[0] : '';
+  if(clean !== el.value) el.value = clean;
+  if(clean === '' || clean === '.') return;   // 다 지운 채로 저장하면 원래 숫자 그대로 (0은 직접 써야 '다 썼어요')
+  const v = parseFloat(clean);
+  countDraft = isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0;
 }
 // 개수·양을 직접 맞추기 (되돌리기 없이 바꾸기만)
 function applyCount(x, n){
@@ -2777,7 +2791,7 @@ function editItem(id){
   if(!x)return;
 
   openModal(`
-    <h3>${esc(x.name)} 고치기</h3>
+    <div class="modal-top"><h3>${esc(x.name)} 고치기</h3><button type="button" class="modal-x" aria-label="뒤로" onclick="openItemDetail('${id}')"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">이름이 틀렸거나 날짜가 다르면 고쳐 주세요.</p>
 
     <form onsubmit="updateItem(event,'${id}')">
@@ -2828,7 +2842,7 @@ function editItem(id){
         <button type="button" class="btn ghost" onclick="openItemDetail('${id}')">취소</button>
         <button class="btn">저장하기</button>
       </div>
-      <button type="button" class="text-btn" style="display:block;width:100%;margin-top:10px;min-height:44px;color:var(--danger-ink)" onclick="removeItem('${id}')">잘못 넣었어요 · 이 재료 지우기</button>
+      <button type="button" class="text-btn" style="display:block;width:100%;margin-top:10px;min-height:44px;color:var(--muted)" onclick="removeItem('${id}')">이 재료 지우기</button>
     </form>
   `);
 }
