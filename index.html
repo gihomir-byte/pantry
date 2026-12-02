@@ -6454,9 +6454,11 @@ async function deleteAccount(){
     console.error('계정 지우기 오류:', error);
     if (btn) btn.disabled = false;
     cloudReady = !!currentHouseholdId;
-    if (msg) msg.textContent = (error && (error.code === 'PGRST202' || /Could not find the function/i.test(error.message||'')))
-      ? '아직 준비 중이에요. 잠시 후 다시 해 주세요.'
-      : '지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';
+    // 인터넷 문제가 아니면 사실대로 말하고, 원인을 찾을 수 있게 오류 내용을 작게 보여 줘요
+    const why = error ? [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · ') : JSON.stringify(data);
+    if (msg) msg.innerHTML = !navigator.onLine ? '인터넷이 끊겼어요. 연결되면 다시 해 주세요.'
+      : (error && (error.code === 'PGRST202' || /Could not find the function/i.test(error.message||''))) ? '아직 준비 중이에요. 잠시 후 다시 해 주세요.'
+      : `서버에서 계정을 지우지 못했어요. 이 화면을 캡처해서 알려 주세요.<small style="display:block;margin-top:4px;color:var(--muted);font-size:11px;word-break:break-all">${esc(String(why||'').slice(0,300))}</small>`;
     return;
   }
   closeModal();
