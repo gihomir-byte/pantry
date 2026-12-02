@@ -4094,7 +4094,7 @@ function showStampCelebration(before, r){
 }
 // ===== 오늘의 냉장고 미션 (매일 1분) =====
 // ledger.missions[날짜][이름] = {inq:'add'|'none', meal:'cook'|'skip', check:확인한 재료 수, shop:'receipt', mealName}
-// 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 실제 냉장고 속 재료와 맞춰주세요
+// 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 실제 냉장고 속 재료와 맞춰 주세요
 // 답 버튼은 [확인하기] 하나만 두고, 누르면 확인 화면으로 들어가 꼭 확인하게 해요(사용자 요청 2026-12-02).
 // 포인트(사용자 결정 2026-12-02): 질문마다 주지 않고, 하루 미션 3개를 모두 끝내면 한 번에 100P(1P=1원).
 // 미션은 딱 3개. 영수증은 '새로 들어온 재료' [확인하기] 안의 넣는 방법 중 하나예요(따로 미션·보너스 없음, 사용자 결정 2026-12-02).
@@ -4293,10 +4293,10 @@ function missionInqYes(){
 // 재료 하나 확인: 홈에서 바로 '맞아요 / 달라요'
 function missionCheckRow(e, checkDone, row){
   const goal = missionCheckGoal();
-  if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
-  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '', `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>`);
+  if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
+  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '', `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>`);
   const x = missionCheckItems()[0], amt = amountLabel(x)[0];
-  return row('🥬', '실제 냉장고 속 재료와 맞춰주세요', `${esc(josa(x.name,'이/가'))} ${esc(amt)} 있는지 봐 주세요`, false,
+  return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', `${esc(josa(x.name,'이/가'))} ${esc(amt)} 있는지 봐 주세요`, false,
     `<button class="todo-btn" onclick="openQuickCheck()">확인하기</button>`, '');
 }
 function missionCheckYes(id){
