@@ -98,7 +98,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .rc-fav{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:var(--r-s);border:0;background:rgba(255,255,255,.92);font-size:15px;color:var(--danger);display:grid;place-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}.chips::-webkit-scrollbar{display:none}.chip{position:relative;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:8px 12px;min-height:36px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.chip::after{content:"";position:absolute;inset:-4px 0}.chip.on{background:var(--soft);border-color:var(--primary);color:var(--soft-ink)}
 .rc-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
-.note{display:flex;gap:8px;align-items:center;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:11px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
+.note.block{display:block;font-weight:500}.note.block b{font-weight:800}.note{display:flex;gap:8px;align-items:center;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:11px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
 .add-way{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--brand);background:var(--soft);border-radius:var(--r-l);padding:14px;text-align:left;color:var(--text);margin:6px 0 4px}.add-way b{display:block;font-size:15px}.add-way small{font-size:12px;color:var(--soft-ink)}.add-way-ico{font-size:26px}.add-way-go{margin-left:auto;font-size:20px;color:var(--primary-ink);font-weight:800}
 .or-line{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;font-weight:700;margin:14px 0 10px}.or-line:before,.or-line:after{content:"";flex:1;height:1px;background:var(--border)}
 footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25px}
@@ -1437,7 +1437,7 @@ function withAiConsent(kind, next){
   aiConsentNext = next;
   openModal(`<div class="modal-top"><h3>AI가 읽어도 될까요?</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:0">${kind==='photo'?'찍은 사진':'넣은 링크와 글'}을 구글(Google)의 AI로 보내서 읽어요.</p>
-    <div class="note" style="margin-top:12px;line-height:1.7">
+    <div class="note block" style="margin-top:12px;line-height:1.7">
       • 보내는 것: 영수증·재료 사진, 레시피 링크와 글<br>
       • 받는 곳: Google LLC (미국)<br>
       • 재료 이름과 가격, 레시피를 정리하는 데만 써요<br>
@@ -1479,7 +1479,7 @@ function askHealthConsent(next){
   healthConsentNext = next;
   openModal(`<div class="modal-top"><h3>아기 정보를 저장할까요?</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:0">아기 정보는 건강 정보라서 따로 물어봐요.</p>
-    <div class="note" style="margin-top:12px;line-height:1.7">
+    <div class="note block" style="margin-top:12px;line-height:1.7">
       • 저장하는 것: 아기 이름, 태어난 날이나 예정일<br>
       • 먹어 본 재료와 반응(알레르기 등)<br>
       • 이 냉장고 가족만 볼 수 있어요<br>
@@ -6433,7 +6433,7 @@ function openPrivacy(){
 function askDeleteAccount(){
   if (!sb || !currentUser) { showToast('먼저 로그인해 주세요.'); return; }
   openModal(`<h3>계정을 지울까요?</h3>
-    <div class="note" style="margin-top:12px;line-height:1.7">
+    <div class="note block" style="margin-top:12px;line-height:1.7">
       • 내 계정과 이메일이 지워져요. 되돌릴 수 없어요.<br>
       • <b>혼자 쓰던 냉장고</b>는 재료와 가계부까지 모두 지워져요.<br>
       • <b>가족과 같이 쓰던 냉장고</b>는 가족이 계속 쓸 수 있어요. 나만 빠져요.
