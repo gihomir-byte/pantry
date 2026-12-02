@@ -2791,7 +2791,7 @@ function editItem(id){
   if(!x)return;
 
   openModal(`
-    <h3>${esc(x.name)} 고치기</h3>
+    <div class="modal-top"><h3>${esc(x.name)} 고치기</h3><button type="button" class="modal-x" aria-label="뒤로" onclick="openItemDetail('${id}')"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">이름이 틀렸거나 날짜가 다르면 고쳐 주세요.</p>
 
     <form onsubmit="updateItem(event,'${id}')">
