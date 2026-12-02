@@ -2792,7 +2792,7 @@ function editItem(id){
   if(!x)return;
 
   openModal(`
-    <div class="modal-top"><h3>${esc(x.name)} 고치기</h3><button type="button" class="modal-x" aria-label="뒤로" onclick="openItemDetail('${id}')"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-top"><h3>${esc(x.name)} 고치기</h3></div>
     <p class="hint">이름이 틀렸거나 날짜가 다르면 고쳐 주세요.</p>
 
     <form onsubmit="updateItem(event,'${id}')">
@@ -2840,7 +2840,7 @@ function editItem(id){
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn ghost" onclick="openItemDetail('${id}')">취소</button>
+        <button type="button" class="btn ghost" onclick="openItemDetail('${id}')">뒤로가기</button>
         <button class="btn">저장하기</button>
       </div>
       <button type="button" class="text-btn" style="display:block;width:100%;margin-top:10px;min-height:44px;color:var(--muted)" onclick="removeItem('${id}')">이 재료 지우기</button>
