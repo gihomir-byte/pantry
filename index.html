@@ -906,6 +906,7 @@ function normalizeInventory(){
 function logActivity(type, detail){
   activity.push({t:new Date().toISOString(), type, by: (typeof currentUser!=='undefined' && currentUser) ? currentUser.id.slice(0,8) : 'local', ...detail});
   if(activity.length > 500) activity = activity.slice(-500);
+  try{ missionFromActivity(type, detail||{}); }catch(_){}
 }
 
 // 재고 이름과 레시피 재료 이름이 같은 재료면 인정 (남은 정도 > 0)
@@ -939,7 +940,7 @@ function stepDown(id){
   ensureRough(x);
   const next = x.level>=60 ? 40 : x.level>=20 ? 10 : 0;
   setLevel(x, next, 'used');
-  logActivity('manual_adjust', {item:x.name, to:next});
+  logActivity('manual_adjust', {item:x.name, to:next, less:true});
   save(); renderAll();
   showToast(next===0 ? `${x.name}: 다 썼어요${isImportant(x)?' · 장보기에 넣었어요':''}` : `${x.name}: ${levelLabel(next)[0]}`);
 }
@@ -1853,9 +1854,10 @@ function saveCount(id){
   if(per===1 ? n===x.qty : Math.abs(n - x.qty) < per/2) return;
   if(n<=0){ pickLevel(id, 0); return; }
   const name = x.name;
+  const less = n < x.qty;
   withUndo(()=>{
     applyCount(x, n);
-    logActivity('manual_adjust', {item:name, qty:n});
+    logActivity('manual_adjust', {item:name, qty:n, less});
   }, `${name}: ${amountLabel(x)[0]}`, {undo:false}); // 양은 바로 다시 고칠 수 있어서 되돌리기는 안 보여요
 }
 // 요리 횟수로 고르기 → level로 바꿔 저장
@@ -1868,10 +1870,10 @@ function pickCooks(id, cooks){
   const kindNow = amountLabel(x)[1];
   const want = cooks>=3 ? 'good' : cooks>=2 ? 'warn' : 'danger';
   if(kindNow===want) return;
-  const name = x.name;
+  const name = x.name, less = (x.level||0) > (cooks>=3 ? 100 : cooks>=2 ? 55 : 15);
   withUndo(()=>{
     applyCooks(x, cooks);
-    logActivity('manual_adjust', {item:name, cooks});
+    logActivity('manual_adjust', {item:name, cooks, less});
   }, `${name}: ${amountOptions(x).find(o=>o[1]===cooks)[0].replace(/ \(.*\)/,'')}`, {undo:false});
 }
 function pickLevel(id, level, reason){
@@ -2698,7 +2700,8 @@ function finishReceipt(data, toFridge){
   if(receiptTotal && otherSum > 0) ledger.purchases.push({id:uid(), itemId:'', date:purchaseDate, name:`다른 물건 (${otherLabel()})`, category:'생활용품', qty:'', unit:'', price:otherSum, source:'receipt-other', store});
   const stampBefore = stampState(), msBefore = missionCount(missionDay());
   ledger.stamps.push({id:uid(), date:datePlus(0), by:myName()||'', items:newItems.length, priced:newItems.filter(it=>it.price>0).length});
-  missionMark('shop', 'receipt');
+  missionQuiet = true; // 영수증 저장 창에서 미션 진행을 따로 보여 줘요
+  try{ missionEdit(e=>{ e.shop = 'receipt'; if(e.inq!=='add') e.inq = 'add'; }); } finally { missionQuiet = false; }
   const pricedCount = ledger.stamps[ledger.stamps.length-1].priced;
   if(!toFridge){
     logActivity('add_receipt', {items:0, ledgerOnly:newItems.length});
@@ -4084,7 +4087,8 @@ function showStampCelebration(before, r){
 }
 // ===== 오늘의 냉장고 미션 (매일 1분) =====
 // ledger.missions[날짜][이름] = {inq:'add'|'none', meal:'cook'|'skip', check:확인한 재료 수, shop:'receipt', mealName}
-// 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료? / 오늘 쓴 재료? / 이 재료 아직 이만큼 있어요?
+// 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 냉장고 속 재료가 냉큼과 똑같나요?
+// 답 버튼은 [확인하기] 하나만 두고, 누르면 확인 화면으로 들어가 꼭 확인하게 해요(사용자 요청 2026-12-02).
 // 포인트(사용자 결정 2026-12-02): 질문마다 주지 않고, 하루 미션 3개를 모두 끝내면 한 번에 100P(1P=1원).
 // 영수증 찍기는 늘 보이고, 찍으면 '새로 들어온 재료' 미션이 끝나요(따로 보너스 포인트 없음).
 const MISSION_CHECK = 1;
@@ -4104,10 +4108,27 @@ function missionEdit(fn){
   const who = missionWho(), today = datePlus(0);
   ledger.missions = ledger.missions || {};
   const day = ledger.missions[today] = ledger.missions[today] || {};
-  const before = missionDone(day[who]||{});
+  const before = missionDone(day[who]||{}), n0 = missionCount(day[who]||{});
   const e = day[who] = day[who] || {};
   e.done = !!e.done; fn(e);
   if(!before && missionDone(e)){ e.done = true; queueMissionCele(); }
+  // 미션 칸을 거치지 않고 다른 곳(냉장고 탭, 장보기 등)에서 해도 미션이 끝나면 알려 줘요(사용자 요청 2026-12-02)
+  else if(!missionQuiet && missionCount(e) > n0) missionProgressToast(missionCount(e));
+}
+let missionQuiet = false;
+function missionProgressToast(n){
+  const msg = `미션 1개를 완성했어요 (3개 중 ${n}개)`;
+  // 다른 알림(되돌리기 등)이 떠 있으면 끝난 뒤에 보여요
+  setTimeout(()=>{ const t = document.getElementById('toast'); if(t && t.classList.contains('show')) setTimeout(()=>showToast(msg), 2100); else showToast(msg); }, 30);
+}
+// 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료를 넣으면 ①, 쓰거나 다 쓰면 ②, 양을 확인·고치면 ③
+function missionFromActivity(type, d){
+  if(typeof ledger==='undefined' || !ledger || document.getElementById('onboard')?.classList.contains('show')) return;
+  const tick = () => { const x = inventory.find(a=>a.name===d.item); missionTick(x ? x.id : 'n:'+d.item); };
+  if(type==='add_manual' || type==='shopping_add') missionEdit(e=>{ if(e.inq!=='add') e.inq = 'add'; });
+  else if(type==='used_up') missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
+  else if(type==='discard') tick();
+  else if(type==='manual_adjust'){ tick(); if(d.less) missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; }); }
 }
 // 확인한 재료: 같은 재료를 두 번 확인해도 한 번으로 세요.
 function missionTick(id){ missionEdit(e=>{
@@ -4177,10 +4198,10 @@ function renderMission(){
     <button class="ms-points" onclick="openPointsSheet()"><span>모은 포인트 <b>${pt.toLocaleString()}P</b></span><span>${pt >= FREE_MONTH_P ? '다음 달 무료로 쓸 수 있어요' : `${(FREE_MONTH_P-pt).toLocaleString()}P 더 모으면 다음 달 무료`}</span></button>
     ${missionWeekHtml(h)}
     <div class="ms-list">
-      ${row('🛒', '오늘 새로 들어온 재료 있어요?', e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장 봤거나 받은 재료가 있으면 넣어 주세요', !!(e.inq || e.shop==='receipt'),
-        `<button class="todo-btn" onclick="missionInqYes()">있어요</button><button class="todo-btn ghost" onclick="missionSkip('inq')">없어요</button>`, e.inq==='none' ? redo('inq') : '')}
-      ${row('🍳', '오늘 쓴 재료 있어요?', e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 쓴 재료가 없어요' : '요리했으면 쓴 재료가 알아서 줄어요', !!e.meal,
-        `<button class="todo-btn" onclick="missionCook()">있어요</button><button class="todo-btn ghost" onclick="missionSkip('meal')">없어요</button>`, e.meal==='skip' ? redo('meal') : e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
+      ${row('🛒', '오늘 새로 들어온 재료가 있나요?', e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장 본 재료를 넣어 주세요', !!(e.inq || e.shop==='receipt'),
+        `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`, e.inq==='none' ? redo('inq') : '')}
+      ${row('🍳', '오늘 사용한 재료가 있나요?', e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 사용한 재료가 없어요' : e.meal==='used' ? '쓴 재료를 냉장고에 적었어요' : '요리했으면 쓴 재료가 줄어요', !!e.meal,
+        `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`, e.meal==='skip' ? redo('meal') : e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
       ${missionCheckRow(e, checkDone, row)}
       ${row('🧾', '영수증 찍기', e.shop==='receipt' ? '가계부에 적었어요' : '찍으면 재료가 들어가고 첫 번째 미션도 끝나요', e.shop==='receipt',
         `<button class="todo-btn" onclick="openReceiptPicker()">찍기</button>`, '')}
@@ -4243,6 +4264,23 @@ function missionSkip(k){
   if(k==='inq'){ missionEdit(e=>{ if(!e.inq) e.inq = 'none'; }); save(); renderAll(); return; }
   missionMark(k, 'skip'); save(); renderAll();
 }
+// [확인하기] 1: 새로 들어온 재료 — 넣는 방법을 고르거나 '오늘은 없어요'
+function missionInqCheck(){
+  openModal(`<div class="modal-top"><h3>오늘 새로 들어온 재료가 있나요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">장 봤거나 받은 재료가 있으면 넣어 주세요. 영수증이 있으면 찍기만 하면 돼요.</p>
+    <div class="modal-actions" style="flex-direction:column"><button class="btn big" onclick="closeModal();openReceiptPicker()">영수증·사진으로 넣기</button><button class="btn big secondary" onclick="closeModal();navigate('storage');openIngredientModal()">직접 넣기</button><button class="btn big ghost" onclick="closeModal();missionSkip('inq')">오늘은 새로 들어온 재료가 없어요</button></div>`);
+}
+// [확인하기] 2: 사용한 재료 — 요리했으면 쓴 만큼 줄이고, 아니면 '오늘은 안 썼어요'
+function missionMealCheck(){
+  openModal(`<div class="modal-top"><h3>오늘 사용한 재료가 있나요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">요리했으면 고르기만 하세요. 쓴 재료가 냉장고에서 알아서 줄어요.</p>
+    <div class="modal-actions" style="flex-direction:column"><button class="btn big" onclick="closeModal();missionCook()">요리했어요</button><button class="btn big secondary" onclick="closeModal();missionUsedSome()">재료만 조금 썼어요</button><button class="btn big ghost" onclick="closeModal();missionSkip('meal')">오늘은 사용한 재료가 없어요</button></div>`);
+}
+// 요리 없이 재료만 조금 쓴 날: 미션은 끝내고, 냉장고에서 쓴 재료 양을 고치게 안내해요
+function missionUsedSome(){
+  missionMark('meal', 'used'); save(); renderAll();
+  navigate('storage'); setTimeout(()=>showToast('쓴 재료를 눌러 남은 양을 고쳐 주세요'), 300);
+}
 function missionInqYes(){
   openModal(`<div class="modal-top"><h3>새로 들어온 재료 넣기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">영수증이 있으면 찍기만 하면 돼요. 가격도 가계부에 같이 적혀요.</p>
@@ -4251,11 +4289,11 @@ function missionInqYes(){
 // 재료 하나 확인: 홈에서 바로 '맞아요 / 달라요'
 function missionCheckRow(e, checkDone, row){
   const goal = missionCheckGoal();
-  if(!goal) return row('🥬', '이 재료 아직 이만큼 있어요?', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
-  if(checkDone) return row('🥬', '이 재료 아직 이만큼 있어요?', '확인했어요. 냉장고가 실제와 맞아요', true, '', `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>`);
+  if(!goal) return row('🥬', '냉장고 속 재료가 냉큼과 똑같나요?', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
+  if(checkDone) return row('🥬', '냉장고 속 재료가 냉큼과 똑같나요?', '확인했어요. 냉장고가 실제와 맞아요', true, '', `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>`);
   const x = missionCheckItems()[0], amt = amountLabel(x)[0];
-  return row(ingredientEmoji(x), `${esc(x.name)} 아직 ${esc(amt)} 있어요?`, '냉장고를 보고 맞는지 알려 주세요', false,
-    `<button class="todo-btn" onclick="missionCheckYes('${x.id}')">맞아요</button><button class="todo-btn ghost" onclick="openItemDetail('${x.id}')">달라요</button>`, '');
+  return row('🥬', '냉장고 속 재료가 냉큼과 똑같나요?', `${esc(josa(x.name,'이/가'))} ${esc(amt)} 있는지 봐 주세요`, false,
+    `<button class="todo-btn" onclick="openQuickCheck()">확인하기</button>`, '');
 }
 function missionCheckYes(id){
   const x = inventory.find(i=>i.id===id); if(x) x.lastTouched = datePlus(0);
@@ -6593,9 +6631,9 @@ function renderTutorial(){
     stage = `${tutPractice}
       <div class="tut-card">
         <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
-        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 쓴 재료 있어요?${done?'<small>계란말이에 쓴 만큼 줄였어요</small>':''}</div>${done?'':`<button class="tut-btn tut-target" onclick="tutCook()">있어요</button>`}</div>
+        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 사용한 재료가 있나요?${done?'<small>계란말이에 쓴 만큼 줄였어요</small>':''}</div>${done?'':`<button class="tut-btn tut-target" onclick="tutCook()">확인하기</button>`}</div>
       </div>
-      ${done ? '' : tutAsk('[있어요]를 눌러 보세요')}
+      ${done ? '' : tutAsk('[확인하기]를 눌러 보세요')}
       <div class="tut-card">
         <div class="tut-card-head"><span>냉장고</span><span>남은 양</span></div>
         ${row('🥚','계란','10개','7개')}
