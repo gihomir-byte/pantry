@@ -395,7 +395,6 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .dr-row .go{color:var(--faint);font-size:17px}
 .dr-credit{padding:0 20px}
 .dr-credit .credit-card{border:0;padding:0;margin:0;background:none}
-.tut-bell{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}.tut-bell>b{display:block;font-size:15px;margin-bottom:8px}
 .tut-push{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border-radius:var(--r-l);padding:12px;text-align:left}
 .tut-push-ico{width:36px;height:36px;border-radius:var(--r-m);background:var(--brand);display:grid;place-items:center;flex:none}.tut-push-ico svg{width:22px;height:22px}
 .tut-push .grow{flex:1;min-width:0}.tut-push small{display:block;font-size:12px;color:var(--muted)}.tut-push p{margin:2px 0 0;font-size:15px;font-weight:700}.tut-push span{display:block;font-size:13px;color:var(--text)}
@@ -6697,11 +6696,7 @@ function renderTutorial(){
         ${row('🥛','우유','컵 5잔쯤','컵 4잔쯤')}
         ${row('🧅','양파','3개','2개')}
       </div>
-      ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요') : ''}
-      <div class="tut-bell">
-        <b>밤 9시에 알림이 물어봐요</b>
-        <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
-      </div>`;
+      ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요') : ''}`;
   }
 
   if(i === 3){
