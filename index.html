@@ -4126,14 +4126,13 @@ function missionProgressToast(n){
   // 다른 알림(되돌리기 등)이 떠 있으면 끝난 뒤에 보여요
   setTimeout(()=>{ const t = document.getElementById('toast'); if(t && t.classList.contains('show')) setTimeout(()=>showToast(msg), 2100); else showToast(msg); }, 30);
 }
-// 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료를 넣으면 ①, 쓰거나 다 쓰면 ②, 양을 확인·고치면 ③
+// 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료를 넣으면 ①, 양을 줄이거나 다 쓰면 ②.
+// ③(냉장고와 똑같나요)은 [확인하기] 확인 화면에서만 쳐요. 재료 하나 고쳐서 ②③이 한꺼번에 끝나지 않게(사용자 지적 2026-12-02).
 function missionFromActivity(type, d){
   if(typeof ledger==='undefined' || !ledger || document.getElementById('onboard')?.classList.contains('show')) return;
-  const tick = () => { const x = inventory.find(a=>a.name===d.item); missionTick(x ? x.id : 'n:'+d.item); };
   if(type==='add_manual' || type==='shopping_add') missionEdit(e=>{ if(e.inq!=='add') e.inq = 'add'; });
   else if(type==='used_up') missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
-  else if(type==='discard') tick();
-  else if(type==='manual_adjust'){ tick(); if(d.less) missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; }); }
+  else if(type==='manual_adjust' && d.less) missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
 }
 // 확인한 재료: 같은 재료를 두 번 확인해도 한 번으로 세요.
 function missionTick(id){ missionEdit(e=>{
