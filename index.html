@@ -4088,7 +4088,6 @@ function showStampCelebration(before, r){
     ${ins.length ? `<div class="cele-ins"><div class="cele-ins-head">${saved>more ? `지난번보다 <b class="down">${won(saved-more)}</b> 아꼈어요` : more>saved ? `지난번보다 <b class="up">${won(more-saved)}</b> 더 줬어요` : '지난번과 값이 비슷해요'}</div><ul>${ins.slice(0,4).map(insightLine).join('')}</ul>${ins.length>4?`<small>외 ${ins.length-4}개는 가계부에서 볼 수 있어요</small>`:''}</div>`
       : r.priced ? `<div class="cele-ins"><div class="cele-ins-head">다음에 같은 재료를 사면 지난번 가격과 비교해 드려요</div></div>` : ''}
     ${msNew ? `<div class="cele-ms"><span>✓</span><div><b>미션 1개를 완성했어요</b><small>${msNow>=3 ? `오늘 미션 3개를 다 해서 ${DAY_POINTS}P를 받았어요` : `오늘 미션 3개 중 ${msNow}개 했어요 · 다 하면 ${DAY_POINTS}P`}</small></div></div>` : ''}
-    <div class="cele-mini">이번 달 영수증 ${st.month}장째</div>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal();navigate('ledger')">가계부 보기</button><button class="btn" style="flex:1" onclick="closeModal()">좋아요</button></div>
   </div>`);
 }
@@ -4623,7 +4622,6 @@ function renderLedger(){
     </div>
     ${changes.length ? `<div class="panel"><div class="panel-head"><h3>값이 달라진 재료</h3></div><ul class="ins-list">${changes.slice(0,5).map(insightLine).join('')}</ul></div>` : ''}
     ${cycles.length ? `<div class="panel"><div class="panel-head"><h3>우리 집 장보기 주기</h3></div><ul class="ins-list">${cycles.map(c=>`<li><span>${esc(c.name)} <small>보통 ${c.avg}일마다</small></span><b class="${c.due?'up':'same'}">${c.due?'살 때 됐어요':`${Math.max(1,c.avg-c.since)}일 뒤쯤`}</b></li>`).join('')}</ul></div>` : ''}
-    ${stampCardHtml(ledgerMonth)}
     ${catRows.length ? `<div class="panel"><div class="panel-head"><h3>분류별</h3></div>${catRows.map(([c,v])=>`<div class="lg-bar"><span class="lg-bar-name">${esc(c)}</span><span class="lg-bar-track"><span style="width:${Math.max(4,Math.round(v/max*100))}%"></span></span><span class="lg-bar-val">${won(v)}</span></div>`).join('')}</div>` : ''}
     <div class="panel">
       <div class="panel-head"><h3>산 기록</h3><button class="btn small secondary" onclick="openPurchaseEdit()">＋ 직접 적기</button></div>
