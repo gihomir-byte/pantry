@@ -1711,11 +1711,11 @@ function setShowMode(id, mode){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
   ensureRough(x);
-  withUndo(()=>{
-    x.show = mode;
-    if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
-    logActivity('show_mode', {item:x.name, mode});
-  }, `${x.name}: ${{count:countWord(x)==='양'?'양으':countWord(x), cups:'컵으', servings:'인분으', cooks:'요리 횟수'}[mode]}로 셀게요`);
+  // 고른 칸이 바로 바뀌어 보여서 알림(토스트)은 띄우지 않아요 (사용자 요청 2026-12-02)
+  x.show = mode;
+  if(mode==='cooks' || mode==='servings') x.uses = fullUnits(x, mode);
+  logActivity('show_mode', {item:x.name, mode});
+  save(); renderAll();
   openItemDetail(id);
 }
 // 처음 넣었을 때 몇 g(ml)였는지: 단위가 g·kg·ml·L이거나, 영수증 이름에 "1kg"처럼 적혀 있으면 알 수 있어요
