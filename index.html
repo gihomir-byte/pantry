@@ -49,7 +49,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .pill{display:inline-flex;align-items:center;gap:3px;border-radius:var(--r-xs);padding:3px 7px;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted);vertical-align:1px}.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}.pill.danger{background:var(--danger-bg);color:var(--danger-ink)}.pill.gray{background:var(--surface-3);color:var(--muted)}
 .recipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recipe-card{border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden;background:var(--surface)}.recipe-art{height:112px;background:var(--surface-2);display:grid;place-items:center;font-size:46px;overflow:hidden;position:relative}.recipe-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img.thumb-v{object-fit:contain!important;background:var(--surface-2)}#homeRecipe .recipe-art{height:170px}#homeRecipe .recipe-body{background:var(--surface);padding:13px 14px 14px}#homeRecipe .recipe-body h4{font-size:16px}.recipe-body{padding:12px}.recipe-body h4{margin:0 0 6px;font-size:14px}.recipe-body p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.recipe-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.search{flex:1;min-width:150px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:11px 13px;outline:none;color:var(--text)}.search:focus,.select:focus{border-color:var(--primary)}.select{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:10px;color:var(--text)}
-.tabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px}.tab{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}.tab.active{background:var(--text);border-color:var(--text);color:#fff}
+.tabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}.tab.active{background:var(--text);border-color:var(--text);color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.day{border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);padding:10px 5px;text-align:center;min-height:120px}.day .dow{font-size:11px;color:var(--muted)}.day .date{font-size:14px;font-weight:800;margin:5px 0}.day .meal{font-size:11px;line-height:1.35;margin:8px 0;color:var(--soft-ink);font-weight:700}.day button{border:0;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-xs);font-size:11px;padding:5px 7px;font-weight:600}
 .todo-link{display:flex;align-items:center;gap:inherit;flex:1;min-width:0;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.todo-link .todo-txt{flex:1;min-width:0}
 .shopping-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);min-height:64px}.shopping-row:last-child{border:0}.shopping-row .grow{flex:1;min-width:0}.shopping-row .grow b{font-size:15px;display:block}.shopping-row .sub{font-size:12px;color:var(--muted);margin-top:2px}.shopping-row .sub.warn{color:var(--warn-ink);font-weight:700}.shopping-row.done .grow b{color:var(--muted);font-weight:600}
@@ -65,7 +65,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:center}
 .nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:var(--r-m);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
+.modal-backdrop{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
 .mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;gap:8px;margin-top:18px}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
@@ -338,7 +338,7 @@ span.tut-btn{display:grid;place-items:center}
 .credit-row:first-of-type{border-top:0}
 .credit-row .grow{flex:1;min-width:0}
 .credit-row b{font-weight:700}.credit-row b.zero{color:var(--danger-ink)}
-.credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--text)}
+.credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--primary)}
 .credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
 .photo-cta{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;border-radius:var(--r-l);background:var(--primary);color:var(--on-primary);padding:12px 16px;margin:4px 0 12px;text-align:left;font-family:inherit}
@@ -375,7 +375,7 @@ span.tut-btn{display:grid;place-items:center}
 .header-actions{display:flex;gap:0;flex-shrink:0}
 header .icon-btn{border:0;background:none;width:44px;height:44px}
 header .icon-btn .svg-ico{width:24px;height:24px}
-#nkMenu{position:fixed;inset:0;z-index:105}
+#nkMenu{position:fixed;inset:0;z-index:105}#homeRecipePanel,#homeTonight,#homeStock,#homeAlerts{display:none!important}#page-home .dashboard-cols{grid-template-columns:1fr!important}body.no-scroll{overflow:hidden;overscroll-behavior:none}.modal{overscroll-behavior:contain}
 #nkMenu[hidden]{display:none}
 .dr-dim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
 .dr-sheet{position:absolute;top:0;right:0;bottom:0;width:min(86%,360px);background:var(--surface);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 24px);animation:drIn .2s ease-out}
@@ -583,10 +583,10 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <section class="page active" id="page-home">
   <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
   <div id="homeSetup"></div>
-  <!-- 홈 순서: (미션 남았으면 오늘의 냉장고 미션) ① 먼저 먹을 재료 ② 오늘 추천 메뉴 ③ 있는 재료 → 챙길 것 → (미션 끝났으면 미션) -->
+  <!-- 홈은 두 개만 (사용자 결정 2026-12-01): 오늘의 냉장고 미션(끝나면 맨 아래) + 먼저 먹으면 좋은 재료. 추천·오늘 저녁·있는 재료·챙길 것은 숨김 -->
   <div class="dashboard-cols">
     <div class="panel"><div class="panel-head"><h3>먼저 먹으면 좋은 재료</h3><button class="text-btn" onclick="navigate('storage')">전체 보기 →</button></div><div id="homeExpiry" class="item-list"></div></div>
-    <div class="panel"><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
+    <div class="panel" id="homeRecipePanel" hidden><div class="panel-head"><h3>오늘의 추천 메뉴</h3><button class="text-btn" onclick="navigate('recipick')">더 보기 →</button></div><div id="homeRecipe"></div></div>
   </div>
   <button class="tonight-row" id="homeTonight" hidden onclick="navigate('meal')"></button>
   <button class="tonight-row" id="homeStock" hidden onclick="navigate('storage')"></button>
@@ -1501,6 +1501,9 @@ function acceptHealthConsent(){
 // 웹(휴대폰 브라우저·홈 화면 앱)은 기록을 하나만 쌓아서 뒤로가기 = 홈. 스토어 앱은 아래 backButton으로 처리해요.
 function navHistory(page, opts){
   if(isNativeApp() || (opts && opts.fromPop)) return false;
+  // 창(메뉴·팝업)이 쌓아 둔 기록이 맨 위에 있으면, 먼저 그걸 걷어 낸 뒤에 이동해요
+  if(ovBack){ pendingNav = [page, opts]; return true; }
+  if(history.state && history.state.ov){ ovBack = true; pendingNav = [page, opts]; history.back(); ovSafety(); return true; }
   try{
     const onSub = history.state && history.state.nk;
     if(page === 'home'){ if(onSub){ selfBack = true; history.back(); return true; } return false; }
@@ -1509,10 +1512,29 @@ function navHistory(page, opts){
   return false;
 }
 let selfBack = false;
+// 웹에서 메뉴·팝업을 열면 기록을 하나 쌓아요. 그래서 뒤로가기를 누르면 앱이 꺼지지 않고 창만 닫혀요.
+let ovBack = false, pendingNav = null, inPop = false, ovTimer = null;
+function ovSafety(){ clearTimeout(ovTimer); ovTimer = setTimeout(()=>{ if(!ovBack) return; ovBack = false; const p = pendingNav; pendingNav = null; if(p) navigate(p[0], p[1]); }, 400); }
+function overlayOpened(){
+  if(isNativeApp()) return;
+  try{ if(!(history.state && history.state.ov)) history.pushState({nk: (history.state && history.state.nk) || null, ov: 1}, ''); }catch(_){}
+}
+function overlayClosed(){
+  if(isNativeApp() || inPop) return;
+  setTimeout(()=>{
+    const menuOpen = !document.getElementById('nkMenu').hidden;
+    if(modalOpen() || menuOpen || ovBack) return;
+    if(history.state && history.state.ov){ ovBack = true; history.back(); ovSafety(); }
+  }, 0);
+}
 window.addEventListener('popstate', e => {
   if(isNativeApp()) return;
-  // 사용자가 누른 뒤로가기면 열린 창부터 닫아요 (앱이 홈으로 보낸 건 그대로)
-  if(!selfBack){ if(typeof modalOpen==='function' && modalOpen()) closeModal(); closeMenu(); }
+  if(ovBack){ ovBack = false; clearTimeout(ovTimer); const p = pendingNav; pendingNav = null; if(p) navigate(p[0], p[1]); return; }
+  // 사용자가 누른 뒤로가기: 열린 창이 있으면 창만 닫고 화면은 그대로
+  if(!selfBack){
+    const menuOpen = !document.getElementById('nkMenu').hidden;
+    if(modalOpen() || menuOpen){ inPop = true; try{ if(modalOpen()) closeModal(); closeMenu(); }finally{ inPop = false; } return; }
+  }
   selfBack = false;
   navigate((e.state && e.state.nk) || 'home', {fromPop:true});
 });
@@ -1549,7 +1571,7 @@ function showToast(msg, opt){
     el.textContent = msg; el.classList.remove('has-action'); undoSnap = null;
   }
   el.classList.add('show');
-  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, opt && opt.ms ? opt.ms : opt && (opt.undo || opt.action) ? 5000 : 2200);
+  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, 2000); // 모든 알림은 2초 (사용자 결정 2026-12-01)
 }
 // 바꾸기 전 상태를 기억해 두고, 바꾼 뒤 [되돌리기]를 보여줍니다.
 function withUndo(fn, msg, opt){
@@ -1981,9 +2003,9 @@ function renderStorage(){
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
  document.getElementById('storageList').innerHTML=arr.length?arr.map(x=>itemRow(x)).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
 }
-function openModal(content){stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show')}
+function openModal(content){stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
-function closeModal(){stopCamera();document.getElementById('modalBackdrop').classList.remove('show');if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
+function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
 function openIngredientModal(){
  openModal(`<h3>직접 넣기</h3>
  <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
@@ -6608,7 +6630,10 @@ function creditText(c, verb){
   if(!c) return '';
   return c.left > 0 ? `이번 달 ${verb} ${c.left}번 남았어요` : `이번 달 ${verb}를 다 썼어요 · ${nextMonthFirst()}에 다시 생겨요`;
 }
+// 남은 횟수는 화면에 보여 주지 않아요 (사용자 결정 2026-12-02: 한도는 말하지 않기). 다 썼을 때만 쓰는 순간에 알려 줘요.
+const SHOW_CREDITS = false;
 function renderAiCredits(){
+  if(!SHOW_CREDITS){ ['homeCredits','moreCredits','menuCredits'].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = ''; }); const sec = document.getElementById('menuCreditsSec'); if(sec) sec.hidden = true; ['storageCredits','recipeCredits'].forEach(id=>{ const el = document.getElementById(id); if(el){ el.hidden = true; el.textContent = ''; } }); return; }
   const ok = aiCredits && aiCredits.hid === currentHouseholdId ? aiCredits.data : null;
   const r = ok && ok.receipt, k = ok && ok.recipe;
   const row = (name, c) => c ? `<div class="credit-row"><div class="grow">${name}</div><span class="credit-bar" aria-hidden="true"><i style="width:${c.limit ? Math.round(c.left/c.limit*100) : 0}%"></i></span><span><b class="${c.left?'':'zero'}">${c.left}번</b> <small style="color:var(--muted)">/ ${c.limit}번</small></span></div>` : '';
@@ -6639,16 +6664,24 @@ async function copyHelpMail(){
 // 三 메뉴 열기·닫기
 function openMenu(){
   const m = document.getElementById('nkMenu'); m.hidden = false;
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('no-scroll'); overlayOpened();
   document.getElementById('menuBtn').setAttribute('aria-expanded','true');
   const x = m.querySelector('.dr-top button'); if(x) x.focus();
 }
 function closeMenu(){
   const m = document.getElementById('nkMenu'); if(m.hidden) return;
-  m.hidden = true; document.body.style.overflow = '';
+  m.hidden = true; if(!modalOpen()) document.body.classList.remove('no-scroll'); overlayClosed();
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
 document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalOpen()) closeModal(); else closeMenu(); });
+// 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
+(function(){
+  let sx = null, sy = 0;
+  const sheet = () => document.querySelector('#nkMenu .dr-sheet');
+  document.addEventListener('touchstart', e => { const sh = sheet(); if(!sh || !sh.contains(e.target)) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchmove', e => { if(sx==null) return; const dx = e.touches[0].clientX - sx, dy = Math.abs(e.touches[0].clientY - sy); const sh = sheet(); if(sh && dx > 0 && dx > dy) sh.style.transform = `translateX(${dx}px)`; }, {passive:true});
+  document.addEventListener('touchend', e => { if(sx==null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; const sh = sheet(); if(sh) sh.style.transform = ''; if(dx > 70) closeMenu(); }, {passive:true});
+})();
 
 // ── 알림 켜기 ─────────────
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
