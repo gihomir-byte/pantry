@@ -6520,10 +6520,10 @@ const TUT_SRC = {
 // 무료 횟수와 구독 안내 (시작 화면). 숫자는 서버 ai_limits와 같게 맞춰요.
 function tutFreeBox(){
   return `<div class="tut-free">
-    <b>냉장고마다 매달 무료로 써요</b>
-    <div class="credit-row"><div class="grow">사진으로 넣기</div><span><b>10번</b></span></div>
-    <div class="credit-row"><div class="grow">링크로 가져오기</div><span><b>5번</b></span></div>
-    <p>다 쓰면 다음 달 1일에 다시 채워지고, 남은 횟수는 홈에 보여요<br>더 쓰고 싶으면 냉장고 하나당 한 달 3,900원 구독을 준비하고 있어요</p>
+    <b>챙길수록 돌려받아요</b>
+    <div class="credit-row"><div class="grow">밤에 질문 3개 답하기</div><span><b>하루 100P</b></span></div>
+    <div class="credit-row"><div class="grow">영수증 찍기</div><span><b>+50P</b></span></div>
+    <p>1P는 1원이에요. 5,900P를 모으면 다음 달 구독료(냉장고 하나당 한 달 5,900원)가 무료예요</p>
   </div>`;
 }
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['🧈','두부','1모','12월 4일까지']];
@@ -6576,29 +6576,29 @@ function renderTutorial(){
           </div>`
         : `<button class="tut-photo tut-target" onclick="tutRead()" aria-label="이 사진으로 넣어 보기">${tutSourceArt(src)}<span class="tut-photo-go">${TUT_ICO.camera}이 사진으로 넣어 보기</span></button>`}
       ${done ? tutOk('사진 한 장으로 재료 4개를 넣었어요') : s.reading ? '' : tutAsk('예시 사진을 눌러 보세요')}
-      <p class="tut-note">사진으로 넣기는 냉장고마다 한 달에 10번 무료예요<br>지금 연습은 횟수에서 빠지지 않아요</p>`;
+`;
   }
 
   if(i === 2){
     done = !!s.cooked;
     title = '요리하면 알아서 줄어요';
-    desc = '[요리했어요] 한 번이면 쓴 재료가 저절로 빠져요';
+    desc = '답 한 번이면 쓴 재료가 저절로 빠져요';
     const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     stage = `${tutPractice}
       <div class="tut-card">
         <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
-        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 먹은 것 적기<small>${done?'계란말이 만들었어요':'요리했으면 쓴 재료가 알아서 줄어요'}</small></div>${done?'':`<button class="tut-btn tut-target" onclick="tutCook()">요리했어요</button>`}</div>
+        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 쓴 재료 있어요? <b style="color:var(--primary-ink)">+30P</b>${done?'<small>계란말이에 쓴 만큼 줄였어요</small>':''}</div>${done?'':`<button class="tut-btn tut-target" onclick="tutCook()">있어요</button>`}</div>
       </div>
-      ${done ? '' : tutAsk('[요리했어요]를 눌러 보세요')}
+      ${done ? '' : tutAsk('[있어요]를 눌러 보세요')}
       <div class="tut-card">
         <div class="tut-card-head"><span>냉장고</span><span>남은 양</span></div>
         ${row('🥚','계란','10개','7개')}
         ${row('🥛','우유','컵 5잔쯤','컵 4잔쯤')}
         ${row('🧅','양파','3개','2개')}
       </div>
-      ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요') : ''}
+      ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요 · +30P') : ''}
       <div class="tut-bell">
-        <b>깜빡해도 괜찮아요, 알림이 물어봐요</b>
+        <b>저녁 8시에 알림이 물어봐요</b>
         <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
       </div>`;
   }
@@ -6618,7 +6618,7 @@ function renderTutorial(){
         <div class="tut-row"><div class="grow">계란 2개</div><span class="yes">있어요</span></div>
         <div class="tut-row"><div class="grow">대파 1대</div><span class="no">사야 해요</span></div>
       </div><p class="tut-note">몇 인분인지 바꾸면 재료 양도 같이 바뀌어요</p>`)}
-      <p class="tut-note tut-note-line">링크로 가져오기는 냉장고마다 한 달에 5번 무료예요<br>링크가 없으면 직접 써서 넣어도 돼요</p>`;
+      <p class="tut-note tut-note-line">링크가 없으면 직접 써서 넣어도 돼요<br>레시피에 나온 양념은 우리 집 양념에 알아서 들어가요</p>`;
   }
 
   if(i === 4){
@@ -6766,7 +6766,7 @@ document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(mo
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
 // 스토어 앱은 LocalNotifications, 웹은 브라우저 알림을 써요.
 const NOTI_TEXT = {
-  daily: { title: '오늘 요리하거나 장 봤나요?', body: '30초만 적어 두면 냉장고가 딱 맞아요' }
+  daily: { title: '오늘의 냉장고 질문 3개', body: '1분만 답하면 100P를 받아요' }
 };
 const DAILY_NOTICE_ID = 102;
 const NOTIF_ASKED_KEY = 'ms_notif_asked';
