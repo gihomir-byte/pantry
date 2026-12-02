@@ -1830,7 +1830,7 @@ function stepCount(d){
   const onGrid = Math.abs(k - Math.round(k)) < 1e-6;
   const next = onGrid ? Math.round(k) + d : (d>0 ? Math.ceil(k) : Math.floor(k));
   countDraft = Math.max(0, Math.round(next * st * 100) / 100);
-  const el = document.getElementById('countValue'); if(el) el.value = fmtNum(countDraft);
+  const el = document.getElementById('countValue'); if(el){ if(el.tagName==='INPUT') el.value = fmtNum(countDraft); else el.textContent = fmtNum(countDraft); }
 }
 // 숫자를 직접 써서 고칠 수도 있어요. 소수점 첫째 자리까지 (사용자 요청 2026-12-02)
 function countInputHtml(){
@@ -4709,7 +4709,7 @@ function showQuickCheck(){
   if(isCountable(x)){
     const sp = startStepper(x);
     adjust = `<div class="qc-label">양이 바뀌었으면 맞춰 주세요</div>
-      <div class="stepper qc-stepper"><button type="button" onclick="stepCount(-1)" aria-label="줄이기">−</button><div>${countInputHtml()}<span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="늘리기">+</button></div>
+      <div class="stepper qc-stepper"><button type="button" onclick="stepCount(-1)" aria-label="줄이기">−</button><div><b id="countValue">${fmtNum(countDraft)}</b><span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="늘리기">+</button></div>
       <button class="btn secondary" onclick="answerQuickCheck('set')">이만큼 남았어요</button>`;
   } else {
     const cur = amountLabel(x)[1];
