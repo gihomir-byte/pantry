@@ -4307,9 +4307,8 @@ function renderMission(){
   // 미션이 남았으면 홈 맨 위(시작 카드 바로 아래), 다 끝나면 홈 맨 아래로 (사용자 요청 2026-12-01)
   const home = document.getElementById('page-home'), anchor = document.getElementById('homeSetup');
   if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
-  // after: 끝난 줄에도 붙이는 작은 버튼 (더 확인하기, 다시 고르기)
+  // after: 끝난 줄에 붙이는 작은 버튼 (요리한 날 재료 고치기만). 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02).
   const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico">${done?'✓':ico}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
-  const redo = k => `<button class="todo-btn ghost" onclick="missionUnskip('${k}')">다시 고르기</button>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
   el.innerHTML = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝! 🎉'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div>${h.streak ? `<span class="streak">🔥 ${h.streak}일 연속</span>` : ''}</div>
@@ -4317,9 +4316,9 @@ function renderMission(){
     ${missionWeekHtml(h)}
     <div class="ms-list">
       ${row('🛒', '오늘 새로 들어온 재료가 있나요?', e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장 본 재료를 넣어 주세요', !!(e.inq || e.shop==='receipt'),
-        `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`, e.inq==='none' ? redo('inq') : '')}
+        `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`, '')}
       ${row('🍳', '오늘 사용한 재료가 있나요?', e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 사용한 재료가 없어요' : e.meal==='used' ? '쓴 재료를 냉장고에 적었어요' : '요리했으면 쓴 재료가 줄어요', !!e.meal,
-        `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`, e.meal==='skip' ? redo('meal') : e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
+        `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`, e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
       ${missionCheckRow(e, checkDone, row)}
     </div>
     ${fam.length ? `<div class="ms-fam">${fam.map(([k,v])=>`${esc(k)} ${missionDone(v)||v.done?'✓ 다 했어요':`${missionCount(v)}/3`}`).join(' · ')}</div>` : ''}
@@ -4408,7 +4407,7 @@ function missionCheckRow(e, checkDone, row){
   // ③은 ①(새로 들어온 재료)과 ②(사용한 재료)를 끝낸 뒤에만 할 수 있어요. ①②끼리는 순서 없음(사용자 요청 2026-12-02).
   if(!checkDone && !missionCheckReady(e)) return row('🔒', '실제 냉장고 속 재료와 맞춰 주세요', '위 미션 2개를 먼저 해 주세요', false, `<button class="todo-btn" disabled aria-disabled="true">확인하기</button>`, '').replace('class="ms-row ', 'class="ms-row locked ');
   if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
-  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '', `<button class="todo-btn ghost" onclick="openQuickCheck()">더 확인하기</button>`);
+  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '', '');
   const n = inventory.filter(x=>x.level>0).length;
   return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', `재료 ${n}개를 한 번에 보고, 다른 것만 고쳐요`, false,
     `<button class="todo-btn" onclick="openQuickCheck()">확인하기</button>`, '');
