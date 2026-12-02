@@ -1011,7 +1011,7 @@ function renderRoughHome(){
   const st = stampState();
   const risk = streakAtRisk();
   const askStamp = !!risk;
-  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !homeExpired().length && !(setupDone() && new Date().getHours()>=19 && missionCount(missionDay())<3);
+  const dot = document.getElementById('bellDot'); if(dot) dot.hidden = !risk && !homeExpired().length && !(setupDone() && new Date().getHours()>=21 && missionCount(missionDay())<3);
   const cookingNow = recipes.filter(r=>r.cooking);
   if(!alerts.length && !stale.length && !askStamp && !dueToBuy().length && !cookingNow.length){ el.innerHTML=''; el.style.display='none'; return; }
   el.style.display='';
@@ -6562,9 +6562,9 @@ function renderTutNotif(){
     <div class="tut-top"><span></span><span></span><span></span></div>
     <h2 class="tut-title" id="tutTitle">알림을 꼭 켜 주세요</h2>
     <p class="tut-desc">알림이 있어야 냉큼을 제대로 쓸 수 있어요</p>
-    <div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
+    <div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
     <div class="nt-list" style="margin-top:12px">
-      ${item('🌙', '저녁 8시, 오늘의 미션 3개', `다 하면 하루 ${DAY_POINTS}P. 모으면 다음 달 구독료가 무료예요`)}
+      ${item('🌙', '밤 9시, 오늘의 미션 3개', `다 하면 하루 ${DAY_POINTS}P. 5,900P를 모으면 한 달 무료예요`)}
       ${item('⏰', '소비기한이 다가오면 알려 줘요', '깜빡해서 버리는 재료가 줄어요')}
       ${item('👌', '하루에 많아야 두 번', '미션을 다 했으면 그날 밤 알림은 안 와요')}
     </div>
@@ -6699,8 +6699,8 @@ function renderTutorial(){
       </div>
       ${done ? tutOk('계란말이에 쓴 만큼 알아서 줄었어요') : ''}
       <div class="tut-bell">
-        <b>저녁 8시에 알림이 물어봐요</b>
-        <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
+        <b>밤 9시에 알림이 물어봐요</b>
+        <div class="tut-push" aria-label="휴대폰 알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
       </div>`;
   }
 
@@ -6897,9 +6897,9 @@ function openNotifSheet(from){
   const item = (ico, b, s) => `<div class="nt-item"><span class="nt-ico" aria-hidden="true">${ico}</span><div class="grow"><b>${b}</b><small>${s}</small></div></div>`;
   openModal(`<div class="modal-top"><h3>알림을 켜 주세요</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:0 0 12px">알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요</p>
-    <div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 8시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
+    <div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
     <div class="nt-list">
-      ${item('🍳', '저녁 8시에 한 번 물어봐요', '오늘 요리하거나 장 본 걸 아직 안 적었을 때만 와요')}
+      ${item('🌙', '밤 9시에 하루 한 번 물어봐요', '오늘 미션을 다 했으면 안 와요')}
       ${item('⏰', '곧 먹어야 할 재료를 알려 줘요', '날짜가 지나 버리는 재료가 줄어요')}
     </div>
     <p class="hint" style="margin:12px 0 0">하루에 많아야 두 번이에요<br>휴대폰 설정에서 언제든 끌 수 있어요</p>
@@ -6922,20 +6922,20 @@ async function renderNotifRow(){
   const el = document.getElementById('notifRow');
   if(!el) return;
   const st = await notifState();
-  const txt = st === 'granted' ? ['알림이 켜져 있어요', '저녁 8시 기록 알림과 곧 먹어야 할 재료 알림이 와요']
+  const txt = st === 'granted' ? ['알림이 켜져 있어요', '밤 9시 미션 알림과 곧 먹어야 할 재료 알림이 와요']
     : st === 'denied' ? ['알림이 막혀 있어요', lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '이 브라우저에서 알림을 막아 뒀어요. 주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꾸면 켜져요']
     : st === 'unsupported' ? ['여기서는 알림을 켤 수 없어요', '냉큼을 홈 화면에 추가하거나 휴대폰 앱으로 열면 켤 수 있어요']
     : ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'];
   el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="enableNotif()">알림 켜기</button>` : ''}</div>`;
 }
-// 저녁 8시: 오늘 미션(요리·장보기)을 아직 안 적었을 때만 와요. 다 적으면 오늘 알림은 지우고 내일로 미뤄요.
+// 밤 9시(사용자 결정 2026-12-02): 하루 한 번, 오늘 미션 3개를 아직 다 안 했을 때만 와요. 다 하면 오늘 알림은 지우고 내일로 미뤄요.
 async function scheduleDailyNudge(LN){
   try{
     const perm = await LN.checkPermissions();
     if(perm.display !== 'granted') return;
     await LN.cancel({ notifications: [{ id: DAILY_NOTICE_ID }] });
-    const e = missionDay(), doneToday = !!(e.meal && e.shop);
-    const at = new Date(); at.setHours(20, 0, 0, 0);
+    const e = missionDay(), doneToday = missionDone(e) || !!e.done;
+    const at = new Date(); at.setHours(21, 0, 0, 0);
     if(doneToday || at <= new Date()) at.setDate(at.getDate() + 1);
     await LN.schedule({ notifications: [{ id: DAILY_NOTICE_ID, title: NOTI_TEXT.daily.title, body: NOTI_TEXT.daily.body, schedule: { at, allowWhileIdle: true } }] });
   }catch(err){ console.warn('저녁 알림 예약 실패', err); }
