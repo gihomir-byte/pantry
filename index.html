@@ -929,9 +929,7 @@ function finishItem(x, reason){
   inventory = inventory.filter(a=>a.id!==x.id);
   delete x._prevLevel;
   logActivity(reason==='discarded' ? 'discard' : 'used_up', {item:x.name, base:canonIngredient(x.name)});
-  if(reason!=='discarded' && isImportant(x) && !shopping.some(s=>!s.checked && sameIngredient(s.name, x.name))){
-    shopping.push({id:uid(), name:x.name, qty:'', checked:false, auto:true});
-  }
+  // 다 쓴 재료는 장보기에 저절로 넣지 않아요 (사용자 결정 2026-12-02: 장보기는 직접 넣은 것 + 만들기로 한 레시피에 없는 것만)
 }
 
 // 한 단계 내리기: 넉넉 → 조금 → 거의 없음 → 다 씀
@@ -1143,7 +1141,7 @@ const SEASONING_CATS = [
   ['식초·단맛', [['식초',['식초','양조식초','사과식초','현미식초','감식초','허브식초','식초물','홍초','화이트와인식초']],['발사믹식초',['발사믹식초','발사믹소스','발사믹','발사믹글레이즈']],['올리고당',['올리고당','요리당','알룰로스','스테비아']],['물엿',['물엿','조청']],['꿀',['꿀']],['매실청',['매실청','매실액','매실원액']],['유자청',['유자청']],['생강청',['생강청']],['레몬즙',['레몬즙','레몬주스']]]],
   ['소스', [['굴소스',['굴소스']],['케첩',['케첩','케찹','토마토케첩']],['마요네즈',['마요네즈','마요']],['머스터드',['머스터드','홀그레인머스터드','씨겨자','디종머스터드','머스타드','홀그레인머스터즈','르네디종홀그레인머스터']],['연겨자',['연겨자','겨자','겨자가루','겨자분말']],['와사비',['와사비','고추냉이']],['칠리소스',['칠리소스','스위트칠리','스위트칠리소스']],['스리라차',['스리라차','스리라차소스']],['돈가스소스',['돈가스소스','돈까스소스']],['토마토소스',['토마토소스','파스타소스']],['토마토페이스트',['토마토페이스트']],['데리야끼소스',['데리야끼소스','데리야키소스']],['노두유',['노두유']],['우스터소스',['우스터소스','우스타소스']],['땅콩버터',['땅콩버터','땅콩잼']]]],
   ['가루', [['고춧가루',['고춧가루','고운고춧가루','굵은고춧가루']],['밀가루',['밀가루','중력분','박력분','강력분']],['전분',['전분','녹말','녹말가루','감자전분','옥수수전분','물녹말','물전분','전분물']],['부침가루',['부침가루']],['튀김가루',['튀김가루']],['빵가루',['빵가루']],['카레가루',['카레가루','카레']],['들깻가루',['들깻가루','들깨가루']],['베이킹파우더',['베이킹파우더']]]],
-  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['다진 마늘',['다진마늘','간마늘','다진마늘양념','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
+  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['다진 마늘',['다진마늘','간마늘','다진마늘양념','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['페퍼론치노',['페퍼론치노','페페론치노','페퍼론치니','건고추','베트남고추','쥐똥고추']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
 ];
 const SEASONING_GROUPS = SEASONING_CATS.flatMap(c=>c[1]);
 // 처음 화면에 먼저 보여 줄 자주 쓰는 양념
@@ -1266,7 +1264,6 @@ function savePantrySheet(){
     pantry.setup = true;
     allSeasoningKeys().forEach(k=>{
       const nowHave = draft.has(k);
-      if(!nowHave && wasHave.has(k) && !firstTime){ if(addShoppingOnce(k, true)) added++; }
       if(nowHave){
         shopping.filter(s=>!s.checked && seasonKey(s.name)===k).forEach(s=>{ s.checked = true; s.seasoningKey = k; bought++; });
       }
@@ -3624,6 +3621,31 @@ function saveRecipeDraft(){
   }, old ? '레시피를 고쳤어요' : '레시피북에 넣었어요');
   if(!old){ const input = document.getElementById('recipeLinkInput'); if(input) input.value = ''; }
   showRecipe(rec.id);
+  if(!old) setTimeout(()=>askRecipeSeasonings(rec.id), 300);
+}
+// 레시피에 나온 양념을 우리 집 양념 목록에 넣고, 있는지 한 번에 물어봐요 (사용자 결정 2026-12-02)
+function newSeasoningName(n){
+  const raw = String(n||'').replace(/\s|\([^)]*\)/g,'').replace(/^(양념|밑간|소스|드레싱)/,'');
+  if(!raw || raw.length > 10 || /물$|육수|얼음|약간|적당/.test(raw)) return '';
+  return raw;
+}
+function askRecipeSeasonings(id){
+  const r = recipes.find(x=>x.id===id); if(!r || modalOpen() && document.getElementById('modalContent').dataset.rid!==id) return;
+  pantry.items = pantry.items || {};
+  // 목록에 없는 양념은 '직접 추가'에 넣어요 (페퍼론치노처럼)
+  (r.seasonings||[]).forEach(x=>{ if(seasonKey(x[0])) return; const n = newSeasoningName(x[0]); if(n && !(pantry.custom||[]).includes(n)) pantry.custom = (pantry.custom||[]).concat(n); });
+  const keys = recipeSeasonKeys(r).filter(k=>!(k in pantry.items));
+  if(!keys.length){ save(); return; }
+  seasonAskDraft = new Set(keys.filter(k=>seasonStatus(k)==='have'));
+  openModal(`<h3>이 레시피에 나온 양념이에요</h3><p class="hint">집에 <b>있는 것</b>만 눌러 주세요. 우리 집 양념에 저장해 두고, 없는 건 요리할 때 장보기에 넣어 드려요.</p>
+    <div class="chips wrap" id="seasonAskChips">${keys.map(k=>`<button type="button" class="chip pchip ${seasonAskDraft.has(k)?'on':''}" data-k="${esc(k)}" onclick="toggleSeasonAsk(this)"><i>✓</i>${esc(k)}</button>`).join('')}</div>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="showRecipe('${r.id}')">나중에</button><button class="btn" style="flex:2" onclick="saveSeasonAsk('${r.id}', ${JSON.stringify(keys).replace(/"/g,'&quot;')})">이렇게 저장</button></div>`);
+}
+let seasonAskDraft = new Set();
+function toggleSeasonAsk(el){ const k = el.dataset.k; if(seasonAskDraft.has(k)) seasonAskDraft.delete(k); else seasonAskDraft.add(k); el.classList.toggle('on', seasonAskDraft.has(k)); }
+function saveSeasonAsk(id, keys){
+  withUndo(()=>{ keys.forEach(k=>setSeasoning(k, seasonAskDraft.has(k) ? 'have' : 'out')); }, `양념 ${keys.length}개를 우리 집 양념에 저장했어요`);
+  showRecipe(id);
 }
 // [이 요리 만들기]: 없는 재료·양념은 장보기에 넣고 '만드는 중'으로 표시해요.
 // 다 만든 뒤 [요리 끝내기]를 누르고 확인하면 쓴 재료가 냉장고에서 줄어요.
@@ -4383,7 +4405,7 @@ function saveCookEdit(){
   const outs = [...(ce.out||[])];
   if(!changed.length && !outs.length) return;
   withUndo(()=>{
-    outs.forEach(k=>{ setSeasoning(k,'out'); addShoppingOnce(k, true); });
+    outs.forEach(k=>{ setSeasoning(k,'out'); });
     const today = datePlus(0), keep = [];
     ce.rows.forEach(r=>{
       if(!changed.includes(r)){ if(r.oldLv>0) keep.push({id:r.id, name:r.name, emoji:r.emoji, lv:r.oldLv, q:r.oldQ, item:r.item}); return; }
