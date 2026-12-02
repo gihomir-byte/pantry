@@ -712,7 +712,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 <button class="nav-btn" data-page="shopping" onclick="navigate('shopping')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>장보기</button>
 </div></nav>
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this){ if(modalLocked()) lockedNudge(); else closeModal(); }"><div class="modal" id="modalContent"></div></div>
 <div class="toast" id="toast"></div>
 <div class="offline-bar" id="offlineBar" role="status" hidden>인터넷이 끊겼어요. 연결되면 다시 저장할게요.</div>
 <div class="offline-screen" id="offlineScreen" hidden>
@@ -1532,6 +1532,7 @@ window.addEventListener('popstate', e => {
   // 사용자가 누른 뒤로가기: 열린 창이 있으면 창만 닫고 화면은 그대로
   if(!selfBack){
     const menuOpen = !document.getElementById('nkMenu').hidden;
+    if(modalLocked()){ overlayOpened(); lockedNudge(); return; }
     if(modalOpen() || menuOpen){ inPop = true; try{ if(modalOpen()) closeModal(); closeMenu(); }finally{ inPop = false; } return; }
   }
   selfBack = false;
@@ -1539,6 +1540,7 @@ window.addEventListener('popstate', e => {
 });
 let backExitAt = 0;
 function handleBackButton(){
+  if(modalLocked()){ lockedNudge(); return; }
   if(modalOpen()){ closeModal(); return; }
   const m = document.getElementById('nkMenu'); if(m && !m.hidden){ closeMenu(); return; }
   const tut = document.getElementById('tut'); if(tut && tut.classList.contains('show')){ if(typeof closeTutorial==='function') closeTutorial('back'); return; }
@@ -2005,6 +2007,9 @@ function renderStorage(){
 }
 function openModal(content){stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
+// 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
+function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
+function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
 function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
 function openIngredientModal(){
  openModal(`<h3>직접 넣기</h3>
@@ -2379,7 +2384,7 @@ async function handleReceiptFiles(files){
   }
 
   openModal(`
-    <div style="text-align:center;padding:25px 5px">
+    <div style="text-align:center;padding:25px 5px" data-lock>
       <div style="font-size:42px;margin-bottom:15px">📷</div>
       <h3>사진 속 재료를 찾고 있어요</h3>
       <p class="hint" style="margin-top:10px">
@@ -3487,7 +3492,7 @@ async function importRecipe(payload){
   }
   const isVideo = payload.url && ['youtube','tiktok'].includes(sourceOfUrl(payload.url));
   const token = ++importToken;
-  openModal(`<div class="rb-loading" role="status"><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
+  openModal(`<div class="rb-loading" role="status" data-lock><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
     <p class="hint" style="margin-top:8px">${isVideo ? '영상이라 30초쯤 걸려요.' : '10초쯤 걸려요.'}</p>
     <button class="btn ghost" style="margin-top:16px" onclick="cancelImport()">그만하기</button></div>`);
   let res;
@@ -6796,7 +6801,7 @@ function closeMenu(){
   m.hidden = true; if(!modalOpen()) document.body.classList.remove('no-scroll'); overlayClosed();
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
-document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalOpen()) closeModal(); else closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
   let sx = null, sy = 0;
