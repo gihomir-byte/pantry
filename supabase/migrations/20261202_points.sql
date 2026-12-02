@@ -7,6 +7,8 @@
 --   - 냉장고 하나에 하루 한 번만(가족이 여럿이어도 100P). 날짜는 한국 시간 자정에 바뀌어요.
 --   - 5,900P가 모이면 [한 달 무료 받기]를 눌러 쿠폰을 받아요. 누르는 순간 5,900P가 빠져요.
 --   - 포인트는 구독료로만 써요. 현금으로 바꿀 수 없어요.
+--   - 유효기간 1년 (사용자 결정 2026-12-02): 모은 날부터 1년이 지나면 그 포인트는 사라져요.
+--     쓸 때는 오래된 포인트부터 써요. 쿠폰을 되돌려 받으면 원래 포인트로 돌아가고, 남은 기간이 30일보다 짧으면 30일로 늘려 줘요.
 --
 -- 돈과 이어진 부분이라 지키는 것
 --   1) 포인트 숫자는 서버만 바꿔요. 앱은 "이 미션 했어요"만 알리고, 몇 점 줄지는 서버가 정해요.
@@ -46,7 +48,7 @@ create table if not exists public.point_ledger (
   household_id uuid not null references public.households(id) on delete cascade,
   delta int not null check (delta <> 0),
   balance_after int not null check (balance_after >= 0),
-  kind text not null check (kind in ('mission_day', 'coupon_claim', 'coupon_return', 'adjust')),
+  kind text not null,       -- mission_day / coupon_claim / coupon_return / adjust / expire (아래 규칙)
   day date,                 -- mission_day: 한국 날짜
   coupon_id uuid,           -- coupon_claim / coupon_return: 어떤 쿠폰인지
   user_id uuid references auth.users(id) on delete set null,  -- 누가 했는지 (계정을 지우면 빈칸)
@@ -57,6 +59,33 @@ create table if not exists public.point_ledger (
   check (kind <> 'mission_day' or delta > 0),
   check (kind <> 'coupon_claim' or delta < 0),
   check (kind <> 'coupon_return' or delta > 0)
+);
+-- 종류 규칙 (이미 표가 있어도 새 규칙으로 바꿔요)
+alter table public.point_ledger drop constraint if exists point_ledger_kind_check;
+alter table public.point_ledger add constraint point_ledger_kind_check
+  check (kind in ('mission_day', 'coupon_claim', 'coupon_return', 'adjust', 'expire'));
+alter table public.point_ledger drop constraint if exists point_ledger_expire_check;
+alter table public.point_ledger add constraint point_ledger_expire_check check (kind <> 'expire' or delta < 0);
+
+-- 포인트 묶음: 들어온 포인트 한 덩어리마다 한 줄. 언제 사라지는지와 남은 양을 적어요.
+-- 지갑 잔액 = 모든 묶음의 남은 양 합계.
+create table if not exists public.point_lots (
+  id bigint generated always as identity primary key,
+  household_id uuid not null references public.households(id) on delete cascade,
+  ledger_id bigint not null unique references public.point_ledger(id) on delete cascade,  -- 들어온 원장 줄
+  amount int not null check (amount > 0),
+  remaining int not null check (remaining >= 0 and remaining <= amount),
+  expires_on date not null,   -- 이 날(한국 시간)이 되면 사라져요
+  created_at timestamptz not null default now()
+);
+create index if not exists point_lots_open_idx on public.point_lots(household_id, expires_on, id) where remaining > 0;
+
+-- 어떤 쓰기(쿠폰 받기·운영자 빼기·사라짐)가 어느 묶음에서 얼마를 가져갔는지
+create table if not exists public.point_lot_uses (
+  ledger_id bigint not null references public.point_ledger(id) on delete cascade,
+  lot_id bigint not null references public.point_lots(id) on delete cascade,
+  amount int not null check (amount > 0),
+  primary key (ledger_id, lot_id)
 );
 create unique index if not exists point_ledger_one_day
   on public.point_ledger(household_id, day) where kind = 'mission_day';
@@ -109,8 +138,32 @@ alter table public.point_wallets enable row level security;
 alter table public.point_ledger enable row level security;
 alter table public.mission_steps enable row level security;
 alter table public.free_month_coupons enable row level security;
-revoke all on public.point_wallets, public.point_ledger, public.mission_steps, public.free_month_coupons
-  from anon, authenticated;
+alter table public.point_lots enable row level security;
+alter table public.point_lot_uses enable row level security;
+revoke all on public.point_wallets, public.point_ledger, public.mission_steps, public.free_month_coupons,
+  public.point_lots, public.point_lot_uses from anon, authenticated;
+
+-- 이 파일을 예전에 이미 실행해서 포인트가 있는 냉장고: 남은 포인트를 최근에 들어온 것부터 묶음으로 만들어 둬요
+-- (오래된 것부터 썼다고 보고). 처음 실행하는 경우에는 아무 일도 안 해요.
+do $$
+declare w record; l record; need int; take int;
+begin
+  for w in select * from public.point_wallets pw
+            where pw.balance > 0 and not exists (select 1 from public.point_lots x where x.household_id = pw.household_id) loop
+    need := w.balance;
+    for l in select * from public.point_ledger
+              where household_id = w.household_id and delta > 0 and kind in ('mission_day', 'adjust')
+              order by id desc loop
+      exit when need <= 0;
+      take := least(need, l.delta);
+      insert into public.point_lots(household_id, ledger_id, amount, remaining, expires_on)
+      values (w.household_id, l.id, l.delta, take,
+              (coalesce(l.day, (l.created_at at time zone 'Asia/Seoul')::date) + interval '1 year')::date);
+      need := need - take;
+    end loop;
+    if need > 0 then raise exception 'BACKFILL_MISMATCH %', w.household_id; end if;
+  end loop;
+end $$;
 
 -- ─────────────────────────────────────────────
 -- 2) 안에서만 쓰는 함수 (앱에서 부를 수 없어요)
@@ -134,15 +187,21 @@ returns public.point_wallets language plpgsql security definer set search_path =
 declare w public.point_wallets;
 begin
   insert into public.point_wallets(household_id) values (p_household_id) on conflict (household_id) do nothing;
-  select * into w from public.point_wallets where household_id = p_household_id for update;
+  perform 1 from public.point_wallets where household_id = p_household_id for update;
+  perform public.nk_expire_points(p_household_id);   -- 기간 지난 포인트부터 정리
+  select * into w from public.point_wallets where household_id = p_household_id;
   return w;
 end; $$;
 
--- 지갑과 원장을 같이 바꿔요. 꼭 nk_lock_wallet 다음에 불러요.
+-- 지갑·원장·묶음을 같이 바꿔요. 꼭 nk_lock_wallet 다음에 불러요.
+--   들어올 때(미션·운영자 +): 새 묶음, 1년 뒤 사라짐
+--   쓸 때(쿠폰 받기·운영자 −): 먼저 사라질 묶음부터 가져가요
+--   쿠폰 되돌림: 그 쿠폰이 가져간 묶음에 그대로 돌려놔요. 남은 기간이 30일보다 짧으면 30일로 늘려요
+--   사라짐(expire): nk_expire_points가 묶음을 직접 비운 뒤 원장만 적어요
 create or replace function public.nk_points_move(
   p_household_id uuid, p_delta int, p_kind text, p_day date, p_coupon_id uuid, p_user uuid, p_memo text)
 returns int language plpgsql security definer set search_path = public as $$
-declare nb int;
+declare nb int; lid bigint; need int; take int; lot record; u record; today date := public.nk_kst_today();
 begin
   update public.point_wallets
      set balance = balance + p_delta,
@@ -154,8 +213,59 @@ begin
   returning balance into nb;           -- 0 밑으로 가면 표 규칙(check) 때문에 오류가 나고 전부 취소돼요
   if nb is null then raise exception 'WALLET_MISSING'; end if;
   insert into public.point_ledger(household_id, delta, balance_after, kind, day, coupon_id, user_id, memo)
-  values (p_household_id, p_delta, nb, p_kind, p_day, p_coupon_id, p_user, p_memo);
+  values (p_household_id, p_delta, nb, p_kind, p_day, p_coupon_id, p_user, p_memo)
+  returning id into lid;
+
+  if p_kind in ('mission_day', 'adjust') and p_delta > 0 then
+    insert into public.point_lots(household_id, ledger_id, amount, remaining, expires_on)
+    values (p_household_id, lid, p_delta, p_delta, (coalesce(p_day, today) + interval '1 year')::date);
+  elsif p_kind in ('coupon_claim', 'adjust') and p_delta < 0 then
+    need := -p_delta;
+    for lot in select * from public.point_lots
+                where household_id = p_household_id and remaining > 0
+                order by expires_on, id for update loop
+      exit when need <= 0;
+      take := least(need, lot.remaining);
+      update public.point_lots set remaining = remaining - take where id = lot.id;
+      insert into public.point_lot_uses(ledger_id, lot_id, amount) values (lid, lot.id, take);
+      need := need - take;
+    end loop;
+    if need > 0 then raise exception 'LOTS_MISMATCH'; end if;
+  elsif p_kind = 'coupon_return' then
+    need := p_delta;
+    for u in select lu.lot_id, lu.amount from public.point_lot_uses lu
+               join public.point_ledger cl on cl.id = lu.ledger_id
+              where cl.kind = 'coupon_claim' and cl.coupon_id = p_coupon_id loop
+      update public.point_lots
+         set remaining = remaining + u.amount,
+             expires_on = greatest(expires_on, today + 30)
+       where id = u.lot_id;
+      need := need - u.amount;
+    end loop;
+    if need <> 0 then raise exception 'LOTS_MISMATCH'; end if;
+  elsif p_kind <> 'expire' and p_kind <> 'mission_day' then
+    raise exception 'BAD_MOVE';
+  end if;
   return nb;
+end; $$;
+
+-- 기간이 지난 포인트 지우기 (안에서만). 꼭 nk_lock_wallet 다음에 불러요.
+-- 따로 예약 작업 없이, 이 냉장고의 포인트를 보거나 쓸 때마다 먼저 처리해요.
+create or replace function public.nk_expire_points(p_household_id uuid)
+returns int language plpgsql security definer set search_path = public as $$
+declare lot record; total int := 0; lid bigint;
+begin
+  for lot in select * from public.point_lots
+              where household_id = p_household_id and remaining > 0 and expires_on <= public.nk_kst_today()
+              order by expires_on, id for update loop
+    update public.point_lots set remaining = 0 where id = lot.id;
+    perform public.nk_points_move(p_household_id, -lot.remaining, 'expire', null, null, null,
+                                  to_char(lot.expires_on, 'YYYY-MM-DD'));
+    select max(id) into lid from public.point_ledger where household_id = p_household_id and kind = 'expire';
+    insert into public.point_lot_uses(ledger_id, lot_id, amount) values (lid, lot.id, lot.remaining);
+    total := total + lot.remaining;
+  end loop;
+  return total;
 end; $$;
 
 -- 쿠폰 되돌리기 (안에서만): ready/sent 쿠폰을 returned로 바꾸고 포인트를 다시 넣어요. 쿠폰마다 한 번만.
@@ -183,6 +293,7 @@ revoke all on function public.nk_require_member(uuid) from public, anon, authent
 revoke all on function public.nk_lock_wallet(uuid) from public, anon, authenticated;
 revoke all on function public.nk_points_move(uuid, int, text, date, uuid, uuid, text) from public, anon, authenticated;
 revoke all on function public.nk_coupon_return(uuid, text, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.nk_expire_points(uuid) from public, anon, authenticated;
 
 -- ─────────────────────────────────────────────
 -- 3) 앱이 부르는 함수
@@ -190,14 +301,23 @@ revoke all on function public.nk_coupon_return(uuid, text, uuid, boolean) from p
 
 -- 지금 포인트 상태 (三 메뉴, 포인트 창)
 create or replace function public.get_points(p_household_id uuid)
-returns json language plpgsql stable security definer set search_path = public as $$
+returns json language plpgsql volatile security definer set search_path = public as $$
 declare
   me uuid := public.nk_require_member(p_household_id);
   w public.point_wallets;
   c public.free_month_coupons;
   today date := public.nk_kst_today();
+  soon record;
 begin
-  select * into w from public.point_wallets where household_id = p_household_id;
+  w := public.nk_lock_wallet(p_household_id);   -- 기간 지난 포인트를 먼저 정리해요
+  -- 30일 안에 사라질 포인트 (가장 먼저 사라지는 날 기준)
+  select min(expires_on) as first_on,
+         sum(remaining) filter (where expires_on = (select min(expires_on) from public.point_lots
+                                                    where household_id = p_household_id and remaining > 0)) as first_pts,
+         sum(remaining) as total_pts
+    into soon
+    from public.point_lots
+   where household_id = p_household_id and remaining > 0 and expires_on <= today + 30;
   select * into c from public.free_month_coupons
    where household_id = p_household_id and status in ('ready', 'sent') limit 1;
   return json_build_object(
@@ -213,7 +333,10 @@ begin
                            where household_id = p_household_id and day = today and user_id = me), '[]'::json),
     'coupon', case when c.id is null then null else json_build_object(
                 'id', c.id, 'status', c.status, 'points', c.points, 'claimed_at', c.claimed_at) end,
-    'can_claim', c.id is null and coalesce(w.balance, 0) >= public.nk_free_month_points()
+    'can_claim', c.id is null and coalesce(w.balance, 0) >= public.nk_free_month_points(),
+    -- 곧 사라질 포인트: first_on 날에 first_points가 사라지고, 30일 안에 모두 points만큼 사라져요
+    'expiring', case when soon.first_on is null then null else json_build_object(
+                  'first_on', soon.first_on, 'first_points', soon.first_pts, 'points', soon.total_pts) end
   );
 end; $$;
 
@@ -318,7 +441,7 @@ begin
              'id', l.id, 'kind', l.kind, 'delta', l.delta, 'balance_after', l.balance_after,
              'day', l.day, 'mine', l.user_id = me,
              'at', l.created_at, 'kst_date', (l.created_at at time zone 'Asia/Seoul')::date,
-             'memo', case when l.kind = 'coupon_return' then l.memo else null end)
+             'memo', case when l.kind in ('coupon_return', 'expire') then l.memo else null end)
            order by l.id desc)
       from (select * from public.point_ledger
              where household_id = p_household_id and (p_before_id is null or id < p_before_id)
@@ -397,14 +520,17 @@ begin
 end; $$;
 
 -- 점검: 지갑 잔액과 원장 합계가 다른 냉장고를 찾아요 (정상이면 0줄)
+-- 점검: 지갑 잔액 = 원장 합계 = 묶음 남은 양 합계 가 아닌 냉장고를 찾아요 (정상이면 0줄)
+drop function if exists public.admin_points_audit();
 create or replace function public.admin_points_audit()
-returns table(household_id uuid, wallet_balance int, ledger_sum bigint)
+returns table(household_id uuid, wallet_balance int, ledger_sum bigint, lots_sum bigint)
 language sql stable security definer set search_path = public as $$
-  select w.household_id, w.balance, coalesce(sum(l.delta), 0)
+  select w.household_id, w.balance,
+         (select coalesce(sum(delta), 0) from public.point_ledger l where l.household_id = w.household_id),
+         (select coalesce(sum(remaining), 0) from public.point_lots x where x.household_id = w.household_id)
     from public.point_wallets w
-    left join public.point_ledger l on l.household_id = w.household_id
-   group by w.household_id, w.balance
-  having w.balance <> coalesce(sum(l.delta), 0);
+   where w.balance <> (select coalesce(sum(delta), 0) from public.point_ledger l where l.household_id = w.household_id)
+      or w.balance <> (select coalesce(sum(remaining), 0) from public.point_lots x where x.household_id = w.household_id);
 $$;
 
 revoke all on function public.store_coupon_sent(uuid, text, text) from public, anon, authenticated;
