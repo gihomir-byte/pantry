@@ -350,7 +350,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.coach-lock,.coach-lock body{overflow:hidden;overscroll-behavior:none}.coach{position:fixed;touch-action:none;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(250px,calc(100vw - 16px));word-break:keep-all;padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;margin-top:2px;font-size:13px;opacity:.85}.coach-label small.solo{margin:0}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
+.coach-lock,.coach-lock body{overflow:hidden;overscroll-behavior:none}.coach{position:fixed;touch-action:none;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-top{pointer-events:none}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(250px,calc(100vw - 16px));word-break:keep-all;padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;margin-top:2px;font-size:13px;opacity:.85}.coach-label small.solo{margin:0}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
@@ -7404,7 +7404,8 @@ const PAGE_COACH = {
     ['.su-two .btn:last-child', '', '장 보고 와서 사진 한 장이면 돼요', 'below']
   ]],
   storage: ['storage', [
-    ['#page-storage .seg', '양념은 있다·없다만', '처음 한 번만 골라 두면\n레시피에 없는 양념만 알려 줘요', 'below'],
+    ['#page-storage .seg button:first-child', '재료는 남은 양까지', '먹어야 할 순서대로\n보여 줘요', 'below', 168],
+    ['#page-storage .seg button:last-child', '양념은 있다·없다만', '한 번만 골라 두면\n없는 양념만 알려 줘요', 'below', 168],
     ['#page-storage .panel-head .text-btn', '', '사진이 없을 땐\n여기서 하나씩 넣어요', 'left'],
     ['#page-storage .photo-cta', '하나하나 적지 마세요', '사진만 찍으면 AI가\n재료와 소비기한을 알아서 넣어요', 'below']
   ]],
@@ -7438,12 +7439,12 @@ function showPageTip(page){
     window.scrollTo(0, 0);
     setTimeout(()=>{
       const vh = window.innerHeight;
-      const items = c[1].map(([sel, title, desc, side])=>{
+      const items = c[1].map(([sel, title, desc, side, maxw])=>{
         const el = [...document.querySelectorAll(sel)].find(x=>x.offsetParent);
         if(!el) return null;
         const r = el.getBoundingClientRect();
         if(r.top < 0 || r.bottom > vh - 70 || !r.width) return null;   // 화면 밖이거나 아래 탭에 가리면 빼요
-        return { el, title, desc, side };
+        return { el, title, desc, side, maxw };
       }).filter(Boolean);
       if(!items.length) return;
       openCoach(key, items);
@@ -7460,7 +7461,7 @@ function openCoach(key, items){
   const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
   root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
       <defs><mask id="coachMask"><rect width="${vw}" height="${vh}" fill="#fff"/>${holes}</mask></defs>
-      <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}<g class="coach-lines"></g></svg>
+      <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}</svg>
     <div class="coach-bar"><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
   document.body.appendChild(root);
   // 안내가 떠 있는 동안 뒤 화면이 움직이지 않게 막아요
@@ -7476,20 +7477,21 @@ function openCoach(key, items){
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
     lab.innerHTML = (it.title ? `<b>${esc(it.title).replace(/\n/g, '<br>')}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>`;
+    if(it.maxw) lab.style.maxWidth = it.maxw + 'px';
     if(it.side === 'left') lab.style.maxWidth = Math.max(120, r.x - 18 - 4 - 8) + 'px';
     root.appendChild(lab);
     const w = lab.offsetWidth, h = lab.offsetHeight;
     let x1, y1, x2, y2, box;
     if(it.side === 'left'){
       x1 = r.x; y1 = r.y + r.h/2; x2 = x1 - 18; y2 = y1;
-      box = { x: Math.max(8, x2 - 4 - w), y: y1 - h/2, w, h };
+      box = { x: Math.max(8, x2 - w), y: y1 - h/2, w, h };
       // 위아래 밝은 칸과 겹치면 겹치지 않는 쪽으로 옮겨요
       rects.forEach((q, j) => { if(j === i || !hit(box, q)) return; box.y = q.y > r.y ? q.y - h - 6 : q.y + q.h + 6; });
     } else {
       const up = it.side === 'above';
       x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
       y2 = up ? y1 - 18 : y1 + 18;
-      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - 4 - h : y2 + 4, w, h };
+      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - h : y2, w, h };
       // 겹치면 바깥쪽으로 조금씩 밀어요
       const step = up ? -6 : 6;
       for(let n = 0; n < 40 && (placed.some(p => hit(box, p)) || rects.some((q, j) => j !== i && hit(box, q))); n++){ box.y += step; y2 += step; }
@@ -7499,7 +7501,8 @@ function openCoach(key, items){
     lab.style.left = box.x + 'px'; lab.style.top = box.y + 'px';
     lines += `<line class="coach-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="coach-dot" cx="${x2}" cy="${y2}" r="4"/>`;
   });
-  root.querySelector('.coach-lines').innerHTML = lines;
+  // 선과 점은 설명 칸 위에 그려요
+  root.insertAdjacentHTML('beforeend', `<svg class="coach-svg coach-top" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">${lines}</svg>`);
   coach = { el: root, key, items };
   // 실수로 닫히지 않게: [닫기]나 뒤로가기로만 닫혀요. 다른 곳을 누르면 [닫기]를 살짝 흔들어 알려요
   root.addEventListener('click', e => {
