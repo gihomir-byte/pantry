@@ -350,7 +350,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.page-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface-2);font-size:13px;line-height:1.5;color:var(--text)}.page-tip .grow{flex:1;min-width:0}.page-tip button{flex-shrink:0;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:0 4px}
+.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(220px,calc(100vw - 16px));padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;font-size:12px;opacity:.92}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
@@ -1530,6 +1530,7 @@ function overlayClosed(){
 }
 window.addEventListener('popstate', e => {
   if(isNativeApp()) return;
+  if(coach) finishCoach();
   if(ovBack){ ovBack = false; clearTimeout(ovTimer); const p = pendingNav; pendingNav = null; if(p) navigate(p[0], p[1]); return; }
   // 사용자가 누른 뒤로가기: 열린 창이 있으면 창만 닫고 화면은 그대로
   if(!selfBack){
@@ -1542,6 +1543,7 @@ window.addEventListener('popstate', e => {
 });
 let backExitAt = 0;
 function handleBackButton(){
+  if(coach){ finishCoach(); return; }
   if(modalLocked()){ lockedNudge(); return; }
   if(modalOpen()){ closeModal(); return; }
   const m = document.getElementById('nkMenu'); if(m && !m.hidden){ closeMenu(); return; }
@@ -7383,32 +7385,119 @@ function openPointsIntro(){
     <div class="modal-actions"><button class="btn" style="flex:1" onclick="closeModal()">좋아요</button></div>`);
 }
 
-// ── 탭에 처음 들어갈 때 한 줄 소개 (사용자 결정 2026-12-03) ─────────────
-// [알겠어요]를 누르면 다시 안 보여요. 안 눌러도 그 화면에 세 번 들어가면 그다음부터는 안 보여요.
-const PAGE_TIPS = {
-  storage: '지금 있는 재료는 [＋ 직접 넣기], 새로 장 본 재료는 사진 한 장이면 돼요',
-  recipick: '요리 영상 링크를 넣으면 재료와 만드는 순서를 정리해 레시피북에 담아요',
-  recipes: '요리를 끝내면 쓴 재료가 냉장고에서 알아서 줄어요',
-  shopping: '가족과 같은 장보기 목록을 봐요. [샀어요]를 누르면 냉장고에 들어가요',
-  ledger: '영수증을 찍으면 가계부가 저절로 채워져요',
-  more: '초대 번호를 보내면 가족과 한 냉장고를 같이 써요. 누가 넣고 꺼내도 똑같이 보여요'
+// ── 탭에 처음 들어갈 때: 화면을 살짝 어둡게 하고, 중요한 버튼 여러 개에 점선 + 이름표 (사용자 결정 2026-12-03) ─────────────
+// 이름표 버튼을 누르면 그 기능이 바로 열리고, 다른 곳이나 [닫기]를 누르면 안내가 끝나요.
+// 끝내면 다시 안 보여요. (그 화면에서 보이는 버튼이 하나도 없으면 다음에 보여요)
+// 칸: [밝게 할 것, 굵은 이름, 작은 설명, 이름표 자리(above/below/left)]
+const PAGE_COACH = {
+  home: ['home', [
+    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 들어온 재료', '장 본 날 사진 한 장이면 끝', 'left'],
+    ['#homeMission .ms-row:nth-child(2) .ms-btns button', '오늘 쓴 재료', '요리했으면 쓴 만큼 줄여요', 'left'],
+    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '실제 냉장고와 다른 것만 고쳐요', 'left'],
+    ['.su-two .btn:first-child', '지금 있는 재료', '생각나는 것만 넣어도 돼요', 'below'],
+    ['.su-two .btn:last-child', '다음 장보기부터', '다 안 넣어도 괜찮아요', 'below'],
+    ['.header-actions .icon-btn[aria-label="알림"]', '알림', '챙길 일을 모아 봐요', 'below']
+  ]],
+  storage: ['storage', [
+    ['#page-storage .seg', '재료 · 양념', '양념은 옆 칸에 따로 있어요', 'below'],
+    ['#page-storage .panel-head .text-btn', '직접 넣기', '지금 있는 재료는 하나씩', 'left'],
+    ['#page-storage .photo-cta', '사진으로 넣기', '새로 장 본 재료는 한 번에', 'below']
+  ]],
+  recipick: ['recipe', [
+    ['.page.active .seg', '레시피 담기 · 레시피북 · 식단', '모은 요리로 식단까지 짜요', 'below'],
+    ['.page.active #recipeLinkInput', '링크 넣기', '영상 링크만 넣으면 재료와 순서 정리', 'below']
+  ]],
+  shopping: ['shopping', [
+    ['#page-shopping .seg', '장보기 목록 · 가계부', '영수증을 찍으면 가계부도 채워져요', 'below'],
+    ['#page-shopping .panel-head .btn', '직접 추가', '살 재료를 적어 둬요', 'below'],
+    ['#shoppingList .sh-bought', '샀어요', '누르면 냉장고에 바로 들어가요', 'left']
+  ]],
+  more: ['more', [
+    ['#page-more [onclick="openInviteFromMenu()"]', '가족 초대', '두 폰에 똑같이 보여요', 'below']
+  ]]
 };
-const pageTipKey = page => 'nk_tip_' + page + '_' + (currentUser && currentUser.id || 'guest');
+PAGE_COACH.recipes = PAGE_COACH.recipick;
+const pageTipKey = k => 'nk_tip2_' + k + '_' + (currentUser && currentUser.id || 'guest');
+let coach = null;
 function showPageTip(page){
-  document.querySelectorAll('.page-tip').forEach(x=>x.remove());
-  const text = PAGE_TIPS[page];
-  if(!text || !currentUser) return;
-  let n = 0;
-  try{ n = Number(JSON.parse(localStorage.getItem(pageTipKey(page)) || '0')) || 0; }catch(_){ return; }
-  if(n >= 3) return;
-  lsSet(pageTipKey(page), n + 1);
-  const sec = document.getElementById('page-' + page); if(!sec) return;
-  const tip = document.createElement('div');
-  tip.className = 'page-tip'; tip.setAttribute('role', 'note');
-  tip.innerHTML = `<span aria-hidden="true">💡</span><span class="grow">${esc(text)}</span><button onclick="lsSet('${pageTipKey(page)}', 9);this.parentNode.remove()">알겠어요</button>`;
-  const seg = sec.querySelector(':scope > .seg');
-  if(seg) seg.after(tip); else sec.prepend(tip);
+  endCoach();
+  const c = PAGE_COACH[page];
+  if(!c || !currentUser) return;
+  const key = pageTipKey(c[0]);
+  try{ if(localStorage.getItem(key)) return; }catch(_){ return; }
+  setTimeout(()=>{
+    if(!document.getElementById('page-' + page)?.classList.contains('active') || modalOpen() || coach) return;
+    if(document.getElementById('tut')?.classList.contains('show')) return;
+    window.scrollTo(0, 0);
+    setTimeout(()=>{
+      const vh = window.innerHeight;
+      const items = c[1].map(([sel, title, desc, side])=>{
+        const el = [...document.querySelectorAll(sel)].find(x=>x.offsetParent);
+        if(!el) return null;
+        const r = el.getBoundingClientRect();
+        if(r.top < 0 || r.bottom > vh - 70 || !r.width) return null;   // 화면 밖이거나 아래 탭에 가리면 빼요
+        return { el, title, desc, side };
+      }).filter(Boolean);
+      if(!items.length) return;
+      openCoach(key, items);
+    }, 120);
+  }, 450);
 }
+function openCoach(key, items){
+  endCoach();
+  const vw = window.innerWidth, vh = window.innerHeight, pad = 6;
+  const root = document.createElement('div');
+  root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
+  const rects = items.map(it => { const r = it.el.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+pad*2, h:r.height+pad*2}; });
+  const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="#000"/>`).join('');
+  const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
+  root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
+      <defs><mask id="coachMask"><rect width="${vw}" height="${vh}" fill="#fff"/>${holes}</mask></defs>
+      <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}<g class="coach-lines"></g></svg>
+    <div class="coach-bar"><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
+  document.body.appendChild(root);
+  // 설명 칸을 붙이고, 크기를 재서 다른 설명·밝은 곳과 겹치지 않게 옮겨요
+  const barTop = vh - (root.querySelector('.coach-bar').offsetHeight || 64) - 4;
+  const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  let lines = '';
+  items.forEach((it, i) => {
+    const r = rects[i];
+    const lab = document.createElement('div');
+    lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
+    lab.innerHTML = `<small>${esc(it.desc)}</small><b>${esc(it.title)}</b>`;
+    root.appendChild(lab);
+    const w = lab.offsetWidth, h = lab.offsetHeight;
+    let x1, y1, x2, y2, box;
+    if(it.side === 'left'){
+      x1 = r.x; y1 = r.y + r.h/2; x2 = x1 - 18; y2 = y1;
+      box = { x: Math.max(8, x2 - 4 - w), y: y1 - h/2, w, h };
+    } else {
+      const up = it.side === 'above';
+      x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
+      y2 = up ? y1 - 18 : y1 + 18;
+      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - 4 - h : y2 + 4, w, h };
+      // 겹치면 바깥쪽으로 조금씩 밀어요
+      const step = up ? -6 : 6;
+      for(let n = 0; n < 40 && (placed.some(p => hit(box, p)) || rects.some((q, j) => j !== i && hit(box, q))); n++){ box.y += step; y2 += step; }
+    }
+    box.y = Math.max(8, Math.min(barTop - h, box.y));
+    placed.push(box);
+    lab.style.left = box.x + 'px'; lab.style.top = box.y + 'px';
+    lines += `<line class="coach-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="coach-dot" cx="${x2}" cy="${y2}" r="4"/>`;
+  });
+  root.querySelector('.coach-lines').innerHTML = lines;
+  coach = { el: root, key, items };
+  // 실수로 닫히지 않게: [닫기]나 뒤로가기로만 닫혀요. 다른 곳을 누르면 [닫기]를 살짝 흔들어 알려요
+  root.addEventListener('click', e => {
+    if(e.target.closest('.coach-close')) return;
+    const btn = root.querySelector('.coach-close');
+    btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge');
+  });
+  requestAnimationFrame(()=>root.classList.add('on'));
+}
+function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
+function endCoach(){ if(coach){ coach.el.remove(); coach = null; } }
+window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
