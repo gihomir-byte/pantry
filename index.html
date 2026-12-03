@@ -3390,7 +3390,7 @@ function recipeFindLinks(){
   const urgent = inventory.filter(x=>x.level>0).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999))[0];
   const q = urgent ? canonIngredient(urgent.name) : '자취 집밥';
   const a = (href, label) => `<a class="btn secondary" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  return `<div class="rb-find">${a(youtubeSearchUrl(q), '유튜브')}${a(instagramSearchUrl(q), '인스타그램')}${a(blogSearchUrl(q), '블로그')}</div>`;
+  return `<div class="rb-find">${a(youtubeSearchUrl(q), '유튜브')}${a(instagramSearchUrl(q), '인스타그램')}</div>`;
 }
 function renderRecipes(){
   const el = document.getElementById('recipeBook');
@@ -3785,9 +3785,6 @@ function consumeSharedLink(){
 }
 function instagramSearchUrl(name){
   return 'https://www.instagram.com/explore/tags/' + encodeURIComponent((name + '레시피').replace(/\s+/g, '')) + '/';
-}
-function blogSearchUrl(name){
-  return 'https://search.naver.com/search.naver?where=blog&query=' + encodeURIComponent(name + ' 레시피');
 }
 function youtubeSearchUrl(name){
   return 'https://www.youtube.com/results?search_query='+
@@ -7399,7 +7396,7 @@ function openPointsIntro(){
 const PAGE_COACH = {
   // [가리킬 곳, 제목(좋은 점, 없으면 설명만), 한 줄 설명, 설명 놓을 쪽]
   home: ['home', [
-    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '산 것·먹은 것을 그날그날 반영해서\n실제 냉장고와 어긋나지 않아요\n덤으로 하루 100P, 59번이면 한 달 무료', 'above'],
+    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '산 것·먹은 것을 그날그날 반영해서\n실제 냉장고와 어긋나지 않아요', 'above'],
     ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 산 것 넣기', '사진 한 장이면\nAI가 알아서 넣어요', 'left'],
     ['#homeMission .ms-row:nth-child(2) .ms-btns button', '먹은 것 빼기', '요리한 것만 누르면 끝', 'left'],
     ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '실제 냉장고를 보고\n앱 속 재료를 고쳐 주세요', 'left'],
@@ -7486,6 +7483,8 @@ function openCoach(key, items){
     if(it.side === 'left'){
       x1 = r.x; y1 = r.y + r.h/2; x2 = x1 - 18; y2 = y1;
       box = { x: Math.max(8, x2 - 4 - w), y: y1 - h/2, w, h };
+      // 위아래 밝은 칸과 겹치면 겹치지 않는 쪽으로 옮겨요
+      rects.forEach((q, j) => { if(j === i || !hit(box, q)) return; box.y = q.y > r.y ? q.y - h - 6 : q.y + q.h + 6; });
     } else {
       const up = it.side === 'above';
       x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
