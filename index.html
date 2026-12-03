@@ -7384,9 +7384,9 @@ function openPointsIntro(){
 }
 
 // ── 탭에 처음 들어갈 때 한 줄 소개 (사용자 결정 2026-12-03) ─────────────
-// 사람마다 한 번만 보여요. [알겠어요]를 누르거나 다른 탭으로 가면 다음부터는 안 보여요.
+// [알겠어요]를 누르면 다시 안 보여요. 안 눌러도 그 화면에 세 번 들어가면 그다음부터는 안 보여요.
 const PAGE_TIPS = {
-  storage: '사진 한 장이면 재료, 개수, 소비기한이 한 번에 들어가요',
+  storage: '지금 있는 재료는 [＋ 직접 넣기], 새로 장 본 재료는 사진 한 장이면 돼요',
   recipick: '요리 영상 링크를 넣으면 재료와 만드는 순서를 정리해 레시피북에 담아요',
   recipes: '요리를 끝내면 쓴 재료가 냉장고에서 알아서 줄어요',
   shopping: '가족과 같은 장보기 목록을 봐요. [샀어요]를 누르면 냉장고에 들어가요',
@@ -7398,12 +7398,14 @@ function showPageTip(page){
   document.querySelectorAll('.page-tip').forEach(x=>x.remove());
   const text = PAGE_TIPS[page];
   if(!text || !currentUser) return;
-  try{ if(localStorage.getItem(pageTipKey(page))) return; }catch(_){ return; }
-  lsSet(pageTipKey(page), 1);
+  let n = 0;
+  try{ n = Number(JSON.parse(localStorage.getItem(pageTipKey(page)) || '0')) || 0; }catch(_){ return; }
+  if(n >= 3) return;
+  lsSet(pageTipKey(page), n + 1);
   const sec = document.getElementById('page-' + page); if(!sec) return;
   const tip = document.createElement('div');
   tip.className = 'page-tip'; tip.setAttribute('role', 'note');
-  tip.innerHTML = `<span aria-hidden="true">💡</span><span class="grow">${esc(text)}</span><button onclick="this.parentNode.remove()">알겠어요</button>`;
+  tip.innerHTML = `<span aria-hidden="true">💡</span><span class="grow">${esc(text)}</span><button onclick="lsSet('${pageTipKey(page)}', 9);this.parentNode.remove()">알겠어요</button>`;
   const seg = sec.querySelector(':scope > .seg');
   if(seg) seg.after(tip); else sec.prepend(tip);
 }
