@@ -350,7 +350,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(220px,calc(100vw - 16px));padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;font-size:12px;opacity:.92}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(20,24,22,.9);color:#fff;font-size:14px}.coach-close{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
+.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(220px,calc(100vw - 16px));padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;font-size:12px;opacity:.92}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
@@ -1530,6 +1530,7 @@ function overlayClosed(){
 }
 window.addEventListener('popstate', e => {
   if(isNativeApp()) return;
+  if(coach) finishCoach();
   if(ovBack){ ovBack = false; clearTimeout(ovTimer); const p = pendingNav; pendingNav = null; if(p) navigate(p[0], p[1]); return; }
   // 사용자가 누른 뒤로가기: 열린 창이 있으면 창만 닫고 화면은 그대로
   if(!selfBack){
@@ -1542,6 +1543,7 @@ window.addEventListener('popstate', e => {
 });
 let backExitAt = 0;
 function handleBackButton(){
+  if(coach){ finishCoach(); return; }
   if(modalLocked()){ lockedNudge(); return; }
   if(modalOpen()){ closeModal(); return; }
   const m = document.getElementById('nkMenu'); if(m && !m.hidden){ closeMenu(); return; }
@@ -7447,12 +7449,12 @@ function openCoach(key, items){
   const root = document.createElement('div');
   root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
   const rects = items.map(it => { const r = it.el.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+pad*2, h:r.height+pad*2}; });
-  const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12" fill="#000"/>`).join('');
-  const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12"/>`).join('');
+  const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="#000"/>`).join('');
+  const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
   root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
       <defs><mask id="coachMask"><rect width="${vw}" height="${vh}" fill="#fff"/>${holes}</mask></defs>
       <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}<g class="coach-lines"></g></svg>
-    <div class="coach-bar"><span>밝은 곳을 눌러 바로 써 보세요</span><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
+    <div class="coach-bar"><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
   document.body.appendChild(root);
   // 설명 칸을 붙이고, 크기를 재서 다른 설명·밝은 곳과 겹치지 않게 옮겨요
   const barTop = vh - (root.querySelector('.coach-bar').offsetHeight || 64) - 4;
@@ -7485,12 +7487,7 @@ function openCoach(key, items){
   });
   root.querySelector('.coach-lines').innerHTML = lines;
   coach = { el: root, key, items };
-  root.addEventListener('click', e => {
-    if(e.target.closest('.coach-close')) return;
-    const hit = coach && coach.items.find(it => { const r = it.el.getBoundingClientRect(); return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; });
-    finishCoach();
-    if(hit){ if(hit.el.tagName === 'INPUT') hit.el.focus(); else hit.el.click(); }
-  });
+  root.addEventListener('click', e => { if(!e.target.closest('.coach-close')) finishCoach(); });
   requestAnimationFrame(()=>root.classList.add('on'));
 }
 function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
