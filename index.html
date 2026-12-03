@@ -350,7 +350,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s}.coach.on{opacity:1}.coach-hole{position:fixed;border-radius:999px;box-shadow:0 0 0 4px var(--primary),0 0 0 9999px rgba(10,14,12,.9);pointer-events:none}.coach-hand{position:fixed;font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));animation:coachtap 1.2s ease-in-out infinite}.coach-hand i{position:absolute;left:5px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px #fff,0 0 0 9px rgba(19,120,90,.45);animation:coachdot 1.2s ease-in-out infinite}@keyframes coachtap{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes coachdot{0%,100%{transform:scale(1)}50%{transform:scale(.8)}}.coach-bubble{position:fixed;left:20px;right:20px;text-align:center;color:#fff;pointer-events:none}.coach-bubble b{display:block;font-size:20px;line-height:1.5;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}.coach-bubble p{margin:6px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.88)}.coach-bubble em{font-style:normal;font-weight:800;color:var(--on-primary,#fff);background:var(--primary);border-radius:var(--r-s);padding:0 6px;margin:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.coach-ok{pointer-events:auto;margin-top:16px;min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:800}.coach-skip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;min-height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:14px;font-weight:700}.coach.nudge .coach-hand{animation-duration:.4s}
+.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(220px,calc(100vw - 16px));padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;font-size:12px;opacity:.92}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(20,24,22,.9);color:#fff;font-size:14px}.coach-close{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
@@ -7383,85 +7383,119 @@ function openPointsIntro(){
     <div class="modal-actions"><button class="btn" style="flex:1" onclick="closeModal()">좋아요</button></div>`);
 }
 
-// ── 탭에 처음 들어갈 때: 화면을 어둡게 하고 핵심 버튼 하나만 밝게 (사용자 결정 2026-12-03) ─────────────
-// 밝게 된 버튼을 직접 누르면 그 기능이 바로 열리고 안내가 끝나요. [건너뛰기]도 있어요.
-// 끝내거나 건너뛰면 다시 안 보여요. 그냥 나가도 그 화면에 세 번 들어가면 그다음부터는 안 보여요.
-// [키, 밝게 할 것, 제목, 설명]. 밝게 할 게 없으면 가운데 창으로만 보여요.
-// [[글자]]는 초록색으로 강조돼요.
+// ── 탭에 처음 들어갈 때: 화면을 살짝 어둡게 하고, 중요한 버튼 여러 개에 점선 + 이름표 (사용자 결정 2026-12-03) ─────────────
+// 이름표 버튼을 누르면 그 기능이 바로 열리고, 다른 곳이나 [닫기]를 누르면 안내가 끝나요.
+// 끝내면 다시 안 보여요. (그 화면에서 보이는 버튼이 하나도 없으면 다음에 보여요)
+// 칸: [밝게 할 것, 굵은 이름, 작은 설명, 이름표 자리(above/below/left)]
 const PAGE_COACH = {
-  home:     ['home', '#homeMission:not([hidden]) .ms-row:not(.done) .ms-btns button, .su-two .btn', '오늘의 미션 [[확인하기]]를 눌러 보세요', '3개 다 하면 하루 [[100P]]가 쌓여요'],
-  storage:  ['storage', '#page-storage .panel-head .text-btn', '지금 있는 재료는 [[직접 넣기]]로 넣어요', '새로 장 본 재료는 [[사진 한 장]]이면 돼요'],
-  recipick: ['recipe', '.page.active #recipeLinkInput', '여기에 요리 영상 [[링크]]를 붙여 넣어 보세요', '재료와 만드는 순서를 [[정리]]해 드려요'],
-  recipes:  ['recipe', '.page.active #recipeLinkInput', '여기에 요리 영상 [[링크]]를 붙여 넣어 보세요', '재료와 만드는 순서를 [[정리]]해 드려요'],
-  shopping: ['shopping', '#page-shopping .panel-head .btn', '살 재료는 [[직접 추가]]로 적어요', '산 것은 [[샀어요]]를 누르면 냉장고에 쏙 들어가요'],
-  ledger:   ['ledger', null, '영수증을 찍으면 [[가계부]]가 저절로 채워져요', '이번 달 장보기에 얼마 썼는지 여기에 보여요'],
-  more:     ['more', '#page-more [onclick="openInviteFromMenu()"]', '여기를 눌러 [[가족을 초대]]해 보세요', '누가 넣고 꺼내도 두 폰에 똑같이 보여요']
+  home: ['home', [
+    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 들어온 재료', '장 본 날 사진 한 장이면 끝', 'left'],
+    ['#homeMission .ms-row:nth-child(2) .ms-btns button', '오늘 쓴 재료', '요리했으면 쓴 만큼 줄여요', 'left'],
+    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '실제 냉장고와 다른 것만 고쳐요', 'left'],
+    ['.su-two .btn:first-child', '지금 있는 재료', '생각나는 것만 넣어도 돼요', 'below'],
+    ['.su-two .btn:last-child', '다음 장보기부터', '다 안 넣어도 괜찮아요', 'below'],
+    ['.header-actions .icon-btn[aria-label="알림"]', '알림', '챙길 일을 모아 봐요', 'below']
+  ]],
+  storage: ['storage', [
+    ['#page-storage .seg', '재료 · 양념', '양념은 옆 칸에 따로 있어요', 'below'],
+    ['#page-storage .panel-head .text-btn', '직접 넣기', '지금 있는 재료는 하나씩', 'left'],
+    ['#page-storage .photo-cta', '사진으로 넣기', '새로 장 본 재료는 한 번에', 'below']
+  ]],
+  recipick: ['recipe', [
+    ['.page.active .seg', '레시피 담기 · 레시피북 · 식단', '모은 요리로 식단까지 짜요', 'below'],
+    ['.page.active #recipeLinkInput', '링크 넣기', '영상 링크만 넣으면 재료와 순서 정리', 'below']
+  ]],
+  shopping: ['shopping', [
+    ['#page-shopping .seg', '장보기 목록 · 가계부', '영수증을 찍으면 가계부도 채워져요', 'below'],
+    ['#page-shopping .panel-head .btn', '직접 추가', '살 재료를 적어 둬요', 'below'],
+    ['#shoppingList .sh-bought', '샀어요', '누르면 냉장고에 바로 들어가요', 'left']
+  ]],
+  more: ['more', [
+    ['#page-more [onclick="openInviteFromMenu()"]', '가족 초대', '두 폰에 똑같이 보여요', 'below']
+  ]]
 };
-const pageTipKey = k => 'nk_tip_' + k + '_' + (currentUser && currentUser.id || 'guest');
+PAGE_COACH.recipes = PAGE_COACH.recipick;
+const pageTipKey = k => 'nk_tip2_' + k + '_' + (currentUser && currentUser.id || 'guest');
 let coach = null;
 function showPageTip(page){
   endCoach();
   const c = PAGE_COACH[page];
   if(!c || !currentUser) return;
   const key = pageTipKey(c[0]);
-  let n = 0;
-  try{ n = Number(JSON.parse(localStorage.getItem(key) || '0')) || 0; }catch(_){ return; }
-  if(n >= 3) return;
+  try{ if(localStorage.getItem(key)) return; }catch(_){ return; }
   setTimeout(()=>{
-    if(!document.getElementById('page-' + page)?.classList.contains('active') || modalOpen()) return;
+    if(!document.getElementById('page-' + page)?.classList.contains('active') || modalOpen() || coach) return;
     if(document.getElementById('tut')?.classList.contains('show')) return;
-    const target = c[1] ? [...document.querySelectorAll(c[1])].find(x=>x.offsetParent) : null;
-    if(c[1] && !target) return;   // 버튼이 안 보이면 다음에
-    lsSet(key, n + 1);
-    if(page === 'home' && target && target.closest('.su-two')) openCoach(key, target, '생각나는 재료만 [[직접 넣어]] 보세요', '다 안 넣어도 [[괜찮아요]]');
-    else openCoach(key, target, c[2], c[3]);
+    window.scrollTo(0, 0);
+    setTimeout(()=>{
+      const vh = window.innerHeight;
+      const items = c[1].map(([sel, title, desc, side])=>{
+        const el = [...document.querySelectorAll(sel)].find(x=>x.offsetParent);
+        if(!el) return null;
+        const r = el.getBoundingClientRect();
+        if(r.top < 0 || r.bottom > vh - 70 || !r.width) return null;   // 화면 밖이거나 아래 탭에 가리면 빼요
+        return { el, title, desc, side };
+      }).filter(Boolean);
+      if(!items.length) return;
+      openCoach(key, items);
+    }, 120);
   }, 450);
 }
-function openCoach(key, target, title, body){
+function openCoach(key, items){
   endCoach();
-  const el = document.createElement('div');
-  el.className = 'coach'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
-  const hl = t => esc(t).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>');
-  el.innerHTML = `<div class="coach-hole"></div>${target ? '<div class="coach-hand" aria-hidden="true"><i></i>👆</div>' : ''}<div class="coach-bubble"><b>${hl(title)}</b><p>${hl(body)}</p>${target ? '' : '<button class="coach-ok" onclick="finishCoach()">알겠어요</button>'}</div>
-    <button class="coach-skip" onclick="finishCoach()">건너뛰기 ✕</button>`;
-  document.body.appendChild(el);
-  coach = { el, key, target };
-  // 밝은 곳을 누르면 진짜 버튼을 눌러요. 다른 곳은 눌러도 아무 일 없어요.
-  el.addEventListener('click', e => {
-    if(e.target.closest('.coach-ok, .coach-skip')) return;
-    if(!coach || !coach.target) return;
-    const r = coach.target.getBoundingClientRect();
-    if(e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6){
-      const t = coach.target; finishCoach();
-      if(t.tagName === 'INPUT') t.focus(); else t.click();
+  const vw = window.innerWidth, vh = window.innerHeight, pad = 6;
+  const root = document.createElement('div');
+  root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
+  const rects = items.map(it => { const r = it.el.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+pad*2, h:r.height+pad*2}; });
+  const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12" fill="#000"/>`).join('');
+  const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12"/>`).join('');
+  root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
+      <defs><mask id="coachMask"><rect width="${vw}" height="${vh}" fill="#fff"/>${holes}</mask></defs>
+      <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}<g class="coach-lines"></g></svg>
+    <div class="coach-bar"><span>밝은 곳을 눌러 바로 써 보세요</span><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
+  document.body.appendChild(root);
+  // 설명 칸을 붙이고, 크기를 재서 다른 설명·밝은 곳과 겹치지 않게 옮겨요
+  const barTop = vh - (root.querySelector('.coach-bar').offsetHeight || 64) - 4;
+  const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  let lines = '';
+  items.forEach((it, i) => {
+    const r = rects[i];
+    const lab = document.createElement('div');
+    lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
+    lab.innerHTML = `<small>${esc(it.desc)}</small><b>${esc(it.title)}</b>`;
+    root.appendChild(lab);
+    const w = lab.offsetWidth, h = lab.offsetHeight;
+    let x1, y1, x2, y2, box;
+    if(it.side === 'left'){
+      x1 = r.x; y1 = r.y + r.h/2; x2 = x1 - 18; y2 = y1;
+      box = { x: Math.max(8, x2 - 4 - w), y: y1 - h/2, w, h };
     } else {
-      el.classList.add('nudge'); setTimeout(()=>el.classList.remove('nudge'), 800);
+      const up = it.side === 'above';
+      x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
+      y2 = up ? y1 - 18 : y1 + 18;
+      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - 4 - h : y2 + 4, w, h };
+      // 겹치면 바깥쪽으로 조금씩 밀어요
+      const step = up ? -6 : 6;
+      for(let n = 0; n < 40 && (placed.some(p => hit(box, p)) || rects.some((q, j) => j !== i && hit(box, q))); n++){ box.y += step; y2 += step; }
     }
+    box.y = Math.max(8, Math.min(barTop - h, box.y));
+    placed.push(box);
+    lab.style.left = box.x + 'px'; lab.style.top = box.y + 'px';
+    lines += `<line class="coach-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="coach-dot" cx="${x2}" cy="${y2}" r="4"/>`;
   });
-  if(target){ target.scrollIntoView({block:'center'}); }
-  placeCoach();
-  requestAnimationFrame(()=>el.classList.add('on'));
+  root.querySelector('.coach-lines').innerHTML = lines;
+  coach = { el: root, key, items };
+  root.addEventListener('click', e => {
+    if(e.target.closest('.coach-close')) return;
+    const hit = coach && coach.items.find(it => { const r = it.el.getBoundingClientRect(); return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; });
+    finishCoach();
+    if(hit){ if(hit.el.tagName === 'INPUT') hit.el.focus(); else hit.el.click(); }
+  });
+  requestAnimationFrame(()=>root.classList.add('on'));
 }
-function placeCoach(){
-  if(!coach) return;
-  const hole = coach.el.querySelector('.coach-hole'), bub = coach.el.querySelector('.coach-bubble'), hand = coach.el.querySelector('.coach-hand');
-  const vh = window.innerHeight;
-  if(!coach.target){
-    hole.style.cssText = 'left:50%;top:50%;width:0;height:0';
-    bub.style.cssText = `top:${Math.round(vh/2 - 80)}px`;
-    return;
-  }
-  const r = coach.target.getBoundingClientRect(), pad = 8;
-  hole.style.cssText = `left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
-  if(hand) hand.style.cssText = `left:${r.left + r.width/2 - 14}px;top:${r.bottom + pad - 4}px`;
-  const below = r.bottom + pad + 96;
-  if(below + 120 < vh) bub.style.cssText = `top:${below}px`;
-  else bub.style.cssText = `bottom:${vh - r.top + pad + 24}px`;
-}
-function finishCoach(){ if(coach) lsSet(coach.key, 9); endCoach(); }
+function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
 function endCoach(){ if(coach){ coach.el.remove(); coach = null; } }
-window.addEventListener('resize', placeCoach);
-window.addEventListener('scroll', placeCoach, {passive:true});
+window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
 initApp();
