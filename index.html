@@ -1922,7 +1922,7 @@ function renderSetupCard(){
   const filled = inventory.length > 0, season = !!pantry.setup;
   if(filled && season){ el.innerHTML = ''; return; }
   if(!filled){
-    // 처음엔 영수증이 없으니까: 다 안 넣어도 된다고 먼저 말하고, 두 길을 같은 크기 버튼으로 (사용자 결정 2026-12-03)
+    // 처음엔 영수증이 없으니까: 새로 사는 것부터 넣으라고 먼저 말하고, 두 길을 같은 크기 버튼으로 (사용자 결정 2026-12-03)
     if(shopLaterOn()){
       el.innerHTML = `<div class="su-card" aria-label="냉장고 채우기">
         <div class="su-way" style="border:0;padding:0"><div class="grow"><b>장 보고 오면 사진 한 장 찍어 주세요</b><small>영수증, 쇼핑 앱 주문 화면, 재료 사진 모두 돼요</small></div><button class="btn" onclick="openReceiptPicker()">사진 찍기</button></div>
@@ -1931,8 +1931,8 @@ function renderSetupCard(){
       return;
     }
     el.innerHTML = `<div class="su-card su-big" aria-label="냉장고 채우기">
-      <b class="su-big-t">오늘부터 시작해도 괜찮아요</b>
-      <p class="su-desc">냉장고를 전부 옮겨 적지 않아도 돼요.<br>새로 사는 것부터 넣어 주세요.</p>
+      <b class="su-big-t">새로 사는 것부터 넣어 주세요</b>
+      <p class="su-desc">지금 냉장고에 있는 건 나중에 넣어도 돼요.</p>
       <div class="su-two">
         <button class="btn big" onclick="navigate('storage');openIngredientModal({now:true})">지금 있는 것 직접 넣기</button>
         <button class="btn big secondary" onclick="chooseShopLater()">다음 장보기부터 넣을게요</button>
@@ -7395,8 +7395,8 @@ const PAGE_COACH = {
     ['#homeMission .ms-row:nth-child(1) .ms-btns button', '장 본 날, 사진 한 장이면 끝', '영수증만 찍으면 재료가 쏙 들어가요', 'left'],
     ['#homeMission .ms-row:nth-child(2) .ms-btns button', '먹은 만큼 알아서 줄어요', '요리한 것만 누르면 끝', 'left'],
     ['#homeMission .ms-row:nth-child(3) .ms-btns button', '버리는 음식이 줄어요', '상하기 전에 먼저 알려 줘요', 'left'],
-    ['.su-two .btn:first-child', '생각나는 것만 넣어도 충분해요', '다 넣지 않아도 괜찮아요', 'below'],
-    ['.su-two .btn:last-child', '장 볼 때부터 시작해도 돼요', '오늘부터 산 것만 챙겨도 돼요', 'below'],
+    ['.su-two .btn:first-child', '급한 것만 먼저 넣어도 돼요', '곧 먹어야 할 것 몇 개만', 'below'],
+    ['.su-two .btn:last-child', '장 보고 와서 한 번에 넣어요', '영수증 사진 한 장이면 돼요', 'below'],
     ['.header-actions .icon-btn[aria-label="알림"]', '버릴 재료, 미리 알려 줘요', '소비기한 지나기 전에 챙겨 드려요', 'below']
   ]],
   storage: ['storage', [
