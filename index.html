@@ -7404,8 +7404,8 @@ const PAGE_COACH = {
     ['.su-two .btn:last-child', '', '장 보고 와서 사진 한 장이면 돼요', 'below']
   ]],
   storage: ['storage', [
-    ['#page-storage .seg button:first-child', '재료는 남은 양까지', '먹어야 할 순서대로\n보여 줘요', 'below', 168],
-    ['#page-storage .seg button:last-child', '양념은 있다·없다만', '한 번만 골라 두면\n없는 양념만 알려 줘요', 'below', 168],
+    ['#page-storage .seg button:first-child', '재료는 남은 양까지', '먹어야 할 순서대로\n보여 줘요', 'below', 168, 0],
+    ['#page-storage .seg button:last-child', '양념은 간단하게', '있다·없다만 골라 두면\n없는 양념만 알려 줘요', 'below', 168, 0],
     ['#page-storage .panel-head .text-btn', '', '사진이 없을 땐\n여기서 하나씩 넣어요', 'left'],
     ['#page-storage .photo-cta', '하나하나 적지 마세요', '사진만 찍으면 AI가\n재료와 소비기한을 알아서 넣어요', 'below']
   ]],
@@ -7439,12 +7439,12 @@ function showPageTip(page){
     window.scrollTo(0, 0);
     setTimeout(()=>{
       const vh = window.innerHeight;
-      const items = c[1].map(([sel, title, desc, side, maxw])=>{
+      const items = c[1].map(([sel, title, desc, side, maxw, pad])=>{
         const el = [...document.querySelectorAll(sel)].find(x=>x.offsetParent);
         if(!el) return null;
         const r = el.getBoundingClientRect();
         if(r.top < 0 || r.bottom > vh - 70 || !r.width) return null;   // 화면 밖이거나 아래 탭에 가리면 빼요
-        return { el, title, desc, side, maxw };
+        return { el, title, desc, side, maxw, pad };
       }).filter(Boolean);
       if(!items.length) return;
       openCoach(key, items);
@@ -7456,7 +7456,7 @@ function openCoach(key, items){
   const vw = window.innerWidth, vh = window.innerHeight, pad = 6;
   const root = document.createElement('div');
   root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
-  const rects = items.map(it => { const r = it.el.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+pad*2, h:r.height+pad*2}; });
+  const rects = items.map(it => { const r = it.el.getBoundingClientRect(), p = it.pad ?? pad; return {x:r.left-p, y:r.top-p, w:r.width+p*2, h:r.height+p*2}; });
   const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="#000"/>`).join('');
   const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
   root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
