@@ -583,7 +583,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 </div>
 <main>
 <section class="page active" id="page-home">
-  <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 먼저 먹을 건<br>무엇일까요?</h2></div>
+  <div class="welcome"><div class="eyebrow" id="homeEyebrow" hidden>우리 집 냉장고</div><h2 id="homeTitle">오늘 할 일<br>1분이면 끝나요</h2></div>
   <div id="homeSetup"></div>
   <!-- 홈은 두 개만 (사용자 결정 2026-12-01): 오늘의 냉장고 미션(끝나면 맨 아래) + 먼저 먹으면 좋은 재료. 추천·오늘 저녁·있는 재료·챙길 것은 숨김 -->
   <div class="dashboard-cols">
@@ -1946,6 +1946,8 @@ function openExpiredSheet(){
   <div class="exp-list">${arr.map(x=>`<div class="exp-row"><span class="food-icon">${ingredientEmoji(x)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(expiryText(x))}</small></span></div><div class="exp-acts"><button class="todo-btn ghost" onclick="openItemDetail('${x.id}')">소비기한 고치기</button><button class="todo-btn ghost" onclick="pickLevel('${x.id}',0)">다 먹었어요</button><button class="todo-btn" onclick="pickLevel('${x.id}',0,'discarded')">버렸어요</button></div>`).join('')}</div>
   <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
+// 홈 제목(사용자 결정 2026-12-03): 오늘·내일까지 먹어야 하는 재료가 있으면 "오늘 안 먹으면 버려요", 없으면 "오늘 할 일 1분이면 끝나요"
+function homeUrgent(){return inventory.filter(x=>{const d=daysLeft(x.expiry);return d!==null&&d>=0&&d<=1&&!(Number(x.qty)<=0)})}
 function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d>=0&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
 // 홈 '오늘 저녁' 한 줄: 식단으로 가는 입구 (레시피가 있을 때만)
 function renderTonight(){
@@ -2008,7 +2010,7 @@ function renderHome(){renderSetupCard();
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
  document.body.classList.toggle('home-empty', !inventory.length);
  document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
- {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = inventory.length ? '오늘 먼저 먹을 건<br>무엇일까요?' : '반가워요!<br>냉장고부터 채워 볼까요?';}
+ {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? '반가워요!<br>냉장고부터 채워 볼까요?' : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
  renderTonight(); renderHeaderFamily();
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
@@ -4290,7 +4292,7 @@ function missionTick(id){ missionEdit(e=>{
 function missionMark(k, v, extra){ missionEdit(e=>{ if(!e[k] || v!=='skip') e[k] = v; Object.assign(e, extra||{}); }); }
 // 미션을 끝낸 날: 저장할 때 done을 남겨 둬서 재료 수가 바뀌어도 그날 기록은 그대로예요.
 function missionDoneOn(date, who){ const e = missionDay(date, who); return !!e.done || (date===datePlus(0) && missionDone(e)); }
-// 연속 기록: 한 주(월~일)에 하루는 빠져도 앞뒤가 이어지면 '쉬는 날'로 넘어가요.
+// 미션을 끝낸 날 모음. 화면에는 연속 대신 'N번째 완료'만 보여요 (포인트는 연속과 상관없이 한 날마다 100P, 사용자 결정 2026-12-03).
 function missionHistory(who){
   who = who || missionWho();
   const m = ledger.missions || {}, today = datePlus(0);
@@ -4345,7 +4347,7 @@ function renderMission(){
   const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico">${done?'✓':ico}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
-  el.innerHTML = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝! 🎉'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div>${h.streak ? `<span class="streak">🔥 ${h.streak}일 연속</span>` : ''}</div>
+  el.innerHTML = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝! 🎉'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div>${h.doneDays.size ? `<span class="streak">${h.todayDone ? `${h.doneDays.size}번째 완료` : `${h.doneDays.size}번 했어요`}</span>` : ''}</div>
     <button class="ms-points" onclick="openPointsSheet()"><span>모은 포인트 <b>${pt.toLocaleString()}P</b></span><span>${ptsData() && ptsData().coupon ? '한 달 무료 쿠폰이 있어요' : pt >= pointsGoal() ? '한 달 무료를 받을 수 있어요' : `${(pointsGoal()-pt).toLocaleString()}P 더 모으면 한 달 무료`}</span></button>
     ${missionWeekHtml(h)}
     <div class="ms-list">
@@ -4854,9 +4856,9 @@ function showMissionCele(){
   missionCelePending = false;
   const h = missionHistory();
   openModal(`<div class="stamp-cele">
-    <div class="stamp-big">🔥<span>${h.streak}일</span></div>
+    <div class="stamp-big">🎉<span>${h.doneDays.size}번째</span></div>
     <h3>오늘 미션 끝!</h3>
-    <p>${h.streak>1 ? `${h.streak}일 연속으로 냉장고를 챙겼어요` : '첫날이에요. 내일도 1분만 들러 주세요'}</p>
+    <p>${h.doneDays.size>1 ? `${h.doneDays.size}번째 완료예요. 연속이 아니어도 괜찮아요` : '첫 완료예요. 내일도 1분만 들러 주세요'}</p>
     ${missionWeekHtml(h)}
     <div class="cele-points" id="celePoints">${celePointsHtml()}</div>
     <div class="modal-actions"><button class="btn" style="flex:1" onclick="closeModal()">좋아요</button></div>
@@ -5404,11 +5406,11 @@ function renderBabyNudge(){
 function renderAll(){normalizeInventory();renderAiCredits();renderHome();renderStorage();renderPantry();renderRecipes();renderMeal();renderShopping();renderLedger();renderFamily();syncBabyNav();renderBaby();renderBabyNudge();tryRestoreScroll();queueExpiryNotice()}
 
 // ── 휴대폰 앱 알림: 저녁 6시에 "곧 먹어야 할 재료"를 알려 줘요 ─────────────
-// 스토어 앱(Capacitor) 안에서만 동작해요. 웹에서는 아무 일도 안 해요.
+// 스토어 앱(Capacitor)은 휴대폰 안에서 예약하고, 웹은 서버가 보내는 웹 알림(push-send)을 받아요.
 const EXPIRY_NOTICE_ID = 101;
 let expiryNoticeTimer = null;
 function queueExpiryNotice(){
-  if (!isNativeApp()) return;
+  if (!isNativeApp()) { syncWebPush(); return; }
   clearTimeout(expiryNoticeTimer);
   expiryNoticeTimer = setTimeout(scheduleExpiryNotice, 1500);
 }
@@ -6791,6 +6793,7 @@ async function deleteAccount(){
 // 로그아웃
 async function signOut() {
   if (!sb) return;
+  await dropWebPush();
 
   const { error } = await sb.auth.signOut();
 
@@ -6900,7 +6903,7 @@ async function tutEnableNotif(){
   }catch(e){ console.warn('알림 권한 요청 실패', e); }
   const how = tut ? tut.notifNext : 'done';
   finishTutorial(how, true);
-  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); }
+  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); if(!isNativeApp()) syncWebPush(true); }
   else showToast(lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '내 정보에서 알림을 다시 켤 수 있어요');
   renderNotifRow();
 }
@@ -7192,10 +7195,54 @@ const NOTI_TEXT = {
 const DAILY_NOTICE_ID = 102;
 const NOTIF_ASKED_KEY = 'ms_notif_asked';
 function lnPlugin(){ return isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; }
+
+// ── 웹 알림(웹 푸시): fridzip.com·홈 화면에 추가한 냉큼 ─────────────
+// 알림을 허용했으면 이 브라우저의 푸시 주소를 지금 냉장고에 붙여 둬요. 밤 9시·저녁 6시에 서버가 보내요.
+// 아이폰은 사파리에서 '홈 화면에 추가'한 냉큼에서만 돼요.
+function webPushSupported(){
+  return !isNativeApp() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+    && !!(window.APP_CONFIG && APP_CONFIG.VAPID_PUBLIC_KEY);
+}
+function b64urlToBytes(s){
+  const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+let webPushSynced = '', webPushBusy = false;
+async function syncWebPush(force){
+  if(!webPushSupported() || Notification.permission !== 'granted') return;
+  if(typeof sb === 'undefined' || !sb || !currentUser || !currentHouseholdId || webPushBusy) return;
+  if(!force && webPushSynced === currentHouseholdId) return;
+  webPushBusy = true;
+  const hid = currentHouseholdId;
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(APP_CONFIG.VAPID_PUBLIC_KEY) });
+    const j = sub.toJSON();
+    const { error } = await sb.rpc('save_push_subscription', { p_household_id: hid, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+    if(error) throw error;
+    webPushSynced = hid;
+  }catch(e){ console.warn('[웹 알림] 등록 실패', e); }
+  finally{ webPushBusy = false; }
+}
+// 로그아웃: 이 브라우저로 더는 안 보내요 (다음 사람이 내 알림을 받지 않게)
+async function dropWebPush(){
+  webPushSynced = '';
+  if(!webPushSupported()) return;
+  try{
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if(!sub) return;
+    try{ await sb.rpc('delete_push_subscription', { p_endpoint: sub.endpoint }); }catch(_){}
+    await sub.unsubscribe();
+  }catch(e){ console.warn('[웹 알림] 해제 실패', e); }
+}
 async function notifState(){
   try{
     const LN = lnPlugin();
     if(LN){ const p = await LN.checkPermissions(); return p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'prompt'; }
+    // 웹은 푸시까지 되는 브라우저에서만 알림을 물어봐요 (안 되는 곳에서 켜 봐야 알림이 안 와요)
+    if(!isNativeApp() && !webPushSupported()) return 'unsupported';
     if('Notification' in window) return Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'prompt';
   }catch(e){ console.warn('알림 상태 확인 실패', e); }
   return 'unsupported';
@@ -7229,7 +7276,7 @@ async function enableNotif(){
     else if('Notification' in window){ const p = await Notification.requestPermission(); st = p === 'granted' ? 'granted' : 'denied'; }
   }catch(e){ console.warn('알림 권한 요청 실패', e); }
   closeModal();
-  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); }
+  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); if(!isNativeApp()) syncWebPush(true); }
   else if(st === 'denied') showToast('휴대폰 설정에서 냉큼 알림을 켤 수 있어요');
   else showToast('이 화면에서는 알림을 켤 수 없어요');
   renderNotifRow();
