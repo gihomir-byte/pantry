@@ -11,13 +11,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Target = { endpoint: string; p256dh: string; auth: string; names: string[] | null };
+type Target = { endpoint: string; p256dh: string; auth: string; names: string[] | null; empty: boolean };
 
 const CONTACT = "mailto:fridzip.help@gmail.com";
 const DAILY = { title: "오늘의 냉장고 질문 3개", body: "3개 다 답하면 100P를 받아요" };
+// 냉장고가 비어 있으면 (앱의 NOTI_TEXT.shop과 같은 문구)
+const SHOP = { title: "오늘 장 보셨나요?", body: "영수증 사진 한 장이면 냉장고가 채워져요" };
 
 function message(kind: string, t: Target) {
-  if (kind === "daily") return { ...DAILY, tag: "nk-daily", url: "/" };
+  if (kind === "daily") return { ...(t.empty ? SHOP : DAILY), tag: "nk-daily", url: "/" };
   const names = t.names || [];
   const list = names.slice(0, 3).join(", ") + (names.length > 3 ? ` 외 ${names.length - 3}개` : "");
   return {

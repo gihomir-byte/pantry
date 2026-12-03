@@ -68,19 +68,23 @@ grant execute on function public.delete_push_subscription(text) to authenticated
 -- ─────────────────────────────────────────────
 
 -- 오늘 알림을 받을 브라우저 목록.
---   daily  : 그 냉장고에서 오늘(한국 날짜) 미션을 3개 다 하지 않은 사람
+--   daily  : 그 냉장고에서 오늘(한국 날짜) 미션을 3개 다 하지 않은 사람.
+--            empty=true면 냉장고가 비어 있어요 → "오늘 장 보셨나요?"로 보내요
 --   expiry : 오늘·내일까지 먹어야 하는 재료(남은 양 > 0)가 있는 냉장고. names에 재료 이름
+drop function if exists public.push_targets(text);
 create or replace function public.push_targets(p_kind text)
-returns table(endpoint text, p256dh text, auth text, names text[])
+returns table(endpoint text, p256dh text, auth text, names text[], empty boolean)
 language plpgsql stable security definer set search_path = public as $$
 declare
   today date := public.nk_kst_today();
 begin
   if p_kind = 'daily' then
     return query
-      select s.endpoint, s.p256dh, s.auth, null::text[]
+      select s.endpoint, s.p256dh, s.auth, null::text[],
+             coalesce(jsonb_array_length(case when jsonb_typeof(h.state->'inventory') = 'array' then h.state->'inventory' end), 0) = 0
         from public.push_subscriptions s
         join public.household_members m on m.household_id = s.household_id and m.user_id = s.user_id
+        join public.households h on h.id = s.household_id
        where (select count(*) from public.mission_steps ms
                where ms.household_id = s.household_id and ms.user_id = s.user_id and ms.day = today) < 3;
   elsif p_kind = 'expiry' then
@@ -98,7 +102,7 @@ begin
            and exists (select 1 from public.push_subscriptions s where s.household_id = h.id)
          group by h.id
       )
-      select s.endpoint, s.p256dh, s.auth, soon.names
+      select s.endpoint, s.p256dh, s.auth, soon.names, false
         from public.push_subscriptions s
         join soon on soon.household_id = s.household_id
         join public.household_members m on m.household_id = s.household_id and m.user_id = s.user_id;

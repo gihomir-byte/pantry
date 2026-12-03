@@ -349,7 +349,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta .grow{flex:1;min-width:0}.photo-cta b{display:block;font-size:17px;font-weight:700}.photo-cta small{display:block;font-size:13px;opacity:.85}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
-.su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
+.su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
 .page-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface-2);font-size:13px;line-height:1.5;color:var(--text)}.page-tip .grow{flex:1;min-width:0}.page-tip button{flex-shrink:0;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:0 4px}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
@@ -1920,11 +1920,21 @@ function renderSetupCard(){
   const filled = inventory.length > 0, season = !!pantry.setup;
   if(filled && season){ el.innerHTML = ''; return; }
   if(!filled){
+    // 처음엔 영수증이 없으니까: 다 안 넣어도 된다고 먼저 말하고, 두 길을 같은 크기 버튼으로 (사용자 결정 2026-12-03)
+    if(shopLaterOn()){
+      el.innerHTML = `<div class="su-card" aria-label="냉장고 채우기">
+        <div class="su-way" style="border:0;padding:0"><div class="grow"><b>장 보고 오면 사진 한 장 찍어 주세요</b><small>영수증, 쇼핑 앱 주문 화면, 재료 사진 모두 돼요</small></div><button class="btn" onclick="openReceiptPicker()">사진 찍기</button></div>
+        <button class="text-btn su-tut" onclick="navigate('storage');openIngredientModal({now:true})">지금 있는 것 직접 넣기 ›</button>
+      </div>`;
+      return;
+    }
     el.innerHTML = `<div class="su-card su-big" aria-label="냉장고 채우기">
-      <b class="su-big-t">먼저 냉장고를 채워 볼까요?</b>
-      <p class="su-desc">영수증, 쇼핑 앱 주문 내역, 냉장고 사진 한 장이면 재료가 한 번에 들어가요. 그다음부터 먼저 먹을 재료와 만들 요리를 알려 드려요.</p>
-      <button class="btn big" onclick="openReceiptPicker()">사진으로 넣기</button>
-      <button class="text-btn su-alt" onclick="navigate('storage');openIngredientModal()">＋ 직접 넣기</button>
+      <b class="su-big-t">오늘부터 시작해도 괜찮아요</b>
+      <p class="su-desc">냉장고를 전부 옮겨 적지 않아도 돼요.<br>새로 사는 것부터 넣어 주세요.</p>
+      <div class="su-two">
+        <button class="btn big" onclick="navigate('storage');openIngredientModal({now:true})">지금 있는 것 직접 넣기</button>
+        <button class="btn big secondary" onclick="chooseShopLater()">다음 장보기부터 넣을게요</button>
+      </div>
       <button class="text-btn su-tut" onclick="openTutorial()">처음이라면 · 1분 눌러보기 ›</button>
     </div>`;
     return;
@@ -2012,7 +2022,7 @@ function renderHome(){renderSetupCard();
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
  document.body.classList.toggle('home-empty', !inventory.length);
  document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
- {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? '반가워요!<br>냉장고부터 채워 볼까요?' : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
+ {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? (shopLaterOn() ? '장 본 날<br>냉장고를 채워요' : '반가워요!') : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
  renderTonight(); renderHeaderFamily();
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
@@ -2029,11 +2039,13 @@ function modalOpen(){return document.getElementById('modalBackdrop').classList.c
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
 function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
-function openIngredientModal(){
- openModal(`<h3>직접 넣기</h3>
- <button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
- <div class="or-line"><span>또는 직접 적기</span></div>
- <form id="ingredientForm" onsubmit="saveIngredient(event)"><div class="form-grid">
+// now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
+function openIngredientModal(opts){
+ const now = !!(opts && opts.now);
+ openModal(`<h3>${now ? '지금 있는 재료 넣기' : '직접 넣기'}</h3>
+ ${now ? (nowTipOnce() ? `<p class="su-tipline"><b>빨리 먹어야 할 것 3개만 먼저 넣어 보세요.</b><br>나머지는 생각날 때 넣어도 돼요.</p>` : '') : `<button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
+ <div class="or-line"><span>또는 직접 적기</span></div>`}
+ <form id="ingredientForm" data-now="${now?1:''}" onsubmit="saveIngredient(event)"><div class="form-grid">
  <div class="field full"><label>재료 이름</label><input name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
  <div class="field"><label>종류</label><select name="category" onchange="this.dataset.touched=1"><option>채소</option><option>과일</option><option value="육류">고기·생선</option><option value="유제품">우유·계란</option><option>기타</option></select></div>
  <div class="field"><label>어디에 둬요?</label><select name="location" onchange="this.dataset.touched=1"><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select></div>
@@ -2042,7 +2054,7 @@ function openIngredientModal(){
  <div class="field"><label>산 날</label><input name="purchase" type="date" value="${datePlus(0)}"></div>
  <div class="field"><label>소비기한 (선택)</label><input name="expiry" type="date"></div>
  <div class="field"><label>가격 (선택)</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="예: 3500"></div><div class="field full"><label>메모</label><input name="note" placeholder="예: 개봉 후 밀폐 용기에 보관"></div>
- </div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">냉장고에 넣기</button></div></form>`);
+ </div><div class="modal-actions"><button type="submit" class="btn ghost" data-more="1">넣고 하나 더</button><button type="submit" class="btn" style="flex:1">냉장고에 넣기</button></div>${now ? `<button type="button" class="text-btn" style="display:block;width:100%;min-height:40px;color:var(--muted);font-size:13px" onclick="closeModal();openReceiptPicker()">📷 사진으로 한 번에 넣기</button>` : ''}<button type="button" class="text-btn" style="display:block;width:100%;min-height:44px;color:var(--muted)" onclick="closeModal()">닫기</button></form>`);
 }
 function specificIngredientEmoji(name) {
   const n = String(name || '').trim().replace(/\s+/g, '');
@@ -2124,8 +2136,10 @@ function saveIngredient(e) {
   logActivity('add_manual', {item:name});
 
   save();
+  const more = !!(e.submitter && e.submitter.dataset.more), now = !!e.target.dataset.now;
   closeModal();
   renderAll();
+  if(more){ openIngredientModal({now}); showToast(`${name}을(를) 넣었어요. 다음 재료를 적어 주세요`); setTimeout(()=>{ const i = document.querySelector('#ingredientForm input[name=name]'); if(i) i.focus(); }, 50); return; }
   showToast('냉장고에 재료를 넣었어요');
 }
 // =====================================
@@ -6984,10 +6998,10 @@ function renderTutorial(){
   if(i === 1){
     const src = s.src || 'receipt';
     done = !!s.read;
+    const tabs = `<div class="tut-tabs" role="tablist">${Object.entries(TUT_SRC).map(([k,v])=>`<button role="tab" aria-selected="${k===src}" class="tut-tab ${k===src?'on':''}" onclick="tutSrc('${k}')">${TUT_ICO[v.ico]}${v.label}</button>`).join('')}</div>`;
     title = '사진 한 장이면 정리 끝';
     desc = '하나씩 적지 않아도 찍기만 하면 돼요<br>재료, 개수, 소비기한까지 알아서 채워요';
-    stage = `${tutPractice}
-      <div class="tut-tabs" role="tablist">${Object.entries(TUT_SRC).map(([k,v])=>`<button role="tab" aria-selected="${k===src}" class="tut-tab ${k===src?'on':''}" onclick="tutSrc('${k}')">${TUT_ICO[v.ico]}${v.label}</button>`).join('')}</div>
+    stage = `${tutPractice}${tabs}
       ${s.reading ? `<div class="tut-reading" role="status"><span class="tut-spin"></span>사진 읽는 중이에요</div>`
         : done ? `<div class="tut-card new">
             <div class="tut-card-head"><span>냉장고에 넣은 재료</span><span>${TUT_READ.length}개</span></div>
@@ -7190,7 +7204,9 @@ document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(mo
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
 // 스토어 앱은 LocalNotifications, 웹은 브라우저 알림을 써요.
 const NOTI_TEXT = {
-  daily: { title: '오늘의 냉장고 질문 3개', body: '3개 다 답하면 100P를 받아요' }
+  daily: { title: '오늘의 냉장고 질문 3개', body: '3개 다 답하면 100P를 받아요' },
+  // 냉장고가 비어 있을 때 밤 9시 알림 (서버 push-send와 같은 문구)
+  shop:  { title: '오늘 장 보셨나요?', body: '영수증 사진 한 장이면 냉장고가 채워져요' }
 };
 const DAILY_NOTICE_ID = 102;
 const NOTIF_ASKED_KEY = 'ms_notif_asked';
@@ -7258,12 +7274,14 @@ async function maybeAskNotif(from){
 function openNotifSheet(from){
   try{ localStorage.setItem(NOTIF_ASKED_KEY, '1'); }catch(_){}
   const item = (ico, b, s) => `<div class="nt-item"><span class="nt-ico" aria-hidden="true">${ico}</span><div class="grow"><b>${b}</b><small>${s}</small></div></div>`;
-  const first = from === 'first-item';
-  openModal(`<div class="modal-top"><h3>${first ? '소비기한을 알려 드릴까요?' : '알림을 켜 주세요'}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin:0 0 12px">${first ? '방금 넣은 재료 중 곧 먹어야 할 게 생기면 알려 드려요' : '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'}</p>
-    ${first ? `<div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 6시</small><p>곧 먹어야 할 재료가 1개 있어요</p><span>${esc((inventory[0] && inventory[0].name) || '우유')}. 오늘 저녁에 냉큼 써 볼까요?</span></div></div>` : `<div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>`}
+  const first = from === 'first-item', shop = from === 'shop';
+  openModal(`<div class="modal-top"><h3>${shop ? '장 본 날 잊지 않게 알려 드릴까요?' : first ? '소비기한을 알려 드릴까요?' : '알림을 켜 주세요'}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:0 0 12px">${shop ? '냉장고가 비어 있는 동안 밤 9시에 한 번 물어볼게요' : first ? '방금 넣은 재료 중 곧 먹어야 할 게 생기면 알려 드려요' : '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'}</p>
+    ${shop ? `<div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.shop.title}</p><span>${NOTI_TEXT.shop.body}</span></div></div>` : first ? `<div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 저녁 6시</small><p>곧 먹어야 할 재료가 1개 있어요</p><span>${esc((inventory[0] && inventory[0].name) || '우유')}. 오늘 저녁에 냉큼 써 볼까요?</span></div></div>` : `<div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>`}
     <div class="nt-list">
-      ${first ? `${item('⏰', '저녁 6시, 곧 먹어야 할 재료', '날짜가 지나 버리는 재료가 줄어요')}
+      ${shop ? `${item('🛒', '장 본 날, 사진 한 장이면 끝', '영수증, 주문 화면, 재료 사진 모두 돼요')}
+      ${item('⏰', '재료를 넣고 나면 소비기한도 알려 줘요', '날짜가 지나 버리는 재료가 줄어요')}`
+      : first ? `${item('⏰', '저녁 6시, 곧 먹어야 할 재료', '날짜가 지나 버리는 재료가 줄어요')}
       ${item('🌙', '밤 9시, 오늘의 미션 3개', `다 하면 하루 ${DAY_POINTS}P. ${FREE_MONTH_P.toLocaleString()}P를 모으면 한 달 무료예요`)}`
       : `${item('🌙', '밤 9시에 하루 한 번 물어봐요', '오늘 미션을 다 했으면 안 와요')}
       ${item('⏰', '곧 먹어야 할 재료를 알려 줘요', '날짜가 지나 버리는 재료가 줄어요')}`}
@@ -7303,8 +7321,28 @@ async function scheduleDailyNudge(LN){
     const e = missionDay(), doneToday = missionDone(e) || !!e.done;
     const at = new Date(); at.setHours(21, 0, 0, 0);
     if(doneToday || at <= new Date()) at.setDate(at.getDate() + 1);
-    await LN.schedule({ notifications: [{ id: DAILY_NOTICE_ID, title: NOTI_TEXT.daily.title, body: NOTI_TEXT.daily.body, schedule: { at, allowWhileIdle: true } }] });
+    const txt = inventory.length ? NOTI_TEXT.daily : NOTI_TEXT.shop;
+    await LN.schedule({ notifications: [{ id: DAILY_NOTICE_ID, title: txt.title, body: txt.body, schedule: { at, allowWhileIdle: true } }] });
   }catch(err){ console.warn('저녁 알림 예약 실패', err); }
+}
+
+// ── 빈 냉장고: '다음 장보기부터 넣을게요' (사용자 결정 2026-12-03) ─────────────
+// 고른 걸 이 휴대폰에 냉장고마다 기억해서 큰 시작 카드를 접고 "장 보고 오면 사진 한 장" 한 줄만 남겨요.
+const shopLaterKey = () => 'nk_shop_later_' + (currentUser && currentUser.id || 'guest') + '_' + (currentHouseholdId || '');
+function shopLaterOn(){ try{ return !!localStorage.getItem(shopLaterKey()); }catch(_){ return false; } }
+async function chooseShopLater(){
+  lsSet(shopLaterKey(), 1);
+  renderAll();
+  let asked = false;
+  try{ asked = !!localStorage.getItem(NOTIF_ASKED_KEY); }catch(_){}
+  if(!asked && await notifState() === 'prompt') openNotifSheet('shop');
+  else showToast('장 보고 오면 사진 한 장 찍어 주세요');
+}
+// 직접 넣기 안내 한 줄은 사람마다 처음 한 번만
+function nowTipOnce(){
+  const k = 'nk_now_tip_' + (currentUser && currentUser.id || 'guest');
+  try{ if(localStorage.getItem(k)) return false; }catch(_){ return false; }
+  lsSet(k, 1); return true;
 }
 
 // ── 첫 재료를 넣은 뒤 (사용자 결정 2026-12-03) ─────────────
