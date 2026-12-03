@@ -4962,16 +4962,13 @@ function deletePurchase(id){
 function renderShopping(){const nudge=document.getElementById('shopStampNudge');if(nudge){const today=datePlus(0);const n=shopping.filter(x=>x.checked&&x.checkedOn===today).length;const stamped=(ledger.stamps||[]).some(s=>s.date===today);nudge.innerHTML=n&&!stamped?`<div class="stamp-nudge"><span>🧾</span><div class="grow"><b>오늘 ${n}개 사셨네요!</b><small>영수증 한 장이면 가격이 다 적히고 지난번보다 싸게 샀는지 알려 드려요</small></div><button class="btn small" onclick="openReceiptPicker()">찍기</button></div>`:''}renderBuySoon();
   const ck = '<svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const todo = shopping.filter(x=>!x.checked);
-  // 산 것은 최근 3일 것만 아래에 보여 줘요 (되돌리기용). 그 전 것은 목록에서 숨겨요.
-  const recent = shopping.filter(x=>x.checked && x.checkedOn && daysLeft(x.checkedOn) >= -2);
-  const allToday = recent.every(x=>x.checkedOn===datePlus(0));
   const head = document.getElementById('shopListTitle'); if(head) head.textContent = todo.length ? `살 재료 ${todo.length}개` : '살 재료';
   const clr = document.getElementById('shopClearAll'); if(clr) clr.innerHTML = todo.length >= 2 ? `<button class="btn ghost" style="width:100%;margin-top:12px" onclick="askClearShopping()">살 재료 모두 지우기</button>` : '';
   const emo = n => esc(getIngredientEmoji(n, guessCategory(n)));
   document.getElementById('shoppingList').innerHTML =
     (todo.length ? todo.map(x=>`<div class="shopping-row"><span class="sh-emo" aria-hidden="true">${emo(x.name)}</span><div class="grow"><b>${esc(x.name)}</b><div class="sub">${esc(x.qty || (seasonKey(x.name) ? '양념' : '수량 미정'))}</div></div><button class="sh-bought" onclick="toggleShopping('${x.id}',true)">${ck}샀어요</button><button class="sh-more" aria-label="${esc(x.name)} 더 하기" onclick="openShoppingMenu('${x.id}')">⋯</button></div>`).join('')
-      : `<div class="empty"><b>살 재료가 없어요</b>필요한 재료를 넣어 보세요.</div>`) +
-    (recent.length ? `<div class="sh-sec">${allToday?'오늘':'최근에'} 산 것 ${recent.length}개 · ${recent.some(x=>seasonKey(x.name)) ? (recent.every(x=>seasonKey(x.name)) ? '양념에' : '냉장고·양념에') : '냉장고에'} 넣었어요</div>` + recent.map(x=>`<div class="shopping-row done"><span class="sh-emo" aria-hidden="true">${emo(x.name)}</span><div class="grow"><b>${esc(x.name)}</b></div><button class="text-btn sh-undo" onclick="toggleShopping('${x.id}',false)">되돌리기</button></div>`).join('') : '');
+      : `<div class="empty"><b>살 재료가 없어요</b>필요한 재료를 넣어 보세요.</div>`);
+  // '최근에 산 것 N개 냉장고에 넣었어요' 칸은 뺐어요(사용자 요청 2026-12-03). [샀어요]를 누른 직후 알림의 [되돌리기]로 되돌릴 수 있어요.
 }
 // 살 재료 한 번에 지우기 (사용자 요청 2026-12-03). 실수로 누를 수 있어서 한 번 묻고, 지운 뒤에도 되돌릴 수 있어요.
 function askClearShopping(){
