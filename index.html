@@ -7072,7 +7072,7 @@ function creditText(c, verb){
   if(!c) return '';
   return c.left > 0 ? `이번 달 ${verb} ${c.left}번 남았어요` : `이번 달 ${verb}를 다 썼어요 · ${nextMonthFirst()}에 다시 생겨요`;
 }
-// 무료 계정은 쓰면서 바로 알 수 있게(사용자 결정 2026-12-02): 숫자는 딱 두 곳만 — 사진 찍는 화면, 레시피 담기 링크 칸 아래. 三 메뉴엔 포인트만.
+// 무료 계정은 쓰면서 바로 알 수 있게(사용자 결정 2026-12-02): 숫자는 냉장고 탭 [사진으로 넣기] 아래·사진 찍는 화면, 레시피 담기 링크 칸 아래. 三 메뉴엔 포인트만.
 // 구독자·제한 없는 냉장고는 모두 숨겨요.
 function creditsData(){ const d = aiCredits && aiCredits.hid === currentHouseholdId ? aiCredits.data : null; return d && !d._unlimited ? d : null; }
 function resetLabel(){ const d = creditsData(), v = d && d._resets; if(v){ const [, m, dd] = String(v).split('-').map(Number); if(m && dd) return `${m}월 ${dd}일`; } return nextMonthFirst(); }
@@ -7082,7 +7082,8 @@ function renderAiCredits(){
   ['homeCredits','moreCredits','menuCredits'].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = ''; });
   const sec = document.getElementById('menuCreditsSec'); if(sec) sec.hidden = true;
   const d = creditsData(), r = d && d.receipt, k = d && d.recipe;
-  const st = document.getElementById('storageCredits'); if(st){ st.hidden = true; st.textContent = ''; }
+  // 냉장고 탭 [사진으로 넣기] 바로 아래에도 보여요(사용자 요청 2026-12-03: 냉장고 탭에서 바로 알 수 있게)
+  const st = document.getElementById('storageCredits'); if(st){ st.hidden = !r; st.textContent = r ? receiptCreditText(r) : ''; }
   const cam = document.getElementById('camCredits'); if(cam){ cam.hidden = !r; cam.textContent = r ? receiptCreditText(r) : ''; }
   const rc = document.getElementById('recipeCredits'); if(rc){ rc.hidden = !k; rc.textContent = k ? (k.left > 0 ? `이번 달 무료 ${k.left}/${k.limit}개 남았어요` : `이번 달 무료 횟수를 다 썼어요 · ${resetLabel()}에 다시 채워져요`) : ''; }
   renderMenuPoints();
