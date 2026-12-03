@@ -350,7 +350,7 @@ span.tut-btn{display:grid;place-items:center}
 .photo-cta-go{font-size:22px;font-weight:700}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
-.coach{position:fixed;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(220px,calc(100vw - 16px));padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;font-size:12px;opacity:.92}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
+.coach-lock,.coach-lock body{overflow:hidden;overscroll-behavior:none}.coach{position:fixed;touch-action:none;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--primary);stroke-width:2}.coach-dot{fill:var(--primary);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(250px,calc(100vw - 16px));word-break:keep-all;padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label small{display:block;margin-top:2px;font-size:13px;opacity:.85}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .home-empty #page-home .dashboard-cols,.home-empty #homeStock,.home-empty #homeAlerts,.home-empty #homeMission,.home-empty #homeTonight,.home-empty #homeBabyNudge{display:none!important}
 .no-recipes .seg3,.no-recipes #page-recipick .seg-note{display:none}
 .home-setup #homeMission{display:none!important}
@@ -7390,30 +7390,31 @@ function openPointsIntro(){
 // 끝내면 다시 안 보여요. (그 화면에서 보이는 버튼이 하나도 없으면 다음에 보여요)
 // 칸: [밝게 할 것, 굵은 이름, 작은 설명, 이름표 자리(above/below/left)]
 const PAGE_COACH = {
+  // [가리킬 곳, 제목(좋은 점), 한 줄 설명, 설명 놓을 쪽]
   home: ['home', [
-    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 들어온 재료', '장 본 날 사진 한 장이면 끝', 'left'],
-    ['#homeMission .ms-row:nth-child(2) .ms-btns button', '오늘 쓴 재료', '요리했으면 쓴 만큼 줄여요', 'left'],
-    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '실제 냉장고와 다른 것만 고쳐요', 'left'],
-    ['.su-two .btn:first-child', '지금 있는 재료', '생각나는 것만 넣어도 돼요', 'below'],
-    ['.su-two .btn:last-child', '다음 장보기부터', '다 안 넣어도 괜찮아요', 'below'],
-    ['.header-actions .icon-btn[aria-label="알림"]', '알림', '챙길 일을 모아 봐요', 'below']
+    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '장 본 날, 사진 한 장이면 끝', '영수증만 찍으면 재료가 쏙 들어가요', 'left'],
+    ['#homeMission .ms-row:nth-child(2) .ms-btns button', '먹은 만큼 알아서 줄어요', '요리한 것만 누르면 끝', 'left'],
+    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '버리는 음식이 줄어요', '상하기 전에 먼저 알려 줘요', 'left'],
+    ['.su-two .btn:first-child', '생각나는 것만 넣어도 충분해요', '다 넣지 않아도 괜찮아요', 'below'],
+    ['.su-two .btn:last-child', '장 볼 때부터 시작해도 돼요', '오늘부터 산 것만 챙겨도 돼요', 'below'],
+    ['.header-actions .icon-btn[aria-label="알림"]', '버릴 재료, 미리 알려 줘요', '소비기한 지나기 전에 챙겨 드려요', 'below']
   ]],
   storage: ['storage', [
-    ['#page-storage .seg', '재료 · 양념', '양념은 옆 칸에 따로 있어요', 'below'],
-    ['#page-storage .panel-head .text-btn', '직접 넣기', '지금 있는 재료는 하나씩', 'left'],
-    ['#page-storage .photo-cta', '사진으로 넣기', '새로 장 본 재료는 한 번에', 'below']
+    ['#page-storage .seg', '양념까지 한눈에', '같은 양념을 또 사지 않아요', 'below'],
+    ['#page-storage .panel-head .text-btn', '이름만 쓰면 바로 쏙', '지금 냉장고에 있는 것은 여기로', 'left'],
+    ['#page-storage .photo-cta', '영수증 한 장이면 끝', '재료와 소비기한이 한 번에', 'below']
   ]],
   recipick: ['recipe', [
-    ['.page.active .seg', '레시피 담기 · 레시피북 · 식단', '모은 요리로 식단까지 짜요', 'below'],
-    ['.page.active #recipeLinkInput', '링크 넣기', '영상 링크만 넣으면 재료와 순서 정리', 'below']
+    ['.page.active .seg', '"오늘 뭐 먹지?" 고민 끝', '모은 레시피로 일주일 식단까지 짜요', 'below'],
+    ['.page.active #recipeLinkInput', '영상 링크만 붙여 넣으세요', '재료와 순서를 알아서 정리해요', 'below']
   ]],
   shopping: ['shopping', [
-    ['#page-shopping .seg', '장보기 목록 · 가계부', '영수증을 찍으면 가계부도 채워져요', 'below'],
-    ['#page-shopping .panel-head .btn', '직접 추가', '살 재료를 적어 둬요', 'below'],
-    ['#shoppingList .sh-bought', '샀어요', '누르면 냉장고에 바로 들어가요', 'left']
+    ['#page-shopping .seg', '장 본 돈도 저절로 기록돼요', '영수증 찍으면 가계부가 채워져요', 'below'],
+    ['#page-shopping .panel-head .btn', '살 것을 깜빡하지 않아요', '가족 폰에도 똑같이 보여요', 'below'],
+    ['#shoppingList .sh-bought', '누르면 냉장고에 바로 쏙', '다시 적을 필요 없어요', 'left']
   ]],
   more: ['more', [
-    ['#page-more [onclick="openInviteFromMenu()"]', '가족 초대', '두 폰에 똑같이 보여요', 'below']
+    ['#page-more [onclick="openInviteFromMenu()"]', '가족과 같은 냉장고를 봐요', '누가 사 와도 두 폰에 바로 보여요', 'below']
   ]]
 };
 PAGE_COACH.recipes = PAGE_COACH.recipick;
@@ -7456,6 +7457,9 @@ function openCoach(key, items){
       <rect width="${vw}" height="${vh}" class="coach-dim" mask="url(#coachMask)"/>${rings}<g class="coach-lines"></g></svg>
     <div class="coach-bar"><button class="coach-close" onclick="finishCoach()">닫기 ✕</button></div>`;
   document.body.appendChild(root);
+  // 안내가 떠 있는 동안 뒤 화면이 움직이지 않게 막아요
+  document.documentElement.classList.add('coach-lock');
+  ['touchmove', 'wheel'].forEach(t => root.addEventListener(t, e => e.preventDefault(), { passive: false }));
   // 설명 칸을 붙이고, 크기를 재서 다른 설명·밝은 곳과 겹치지 않게 옮겨요
   const barTop = vh - (root.querySelector('.coach-bar').offsetHeight || 64) - 4;
   const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -7464,7 +7468,7 @@ function openCoach(key, items){
     const r = rects[i];
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
-    lab.innerHTML = `<small>${esc(it.desc)}</small><b>${esc(it.title)}</b>`;
+    lab.innerHTML = `<b>${esc(it.title)}</b><small>${esc(it.desc)}</small>`;
     root.appendChild(lab);
     const w = lab.offsetWidth, h = lab.offsetHeight;
     let x1, y1, x2, y2, box;
@@ -7496,7 +7500,7 @@ function openCoach(key, items){
   requestAnimationFrame(()=>root.classList.add('on'));
 }
 function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
-function endCoach(){ if(coach){ coach.el.remove(); coach = null; } }
+function endCoach(){ if(coach){ coach.el.remove(); coach = null; } document.documentElement.classList.remove('coach-lock'); }
 window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 
 // 앱 초기화는 모든 변수와 함수 선언이 끝난 뒤 실행
