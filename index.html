@@ -7392,26 +7392,27 @@ function openPointsIntro(){
 const PAGE_COACH = {
   // [가리킬 곳, 제목(좋은 점, 없으면 설명만), 한 줄 설명, 설명 놓을 쪽]
   home: ['home', [
-    ['#homeMission .ms-points', '미션 59번이면 한 달 무료', '3개 다 하면 하루 100P, 5,900P면 구독 한 달이 공짜', 'above'],
-    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 산 것 넣기', '사진 한 장이면 AI가 알아서 넣어요', 'left'],
+    ['#homeMission .ms-points', '미션 59번이면 한 달 무료', '3개 다 하면 하루 100P\n5,900P 모으면 구독 한 달 무료', 'above'],
+    ['#homeMission .ms-row:nth-child(1) .ms-btns button', '새로 산 것 넣기', '사진 한 장이면\nAI가 알아서 넣어요', 'left'],
     ['#homeMission .ms-row:nth-child(2) .ms-btns button', '먹은 것 빼기', '요리한 것만 누르면 끝', 'left'],
-    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '앱 속 냉장고가 실제와 똑같아져요', 'left'],
+    ['#homeMission .ms-row:nth-child(3) .ms-btns button', '냉장고와 맞추기', '실제 냉장고를 보고\n앱 속 재료를 고쳐 주세요', 'left'],
     ['.su-two .btn:first-child', '', '곧 먹어야 할 것 몇 개만 넣어도 돼요', 'below'],
     ['.su-two .btn:last-child', '', '장 보고 와서 사진 한 장이면 돼요', 'below']
   ]],
   storage: ['storage', [
-    ['#page-storage .seg', '양념은 있다·없다만', '처음 한 번 골라 두면 레시피에 없는 양념만 알려 줘요', 'below'],
-    ['#page-storage .panel-head .text-btn', '', '사진이 없을 땐 여기서 하나씩 넣어요', 'left'],
-    ['#page-storage .photo-cta', '하나하나 적지 마세요', '사진만 찍으면 AI가 재료와 소비기한을 알아서 넣어요', 'below']
+    ['#page-storage .seg', '양념은 있다·없다만', '처음 한 번만 골라 두면\n레시피에 없는 양념만 알려 줘요', 'below'],
+    ['#page-storage .panel-head .text-btn', '', '사진이 없을 땐\n여기서 하나씩 넣어요', 'left'],
+    ['#page-storage .photo-cta', '하나하나 적지 마세요', '사진만 찍으면 AI가\n재료와 소비기한을 알아서 넣어요', 'below']
   ]],
   recipick: ['recipe', [
-    ['.page.active .seg', '모은 레시피로 식단까지', '만들 요리를 고르면 없는 재료는 장보기로 가요', 'below'],
-    ['.page.active #recipeLinkInput', '영상 링크만 붙여 넣으세요', 'AI가 재료와 순서를 알아서 정리해요', 'below']
+    ['.page.active .seg', '오늘 뭐 먹을지 골라 줘요', '모은 레시피로 추천과\n일주일 식단까지 짜 줘요', 'below'],
+    ['.page.active #recipeLinkInput', '영상 링크만 붙여 넣으세요', 'AI가 재료와 만드는 순서를\n알아서 정리해요', 'below'],
+    ['.page.active .rb-find .btn', '', '마음에 드는 요리 영상을\n여기서 찾아요', 'above']
   ]],
   shopping: ['shopping', [
-    ['#page-shopping .seg', '장 본 돈도 저절로 기록', '영수증을 찍으면 가계부가 채워져요', 'below'],
+    ['#page-shopping .seg', '영수증 찍으면 가계부도 끝', '장 보는 데 쓴 돈이\n알아서 적혀요', 'below'],
     ['#page-shopping .panel-head .btn', '', '필요한 건 직접 적어도 돼요', 'below'],
-    ['#shopListTitle', '살 재료는 알아서 모여요', '식단에 넣은 요리에 없는 재료·양념이 여기로 와요', 'below'],
+    ['#shopListTitle', '살 재료가 알아서 채워져요', '만들 요리를 고르면\n집에 없는 재료가 여기로 와요', 'below'],
     ['#shoppingList .sh-bought', '누르면 냉장고로 쏙', '다시 적을 필요 없어요', 'left']
   ]],
   more: ['more', [
@@ -7470,7 +7471,8 @@ function openCoach(key, items){
     const it = items[i], r = rects[i];
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
-    lab.innerHTML = (it.title ? `<b>${esc(it.title)}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc)}</small>`;
+    lab.innerHTML = (it.title ? `<b>${esc(it.title)}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>`;
+    if(it.side === 'left') lab.style.maxWidth = Math.max(120, r.x - 18 - 4 - 8) + 'px';
     root.appendChild(lab);
     const w = lab.offsetWidth, h = lab.offsetHeight;
     let x1, y1, x2, y2, box;
