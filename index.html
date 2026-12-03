@@ -2024,7 +2024,7 @@ function renderHome(){renderSetupCard();
  let rec=todayPick();document.getElementById('homeRecipe').innerHTML=rec?recipeCard(rec):`<div class="empty"><b>레시피북이 비어 있어요</b>요리 링크를 넣으면 매일 하나씩 골라 드려요.<br><button class="btn small" style="margin-top:12px" onclick="navigate('recipes')">레시피 넣기</button></div>`;
  document.body.classList.toggle('home-empty', !inventory.length);
  document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
- {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? (shopLaterOn() ? '장 본 날<br>냉장고를 채워요' : '반가워요!') : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
+ {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? (shopLaterOn() ? '장 본 날<br>냉장고를 채워요' : '장 본 날부터<br>시작하면 돼요') : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
  renderTonight(); renderHeaderFamily();
  let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
