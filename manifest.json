@@ -2,7 +2,7 @@
   "id": "/",
   "name": "냉큼",
   "short_name": "냉큼",
-  "description": "냉장고에 뭐가 있는지, 가족이랑 냉큼 확인해요.",
+  "description": "버리기 전에, 냉큼 확인하는 우리 집 냉장고.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
