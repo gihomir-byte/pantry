@@ -1937,7 +1937,7 @@ function renderSetupCard(){
         <button class="btn big" onclick="navigate('storage');openIngredientModal({now:true})">지금 있는 것 직접 넣기</button>
         <button class="btn big secondary" onclick="chooseShopLater()">다음 장보기부터 넣을게요</button>
       </div>
-      <button class="text-btn su-tut" onclick="openTutorial()">처음이라면 · 1분 눌러보기 ›</button>
+      ${guideSeen('tut') ? '' : `<button class="text-btn su-tut" onclick="openTutorial()">처음이라면 · 1분 눌러보기 ›</button>`}
     </div>`;
     return;
   }
@@ -6848,17 +6848,47 @@ if ('serviceWorker' in navigator && !isNativeApp()) {
   });
 }
 
+// ── 처음 한 번만 보여 주는 안내 (사용자 결정 2026-12-07) ─────────────
+// 안내는 "계정을 새로 만든 사람"이 처음 쓸 때만 보여요.
+// 본 기록은 휴대폰이 아니라 계정(로그인 정보)에 저장해서, 다른 휴대폰·다른 브라우저·다시 로그인해도 또 나오지 않아요.
+// 이 규칙을 만들기 전에 만든 계정은 이미 써 본 사람이라 안내를 띄우지 않아요.
+const GUIDE_NEW_SINCE = Date.parse('2026-12-07T14:00:00Z');   // 한국 시간 12월 7일 밤 11시
+const guideLocalKey = name => 'nk_seen_' + name + '_' + (currentUser && currentUser.id || '');
+function guideIsOldAccount(){
+  const t = Date.parse((currentUser && currentUser.created_at) || '');
+  return !!t && t < GUIDE_NEW_SINCE;
+}
+function guideSeen(name){
+  if(!currentUser) return true;   // 로그인 전엔 안내하지 않아요
+  if(guideIsOldAccount()) return true;
+  const m = currentUser.user_metadata && currentUser.user_metadata.nk_seen;
+  if(m && m[name]) return true;
+  let local = false;
+  try{ local = !!localStorage.getItem(guideLocalKey(name)); }catch(_){}
+  if(local){ markGuideSeen(name); return true; }   // 인터넷이 끊겨 계정에 못 적었으면 지금 다시 적어요
+  return false;
+}
+function markGuideSeen(name){
+  if(!currentUser) return;
+  try{ localStorage.setItem(guideLocalKey(name), '1'); }catch(_){}
+  const md = currentUser.user_metadata || {};
+  const seen = Object.assign({}, md.nk_seen || {});
+  if(seen[name]) return;
+  seen[name] = 1;
+  currentUser.user_metadata = Object.assign({}, md, { nk_seen: seen });
+  if(sb) sb.auth.updateUser({ data: { nk_seen: seen } }).catch(e=>console.warn('안내 기록 저장 실패', e));
+}
+
 // ── 냉큼 사용법 안내 ─────────────
 // 처음 가입한 사람이 양념 고르기를 마치면 한 번 보여 줘요. 내 정보 > [사용법 다시 보기]로 언제든 다시 볼 수 있어요.
 // 연습은 모두 이 화면 안의 가짜 냉장고(tut.s)에서만 일어나요.
 // save()·inventory·recipes를 건드리지 않아서 진짜 냉장고와 가족 데이터는 그대로이고, AI 횟수도 쓰지 않아요.
-// 다 봤는지(건너뛰었는지)는 사람마다 이 휴대폰에만 기억해요. 냉장고 데이터에는 넣지 않아요.
+// 다 봤는지(건너뛰었는지)는 계정에 기억해요(guideSeen). 냉장고 데이터에는 넣지 않아요.
 const TUT_STEPS = 5;
 let tut = null;
 let tutPendingAfterModal = false;
-const tutSeenKey = () => 'ms_tut_seen_' + (currentUser && currentUser.id || 'guest');
-function tutSeen(){ try{ return localStorage.getItem(tutSeenKey()) === '1'; }catch(_){ return false; } }
-function tutMarkSeen(){ try{ localStorage.setItem(tutSeenKey(), '1'); }catch(_){} }
+function tutSeen(){ return guideSeen('tut'); }
+function tutMarkSeen(){ markGuideSeen('tut'); }
 const TUT_ICO = {
   back: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   ok: '<svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
@@ -7350,9 +7380,8 @@ async function chooseShopLater(){
 }
 // 직접 넣기 안내 한 줄은 사람마다 처음 한 번만
 function nowTipOnce(){
-  const k = 'nk_now_tip_' + (currentUser && currentUser.id || 'guest');
-  try{ if(localStorage.getItem(k)) return false; }catch(_){ return false; }
-  lsSet(k, 1); return true;
+  if(guideSeen('now_tip')) return false;
+  markGuideSeen('now_tip'); return true;
 }
 
 // ── 첫 재료를 넣은 뒤 (사용자 결정 2026-12-03) ─────────────
@@ -7360,17 +7389,16 @@ function nowTipOnce(){
 // 알림을 물어볼 수 없으면(이미 켰거나 막혔거나 안 되는 브라우저) 포인트·구독 안내만 한 번 보여 줘요.
 // 이미 재료가 있는 냉장고(가족 냉장고에 들어온 경우 등)는 조용히 넘어가요.
 let firstItemSeen = null;   // 'hid|비었는지' 이번에 연 뒤 처음 본 상태
-const firstItemKey = () => 'nk_first_item_' + (currentUser && currentUser.id || 'guest');
 function checkFirstItem(){
   if(!currentUser || !currentHouseholdId || !cloudReady) return;
-  try{ if(localStorage.getItem(firstItemKey())) return; }catch(_){ return; }
+  if(guideSeen('first_item')) return;
   const has = inventory.length > 0;
   if(!firstItemSeen || firstItemSeen.hid !== currentHouseholdId){
     firstItemSeen = { hid: currentHouseholdId, had: has };
-    if(has) lsSet(firstItemKey(), 1);
+    if(has) markGuideSeen('first_item');
     return;
   }
-  if(has && !firstItemSeen.had){ lsSet(firstItemKey(), 1); afterFirstItem(0); }
+  if(has && !firstItemSeen.had){ markGuideSeen('first_item'); afterFirstItem(0); }
   firstItemSeen.had = has;
 }
 function afterFirstItem(tries){
@@ -7430,14 +7458,14 @@ const PAGE_COACH = {
   ]]
 };
 PAGE_COACH.recipes = PAGE_COACH.recipick;
-const pageTipKey = k => 'nk_tip2_' + k + '_' + (currentUser && currentUser.id || 'guest');
+const pageTipKey = k => 'tip_' + k;
 let coach = null;
 function showPageTip(page){
   endCoach();
   const c = PAGE_COACH[page];
   if(!c || !currentUser) return;
   const key = pageTipKey(c[0]);
-  try{ if(localStorage.getItem(key)) return; }catch(_){ return; }
+  if(guideSeen(key)) return;
   setTimeout(()=>{
     if(!document.getElementById('page-' + page)?.classList.contains('active') || modalOpen() || coach) return;
     if(document.getElementById('tut')?.classList.contains('show')) return;
@@ -7462,6 +7490,19 @@ function openCoach(key, items){
   const root = document.createElement('div');
   root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
   const rects = items.map(it => { const r = it.el.getBoundingClientRect(), p = it.pad ?? pad; return {x:r.left-p, y:r.top-p, w:r.width+p*2, h:r.height+p*2}; });
+  // 점선 칸끼리 붙거나 겹치면 가운데에서 나눠 사이를 6px 띄워요 (사용자 지적 2026-12-07: 빈 홈 두 버튼)
+  const GAP = 6;
+  rects.forEach((a, i) => rects.forEach((b, j) => {
+    if(i === j) return;
+    const xOver = a.x < b.x + b.w && b.x < a.x + a.w, yOver = a.y < b.y + b.h && b.y < a.y + a.h;
+    if(xOver && a.y < b.y && a.y + a.h > b.y - GAP){        // a가 b 바로 위
+      const mid = (a.y + a.h + b.y) / 2, bot = b.y + b.h;
+      a.h = mid - GAP/2 - a.y; b.y = mid + GAP/2; b.h = bot - b.y;
+    } else if(yOver && a.x < b.x && a.x + a.w > b.x - GAP){ // a가 b 바로 왼쪽
+      const mid = (a.x + a.w + b.x) / 2, right = b.x + b.w;
+      a.w = mid - GAP/2 - a.x; b.x = mid + GAP/2; b.w = right - b.x;
+    }
+  }));
   const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="#000"/>`).join('');
   const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
   root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
@@ -7482,7 +7523,8 @@ function openCoach(key, items){
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : it.side === 'right' ? ' from-left' : '');
     lab.innerHTML = (it.title ? `<b>${esc(it.title).replace(/\n/g, '<br>')}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>`;
-    if(it.maxw) lab.style.maxWidth = it.maxw + 'px';
+    // 나란히 놓는 설명은 좁은 휴대폰에서도 반씩 들어가게 줄여요
+    if(it.maxw) lab.style.maxWidth = Math.min(it.maxw, Math.floor((vw - 40) / 2)) + 'px';
     if(it.side === 'left') lab.style.maxWidth = Math.max(120, r.x - 18 - 4 - 8) + 'px';
     if(it.side === 'right') lab.style.maxWidth = Math.max(120, vw - (r.x + r.w) - 18 - 8) + 'px';
     root.appendChild(lab);
@@ -7493,20 +7535,40 @@ function openCoach(key, items){
       box = { x: Math.max(8, x2 - w), y: y1 - h/2, w, h };
       // 위아래 밝은 칸과 겹치면 겹치지 않는 쪽으로 옮겨요
       rects.forEach((q, j) => { if(j === i || !hit(box, q)) return; box.y = q.y > r.y ? q.y - h - 6 : q.y + q.h + 6; });
+      // 바로 위 설명과 겹치면 둘을 반씩 위아래로 벌려요 (넓은 휴대폰에서 줄이 짧을 때)
+      placed.forEach(p => {
+        if(!p.left || !hit(box, p)) return;
+        const need = p.y + p.h + 4 - box.y;
+        if(need <= 0) return;
+        p.y -= need / 2; box.y += need / 2;
+        p.lab.style.top = Math.max(8, p.y) + 'px';
+      });
     } else if(it.side === 'right'){
       x1 = r.x + r.w; y1 = r.y + r.h/2; x2 = x1 + 18; y2 = y1;
       box = { x: Math.min(vw - 8 - w, x2), y: y1 - h/2, w, h };
     } else {
-      const up = it.side === 'above';
-      x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
-      const L = it.len || 18;
-      y2 = up ? y1 - L : y1 + L;
-      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - h : y2, w, h };
-      // 겹치면 바깥쪽으로 조금씩 밀어요
-      const step = up ? -6 : 6;
-      for(let n = 0; n < 40 && (placed.some(p => hit(box, p)) || rects.some((q, j) => j !== i && hit(box, q))); n++){ box.y += step; y2 += step; }
+      x1 = r.x + r.w/2; x2 = x1;
+      const bump = b => placed.some(p => hit(b, p)) || rects.some((q, j) => j !== i && hit(b, q));
+      const tryVert = up => {
+        const a = up ? r.y : r.y + r.h;
+        const L = it.len || 18;
+        let b2 = up ? a - L : a + L;
+        const b = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? b2 - h : b2, w, h };
+        // 겹치면 바깥쪽으로 조금씩 밀어요
+        const step = up ? -6 : 6;
+        for(let n = 0; n < 40 && bump(b); n++){ b.y += step; b2 += step; }
+        // 이어 주는 선이 다른 밝은 칸이나 설명을 가로지르면 쓰지 않아요 (사용자 지적 2026-12-07)
+        const seg = { x: x1 - 1, y: Math.min(a, b2) + 1, w: 2, h: Math.max(0, Math.abs(b2 - a) - 2) };
+        const bad = bump(b) || bump(seg) || b.y < 8 || b.y + h > barTop;
+        return { y1: a, y2: b2, box: b, bad };
+      };
+      // 정한 쪽이 엉키면 반대쪽(위↔아래)에 놓아요
+      let v = tryVert(it.side === 'above');
+      if(v.bad){ const o = tryVert(it.side !== 'above'); if(!o.bad) v = o; }
+      y1 = v.y1; y2 = v.y2; box = v.box;
     }
     box.y = Math.max(8, Math.min(barTop - h, box.y));
+    box.lab = lab; box.left = it.side === 'left';
     placed.push(box);
     lab.style.left = box.x + 'px'; lab.style.top = box.y + 'px';
     lines += `<line class="coach-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="coach-dot" cx="${x2}" cy="${y2}" r="4"/>`;
@@ -7522,7 +7584,7 @@ function openCoach(key, items){
   });
   requestAnimationFrame(()=>root.classList.add('on'));
 }
-function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
+function finishCoach(){ if(coach) markGuideSeen(coach.key); endCoach(); }
 function endCoach(){ if(coach){ coach.el.remove(); coach = null; } document.documentElement.classList.remove('coach-lock'); }
 window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 
