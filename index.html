@@ -1937,7 +1937,7 @@ function renderSetupCard(){
         <button class="btn big" onclick="navigate('storage');openIngredientModal({now:true})">지금 있는 것 직접 넣기</button>
         <button class="btn big secondary" onclick="chooseShopLater()">다음 장보기부터 넣을게요</button>
       </div>
-      <button class="text-btn su-tut" onclick="openTutorial()">처음이라면 · 1분 눌러보기 ›</button>
+      ${guideSeen('tut') ? '' : `<button class="text-btn su-tut" onclick="openTutorial()">처음이라면 · 1분 눌러보기 ›</button>`}
     </div>`;
     return;
   }
@@ -6848,17 +6848,47 @@ if ('serviceWorker' in navigator && !isNativeApp()) {
   });
 }
 
+// ── 처음 한 번만 보여 주는 안내 (사용자 결정 2026-12-07) ─────────────
+// 안내는 "계정을 새로 만든 사람"이 처음 쓸 때만 보여요.
+// 본 기록은 휴대폰이 아니라 계정(로그인 정보)에 저장해서, 다른 휴대폰·다른 브라우저·다시 로그인해도 또 나오지 않아요.
+// 이 규칙을 만들기 전에 만든 계정은 이미 써 본 사람이라 안내를 띄우지 않아요.
+const GUIDE_NEW_SINCE = Date.parse('2026-12-07T14:00:00Z');   // 한국 시간 12월 7일 밤 11시
+const guideLocalKey = name => 'nk_seen_' + name + '_' + (currentUser && currentUser.id || '');
+function guideIsOldAccount(){
+  const t = Date.parse((currentUser && currentUser.created_at) || '');
+  return !!t && t < GUIDE_NEW_SINCE;
+}
+function guideSeen(name){
+  if(!currentUser) return true;   // 로그인 전엔 안내하지 않아요
+  if(guideIsOldAccount()) return true;
+  const m = currentUser.user_metadata && currentUser.user_metadata.nk_seen;
+  if(m && m[name]) return true;
+  let local = false;
+  try{ local = !!localStorage.getItem(guideLocalKey(name)); }catch(_){}
+  if(local){ markGuideSeen(name); return true; }   // 인터넷이 끊겨 계정에 못 적었으면 지금 다시 적어요
+  return false;
+}
+function markGuideSeen(name){
+  if(!currentUser) return;
+  try{ localStorage.setItem(guideLocalKey(name), '1'); }catch(_){}
+  const md = currentUser.user_metadata || {};
+  const seen = Object.assign({}, md.nk_seen || {});
+  if(seen[name]) return;
+  seen[name] = 1;
+  currentUser.user_metadata = Object.assign({}, md, { nk_seen: seen });
+  if(sb) sb.auth.updateUser({ data: { nk_seen: seen } }).catch(e=>console.warn('안내 기록 저장 실패', e));
+}
+
 // ── 냉큼 사용법 안내 ─────────────
 // 처음 가입한 사람이 양념 고르기를 마치면 한 번 보여 줘요. 내 정보 > [사용법 다시 보기]로 언제든 다시 볼 수 있어요.
 // 연습은 모두 이 화면 안의 가짜 냉장고(tut.s)에서만 일어나요.
 // save()·inventory·recipes를 건드리지 않아서 진짜 냉장고와 가족 데이터는 그대로이고, AI 횟수도 쓰지 않아요.
-// 다 봤는지(건너뛰었는지)는 사람마다 이 휴대폰에만 기억해요. 냉장고 데이터에는 넣지 않아요.
+// 다 봤는지(건너뛰었는지)는 계정에 기억해요(guideSeen). 냉장고 데이터에는 넣지 않아요.
 const TUT_STEPS = 5;
 let tut = null;
 let tutPendingAfterModal = false;
-const tutSeenKey = () => 'ms_tut_seen_' + (currentUser && currentUser.id || 'guest');
-function tutSeen(){ try{ return localStorage.getItem(tutSeenKey()) === '1'; }catch(_){ return false; } }
-function tutMarkSeen(){ try{ localStorage.setItem(tutSeenKey(), '1'); }catch(_){} }
+function tutSeen(){ return guideSeen('tut'); }
+function tutMarkSeen(){ markGuideSeen('tut'); }
 const TUT_ICO = {
   back: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   ok: '<svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
@@ -7346,9 +7376,8 @@ async function chooseShopLater(){
 }
 // 직접 넣기 안내 한 줄은 사람마다 처음 한 번만
 function nowTipOnce(){
-  const k = 'nk_now_tip_' + (currentUser && currentUser.id || 'guest');
-  try{ if(localStorage.getItem(k)) return false; }catch(_){ return false; }
-  lsSet(k, 1); return true;
+  if(guideSeen('now_tip')) return false;
+  markGuideSeen('now_tip'); return true;
 }
 
 // ── 첫 재료를 넣은 뒤 (사용자 결정 2026-12-03) ─────────────
@@ -7356,17 +7385,16 @@ function nowTipOnce(){
 // 알림을 물어볼 수 없으면(이미 켰거나 막혔거나 안 되는 브라우저) 포인트·구독 안내만 한 번 보여 줘요.
 // 이미 재료가 있는 냉장고(가족 냉장고에 들어온 경우 등)는 조용히 넘어가요.
 let firstItemSeen = null;   // 'hid|비었는지' 이번에 연 뒤 처음 본 상태
-const firstItemKey = () => 'nk_first_item_' + (currentUser && currentUser.id || 'guest');
 function checkFirstItem(){
   if(!currentUser || !currentHouseholdId || !cloudReady) return;
-  try{ if(localStorage.getItem(firstItemKey())) return; }catch(_){ return; }
+  if(guideSeen('first_item')) return;
   const has = inventory.length > 0;
   if(!firstItemSeen || firstItemSeen.hid !== currentHouseholdId){
     firstItemSeen = { hid: currentHouseholdId, had: has };
-    if(has) lsSet(firstItemKey(), 1);
+    if(has) markGuideSeen('first_item');
     return;
   }
-  if(has && !firstItemSeen.had){ lsSet(firstItemKey(), 1); afterFirstItem(0); }
+  if(has && !firstItemSeen.had){ markGuideSeen('first_item'); afterFirstItem(0); }
   firstItemSeen.had = has;
 }
 function afterFirstItem(tries){
@@ -7426,14 +7454,14 @@ const PAGE_COACH = {
   ]]
 };
 PAGE_COACH.recipes = PAGE_COACH.recipick;
-const pageTipKey = k => 'nk_tip2_' + k + '_' + (currentUser && currentUser.id || 'guest');
+const pageTipKey = k => 'tip_' + k;
 let coach = null;
 function showPageTip(page){
   endCoach();
   const c = PAGE_COACH[page];
   if(!c || !currentUser) return;
   const key = pageTipKey(c[0]);
-  try{ if(localStorage.getItem(key)) return; }catch(_){ return; }
+  if(guideSeen(key)) return;
   setTimeout(()=>{
     if(!document.getElementById('page-' + page)?.classList.contains('active') || modalOpen() || coach) return;
     if(document.getElementById('tut')?.classList.contains('show')) return;
@@ -7513,7 +7541,7 @@ function openCoach(key, items){
   });
   requestAnimationFrame(()=>root.classList.add('on'));
 }
-function finishCoach(){ if(coach) lsSet(coach.key, 1); endCoach(); }
+function finishCoach(){ if(coach) markGuideSeen(coach.key); endCoach(); }
 function endCoach(){ if(coach){ coach.el.remove(); coach = null; } document.documentElement.classList.remove('coach-lock'); }
 window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 
