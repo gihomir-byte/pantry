@@ -7486,6 +7486,19 @@ function openCoach(key, items){
   const root = document.createElement('div');
   root.className = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '화면 안내');
   const rects = items.map(it => { const r = it.el.getBoundingClientRect(), p = it.pad ?? pad; return {x:r.left-p, y:r.top-p, w:r.width+p*2, h:r.height+p*2}; });
+  // 점선 칸끼리 붙거나 겹치면 가운데에서 나눠 사이를 6px 띄워요 (사용자 지적 2026-12-07: 빈 홈 두 버튼)
+  const GAP = 6;
+  rects.forEach((a, i) => rects.forEach((b, j) => {
+    if(i === j) return;
+    const xOver = a.x < b.x + b.w && b.x < a.x + a.w, yOver = a.y < b.y + b.h && b.y < a.y + a.h;
+    if(xOver && a.y < b.y && a.y + a.h > b.y - GAP){        // a가 b 바로 위
+      const mid = (a.y + a.h + b.y) / 2, bot = b.y + b.h;
+      a.h = mid - GAP/2 - a.y; b.y = mid + GAP/2; b.h = bot - b.y;
+    } else if(yOver && a.x < b.x && a.x + a.w > b.x - GAP){ // a가 b 바로 왼쪽
+      const mid = (a.x + a.w + b.x) / 2, right = b.x + b.w;
+      a.w = mid - GAP/2 - a.x; b.x = mid + GAP/2; b.w = right - b.x;
+    }
+  }));
   const holes = rects.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="#000"/>`).join('');
   const rings = rects.map(r=>`<rect class="coach-ring" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`).join('');
   root.innerHTML = `<svg class="coach-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">
