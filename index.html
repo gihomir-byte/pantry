@@ -7506,7 +7506,8 @@ function openCoach(key, items){
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : '');
     lab.innerHTML = (it.title ? `<b>${esc(it.title).replace(/\n/g, '<br>')}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>`;
-    if(it.maxw) lab.style.maxWidth = it.maxw + 'px';
+    // 나란히 놓는 설명은 좁은 휴대폰에서도 반씩 들어가게 줄여요
+    if(it.maxw) lab.style.maxWidth = Math.min(it.maxw, Math.floor((vw - 40) / 2)) + 'px';
     if(it.side === 'left') lab.style.maxWidth = Math.max(120, r.x - 18 - 4 - 8) + 'px';
     root.appendChild(lab);
     const w = lab.offsetWidth, h = lab.offsetHeight;
@@ -7516,16 +7517,36 @@ function openCoach(key, items){
       box = { x: Math.max(8, x2 - w), y: y1 - h/2, w, h };
       // 위아래 밝은 칸과 겹치면 겹치지 않는 쪽으로 옮겨요
       rects.forEach((q, j) => { if(j === i || !hit(box, q)) return; box.y = q.y > r.y ? q.y - h - 6 : q.y + q.h + 6; });
+      // 바로 위 설명과 겹치면 둘을 반씩 위아래로 벌려요 (넓은 휴대폰에서 줄이 짧을 때)
+      placed.forEach(p => {
+        if(!p.left || !hit(box, p)) return;
+        const need = p.y + p.h + 4 - box.y;
+        if(need <= 0) return;
+        p.y -= need / 2; box.y += need / 2;
+        p.lab.style.top = Math.max(8, p.y) + 'px';
+      });
     } else {
-      const up = it.side === 'above';
-      x1 = r.x + r.w/2; y1 = up ? r.y : r.y + r.h; x2 = x1;
-      y2 = up ? y1 - 18 : y1 + 18;
-      box = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? y2 - h : y2, w, h };
-      // 겹치면 바깥쪽으로 조금씩 밀어요
-      const step = up ? -6 : 6;
-      for(let n = 0; n < 40 && (placed.some(p => hit(box, p)) || rects.some((q, j) => j !== i && hit(box, q))); n++){ box.y += step; y2 += step; }
+      x1 = r.x + r.w/2; x2 = x1;
+      const bump = b => placed.some(p => hit(b, p)) || rects.some((q, j) => j !== i && hit(b, q));
+      const tryVert = up => {
+        const a = up ? r.y : r.y + r.h;
+        let b2 = up ? a - 18 : a + 18;
+        const b = { x: Math.max(8, Math.min(vw - 8 - w, x1 - w/2)), y: up ? b2 - h : b2, w, h };
+        // 겹치면 바깥쪽으로 조금씩 밀어요
+        const step = up ? -6 : 6;
+        for(let n = 0; n < 40 && bump(b); n++){ b.y += step; b2 += step; }
+        // 이어 주는 선이 다른 밝은 칸이나 설명을 가로지르면 쓰지 않아요 (사용자 지적 2026-12-07)
+        const seg = { x: x1 - 1, y: Math.min(a, b2) + 1, w: 2, h: Math.max(0, Math.abs(b2 - a) - 2) };
+        const bad = bump(b) || bump(seg) || b.y < 8 || b.y + h > barTop;
+        return { y1: a, y2: b2, box: b, bad };
+      };
+      // 정한 쪽이 엉키면 반대쪽(위↔아래)에 놓아요
+      let v = tryVert(it.side === 'above');
+      if(v.bad){ const o = tryVert(it.side !== 'above'); if(!o.bad) v = o; }
+      y1 = v.y1; y2 = v.y2; box = v.box;
     }
     box.y = Math.max(8, Math.min(barTop - h, box.y));
+    box.lab = lab; box.left = it.side === 'left';
     placed.push(box);
     lab.style.left = box.x + 'px'; lab.style.top = box.y + 'px';
     lines += `<line class="coach-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="coach-dot" cx="${x2}" cy="${y2}" r="4"/>`;
