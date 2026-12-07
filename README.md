@@ -1,4 +1,4 @@
-# 냉큼 — 가족이 함께 보는 냉장고 (단일 HTML PWA + Supabase)
+# 냉큼 — 버리기 전에, 냉큼 (단일 HTML PWA + Supabase)
 
 기존 `index.html` 화면을 유지하면서 PWA 설치와 Supabase 기반 가족 공유를 붙인 시작 패키지입니다.
 
