@@ -10,7 +10,8 @@
   :root{--bg:#FFFFFF;--surface:#F5F6F8;--text:#17191C;--muted:#646B73;--border:#E5E8EB;--primary:#13785A}
   @media (prefers-color-scheme: dark){:root{--bg:#101214;--surface:#1B1E22;--text:#ECEEF1;--muted:#9AA3AE;--border:#2A2F35;--primary:#3CC4AC}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+  h1,h2,h3{text-wrap:balance} p,li,td{text-wrap:pretty} .nk-nw{white-space:nowrap}
   main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
   h1{font-size:24px;line-height:1.4;margin:8px 0 4px}
   h2{font-size:18px;line-height:1.4;margin:32px 0 8px}
@@ -102,5 +103,81 @@
   <h2>개인정보 담당자</h2>
   <p>윤기호 · <a href="mailto:fridzip.help@gmail.com">fridzip.help@gmail.com</a></p>
 </main>
+<script>
+// ── 줄바꿈 다듬기 ─────────────
+// 화면에 글이 들어올 때마다 한 번에 맞춰요. (팝업·안내·토스트·빈 화면도 모두)
+// · 문장이 끝나면(…요. …다. …까?) 다음 문장은 새 줄에서 시작해요.
+// · [버튼 이름], ‘이름’, 날짜(12월 7일), 시각(오후 3시 20분)은 중간에서 끊기지 않아요.
+// 글자는 그대로 두고 줄만 바꿔요(<br>과 묶음 칸만 더해요).
+(function(){
+  if(window.__nkLineBreak) return; window.__nkLineBreak = true;
+  var SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE|PRE)$/;
+  var KEEP = /\[[^\[\]\n]{1,30}\][가-힣]{0,3}|‘[^‘’\n]{1,30}’[가-힣]{0,3}|“[^“”\n]{1,30}”[가-힣]{0,3}|\d{4}년 \d{1,2}월(?: \d{1,2}일)?|\d{1,2}월 \d{1,2}일|(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|\d{1,2}시 \d{1,2}분|\([^()\n]{1,12}\)/;
+  // 한글 다음 . ? ! 가 오고, 띄어쓰기 뒤에 글이 더 있으면 문장 끝으로 봐요.
+  var SENT = /[가-힣][.?!]["”’)]?[  ]+(?=[^\s])/;
+  var END = /[가-힣][.?!]["”’)]?$/, END_SP = /[가-힣][.?!]["”’)]?[ \u00a0]+$/;
+  function oneLine(el){
+    for(var e = el; e && e.nodeType === 1; e = e.parentElement){
+      var s = getComputedStyle(e);
+      if(s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre' || s.textOverflow === 'ellipsis' || (s.webkitLineClamp && s.webkitLineClamp !== 'none')) return true;
+      if(s.display !== 'inline') return false;
+    }
+    return false;
+  }
+  function fix(t){
+    var p = t.parentNode, d = t.data;
+    if(!p || p.nodeType !== 1 || SKIP.test(p.nodeName) || p.isContentEditable) return;
+    if(p.classList && p.classList.contains('nk-nw')) return;
+    if(p.closest && p.closest('svg,[data-nk-lb="off"]')) return;
+    // 문장 끝이 글 조각 경계에 걸친 경우: "…요. <a>…</a>" 나 "<b>…요.</b> 다음…"
+    var tail = END_SP.test(d) && t.nextSibling && t.nextSibling.nodeName !== 'BR';
+    var prev = t.previousSibling;
+    var head = /^[ \u00a0]+\S/.test(d) && prev && prev.nodeName !== 'BR' && END.test((prev.textContent || '').replace(/[ \u00a0]+$/, ''));
+    var hasKeep = KEEP.test(d), hasSent = SENT.test(d) || tail || head;
+    if(!hasKeep && !hasSent) return;
+    var noBr = hasSent && (p.closest('button,.btn,input,label.chip') || oneLine(p));
+    if(!noBr && (tail || head)){
+      if(tail) p.insertBefore(document.createElement('br'), t.nextSibling);
+      if(head) p.insertBefore(document.createElement('br'), t);
+      if(!hasKeep && !SENT.test(d)) return;
+    }
+    if(!hasKeep && noBr) return;
+    var frag = document.createDocumentFragment(), changed = false;
+    var re = new RegExp(KEEP.source + (noBr ? '' : '|' + SENT.source), 'g');
+    var last = 0, m;
+    while((m = re.exec(d))){
+      if(m[0] === '') { re.lastIndex++; continue; }
+      if(m.index > last) frag.appendChild(document.createTextNode(d.slice(last, m.index)));
+      if(/^[가-힣][.?!]/.test(m[0])){
+        frag.appendChild(document.createTextNode(m[0]));
+        frag.appendChild(document.createElement('br'));
+      } else {
+        var sp = document.createElement('span'); sp.className = 'nk-nw'; sp.textContent = m[0];
+        frag.appendChild(sp);
+      }
+      changed = true; last = m.index + m[0].length;
+    }
+    if(!changed) return;
+    if(last < d.length) frag.appendChild(document.createTextNode(d.slice(last)));
+    p.replaceChild(frag, t);
+  }
+  function walk(root){
+    if(root.nodeType === 3){ fix(root); return; }
+    if(root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while((n = w.nextNode())) if(/[가-힣]/.test(n.data)) list.push(n);
+    for(var i = 0; i < list.length; i++) fix(list[i]);
+  }
+  var mo = new MutationObserver(function(recs){
+    for(var i = 0; i < recs.length; i++){
+      var r = recs[i];
+      for(var j = 0; j < r.addedNodes.length; j++){ var a = r.addedNodes[j]; if(a.isConnected) walk(a); }
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ walk(document.body); });
+  else walk(document.body);
+})();
+</script>
 </body>
 </html>
