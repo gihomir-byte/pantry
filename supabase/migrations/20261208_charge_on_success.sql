@@ -16,9 +16,11 @@ create table if not exists public.ai_requests (
   user_id uuid not null references auth.users(id) on delete cascade,
   kind text not null,
   status text not null default 'working' check (status in ('working', 'done', 'stopped')),
+  result jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.ai_requests add column if not exists result jsonb;
 create index if not exists ai_requests_household_idx on public.ai_requests(household_id, kind, status, created_at);
 alter table public.ai_requests enable row level security;
 -- 정책(policy)이 없어서 앱에서 바로 읽거나 쓸 수 없어요. 아래 함수로만 써요.
@@ -78,7 +80,9 @@ begin
 end; $$;
 
 -- 2) 성공: 결과를 보내기 바로 전에 1번을 빼요. 이미 [그만하기]를 눌렀으면 빼지 않아요.
-create or replace function public.ai_credit_finish(p_request_id uuid)
+--    결과(p_result)도 적어 둬요. 앱을 잠깐 나갔다 와서 연결이 끊겨도 다시 가져갈 수 있어요.
+drop function if exists public.ai_credit_finish(uuid);
+create or replace function public.ai_credit_finish(p_request_id uuid, p_result jsonb default null)
 returns json language plpgsql security definer set search_path = public as $$
 declare
   r public.ai_requests%rowtype;
@@ -100,7 +104,7 @@ begin
     return json_build_object('ok', true, 'used', coalesce(cur, 0), 'limit', lim, 'left', greatest(lim - coalesce(cur, 0), 0));
   end if;
 
-  update public.ai_requests set status = 'done', updated_at = now() where id = r.id;
+  update public.ai_requests set status = 'done', result = p_result, updated_at = now() where id = r.id;
   insert into public.ai_usage(household_id, kind, month, used)
   values (r.household_id, r.kind, m, 1)
   on conflict (household_id, kind, month) do update set used = public.ai_usage.used + 1, updated_at = now()
@@ -126,11 +130,29 @@ begin
   end if;
 end; $$;
 
+-- 4) 결과 다시 가져오기: 앱이 연결이 끊겨 답을 못 받았을 때 써요. 내가 하루 안에 보낸 것만 보여요.
+create or replace function public.ai_request_result(p_request_id uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  r public.ai_requests%rowtype;
+begin
+  if auth.uid() is null then raise exception 'LOGIN_REQUIRED'; end if;
+  select * into r from public.ai_requests
+   where id = p_request_id and user_id = auth.uid() and created_at > now() - interval '1 day';
+  if not found then return json_build_object('status', 'none'); end if;
+  if r.status = 'working' and r.updated_at < now() - interval '3 minutes' then
+    return json_build_object('status', 'stopped');
+  end if;
+  return json_build_object('status', r.status, 'result', case when r.status = 'done' then r.result end);
+end; $$;
+
 revoke all on function public.ai_credit_start(uuid, text, uuid) from public, anon;
-revoke all on function public.ai_credit_finish(uuid) from public, anon;
+revoke all on function public.ai_credit_finish(uuid, jsonb) from public, anon;
+revoke all on function public.ai_request_result(uuid) from public, anon;
 revoke all on function public.ai_credit_stop(uuid, uuid, text) from public, anon;
 grant execute on function public.ai_credit_start(uuid, text, uuid) to authenticated;
-grant execute on function public.ai_credit_finish(uuid) to authenticated;
+grant execute on function public.ai_credit_finish(uuid, jsonb) to authenticated;
+grant execute on function public.ai_request_result(uuid) to authenticated;
 grant execute on function public.ai_credit_stop(uuid, uuid, text) to authenticated;
 
 -- 옛 "돌려주기" 함수는 누구나 불러서 횟수를 되돌릴 수 있었어요. 새 함수를 쓰니 앱에서는 막아요.

@@ -516,9 +516,10 @@ async function startCredit(ctx: any, householdId: unknown, kind: string, request
   return data as Credit;
 }
 // 성공했을 때 1번 빼기. [그만하기]를 이미 눌렀으면 false 를 돌려줘요.
-async function finishCredit(ctx: any, requestId: string, credit: Credit | null): Promise<boolean> {
+// 결과도 같이 적어 둬요. 앱을 잠깐 나갔다 와서 연결이 끊겨도 앱이 다시 가져갈 수 있어요.
+async function finishCredit(ctx: any, requestId: string, credit: Credit | null, result: unknown = null): Promise<boolean> {
   if (!credit || !credit.ok || credit.skipped || credit.legacy) return true;
-  const { data, error } = await ctx.supabase.rpc("ai_credit_finish", { p_request_id: requestId });
+  const { data, error } = await ctx.supabase.rpc("ai_credit_finish", { p_request_id: requestId, p_result: result });
   if (error) {
     // 빼기에 실패해도 사용자에게는 결과를 줘요 (안 빠진 채로 끝나요).
     console.error("ai_credit_finish 오류:", error.message);
