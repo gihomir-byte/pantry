@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v42';
+const CACHE_NAME = 'naengkeum-shell-v43';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=4', '/icons/icon-512.png?v=4'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -28,7 +28,7 @@ self.addEventListener('push', event => {
     body: d.body || '',
     tag: d.tag || 'nk',
     icon: '/icons/icon-192.png?v=4',
-    badge: '/icons/icon-192.png?v=4',
+    badge: '/icons/badge-96.png?v=4',
     data: { url: d.url || '/' }
   }));
 });
