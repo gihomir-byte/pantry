@@ -4,6 +4,7 @@ import { withSupabase } from "jsr:@supabase/server@^1";
 interface ReqPayload {
   imageData: string;
   household_id?: string;
+  request_id?: string;
 }
 
 // 사용할 모델 목록. 앞의 모델이 실패하면 다음 모델로 넘어갑니다.
@@ -474,15 +475,24 @@ function normalize(parsed: any) {
 
 // ── AI 횟수 제한 ─────────────────────────────
 // 냉장고마다 한 달에 쓸 수 있는 횟수가 정해져 있어요 (SQL: ai_limits 표).
-// 앱이 household_id 를 같이 보내요. 함수가 아직 설치 안 됐으면 제한 없이 지나가요.
-type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean };
-async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<Credit> {
-  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
-    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
-  }
+// 횟수는 "성공했을 때만" 빠져요 (SQL: 20261208_charge_on_success.sql).
+//  1) 시작할 때 ai_credit_start: 남았는지 보고 "일하는 중"만 적어요. 아직 안 빼요.
+//  2) 결과를 보내기 바로 전에 ai_credit_finish: 이때 1번을 빼요.
+//     앱에서 [그만하기]를 눌렀으면(ai_credit_stop) 빼지 않고 결과도 보내지 않아요.
+//  3) 실패하면 ai_credit_stop: 뺀 게 없으니 그냥 멈춤으로 적어요.
+// 새 SQL을 아직 실행하지 않았으면 옛 방식(먼저 빼고, 실패하면 돌려주기)으로 해요.
+type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean; legacy?: boolean; stopped?: boolean };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function missingFn(error: any): boolean {
+  return error?.code === "PGRST202" || /does not exist|Could not find the function/i.test(error?.message || "");
+}
+function pickRequestId(v: unknown): string {
+  return typeof v === "string" && UUID_RE.test(v) ? v : crypto.randomUUID();
+}
+async function useCreditLegacy(ctx: any, householdId: string, kind: string): Promise<Credit> {
   const { data, error } = await ctx.supabase.rpc("use_ai_credit", { p_household_id: householdId, p_kind: kind });
   if (error) {
-    if (error.code === "PGRST202" || /does not exist|Could not find the function/i.test(error.message || "")) {
+    if (missingFn(error)) {
       console.warn("use_ai_credit 함수가 아직 없어요. 횟수 제한 없이 진행해요.");
       return { ok: true, skipped: true };
     }
@@ -490,12 +500,45 @@ async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<
     console.error("use_ai_credit 오류:", error);
     throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
   }
+  return { ...(data as Credit), legacy: true };
+}
+async function startCredit(ctx: any, householdId: unknown, kind: string, requestId: string): Promise<Credit> {
+  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
+    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
+  }
+  const { data, error } = await ctx.supabase.rpc("ai_credit_start", { p_household_id: householdId, p_kind: kind, p_request_id: requestId });
+  if (error) {
+    if (missingFn(error)) return useCreditLegacy(ctx, householdId, kind);
+    if (/NOT_A_MEMBER/.test(error.message || "")) throw new HttpError("이 냉장고 가족이 아니에요.", 403, "not_member");
+    console.error("ai_credit_start 오류:", error);
+    throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
+  }
   return data as Credit;
 }
-async function refundCredit(ctx: any, householdId: string, kind: string, credit: Credit | null) {
+// 성공했을 때 1번 빼기. [그만하기]를 이미 눌렀으면 false 를 돌려줘요.
+// 결과도 같이 적어 둬요. 앱을 잠깐 나갔다 와서 연결이 끊겨도 앱이 다시 가져갈 수 있어요.
+async function finishCredit(ctx: any, requestId: string, credit: Credit | null, result: unknown = null): Promise<boolean> {
+  if (!credit || !credit.ok || credit.skipped || credit.legacy) return true;
+  const { data, error } = await ctx.supabase.rpc("ai_credit_finish", { p_request_id: requestId, p_result: result });
+  if (error) {
+    // 빼기에 실패해도 사용자에게는 결과를 줘요 (안 빠진 채로 끝나요).
+    console.error("ai_credit_finish 오류:", error.message);
+    return true;
+  }
+  if (data && data.stopped) return false;
+  if (data && typeof data.left === "number") { credit.left = data.left; credit.limit = data.limit; }
+  return true;
+}
+// 실패했을 때. 새 방식은 뺀 게 없으니 멈춤으로만 적고, 옛 방식은 돌려줘요.
+async function stopCredit(ctx: any, householdId: string, kind: string, requestId: string, credit: Credit | null) {
   if (!credit || !credit.ok || credit.skipped) return;
-  const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
-  if (error) console.warn("refund_ai_credit 오류:", error.message);
+  if (credit.legacy) {
+    const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
+    if (error) console.warn("refund_ai_credit 오류:", error.message);
+    return;
+  }
+  const { error } = await ctx.supabase.rpc("ai_credit_stop", { p_request_id: requestId });
+  if (error) console.warn("ai_credit_stop 오류:", error.message);
 }
 
 export default {
@@ -504,6 +547,7 @@ export default {
     async (req, ctx) => {
       let credit: Credit | null = null;
       let householdId = "";
+      let requestId = "";
       let done = false;
       try {
         if (req.method !== "POST") {
@@ -515,7 +559,7 @@ export default {
           throw new HttpError("Gemini API 키가 설정되지 않았습니다.", 500);
         }
 
-        const { imageData, household_id }: ReqPayload = await req.json();
+        const { imageData, household_id, request_id }: ReqPayload = await req.json();
 
         if (typeof imageData !== "string" || !imageData.startsWith("data:image/")) {
           throw new HttpError("사진 형식이 올바르지 않습니다.", 400);
@@ -531,9 +575,10 @@ export default {
           throw new HttpError("지원하지 않는 이미지 형식입니다.", 400);
         }
 
-        // 사진이 맞는지 본 다음에 한 번 쓴 것으로 세요. AI가 실패하면 돌려줘요.
+        // 사진이 맞는지 본 다음 남은 횟수만 봐요. 재료를 찾았을 때만 1번을 빼요.
         householdId = String(household_id || "");
-        credit = await useCredit(ctx, household_id, "receipt");
+        requestId = pickRequestId(request_id);
+        credit = await startCredit(ctx, household_id, "receipt", requestId);
         if (!credit.ok) {
           return Response.json({
             error: `이번 달 사진으로 넣기 ${credit.limit}번을 다 썼어요. 다음 달 1일에 다시 생겨요.`,
@@ -598,7 +643,11 @@ export default {
 
             const result = normalize(parsed);
             console.info(`[${model}] 분석 완료: ${result.items.length}개 상품`);
-            done = true;
+            // 재료를 하나도 못 찾았으면 횟수를 빼지 않아요 (finally 에서 멈춤으로 적어요).
+            if (result.items.length > 0) {
+              await finishCredit(ctx, requestId, credit);
+              done = true;
+            }
             return Response.json({ ...result, model, credit: !credit || credit.skipped ? null : { left: credit.left, limit: credit.limit } });
           } catch (error) {
             if (error instanceof AttemptError && error.retryable) {
@@ -622,7 +671,7 @@ export default {
         console.error(`Receipt OCR error (${status}):`, message);
         return Response.json({ error: message, code }, { status });
       } finally {
-        if (!done) await refundCredit(ctx, householdId, "receipt", credit);
+        if (!done) await stopCredit(ctx, householdId, "receipt", requestId, credit);
       }
     },
   ),
