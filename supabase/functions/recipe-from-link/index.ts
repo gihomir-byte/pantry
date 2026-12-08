@@ -9,6 +9,7 @@ interface ReqPayload {
   url?: string;
   text?: string;
   household_id?: string;
+  request_id?: string;
 }
 
 const PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
@@ -428,15 +429,24 @@ console.info("recipe-from-link function started");
 
 // ── AI 횟수 제한 ─────────────────────────────
 // 냉장고마다 한 달에 쓸 수 있는 횟수가 정해져 있어요 (SQL: ai_limits 표).
-// 앱이 household_id 를 같이 보내요. 함수가 아직 설치 안 됐으면 제한 없이 지나가요.
-type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean };
-async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<Credit> {
-  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
-    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
-  }
+// 횟수는 "성공했을 때만" 빠져요 (SQL: 20261208_charge_on_success.sql).
+//  1) 시작할 때 ai_credit_start: 남았는지 보고 "일하는 중"만 적어요. 아직 안 빼요.
+//  2) 결과를 보내기 바로 전에 ai_credit_finish: 이때 1번을 빼요.
+//     앱에서 [그만하기]를 눌렀으면(ai_credit_stop) 빼지 않고 결과도 보내지 않아요.
+//  3) 실패하면 ai_credit_stop: 뺀 게 없으니 그냥 멈춤으로 적어요.
+// 새 SQL을 아직 실행하지 않았으면 옛 방식(먼저 빼고, 실패하면 돌려주기)으로 해요.
+type Credit = { ok: boolean; used?: number; limit?: number; left?: number; skipped?: boolean; legacy?: boolean; stopped?: boolean };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function missingFn(error: any): boolean {
+  return error?.code === "PGRST202" || /does not exist|Could not find the function/i.test(error?.message || "");
+}
+function pickRequestId(v: unknown): string {
+  return typeof v === "string" && UUID_RE.test(v) ? v : crypto.randomUUID();
+}
+async function useCreditLegacy(ctx: any, householdId: string, kind: string): Promise<Credit> {
   const { data, error } = await ctx.supabase.rpc("use_ai_credit", { p_household_id: householdId, p_kind: kind });
   if (error) {
-    if (error.code === "PGRST202" || /does not exist|Could not find the function/i.test(error.message || "")) {
+    if (missingFn(error)) {
       console.warn("use_ai_credit 함수가 아직 없어요. 횟수 제한 없이 진행해요.");
       return { ok: true, skipped: true };
     }
@@ -444,18 +454,51 @@ async function useCredit(ctx: any, householdId: unknown, kind: string): Promise<
     console.error("use_ai_credit 오류:", error);
     throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
   }
+  return { ...(data as Credit), legacy: true };
+}
+async function startCredit(ctx: any, householdId: unknown, kind: string, requestId: string): Promise<Credit> {
+  if (typeof householdId !== "string" || !/^[0-9a-f-]{36}$/i.test(householdId)) {
+    throw new HttpError("냉장고를 먼저 골라 주세요.", 400, "no_household");
+  }
+  const { data, error } = await ctx.supabase.rpc("ai_credit_start", { p_household_id: householdId, p_kind: kind, p_request_id: requestId });
+  if (error) {
+    if (missingFn(error)) return useCreditLegacy(ctx, householdId, kind);
+    if (/NOT_A_MEMBER/.test(error.message || "")) throw new HttpError("이 냉장고 가족이 아니에요.", 403, "not_member");
+    console.error("ai_credit_start 오류:", error);
+    throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_error");
+  }
   return data as Credit;
 }
-async function refundCredit(ctx: any, householdId: string, kind: string, credit: Credit | null) {
+// 성공했을 때 1번 빼기. [그만하기]를 이미 눌렀으면 false 를 돌려줘요.
+async function finishCredit(ctx: any, requestId: string, credit: Credit | null): Promise<boolean> {
+  if (!credit || !credit.ok || credit.skipped || credit.legacy) return true;
+  const { data, error } = await ctx.supabase.rpc("ai_credit_finish", { p_request_id: requestId });
+  if (error) {
+    // 빼기에 실패해도 사용자에게는 결과를 줘요 (안 빠진 채로 끝나요).
+    console.error("ai_credit_finish 오류:", error.message);
+    return true;
+  }
+  if (data && data.stopped) return false;
+  if (data && typeof data.left === "number") { credit.left = data.left; credit.limit = data.limit; }
+  return true;
+}
+// 실패했을 때. 새 방식은 뺀 게 없으니 멈춤으로만 적고, 옛 방식은 돌려줘요.
+async function stopCredit(ctx: any, householdId: string, kind: string, requestId: string, credit: Credit | null) {
   if (!credit || !credit.ok || credit.skipped) return;
-  const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
-  if (error) console.warn("refund_ai_credit 오류:", error.message);
+  if (credit.legacy) {
+    const { error } = await ctx.supabase.rpc("refund_ai_credit", { p_household_id: householdId, p_kind: kind });
+    if (error) console.warn("refund_ai_credit 오류:", error.message);
+    return;
+  }
+  const { error } = await ctx.supabase.rpc("ai_credit_stop", { p_request_id: requestId });
+  if (error) console.warn("ai_credit_stop 오류:", error.message);
 }
 
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     let credit: Credit | null = null;
     let householdId = "";
+    let requestId = "";
     let done = false;
     try {
       if (req.method !== "POST") throw new HttpError("POST 요청만 받아요.", 405);
@@ -501,9 +544,14 @@ export default {
         }, { status: 422 });
       }
 
-      // 여기서부터 AI를 써요. 한 번 쓴 것으로 세고, 레시피를 못 만들면 돌려줘요.
+      // 여기서부터 AI를 써요. 남은 횟수만 보고, 레시피를 다 만들었을 때만 1번을 빼요.
       householdId = String(body.household_id || "");
-      credit = await useCredit(ctx, body.household_id, "recipe");
+      requestId = pickRequestId(body.request_id);
+      credit = await startCredit(ctx, body.household_id, "recipe", requestId);
+      if (credit.stopped) {
+        credit = null;
+        return Response.json({ error: "그만했어요.", code: "stopped" }, { status: 409 });
+      }
       if (!credit.ok) {
         return Response.json({
           error: `이번 달 레시피 가져오기 ${credit.limit}번을 다 썼어요. 다음 달 1일에 다시 생겨요.`,
@@ -525,6 +573,11 @@ export default {
               code: "need_text",
               title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
             }, { status: 422 });
+          }
+          // 앱에서 [그만하기]를 눌렀으면 빼지 않고 결과도 보내지 않아요.
+          if (!(await finishCredit(ctx, requestId, credit))) {
+            done = true;
+            return Response.json({ error: "그만했어요.", code: "stopped" }, { status: 409 });
           }
           done = true;
           console.info(`[${model}] 정리 완료: ${r.name} 재료 ${r.ingredients.length} 단계 ${r.steps.length}${useVideo ? " (영상)" : ""}`);
@@ -560,7 +613,7 @@ export default {
       console.error(`recipe-from-link error (${status}):`, message);
       return Response.json({ error: message, code }, { status });
     } finally {
-      if (!done) await refundCredit(ctx, householdId, "recipe", credit);
+      if (!done) await stopCredit(ctx, householdId, "recipe", requestId, credit);
     }
   }),
 };

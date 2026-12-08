@@ -2390,7 +2390,8 @@ async function handleReceiptFile(event){
 // 한 장 보내기: AI 서버가 붐비면(503·429·504) 잠깐 쉬었다가 한 번 더
 async function invokeReceipt(imageData){
   for(let attempt=0; attempt<2; attempt++){
-    const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: currentHouseholdId } });
+    // 시도마다 새 번호를 붙여요. 서버는 재료를 찾았을 때만 이 번호로 무료 횟수를 1번 빼요.
+    const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: currentHouseholdId, request_id: newReqId() } });
     loadAiCredits(true);
     const st = res.error?.context?.status;
     if(res.error && attempt===0 && [429,502,503,504].includes(st)){
@@ -3518,7 +3519,13 @@ function importRecipeFromInput(){
   importRecipe({url, text: v!==url ? v : ''});
 }
 let importToken = 0;
-function cancelImport(){ importToken++; closeModal(); }
+let importReqId = '';
+// [그만하기]: 서버에 "그만"이라고 알려서 무료 횟수가 빠지지 않게 해요.
+function cancelImport(){
+  importToken++; closeModal();
+  const id = importReqId; importReqId = '';
+  if(id && sb && currentUser) sb.rpc('ai_credit_stop', { p_request_id: id, p_household_id: currentHouseholdId, p_kind: 'recipe' }).then(()=>loadAiCredits(true), ()=>{});
+}
 async function importRecipe(payload){
   if(!hasAiConsent()){ withAiConsent('link', ()=>importRecipe(payload)); return; }
   if(payload.url){
@@ -3532,12 +3539,14 @@ async function importRecipe(payload){
   }
   const isVideo = payload.url && ['youtube','tiktok'].includes(sourceOfUrl(payload.url));
   const token = ++importToken;
+  const reqId = importReqId = newReqId();
   openModal(`<div class="rb-loading" role="status" data-lock><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
     <p class="hint" style="margin-top:8px">${isVideo ? '영상이라 30초쯤 걸려요.' : '10초쯤 걸려요.'}</p>
     <button class="btn ghost" style="margin-top:16px" onclick="cancelImport()">그만하기</button></div>`);
   let res;
-  try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId }) }); }
+  try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId, request_id: reqId }) }); }
   catch(e){ res = {error: e}; }
+  if(importReqId === reqId) importReqId = '';
   loadAiCredits(true);
   if(token !== importToken) return; // 그만하기를 눌렀어요
   if(res.error || !res.data || res.data.error){
