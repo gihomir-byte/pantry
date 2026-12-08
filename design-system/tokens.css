@@ -9,12 +9,13 @@
   /* ---------- 색: 브랜드 (숲 초록 한 가지, 2026-12-01) ----------
      버튼은 숲 초록 바탕 + 흰 글자예요 (5.4:1). 로고도 같은 색 한 가지, 그라데이션·그림자 없이.
      강조는 초록 글자보다 검정 굵기로 해요. */
-  --nk-brand: #13785A;          /* 버튼 바탕, 선택된 것, 막대 */
+  --nk-brand: #17191C;          /* 큰 버튼 바탕(검정). 체크·막대·로고는 --nk-grad */
+  --nk-grad: linear-gradient(180deg, #9BD25A, #3FBE95); /* 연두→민트, 2026-12-09 */
   --nk-brand-strong: #0F6449;   /* 누르는 순간 */
   --nk-brand-soft: #EAF4EF;     /* 연한 배경 (선택된 칩, 안내 띠) */
-  --nk-brand-ink: #13785A;      /* 초록 글자·링크 (흰 바탕 5.4:1, 연한 배경 4.9:1) */
+  --nk-brand-ink: #1E7D55;      /* 초록 글자·링크 (흰 바탕 5.1:1) */
   --nk-on-brand: #FFFFFF;       /* 브랜드 바탕 위 글자 (5.4:1) */
-  --nk-logo: #13785A;           /* 로고 전용 바탕 */
+  --nk-logo: #3FBE95;           /* 로고 전용 바탕 */
 
   /* ---------- 색: 회색 10단계 (초록 기운 없는 맑은 회색) ---------- */
   --nk-gray-50:  #F5F6F8;  /* 회색 바탕 줄, 입력 비활성 바탕 */
@@ -115,7 +116,7 @@
   --nk-brand-soft: #12352A;
   --nk-brand-ink: #7FD3B2;
   --nk-on-brand: #062A1E;
-  --nk-logo: #13785A;
+  --nk-logo: #3FBE95;
 
   --nk-gray-50:  #1C2422;
   --nk-gray-100: #232C2A;
@@ -143,7 +144,7 @@
   --nk-overlay: rgba(0, 0, 0, .6);
   --nk-toast-bg: #EEF3F1;
   --nk-toast-text: #16201E;
-  --nk-toast-action: #13785A;
+  --nk-toast-action: #9BD25A;
 
   --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
   --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
@@ -157,7 +158,7 @@
     --nk-brand-soft: #12352A;
     --nk-brand-ink: #7FD3B2;
     --nk-on-brand: #062A1E;
-    --nk-logo: #13785A;
+    --nk-logo: #3FBE95;
 
     --nk-gray-50:  #1C2422;
     --nk-gray-100: #232C2A;
@@ -185,7 +186,7 @@
     --nk-overlay: rgba(0, 0, 0, .6);
     --nk-toast-bg: #EEF3F1;
     --nk-toast-text: #16201E;
-    --nk-toast-action: #13785A;
+    --nk-toast-action: #9BD25A;
 
     --nk-shadow-1: 0 1px 3px rgba(0, 0, 0, .5);
     --nk-shadow-2: 0 8px 28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
