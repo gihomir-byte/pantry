@@ -3528,6 +3528,7 @@ function cancelImport(){
   if(!importBg) closeModal();
   importBg = null; renderImportBar();
   const id = importReqId; importReqId = '';
+  clearPendingImport(id);
   if(id && sb && currentUser) sb.rpc('ai_credit_stop', { p_request_id: id, p_household_id: currentHouseholdId, p_kind: 'recipe' }).then(()=>loadAiCredits(true), ()=>{});
 }
 // 기다리는 동안 다른 화면을 볼 수 있어요. 정리는 계속되고, 끝나면 아래 띠로 알려 줘요.
@@ -3548,8 +3549,41 @@ function renderImportBar(){
 }
 function openImportResult(){
   const b = importBg; importBg = null; renderImportBar();
+  if(b && b.reqId) clearPendingImport(b.reqId);
   if(b && b.state === 'done') showImportResult(b.res, b.payload);
 }
+// 정리 중인 레시피 번호를 기기에 적어 둬요. 휴대폰이 앱을 닫아 버려도 다시 열면 결과를 찾아요.
+const PENDING_IMPORT_KEY = 'nk_pending_import';
+function savePendingImport(id, payload){
+  try{ localStorage.setItem(PENDING_IMPORT_KEY, JSON.stringify({id, payload, at: Date.now(), hid: currentHouseholdId, uid: currentUser?.id || ''})); }catch(_){}
+}
+function clearPendingImport(id){
+  try{
+    const p = JSON.parse(localStorage.getItem(PENDING_IMPORT_KEY) || 'null');
+    if(!id || !p || p.id === id) localStorage.removeItem(PENDING_IMPORT_KEY);
+  }catch(_){ localStorage.removeItem(PENDING_IMPORT_KEY); }
+}
+// 앱을 다시 열었을 때: 끝난 레시피가 있으면 아래 띠로 알려 줘요 (같은 사람·같은 냉장고·하루 안에만)
+async function resumePendingImport(){
+  if(!sb || !currentUser || importReqId || importBg) return;
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem(PENDING_IMPORT_KEY) || 'null'); }catch(_){}
+  if(!p || !p.id) return;
+  if(p.uid !== currentUser.id || Date.now() - p.at > 86400000){ clearPendingImport(); return; }
+  if(p.hid !== currentHouseholdId) return; // 다른 냉장고 것은 그 냉장고로 돌아갔을 때 보여 줘요
+  const token = ++importToken;
+  importReqId = p.id;
+  importBg = { token, state: 'working' }; renderImportBar();
+  const got = await recoverImport(p.id, token);
+  if(importReqId === p.id) importReqId = '';
+  if(token !== importToken) return;
+  if(!got){ importBg = null; renderImportBar(); clearPendingImport(p.id); return; }
+  importBg = { token, state: 'done', res: got, payload: p.payload || {}, ok: true, reqId: p.id };
+  renderImportBar();
+}
+// 화면으로 돌아왔을 때: 정리 중이었으면 서버에 끝났는지 바로 물어봐요
+let importWake = null;
+document.addEventListener('visibilitychange', () => { if(!document.hidden && importWake) importWake(); });
 // 앱을 잠깐 나갔다 오면 연결이 끊길 수 있어요. 서버는 계속 정리하니, 다 됐는지 몇 번 물어봐요.
 async function recoverImport(reqId, token){
   const until = Date.now() + 120000;
@@ -3577,13 +3611,23 @@ async function importRecipe(payload){
   importBg = null; renderImportBar();
   const isVideo = payload.url && ['youtube','tiktok'].includes(sourceOfUrl(payload.url));
   const token = ++importToken;
+  const hid = currentHouseholdId;
   const reqId = importReqId = newReqId();
   openModal(`<div class="rb-loading" role="status" data-lock><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
     <p class="hint" style="margin-top:8px">${isVideo ? '영상이라 30초쯤 걸려요.' : '10초쯤 걸려요.'}<br>다른 화면을 봐도 계속 정리해요.</p>
     <div class="modal-actions" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="cancelImport()">그만하기</button><button class="btn" style="flex:1" onclick="importInBackground()">다른 일 하기</button></div></div>`);
+  savePendingImport(reqId, payload);
   let res;
-  try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId, request_id: reqId }) }); }
-  catch(e){ res = {error: e}; }
+  const viaFn = sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: currentHouseholdId, request_id: reqId }) }).catch(e=>({error: e}));
+  // 앱을 나갔다 와서 답이 멈춰 있어도, 서버에 결과가 있으면 그걸 써요
+  const viaServer = new Promise(resolve=>{
+    importWake = async ()=>{
+      try{ const { data, error } = await sb.rpc('ai_request_result', { p_request_id: reqId });
+        if(!error && data && data.status === 'done' && data.result) resolve({ data: data.result }); }catch(_){}
+    };
+  });
+  res = await Promise.race([viaFn, viaServer]);
+  importWake = null;
   // 답을 못 받았으면(연결 끊김) 서버에 남은 결과를 찾아봐요
   if(res.error && !res.error.context?.status && token === importToken){
     const got = await recoverImport(reqId, token);
@@ -3592,13 +3636,16 @@ async function importRecipe(payload){
   if(importReqId === reqId) importReqId = '';
   loadAiCredits(true);
   if(token !== importToken) return; // 그만하기를 눌렀어요
+  // 그사이 다른 냉장고로 바꿨으면 여기에 넣지 않아요. 그 냉장고로 돌아가면 다시 알려 줘요.
+  if(hid !== currentHouseholdId){ if(importBg && importBg.token === token){ importBg = null; renderImportBar(); } return; }
   if(importBg && importBg.token === token){
-    importBg = { token, state: 'done', res, payload, ok: !(res.error || !res.data || res.data.error) };
+    importBg = { token, state: 'done', res, payload, ok: !(res.error || !res.data || res.data.error), reqId };
     renderImportBar();
     // 다른 창을 보고 있지 않으면 바로 보여 줘요
     if(!modalOpen() && importBg.ok && !document.hidden) openImportResult();
     return;
   }
+  clearPendingImport(reqId);
   await showImportResult(res, payload);
 }
 async function showImportResult(res, payload){
@@ -6380,6 +6427,7 @@ async function afterLogin(opts = {}) {
     setSyncStatus('동기화 완료');
     setFamilyMessage('가족이 넣고 뺀 재료가 바로 보여요.');
     aiCredits = null; renderAiCredits(); loadAiCredits(true);
+    setTimeout(resumePendingImport, 800);
     document.getElementById('householdName').value = household;
     renderAll();
 
@@ -6877,6 +6925,7 @@ async function deleteAccount(){
   if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
   currentUser = null; currentHouseholdId = null; obInviteCache = null;
+  importToken++; importReqId = ''; importBg = null; renderImportBar(); clearPendingImport();
   clearLocalData();
   localStorage.removeItem(PREF_HOUSEHOLD_KEY);
   showOnboard('start');
