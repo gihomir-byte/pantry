@@ -10,6 +10,7 @@ interface ReqPayload {
   text?: string;
   household_id?: string;
   request_id?: string;
+  async?: boolean;
 }
 
 const PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
@@ -26,10 +27,12 @@ const BROWSER_UA =
 class HttpError extends Error {
   status: number;
   code: string;
-  constructor(message: string, status: number, code = "error") {
+  detail: string;
+  constructor(message: string, status: number, code = "error", detail = "") {
     super(message);
     this.status = status;
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -342,17 +345,32 @@ async function callGemini(model: string, apiKey: string, material: string, video
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      console.error(`[${model}] Gemini ${res.status}:`, data?.error?.message);
-      throw new HttpError("AI가 지금 바빠요. 잠시 후 다시 해 주세요.", res.status === 429 ? 429 : 503, "ai_busy");
+      // 실패 이유를 나눠 적어요. 앱 화면 아래 "확인용"에 보여서 원인을 바로 알 수 있어요.
+      const msg = String(data?.error?.message || "").slice(0, 200);
+      console.error(`[${model}] Gemini ${res.status}:`, msg);
+      if (res.status === 429) throw new HttpError("AI 사용 한도를 넘었어요. 잠시 후 다시 해 주세요.", 429, "ai_quota", msg);
+      if (res.status === 404) throw new HttpError("AI 모델을 찾지 못했어요.", 503, "ai_model", msg);
+      if (res.status === 400 || res.status === 403) throw new HttpError("AI가 이 자료를 읽지 못했어요.", 502, "ai_rejected", `${res.status} ${msg}`);
+      throw new HttpError("AI가 지금 바빠요. 잠시 후 다시 해 주세요.", 503, "ai_busy", `${res.status} ${msg}`);
     }
-    const out = (data.candidates?.[0]?.content?.parts || [])
+    const cand = data.candidates?.[0];
+    const out = (cand?.content?.parts || [])
       .filter((p: any) => typeof p.text === "string" && !p.thought)
       .map((p: any) => p.text).join("").trim()
       .replace(/^```json\s*/i, "").replace(/\s*```$/, "");
-    return JSON.parse(out);
+    if (!out) {
+      const why = cand?.finishReason || data.promptFeedback?.blockReason || "empty";
+      throw new HttpError("AI가 답을 주지 않았어요.", 502, "ai_empty", String(why));
+    }
+    try { return JSON.parse(out); } catch {
+      throw new HttpError("AI 답을 읽지 못했어요.", 502, "ai_bad_json", `${cand?.finishReason || ""} ${out.slice(0, 80)}`);
+    }
   } catch (e) {
     if (e instanceof HttpError) throw e;
-    throw new HttpError("AI가 레시피를 정리하지 못했어요. 다시 해 주세요.", 502, "ai_failed");
+    if (e instanceof DOMException && e.name === "AbortError" || controller.signal.aborted) {
+      throw new HttpError("AI가 너무 오래 걸렸어요.", 504, "ai_timeout", `${Math.round(timeoutMs / 1000)}초`);
+    }
+    throw new HttpError("AI가 레시피를 정리하지 못했어요. 다시 해 주세요.", 502, "ai_failed", e instanceof Error ? e.message.slice(0, 120) : "");
   } finally {
     clearTimeout(timer);
   }
@@ -495,12 +513,124 @@ async function stopCredit(ctx: any, householdId: string, kind: string, requestId
   if (error) console.warn("ai_credit_stop 오류:", error.message);
 }
 
+// 서버에서 따로 정리하다 실패했을 때: 횟수는 안 빼고, 앱이 보여 줄 실패 이유를 적어 둬요.
+async function failCredit(ctx: any, requestId: string, credit: Credit, result: Record<string, unknown>) {
+  const { error } = await ctx.supabase.rpc("ai_credit_fail", { p_request_id: requestId, p_result: result });
+  if (!error) return;
+  if (missingFn(error)) {
+    // 새 SQL을 아직 안 했으면 멈춤으로만 적어요 (앱은 "가져오지 못했어요"로 보여 줘요)
+    const r = await ctx.supabase.rpc("ai_credit_stop", { p_request_id: requestId });
+    if (r.error) console.warn("ai_credit_stop 오류:", r.error.message);
+    return;
+  }
+  console.warn("ai_credit_fail 오류:", error.message);
+}
+
+type JobResult = { status: number; body: Record<string, unknown> };
+function errorResult(error: unknown): JobResult {
+  const status = error instanceof HttpError ? error.status : 500;
+  const code = error instanceof HttpError ? error.code : "error";
+  const message = error instanceof Error ? error.message : "레시피를 가져오지 못했어요.";
+  console.error(`recipe-from-link error (${status}):`, message);
+  return { status, body: { error: message, code } };
+}
+
+// 페이지를 읽고 AI로 정리하는 일. 성공하면 여기서 무료 횟수를 1번 빼요(finishCredit).
+async function runRecipeJob(ctx: any, apiKey: string, url: string, pastedText: string, credit: Credit, requestId: string): Promise<JobResult> {
+  let page: PageInfo = { sourceType: "text", sourceName: "", title: "", image: "", text: "", videoUrl: "" };
+  let fetchFailed = false;
+  if (url) {
+    const u = checkUrl(url);
+    page.sourceType = sourceTypeOf(u);
+    try {
+      page = await readPage(u);
+    } catch (e) {
+      console.warn("페이지 읽기 실패:", e instanceof Error ? e.message : e);
+      fetchFailed = true;
+    }
+  }
+
+  const ownText = pastedText.replace(url, "").trim();
+  const pageText = page.text.slice(0, MAX_TEXT_CHARS);
+  const material = [
+    page.title ? `제목: ${page.title}` : "",
+    page.sourceName ? `출처: ${page.sourceName}` : "",
+    ownText ? `사용자가 붙여 넣은 글:\n${ownText}` : "",
+    pageText ? `페이지 글:\n${pageText}` : "",
+  ].filter(Boolean).join("\n\n");
+  // AI를 부를 때마다 어떻게 됐는지 적어 둬요 (실패하면 앱에 "확인용"으로 보여 줘요)
+  const tries: { model: string; code: string; detail: string }[] = [];
+  let useVideoFlag = false;
+  const needText = (error: string, extra: Record<string, unknown> = {}): JobResult => ({
+    status: 422,
+    body: { error, code: "need_text", title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName, tries, video: useVideoFlag, fetchFailed, ...extra },
+  });
+
+  // 유튜브인데 설명에 레시피가 없으면 AI가 영상을 직접 봐요.
+  const useVideo = !!page.videoUrl && !looksLikeRecipe(ownText + "\n" + pageText);
+  useVideoFlag = useVideo;
+  if (!useVideo && !looksLikeRecipe(material) && material.length < 60) {
+    // 글을 거의 못 읽었어요 (인스타그램 로그인 화면 등). 앱에서 글을 붙여 달라고 물어봐요.
+    tries.push({ model: "-", code: fetchFailed ? "page_fetch_failed" : "page_no_text", detail: `${page.sourceType} ${material.length}자` });
+    return needText("이 링크에서는 레시피 글을 읽지 못했어요.");
+  }
+
+  const models = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL, LAST_MODEL].filter(Boolean))];
+  const started = Date.now();
+  let lastErr: HttpError | null = null;
+  for (const model of models) {
+    const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
+    if (remaining < 10_000) break;
+    try {
+      const r = normalize(await callGemini(model, apiKey, material, useVideo ? page.videoUrl : "", Math.min(useVideo ? 80_000 : 40_000, remaining - 3_000)));
+      if (!r.isRecipe || (!r.ingredients.length && !r.steps.length)) {
+        tries.push({ model, code: "not_recipe", detail: "" });
+        return needText("레시피를 찾지 못했어요.");
+      }
+      const out: Record<string, unknown> = {
+        ...r,
+        name: r.name || str(page.title, 30) || "이름 없는 요리",
+        image: /^https:\/\//.test(page.image) ? page.image : page.image.replace(/^http:/, "https:"),
+        url,
+        sourceType: page.sourceType,
+        sourceName: page.sourceName,
+        fromVideo: useVideo,
+        model,
+      };
+      // 앱에서 [그만하기]를 눌렀으면 빼지 않고 결과도 보내지 않아요.
+      if (!(await finishCredit(ctx, requestId, credit, out))) {
+        return { status: 409, body: { error: "그만했어요.", code: "stopped" } };
+      }
+      console.info(`[${model}] 정리 완료: ${r.name} 재료 ${r.ingredients.length} 단계 ${r.steps.length}${useVideo ? " (영상)" : ""}`);
+      return { status: 200, body: { ...out, credit: credit.skipped ? null : { left: credit.left, limit: credit.limit } } };
+    } catch (e) {
+      lastErr = e instanceof HttpError ? e : new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
+      tries.push({ model, code: lastErr.code, detail: lastErr.detail || "" });
+      console.warn(`[${model}] 실패(${lastErr.code}) ${lastErr.detail || ""}, 다음 모델로`);
+    }
+  }
+  if (!tries.length) tries.push({ model: "-", code: "no_time", detail: "" });
+  // 모든 모델이 한도·바쁨·모델 없음이면, 영상 탓이 아니라 AI 쪽 문제예요. 글을 붙여 달라고 하지 않아요.
+  const aiSide = tries.length > 0 && tries.every((t) => ["ai_quota", "ai_busy", "ai_model"].includes(t.code));
+  if (aiSide) {
+    const quota = tries.some((t) => t.code === "ai_quota");
+    return { status: quota ? 429 : 503, body: { error: lastErr?.message || "AI가 지금 바빠요.", code: quota ? "ai_quota" : "ai_busy", tries, video: useVideo } };
+  }
+  // 영상에서 레시피를 못 읽었으면, 설명·고정 댓글 글을 붙여 달라고 앱에서 물어봐요.
+  if (useVideo || ["instagram", "tiktok"].includes(page.sourceType)) {
+    return needText(lastErr?.message || "영상에서 레시피를 읽지 못했어요.");
+  }
+  const r = errorResult(lastErr || new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed"));
+  r.body.tries = tries;
+  return r;
+}
+
 export default {
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     let credit: Credit | null = null;
     let householdId = "";
     let requestId = "";
-    let done = false;
+    let done = false; // true 면 finally 에서 멈춤으로 적지 않아요
     try {
       if (req.method !== "POST") throw new HttpError("POST 요청만 받아요.", 405);
       const apiKey = Deno.env.get("GEMINI_API_KEY");
@@ -510,42 +640,9 @@ export default {
       const pastedText = str(body.text, MAX_TEXT_CHARS * 2) ? String(body.text).slice(0, MAX_TEXT_CHARS) : "";
       const url = pickUrl(body.url || "") || pickUrl(pastedText);
       if (!url && !pastedText) throw new HttpError("링크나 레시피 글을 넣어 주세요.", 400, "empty");
+      if (url) checkUrl(url);
 
-      let page: PageInfo = { sourceType: "text", sourceName: "", title: "", image: "", text: "", videoUrl: "" };
-      let fetchFailed = false;
-      if (url) {
-        const u = checkUrl(url);
-        page.sourceType = sourceTypeOf(u);
-        try {
-          page = await readPage(u);
-        } catch (e) {
-          console.warn("페이지 읽기 실패:", e instanceof Error ? e.message : e);
-          fetchFailed = true;
-        }
-      }
-
-      const ownText = pastedText.replace(url, "").trim();
-      const pageText = page.text.slice(0, MAX_TEXT_CHARS);
-      const material = [
-        page.title ? `제목: ${page.title}` : "",
-        page.sourceName ? `출처: ${page.sourceName}` : "",
-        ownText ? `사용자가 붙여 넣은 글:\n${ownText}` : "",
-        pageText ? `페이지 글:\n${pageText}` : "",
-      ].filter(Boolean).join("\n\n");
-
-      // 유튜브인데 설명에 레시피가 없으면 AI가 영상을 직접 봐요.
-      const useVideo = !!page.videoUrl && !looksLikeRecipe(ownText + "\n" + pageText);
-      if (!useVideo && !looksLikeRecipe(material) && material.length < 60) {
-        // 글을 거의 못 읽었어요 (인스타그램 로그인 화면 등). 앱에서 글을 붙여 달라고 물어봐요.
-        return Response.json({
-          error: "이 링크에서는 레시피 글을 읽지 못했어요.",
-          code: "need_text",
-          title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
-          fetchFailed,
-        }, { status: 422 });
-      }
-
-      // 여기서부터 AI를 써요. 남은 횟수만 보고, 레시피를 다 만들었을 때만 1번을 빼요.
+      // 남은 횟수만 보고 "일하는 중"으로 적어요. 레시피를 다 만들었을 때만 1번을 빼요.
       householdId = String(body.household_id || "");
       requestId = pickRequestId(body.request_id);
       credit = await startCredit(ctx, body.household_id, "recipe", requestId);
@@ -555,64 +652,30 @@ export default {
       }
       if (!credit.ok) {
         return Response.json({
-          error: `이번 달 레시피 가져오기 ${credit.limit}번을 다 썼어요. 다음 달 1일에 다시 생겨요.`,
+          error: `이번 달 레시피 가져오기 ${credit.limit}번을 다 썼어요.`,
           code: "limit", used: credit.used, limit: credit.limit, left: 0,
         }, { status: 402 });
       }
 
-      const models = [...new Set([PRIMARY_MODEL, FALLBACK_MODEL, LAST_MODEL].filter(Boolean))];
-      const started = Date.now();
-      let lastErr: HttpError | null = null;
-      for (const model of models) {
-        const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
-        if (remaining < 10_000) break;
-        try {
-          const r = normalize(await callGemini(model, apiKey, material, useVideo ? page.videoUrl : "", Math.min(useVideo ? 80_000 : 40_000, remaining - 3_000)));
-          if (!r.isRecipe || (!r.ingredients.length && !r.steps.length)) {
-            return Response.json({
-              error: "레시피를 찾지 못했어요.",
-              code: "need_text",
-              title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
-            }, { status: 422 });
-          }
-          const out: Record<string, unknown> = {
-            ...r,
-            name: r.name || str(page.title, 30) || "이름 없는 요리",
-            image: /^https:\/\//.test(page.image) ? page.image : page.image.replace(/^http:/, "https:"),
-            url,
-            sourceType: page.sourceType,
-            sourceName: page.sourceName,
-            fromVideo: useVideo,
-            model,
-          };
-          // 앱에서 [그만하기]를 눌렀으면 빼지 않고 결과도 보내지 않아요.
-          if (!(await finishCredit(ctx, requestId, credit, out))) {
-            done = true;
-            return Response.json({ error: "그만했어요.", code: "stopped" }, { status: 409 });
-          }
-          done = true;
-          console.info(`[${model}] 정리 완료: ${r.name} 재료 ${r.ingredients.length} 단계 ${r.steps.length}${useVideo ? " (영상)" : ""}`);
-          return Response.json({ ...out, credit: !credit || credit.skipped ? null : { left: credit.left, limit: credit.limit } });
-        } catch (e) {
-          lastErr = e instanceof HttpError ? e : new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
-          console.warn(`[${model}] 실패, 다음 모델로`, lastErr.message);
-        }
+      // 앱이 async 로 부르면: 바로 "받았어요"라고 답하고, 정리는 서버에서 따로 끝까지 해요.
+      // 앱을 나가거나 화면을 꺼서 연결이 끊겨도 정리는 멈추지 않아요. 앱은 ai_request_result 로 결과를 가져가요.
+      if (body.async === true && !credit.legacy && !credit.skipped) {
+        const c = credit, id = requestId;
+        EdgeRuntime.waitUntil((async () => {
+          let r: JobResult;
+          try { r = await runRecipeJob(ctx, apiKey, url, pastedText, c, id); } catch (e) { r = errorResult(e); }
+          if (r.status !== 200 && r.status !== 409) await failCredit(ctx, id, c, { ...r.body, status: r.status });
+        })());
+        done = true;
+        return Response.json({ pending: true, request_id: id }, { status: 202 });
       }
-      // 영상에서 레시피를 못 읽었으면, 설명·고정 댓글 글을 붙여 달라고 앱에서 물어봐요.
-      if (useVideo || ["instagram", "tiktok"].includes(page.sourceType)) {
-        return Response.json({
-          error: lastErr?.message || "영상에서 레시피를 읽지 못했어요.",
-          code: "need_text",
-          title: page.title, image: page.image, sourceType: page.sourceType, sourceName: page.sourceName,
-        }, { status: 422 });
-      }
-      throw lastErr || new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
+
+      const r = await runRecipeJob(ctx, apiKey, url, pastedText, credit, requestId);
+      if (r.status === 200 || r.status === 409) done = true;
+      return Response.json(r.body, { status: r.status });
     } catch (error) {
-      const status = error instanceof HttpError ? error.status : 500;
-      const code = error instanceof HttpError ? error.code : "error";
-      const message = error instanceof Error ? error.message : "레시피를 가져오지 못했어요.";
-      console.error(`recipe-from-link error (${status}):`, message);
-      return Response.json({ error: message, code }, { status });
+      const r = errorResult(error);
+      return Response.json(r.body, { status: r.status });
     } finally {
       if (!done) await stopCredit(ctx, householdId, "recipe", requestId, credit);
     }
