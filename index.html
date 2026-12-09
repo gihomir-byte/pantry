@@ -995,6 +995,43 @@ function stockFor(name){
     .sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999));
 }
 function hasStock(name){ return stockFor(name).length>0; }
+// 같은 걸 세는 다른 말: 계란 "2알", "30구"도 "개"로 봐요. 계란 1판 = 30개.
+const SAME_COUNT_UNIT = {'알':'개','구':'개','ea':'개','EA':'개','':'개'};
+function stockUnitQty(q, from, to, name){
+  from = SAME_COUNT_UNIT[from||''] || from; to = SAME_COUNT_UNIT[to||''] || to;
+  if(from==='판' && canonIngredient(name)==='계란'){ q *= 30; from = '개'; }
+  return convertQty(q, from, to, name);
+}
+// 레시피 재료 한 줄([이름, 양, 단위])을 냉장고와 비교해요 (인분을 바꾼 양 그대로 넣어 주세요).
+// null = 넉넉해요. {short:모자란 양(레시피 단위, 모르면 null), partial:조금은 있음}
+// 양을 비교할 수 없으면(김치 "요리 3번쯤"처럼) 있다고 봐요.
+function stockNeed(name, q, unit){
+  const list = stockFor(name);
+  const need = Number(q) > 0 ? Number(q) : null;
+  if(!list.length) return {short: need, partial: false};
+  if(need==null) return null;
+  let have = 0;
+  for(const x of list){
+    const v = stockUnitQty(Number(x.qty)||0, x.unit, unit, name);
+    if(v==null) return null;
+    have += v;
+  }
+  const short = need - have;
+  if(short <= Math.max(1e-6, need*0.02)) return null;
+  return {short: Math.round(short*1000)/1000, partial: have > 0};
+}
+// 장보기에 적을 양: 모자란 만큼. 개·모처럼 세는 건 올림 (계란 0.5개는 1개 사야 해요)
+function shopNeedText(name, short, unit){
+  if(!(short > 0)) return '';
+  const u = SAME_COUNT_UNIT[unit||''] || unit;
+  if(['g','kg','ml','L'].includes(u)){
+    const pc = pieceOf(name), n = pc ? convertQty(short, u, pc[1], name) : null;
+    if(n != null) return `${Math.max(1, Math.ceil(n - 0.05))}${pc[1]}`;
+    return amountLine([name, short, u], true).slice(String(name).length+1);
+  }
+  if(['큰술','작은술','컵'].includes(u)) return amountLine([name, short, u], true).slice(String(name).length+1);
+  return `${Math.max(1, Math.ceil(short - 0.05))}${u}`;
+}
 
 function setLevel(x, level, reason){
   ensureRough(x);
@@ -3036,14 +3073,18 @@ function removeItem(id){
 function rankRecipes(){
   return recipes.map(r=>{
     const total=Math.max(1,r.ingredients.length);
-    const matches=r.ingredients.filter(([n])=>hasStock(n));
+    // 지금 보고 있는 인분만큼 필요한 양으로 비교해요 (계란 1개인데 2인분에 2개 필요하면 '부족')
+    const sc=scaledRecipe(r), needs=sc.ingredients.map(([n,q,u])=>stockNeed(n,q,u));
+    const matches=r.ingredients.filter((_,i)=>!needs[i]);
+    const partial=sc.ingredients.filter((_,i)=>needs[i]&&needs[i].partial);
     const urgent=r.ingredients.filter(([n])=>stockFor(n).some(x=>daysLeft(x.expiry)!==null&&daysLeft(x.expiry)<=3));
-    const missing=r.ingredients.filter(([n])=>!hasStock(n));
+    const missing=sc.ingredients.filter((_,i)=>needs[i]);
+    const shopQty={}; sc.ingredients.forEach(([n,q,u],i)=>{ if(needs[i]) shopQty[n]=needs[i].short!=null ? shopNeedText(n, needs[i].short, u) : ''; });
     const sOut=seasoningsOut(r);
     const course=recipeCourse(r), familiar=isFamiliar(r);
     const taste=(course==='식사'?4:0)-(course==='간식'?30:0)+(favorites.includes(r.name)?6:0);
     const score=Math.max(0,Math.round(matches.length/total*60+urgent.length*12+(missing.length===0&&r.ingredients.length?15:0)-missing.length*4-sOut.length*3+taste));
-    return {...r,matches,urgent,missing,sOut,course,familiar,score};
+    return {...r,matches,partial,urgent,missing,shopQty,sOut,course,familiar,score};
   }).sort((a,b)=>b.score-a.score || (b.addedAt||'').localeCompare(a.addedAt||''));
 }
 
@@ -3967,13 +4008,12 @@ function startCooking(id){
   if(!r || !base) return;
   withUndo(()=>{
     let n = 0;
-    const sc = scaledRecipe(r);
-    r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? amountLine(x, true).slice(name.length+1) : '')) n++; });
+    r.missing.forEach(([name])=>{ if(addShoppingOnce(name, false, r.shopQty[name] || '')) n++; });
     r.sOut.forEach(k=>{ if(addShoppingOnce(k)) n++; });
     base.cooking = datePlus(0);
     logActivity('cook_start', {recipe: r.name});
     return {n, need: r.missing.length + r.sOut.length};
-  }, ({n, need}) => setRecipeNote(id, need ? (n ? `없는 재료 ${n}개를 장보기에 넣었어요` : '없는 재료는 이미 장보기에 있어요') : '재료가 다 있어요. 맛있게 만들어요'), {ms:3500});
+  }, ({n, need}) => setRecipeNote(id, need ? (n ? `살 재료 ${n}개를 장보기에 넣었어요` : '살 재료는 이미 장보기에 있어요') : '재료가 다 있어요. 맛있게 만들어요'), {ms:3500});
   showRecipe(id);
 }
 // 레시피 창 안에 방금 한 일을 남겨 둬요 (알림이 사라져도 보이고, 거기서 되돌릴 수 있게)
@@ -4061,8 +4101,12 @@ function showRecipe(id, fallbackName){
   const nServ = viewServings(r), sc = scaledRecipe(r, nServ), scaled = nServ !== baseServings(r);
 
   const ingredientRows=sc.ingredients.map(([name,qty,unit,label])=>{
-    const have=hasStock(name);
-    return `<div class="rd-ing"><span>${esc(amountLine([name,qty,unit,label], scaled))}</span><span class="yn ${have?'have':'no'}">${have?'있어요':'없어요'}</span></div>`;
+    const nd=stockNeed(name,qty,unit), inShop=nd && shopping.some(s=>!s.checked && sameIngredient(s.name, name));
+    const tag=!nd ? '<span class="yn have">있어요</span>'
+      : inShop ? '<span class="yn no">장보기에 있어요</span>'
+      : nd.partial ? '<span class="yn no">부족해요</span>'
+      : '<span class="yn no">없어요</span>';
+    return `<div class="rd-ing"><span>${esc(amountLine([name,qty,unit,label], scaled))}</span>${tag}</div>`;
   }).join('');
   const seasonRows=(sc.seasonings||[]).map(x=>{
     const st = seasonStatus(seasonKey(x[0]));
@@ -4102,7 +4146,7 @@ function showRecipe(id, fallbackName){
       ${r.cooking ? `<button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>` : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>`}
       <button class="btn big secondary" onclick="addRecipeToMeal('${r.id}')">식단에 넣기</button>
     </div>
-    <p class="hint" style="text-align:center;margin:8px 0 0">${r.cooking ? '다 만들면 쓴 재료를 냉장고에서 줄여요.' : needBuy ? `없는 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
+    <p class="hint" style="text-align:center;margin:8px 0 0">${r.cooking ? '다 만들면 쓴 재료를 냉장고에서 줄여요.' : needBuy ? `없거나 모자란 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
     <details class="rd-more2">
       <summary>더 보기 <span aria-hidden="true">⋯</span></summary>
       <div class="rd-more2-list">
@@ -4162,13 +4206,13 @@ function renderMeal(){
     const acts = !m ? `<button class="btn small secondary" onclick="chooseMeal('${d}')">＋ 메뉴</button>`
       : m.done ? '' : `<button class="btn small" onclick="completeMeal('${d}')">했어요</button><button class="btn small ghost" onclick="chooseMeal('${d}')">바꾸기</button>`;
     const k = m && !m.done ? mealMissingCount(m.recipeId) : 0;
-    const miss = k ? `<div class="meal-miss">없는 재료 ${k}개 <button class="text-btn" onclick="mealToShopping('${m.recipeId}')">장보기에 넣기</button></div>` : '';
+    const miss = k ? `<div class="meal-miss">살 재료 ${k}개 <button class="text-btn" onclick="mealToShopping('${m.recipeId}')">장보기에 넣기</button></div>` : '';
     return `<div class="meal-row${m?' has':''}${daysLeft(d)===0?' today':''}${m&&m.done?' done':''}"><div class="meal-day"><b>${L.main}</b><small>${L.date}</small></div><div class="meal-mid">${name}${miss}</div><div class="meal-acts">${acts}</div></div>`;
   }).join('');
   // 식단 전체에 없는 재료를 한 번에 (장보기 탭에서 옮겨 왔어요, 사용자 요청 2026-12-03)
   const all = mealPlanMissingIds();
   const allBox = document.getElementById('mealShopAll');
-  if(allBox) allBox.innerHTML = all.n ? `<button class="btn secondary" style="width:100%;margin-top:12px" onclick="mealAllToShopping()">식단에 없는 재료 ${all.n}개 모두 장보기에 넣기</button>` : '';
+  if(allBox) allBox.innerHTML = all.n ? `<button class="btn secondary" style="width:100%;margin-top:12px" onclick="mealAllToShopping()">식단에 살 재료 ${all.n}개 모두 장보기에 넣기</button>` : '';
 }
 // 식단 요리에 없는 재료·양념 (이미 장보기에 있는 건 빼요)
 function mealMissingNames(recipeId){
@@ -4185,18 +4229,18 @@ function mealPlanMissingIds(){
 }
 function mealAddMissing(recipeId){
   const r = rankRecipes().find(x=>x.id===recipeId); if(!r) return 0;
-  const sc = scaledRecipe(r); let n = 0;
-  r.missing.forEach(([name])=>{ const x = sc.ingredients.find(i=>i[0]===name); if(addShoppingOnce(name, false, x && x[1]!=null ? amountLine(x, true).slice(name.length+1) : '')) n++; });
+  let n = 0;
+  r.missing.forEach(([name])=>{ if(addShoppingOnce(name, false, r.shopQty[name] || '')) n++; });
   (r.sOut||[]).forEach(k=>{ if(addShoppingOnce(k)) n++; });
   return n;
 }
 function mealToShopping(recipeId){
   const r = recipes.find(x=>x.id===recipeId); if(!r) return;
-  withUndo(()=>mealAddMissing(recipeId), n => n ? `${r.name}에 없는 재료 ${n}개를 장보기에 넣었어요` : '이미 장보기에 있어요');
+  withUndo(()=>mealAddMissing(recipeId), n => n ? `${r.name}에 살 재료 ${n}개를 장보기에 넣었어요` : '이미 장보기에 있어요');
 }
 function mealAllToShopping(){
   const {ids} = mealPlanMissingIds();
-  withUndo(()=>ids.reduce((t,id)=>t+mealAddMissing(id), 0), n => n ? `식단에 없는 재료 ${n}개를 장보기에 넣었어요` : '이미 장보기에 있어요');
+  withUndo(()=>ids.reduce((t,id)=>t+mealAddMissing(id), 0), n => n ? `식단에 살 재료 ${n}개를 장보기에 넣었어요` : '이미 장보기에 있어요');
 }
 // 식단은 한 끼 식사(찌개, 볶음밥, 제육볶음…)로만 짜요. 음료·디저트·밑반찬은 넣지 않아요.
 // 저장한 레시피가 적으면 반찬도 넣어요. 음료·디저트는 빼요.
@@ -4852,7 +4896,7 @@ function openCookPicker(){
   const arr = rankRecipes().slice(0, 12);
   openModal(`<h3>오늘 뭐 만들었어요?</h3>
     <p class="hint">${arr.length ? '고르면 쓴 재료만큼 냉장고에서 줄여요.' : '레시피북에 넣은 요리가 아직 없어요.'}</p>
-    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${esc(safeEmoji(r.emoji))}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}</b><small>${r.matches.length ? `냉장고 재료 ${r.matches.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
+    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${esc(safeEmoji(r.emoji))}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}</b><small>${r.matches.length+r.partial.length ? `냉장고 재료 ${r.matches.length+r.partial.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
     <button class="btn secondary" style="width:100%;margin-top:12px" onclick="cookWithoutRecipe()">레시피 없이 기록하기</button>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
@@ -7710,7 +7754,7 @@ const PAGE_COACH = {
   ]],
   shopping: ['shopping', [
     // 냉장고 탭처럼 위 칸 두 버튼을 하나씩 따로 설명해요 (사용자 요청 2026-12-04)
-    ['#page-shopping .seg button:first-child', '살 재료가\n알아서 모여요', '만들 요리를 고르면\n없는 재료가 들어와요', 'below', 168, 0],
+    ['#page-shopping .seg button:first-child', '살 재료가\n알아서 모여요', '만들 요리를 고르면\n모자란 재료가 들어와요', 'below', 168, 0],
     ['#page-shopping .seg button:last-child', '영수증 찍으면 가계부도 끝', '장 보는 데 쓴 돈이\n알아서 입력돼요', 'below', 168, 0],
     ['#page-shopping .panel-head .btn', '', '필요한 건\n직접 적어도 돼요', 'left'],
     ['#shoppingList .sh-bought', '누르면 냉장고로 쏙', '다시 적을 필요 없어요', 'left']
