@@ -4104,7 +4104,7 @@ function showRecipe(id, fallbackName){
     const nd=stockNeed(name,qty,unit), inShop=nd && shopping.some(s=>!s.checked && sameIngredient(s.name, name));
     const tag=!nd ? '<span class="yn have">있어요</span>'
       : inShop ? '<span class="yn no">장보기에 있어요</span>'
-      : nd.partial ? `<span class="yn no">${nd.short!=null ? esc(shopNeedText(name, nd.short, unit))+' 부족해요' : '부족해요'}</span>`
+      : nd.partial ? '<span class="yn no">부족해요</span>'
       : '<span class="yn no">없어요</span>';
     return `<div class="rd-ing"><span>${esc(amountLine([name,qty,unit,label], scaled))}</span>${tag}</div>`;
   }).join('');
