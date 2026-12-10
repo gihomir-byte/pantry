@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v46';
+const CACHE_NAME = 'naengkeum-shell-v47';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -42,4 +42,13 @@ self.addEventListener('notificationclick', event => {
     if (open) return open.focus();
     return self.clients.openWindow(url);
   }));
+});
+
+// 휴대폰이 알림 주소를 바꾸면 같은 키로 바로 새 주소를 받아 둬요.
+// 새 주소는 다음에 냉큼을 열 때 앱이 서버에 저장해요 (syncWebPush).
+self.addEventListener('pushsubscriptionchange', event => {
+  const old = event.oldSubscription;
+  const key = old && old.options && old.options.applicationServerKey;
+  if (!key) return;
+  event.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
 });
