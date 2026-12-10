@@ -4424,7 +4424,9 @@ function bellClick(){
     ${items.length ? `<div class="todo-list">${items.join('')}</div>` : '<div class="empty" style="padding:24px 0"><b>새로운 알림이 없어요</b><span class="sub">챙길 게 생기면 여기에 모아 둘게요.</span></div>'}
     <div id="bellNotif"></div>
     <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeModal()">닫기</button>`);
-  notifState().then(st=>{ const el = document.getElementById('bellNotif'); if(el && st==='prompt') el.innerHTML = `<div class="nt-row" style="margin-top:14px"><div class="grow"><b>휴대폰 알림이 꺼져 있어요</b><small>켜 두면 앱을 안 열어도 알려 드려요</small></div><button class="btn small" onclick="enableNotif()">알림 켜기</button></div>`; });
+  notifView().then(v=>{ const el = document.getElementById('bellNotif'); if(!el) return;
+    if(v.kind==='prompt') el.innerHTML = `<div class="nt-row" style="margin-top:14px"><div class="grow"><b>휴대폰 알림이 꺼져 있어요</b><small>켜 두면 앱을 안 열어도 알려 드려요</small></div><button class="btn small" onclick="enableNotif()">알림 켜기</button></div>`;
+    else if(v.kind==='off-again' || v.kind==='broken') el.innerHTML = `<div style="margin-top:14px">${notifRowHtml(v)}</div>`; });
 }
 // 앱을 열었을 때 한 주에 한 번, 휴대폰 알림으로도 알려요 (알림 허용한 경우)
 function maybeNotifyStreak(){
@@ -7561,6 +7563,11 @@ function lnPlugin(){ return isNativeApp() && window.Capacitor.Plugins && window.
 // ── 웹 알림(웹 푸시): fridzip.com·홈 화면에 추가한 냉큼 ─────────────
 // 알림을 허용했으면 이 브라우저의 푸시 주소를 지금 냉장고에 붙여 둬요. 밤 9시·저녁 6시에 서버가 보내요.
 // 아이폰은 사파리에서 '홈 화면에 추가'한 냉큼에서만 돼요.
+// (2026-12-10) 알림이 저절로 꺼진 것처럼 보이던 문제:
+//   - 예전에는 '허용했는지'만 보고 켜짐이라고 했어요. 이제 푸시 주소가 서버에 잘 저장됐는지까지 봐요.
+//   - 앱을 열 때·다시 볼 때마다(1시간에 한 번) 주소를 다시 맞춰요. 휴대폰이 주소를 바꾸거나 서버가 지웠어도 되살아나요.
+//   - 예전 키로 만든 주소는 버리고 새로 만들어요. 한 번 켰다가 꺼진 거면 "알림이 꺼졌어요"로 알려 줘요.
+const WEB_PUSH_ON_KEY = 'nk_webpush_on';   // 이 브라우저에서 알림을 켠 적 있는지
 function webPushSupported(){
   return !isNativeApp() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
     && !!(window.APP_CONFIG && APP_CONFIG.VAPID_PUBLIC_KEY);
@@ -7569,27 +7576,65 @@ function b64urlToBytes(s){
   const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
   return Uint8Array.from(b, c => c.charCodeAt(0));
 }
-let webPushSynced = '', webPushBusy = false;
-async function syncWebPush(force){
-  if(!webPushSupported() || Notification.permission !== 'granted') return;
-  if(typeof sb === 'undefined' || !sb || !currentUser || !currentHouseholdId || webPushBusy) return;
-  if(!force && webPushSynced === currentHouseholdId) return;
-  webPushBusy = true;
-  const hid = currentHouseholdId;
+// 푸시 주소가 지금 공개 키로 만든 건지 (다른 키로 만든 주소로는 알림이 안 와요)
+function pushKeyMatches(sub){
   try{
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(APP_CONFIG.VAPID_PUBLIC_KEY) });
-    const j = sub.toJSON();
-    const { error } = await sb.rpc('save_push_subscription', { p_household_id: hid, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
-    if(error) throw error;
-    webPushSynced = hid;
-  }catch(e){ console.warn('[웹 알림] 등록 실패', e); }
-  finally{ webPushBusy = false; }
+    const k = sub.options && sub.options.applicationServerKey;
+    if(!k) return true;
+    const a = new Uint8Array(k), b = b64urlToBytes(APP_CONFIG.VAPID_PUBLIC_KEY);
+    return a.length === b.length && a.every((x, i) => x === b[i]);
+  }catch(_){ return true; }
 }
+// 서비스 워커가 준비 안 되면 영영 기다리지 않게 8초에서 끊어요
+function swReady(){
+  return Promise.race([navigator.serviceWorker.ready,
+    new Promise((_, rej) => setTimeout(() => rej(new Error('SW_NOT_READY')), 8000))]);
+}
+// 지금 주소가 알림을 켜야 하는 주소(fridzip.com)와 다른지. 주소가 다르면 알림을 따로 켜야 해요.
+function otherWebHost(){
+  try{
+    if(isNativeApp()) return '';
+    const want = new URL(APP_CONFIG.WEB_URL).hostname, now = location.hostname;
+    if(!want || now === want || now === 'localhost' || now === '127.0.0.1' || /^192\.168\./.test(now)) return '';
+    return now;
+  }catch(_){ return ''; }
+}
+let webPushSynced = '', webPushSyncedAt = 0, webPushJob = null, webPushError = '';
+function syncWebPush(force){
+  if(!webPushSupported() || Notification.permission !== 'granted') return Promise.resolve(false);
+  if(typeof sb === 'undefined' || !sb || !currentUser || !currentHouseholdId) return Promise.resolve(false);
+  if(!force && webPushSynced === currentHouseholdId && Date.now() - webPushSyncedAt < 3600e3) return Promise.resolve(true);
+  if(webPushJob) return webPushJob;
+  const hid = currentHouseholdId;
+  webPushJob = (async () => {
+    try{
+      const reg = await swReady();
+      let sub = await reg.pushManager.getSubscription();
+      if(sub && !pushKeyMatches(sub)){ try{ await sub.unsubscribe(); }catch(_){} sub = null; }
+      if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(APP_CONFIG.VAPID_PUBLIC_KEY) });
+      const j = sub.toJSON();
+      const { error } = await sb.rpc('save_push_subscription', { p_household_id: hid, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      if(error) throw error;
+      webPushSynced = hid; webPushSyncedAt = Date.now(); webPushError = '';
+      try{ localStorage.setItem(WEB_PUSH_ON_KEY, '1'); }catch(_){}
+      return true;
+    }catch(e){
+      console.warn('[웹 알림] 등록 실패', e);
+      webPushSynced = ''; webPushSyncedAt = 0;
+      webPushError = (e && (e.message || e.code)) || 'FAIL';
+      return false;
+    }finally{ webPushJob = null; }
+  })();
+  return webPushJob;
+}
+// 다른 앱을 쓰다 냉큼으로 돌아오면 알림 주소를 다시 맞춰요 (1시간에 한 번)
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden || isNativeApp()) return;
+  syncWebPush().then(() => { const more = document.getElementById('page-more'); if(more && more.classList.contains('active')) renderNotifRow(); });
+});
 // 로그아웃: 이 브라우저로 더는 안 보내요 (다음 사람이 내 알림을 받지 않게)
 async function dropWebPush(){
-  webPushSynced = '';
+  webPushSynced = ''; webPushSyncedAt = 0;
   if(!webPushSupported()) return;
   try{
     const reg = await navigator.serviceWorker.getRegistration();
@@ -7640,23 +7685,67 @@ async function enableNotif(){
   try{
     const LN = lnPlugin();
     if(LN){ const p = await LN.requestPermissions(); st = p.display === 'granted' ? 'granted' : 'denied'; }
-    else if('Notification' in window){ const p = await Notification.requestPermission(); st = p === 'granted' ? 'granted' : 'denied'; }
+    else if('Notification' in window){
+      // 이미 허용돼 있으면(연결만 끊긴 경우) 다시 묻지 않고 연결만 다시 해요
+      const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      st = p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'dismissed';
+    }
   }catch(e){ console.warn('알림 권한 요청 실패', e); }
   closeModal();
-  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); if(!isNativeApp()) syncWebPush(true); }
+  if(st === 'granted'){
+    queueExpiryNotice();
+    if(isNativeApp()) showToast('알림을 켰어요');
+    else if(!currentUser) showToast('알림을 켰어요');
+    else showToast(await syncWebPush(true) ? '알림을 켰어요' : '알림 연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요');
+  }
   else if(st === 'denied') showToast('휴대폰 설정에서 냉큼 알림을 켤 수 있어요');
+  else if(st === 'dismissed') showToast('알림 허용 창이 닫혔어요. 다시 눌러서 [허용]을 골라 주세요');
   else showToast('이 화면에서는 알림을 켤 수 없어요');
   renderNotifRow();
+}
+// 알림 칸에 보여 줄 상태. 웹은 '허용'에 더해 푸시 주소가 서버에 잘 저장됐는지까지 봐요.
+//   on: 켜짐 / broken: 허용은 됐는데 연결 안 됨 / off-again: 켰었는데 꺼짐 / prompt: 꺼짐 / denied / unsupported
+async function notifView(){
+  const st = await notifState();
+  let kind = st;
+  if(st === 'granted'){
+    kind = 'on';
+    if(!isNativeApp() && currentUser && !(await syncWebPush())) kind = 'broken';
+  } else if(st === 'prompt' && !isNativeApp()){
+    let was = false; try{ was = !!localStorage.getItem(WEB_PUSH_ON_KEY); }catch(_){}
+    if(was) kind = 'off-again';
+  }
+  const android = /Android/i.test(navigator.userAgent || '');
+  const txt = {
+    on: ['알림이 켜져 있어요', '밤 9시 미션 알림과 곧 먹어야 할 재료 알림이 와요' + (android && !isNativeApp() ? '<br>알림이 늦게 오면: 휴대폰 설정 > 애플리케이션 > Chrome > 배터리 > 제한 없음' : '')],
+    broken: ['알림이 아직 연결되지 않았어요', '인터넷이 잘 될 때 [다시 연결]을 눌러 주세요'],
+    'off-again': ['알림이 꺼졌어요', '휴대폰이나 브라우저가 알림을 꺼 버렸어요<br>[다시 켜기]를 누르고 [허용]을 골라 주세요'],
+    denied: ['알림이 막혀 있어요', lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '이 브라우저에서 알림을 막아 뒀어요<br>주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꾸면 켜져요'],
+    unsupported: ['여기서는 알림을 켤 수 없어요', '냉큼을 홈 화면에 추가하거나 휴대폰 앱으로 열면 켤 수 있어요'],
+    prompt: ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요']
+  }[kind] || ['알림이 꺼져 있어요', ''];
+  const btn = kind === 'prompt' ? ['알림 켜기', 'enableNotif()'] : kind === 'off-again' ? ['다시 켜기', 'enableNotif()']
+    : kind === 'broken' ? ['다시 연결', 'enableNotif()'] : kind === 'on' && !isNativeApp() ? ['시험해 보기', 'testNotif()'] : null;
+  const host = otherWebHost();
+  return { kind, txt, btn, host };
+}
+function notifRowHtml(v){
+  const web = (APP_CONFIG.WEB_URL || '').replace(/^https?:\/\//, '');
+  return `<div class="nt-row"><div class="grow"><b>${v.txt[0]}</b><small>${v.txt[1]}</small></div>${v.btn ? `<button class="btn small" onclick="${v.btn[1]}">${v.btn[0]}</button>` : ''}</div>`
+    + (v.host ? `<p class="hint" style="margin:10px 0 0">지금은 ${esc(v.host)} 주소로 열었어요<br>알림은 주소마다 따로 켜져요<br><a href="${esc(APP_CONFIG.WEB_URL)}">${esc(web)}</a>로 열어 주세요</p>` : '');
 }
 async function renderNotifRow(){
   const el = document.getElementById('notifRow');
   if(!el) return;
-  const st = await notifState();
-  const txt = st === 'granted' ? ['알림이 켜져 있어요', '밤 9시 미션 알림과 곧 먹어야 할 재료 알림이 와요']
-    : st === 'denied' ? ['알림이 막혀 있어요', lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '이 브라우저에서 알림을 막아 뒀어요. 주소창 왼쪽 자물쇠 > 알림 > 허용으로 바꾸면 켜져요']
-    : st === 'unsupported' ? ['여기서는 알림을 켤 수 없어요', '냉큼을 홈 화면에 추가하거나 휴대폰 앱으로 열면 켤 수 있어요']
-    : ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'];
-  el.innerHTML = `<div class="nt-row"><div class="grow"><b>${txt[0]}</b><small>${txt[1]}</small></div>${st === 'prompt' ? `<button class="btn small" onclick="enableNotif()">알림 켜기</button>` : ''}</div>`;
+  el.innerHTML = notifRowHtml(await notifView());
+}
+// 알림이 이 휴대폰에 잘 뜨는지 바로 보여 줘요
+async function testNotif(){
+  try{
+    const reg = await swReady();
+    await reg.showNotification('냉큼 알림이 잘 와요', { body: '밤 9시·저녁 6시에 이렇게 알려 드릴게요', tag: 'nk-test', icon: '/icons/icon-192.png?v=5', badge: '/icons/badge-96.png?v=5' });
+    showToast('알림을 보냈어요. 휴대폰 위쪽을 확인해 주세요');
+  }catch(e){ console.warn('시험 알림 실패', e); showToast('알림을 띄우지 못했어요. 휴대폰 설정에서 Chrome 알림을 켜 주세요'); }
 }
 // 밤 9시(사용자 결정 2026-12-02): 하루 한 번, 오늘 미션 3개를 아직 다 안 했을 때만 와요. 다 하면 오늘 알림은 지우고 내일로 미뤄요.
 async function scheduleDailyNudge(LN){
