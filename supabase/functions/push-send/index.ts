@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
 
   let sent = 0, failed = 0;
   const gone: string[] = [];
+  // 실패 이유를 숫자별로 세어 둬요 (예약 실행 결과에서 바로 보이게: 403 = 키가 안 맞음)
+  const codes: Record<string, number> = {};
   // 한꺼번에 10개씩 보내요
   for (let i = 0; i < targets.length; i += 10) {
     await Promise.all(targets.slice(i, i + 10).map(async (t) => {
@@ -64,6 +66,7 @@ Deno.serve(async (req) => {
       } catch (e) {
         failed++;
         const code = (e as { statusCode?: number }).statusCode;
+        codes[String(code ?? "error")] = (codes[String(code ?? "error")] || 0) + 1;
         // 알림을 끄거나 브라우저 데이터를 지우면 404/410이 와요 → 주소를 지워요
         if (code === 404 || code === 410) gone.push(t.endpoint);
         else console.warn("push 실패", code, (e as Error).message);
@@ -72,5 +75,5 @@ Deno.serve(async (req) => {
   }
   if (gone.length) await sb.from("push_subscriptions").delete().in("endpoint", gone);
 
-  return Response.json({ ok: true, kind, targets: targets.length, sent, failed, removed: gone.length });
+  return Response.json({ ok: true, kind, targets: targets.length, sent, failed, removed: gone.length, codes });
 });
