@@ -4613,7 +4613,7 @@ function missionTick(id){ missionEdit(e=>{
 function missionMark(k, v, extra){ missionEdit(e=>{ if(!e[k] || v!=='skip') e[k] = v; Object.assign(e, extra||{}); }); }
 // 미션을 끝낸 날: 저장할 때 done을 남겨 둬서 재료 수가 바뀌어도 그날 기록은 그대로예요.
 function missionDoneOn(date, who){ const e = missionDay(date, who); return !!e.done || (date===datePlus(0) && missionDone(e)); }
-// 미션을 끝낸 날 모음. 화면에는 연속 대신 'N번째 완료'만 보여요 (포인트는 연속과 상관없이 한 날마다 100P, 사용자 결정 2026-12-03).
+// 미션을 끝낸 날 모음. 몇 번 했는지는 화면에 안 보여요(사용자 결정 2026-12-13, 헷갈림) (포인트는 연속과 상관없이 한 날마다 100P, 사용자 결정 2026-12-03).
 function missionHistory(who){
   who = who || missionWho();
   const m = ledger.missions || {}, today = datePlus(0);
@@ -4668,7 +4668,7 @@ function renderMission(){
   const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico">${done?'✓':ico}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
-  el.innerHTML = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝! 🎉'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div>${h.doneDays.size ? `<span class="streak">${h.todayDone ? `${h.doneDays.size}번째 완료` : `${h.doneDays.size}번 했어요`}</span>` : ''}</div>
+  el.innerHTML = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝! 🎉'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div></div>
     <button class="ms-points" onclick="openPointsSheet()"><span>모은 포인트 <b>${pt.toLocaleString()}P</b></span><span>${ptsData() && ptsData().coupon ? '한 달 무료 쿠폰이 있어요' : pt >= pointsGoal() ? '한 달 무료를 받을 수 있어요' : `${(pointsGoal()-pt).toLocaleString()}P 더 모으면 한 달 무료`}</span></button>
     ${missionWeekHtml(h)}
     <div class="ms-list">
@@ -5177,9 +5177,9 @@ function showMissionCele(){
   missionCelePending = false;
   const h = missionHistory();
   openModal(`<div class="stamp-cele">
-    <div class="stamp-big">🎉<span>${h.doneDays.size}번째</span></div>
+    <div class="stamp-big">🎉</div>
     <h3>오늘 미션 끝!</h3>
-    <p>${h.doneDays.size>1 ? `${h.doneDays.size}번째 완료예요. 연속이 아니어도 괜찮아요` : '첫 완료예요. 내일도 1분만 들러 주세요'}</p>
+    <p>내일도 1분만 들러 주세요</p>
     ${missionWeekHtml(h)}
     <div class="cele-points" id="celePoints">${celePointsHtml()}</div>
     <div class="modal-actions"><button class="btn" style="flex:1" onclick="closeModal()">좋아요</button></div>
@@ -7725,7 +7725,7 @@ async function notifView(){
     prompt: ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요']
   }[kind] || ['알림이 꺼져 있어요', ''];
   const btn = kind === 'prompt' ? ['알림 켜기', 'enableNotif()'] : kind === 'off-again' ? ['다시 켜기', 'enableNotif()']
-    : kind === 'broken' ? ['다시 연결', 'enableNotif()'] : kind === 'on' && !isNativeApp() ? ['시험해 보기', 'testNotif()'] : null;
+    : kind === 'broken' ? ['다시 연결', 'enableNotif()'] : null;
   const host = otherWebHost();
   return { kind, txt, btn, host };
 }
@@ -7738,14 +7738,6 @@ async function renderNotifRow(){
   const el = document.getElementById('notifRow');
   if(!el) return;
   el.innerHTML = notifRowHtml(await notifView());
-}
-// 알림이 이 휴대폰에 잘 뜨는지 바로 보여 줘요
-async function testNotif(){
-  try{
-    const reg = await swReady();
-    await reg.showNotification('냉큼 알림이 잘 와요', { body: '밤 9시·저녁 6시에 이렇게 알려 드릴게요', tag: 'nk-test', icon: '/icons/icon-192.png?v=5', badge: '/icons/badge-96.png?v=5' });
-    showToast('알림을 보냈어요. 휴대폰 위쪽을 확인해 주세요');
-  }catch(e){ console.warn('시험 알림 실패', e); showToast('알림을 띄우지 못했어요. 휴대폰 설정에서 Chrome 알림을 켜 주세요'); }
 }
 // 밤 9시(사용자 결정 2026-12-02): 하루 한 번, 오늘 미션 3개를 아직 다 안 했을 때만 와요. 다 하면 오늘 알림은 지우고 내일로 미뤄요.
 async function scheduleDailyNudge(LN){
