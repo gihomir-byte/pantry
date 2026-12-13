@@ -7725,7 +7725,7 @@ async function notifView(){
     prompt: ['알림이 꺼져 있어요', '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요']
   }[kind] || ['알림이 꺼져 있어요', ''];
   const btn = kind === 'prompt' ? ['알림 켜기', 'enableNotif()'] : kind === 'off-again' ? ['다시 켜기', 'enableNotif()']
-    : kind === 'broken' ? ['다시 연결', 'enableNotif()'] : kind === 'on' && !isNativeApp() ? ['시험해 보기', 'testNotif()'] : null;
+    : kind === 'broken' ? ['다시 연결', 'enableNotif()'] : kind === 'on' && !isNativeApp() && isOperator() ? ['시험해 보기', 'testNotif()'] : null;
   const host = otherWebHost();
   return { kind, txt, btn, host };
 }
@@ -7738,6 +7738,24 @@ async function renderNotifRow(){
   const el = document.getElementById('notifRow');
   if(!el) return;
   el.innerHTML = notifRowHtml(await notifView());
+}
+// 운영자 확인용(사용자 결정 2026-12-13): [시험해 보기]는 일반 사용자에겐 안 보여요.
+// 운영자 메일로 로그인했거나, 이 기기에서 fridzip.com/?operator=on 으로 한 번 열면 보여요(?operator=off 로 끄기).
+const OPERATOR_KEY = 'nk_operator';
+(function captureOperatorFromUrl(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const v = params.get('operator');
+    if(v === null) return;
+    if(v === 'on') localStorage.setItem(OPERATOR_KEY, '1'); else localStorage.removeItem(OPERATOR_KEY);
+    params.delete('operator');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }catch(_){}
+})();
+function isOperator(){
+  try{ if(localStorage.getItem(OPERATOR_KEY) === '1') return true; }catch(_){}
+  return !!(typeof currentUser !== 'undefined' && currentUser && currentUser.email === HELP_MAIL);
 }
 // 알림이 이 휴대폰에 잘 뜨는지 바로 보여 줘요
 async function testNotif(){
