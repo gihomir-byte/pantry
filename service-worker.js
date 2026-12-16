@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v47';
+const CACHE_NAME = 'naengkeum-shell-v48';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -11,6 +11,15 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // 글꼴·재료 그림은 바뀌지 않아요: 한 번 받은 건 저장해 둔 걸 바로 써요
+  const path = new URL(req.url).pathname;
+  if (path.startsWith('/vendor/pretendard/') || path.startsWith('/icons/food/')) {
+    event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(cache => cache.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
   event.respondWith(
     fetch(req).then(res => {
       const copy = res.clone();
