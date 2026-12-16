@@ -465,8 +465,9 @@ async function useCreditLegacy(ctx: any, householdId: string, kind: string): Pro
   const { data, error } = await ctx.supabase.rpc("use_ai_credit", { p_household_id: householdId, p_kind: kind });
   if (error) {
     if (missingFn(error)) {
-      console.warn("use_ai_credit 함수가 아직 없어요. 횟수 제한 없이 진행해요.");
-      return { ok: true, skipped: true };
+      // 횟수 세는 함수가 없으면 멈춰요. 예전에는 제한 없이 AI를 썼어요 (점검 54번, 2026-12-16).
+      console.error("use_ai_credit·ai_credit_start 함수가 서버에 없어요. SQL을 먼저 실행해 주세요.");
+      throw new HttpError("잠시 후 다시 해 주세요.", 503, "credit_missing");
     }
     if (/NOT_A_MEMBER/.test(error.message || "")) throw new HttpError("이 냉장고 가족이 아니에요.", 403, "not_member");
     console.error("use_ai_credit 오류:", error);

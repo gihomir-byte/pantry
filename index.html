@@ -215,7 +215,7 @@ body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .tut-skip{border:0;background:none;color:var(--muted);font-family:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 12px;margin-right:-12px}
 .tut-dots{display:flex;gap:4px}.tut-dots i{width:16px;height:4px;border-radius:2px;background:var(--border)}.tut-dots i.on{background:var(--grad-h)}
 .tut-title{font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.4px;margin:4px 0 8px}
-.tut-warn{font-size:14px;line-height:1.5;color:var(--warn-ink);background:var(--warn-bg);border-radius:var(--r-m);padding:10px 12px;margin:12px 0 0}.tut-desc{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+.tut-desc{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 16px}
 .tut-stage{border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface);padding:16px;box-shadow:0 4px 16px rgba(0,61,22,.06)}
 .tut-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1.45;color:var(--soft-ink);background:var(--soft);border-radius:var(--r-m);padding:4px 8px;margin-bottom:12px}
 .tut-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-l);padding:12px;margin-top:12px}
@@ -266,9 +266,6 @@ body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .tut-ok .svg-ico{width:20px;height:20px;flex:none}
 .tut-target{animation:tutpulse 1.6s ease-in-out infinite}
 @keyframes tutpulse{0%,100%{box-shadow:0 0 0 0 rgba(19,120,90,.55)}50%{box-shadow:0 0 0 8px rgba(19,120,90,0)}}
-.tut-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
-.tut-list li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);padding:12px;font-size:15px;font-weight:600}
-.tut-list li span{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--soft-ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
 .tut-fam{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
 .tut-ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--soft);color:var(--soft-ink)}
 .tut-ava.b{background:var(--warn-bg);color:var(--warn-ink)}
@@ -288,10 +285,6 @@ span.tut-btn{display:grid;place-items:center}
 .tut-badge{background:none;border:1px solid var(--border);color:var(--muted)}
 .tut-ok{background:none;color:var(--text);padding:12px 0 0;border-top:1px solid var(--border);border-radius:0}
 .tut-ok .svg-ico{color:var(--primary-ink)}
-.tut-list li{background:none!important;border:0!important;border-top:1px solid var(--border)!important;border-radius:0;padding:12px 0;align-items:flex-start}
-.tut-list li:first-child{border-top:0!important}
-.tut-list li span{background:none;border:1px solid var(--border);color:var(--text)}
-.tut-list li b{display:block;font-size:15px;font-weight:600}.tut-list li small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
 .tut-no{background:none!important;border:1px solid var(--text);color:var(--text)!important}
 .tut-ask{color:var(--text)}
 .tut-way.on,.tut-chip.on{background:none}
@@ -1894,21 +1887,38 @@ function showToast(msg, opt){
   toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, 2000); // 모든 알림은 2초 (사용자 결정 2026-12-01)
 }
 // 바꾸기 전 상태를 기억해 두고, 바꾼 뒤 [되돌리기]를 보여줍니다.
+// 되돌리기는 "내가 방금 바꾼 것"만 되돌려요. 그 몇 초 사이 가족이 바꾼 것은 그대로 둬요 (점검 20번, 2026-12-16).
+const UNDO_KEYS = ['inventory','shopping','mealPlan','cookStats','recipes','pantry','ledger','favorites','activity'];
+function undoPick(){ return JSON.stringify({inventory, shopping, mealPlan, cookStats, recipes, pantry, ledger, favorites, activity}); }
 function withUndo(fn, msg, opt){
   undoSeq++;
-  const snap = JSON.stringify({inventory, shopping, mealPlan, cookStats, recipes, pantry, ledger, actLen: activity.length});
+  const before = undoPick();
   const ret = fn();
+  const after = undoPick();
   save(); renderAll();
   const o = Object.assign({undo:true}, opt||{});
   showToast(typeof msg === 'function' ? msg(ret) : msg, o);
-  undoSnap = o.undo ? snap : null;
+  undoSnap = o.undo ? {before, after, hid: currentHouseholdId} : null;
   return ret;
 }
 function undoLast(){
   if(!undoSnap) return;
-  const s = JSON.parse(undoSnap); undoSnap = null;
-  inventory = s.inventory; shopping = s.shopping; mealPlan = s.mealPlan; if(s.cookStats) cookStats = s.cookStats; if(s.recipes) recipes = s.recipes; if(s.pantry) pantry = s.pantry; if(s.ledger) ledger = s.ledger;
-  activity = activity.slice(0, s.actLen);
+  const u = undoSnap; undoSnap = null;
+  if(u.hid !== currentHouseholdId) return; // 다른 냉장고로 바꿨으면 되돌리지 않아요
+  const before = JSON.parse(u.before), after = JSON.parse(u.after), now = JSON.parse(undoPick());
+  // 바뀐 뒤(after)를 기준으로, 바뀌기 전(before)과 지금(now)을 합쳐요.
+  // → 내가 바꾼 칸은 예전으로, 그 사이 가족이 바꾼 칸은 지금 그대로.
+  const r = {};
+  UNDO_KEYS.forEach(k => { r[k] = nkMerge(after[k], before[k], now[k]); });
+  inventory = Array.isArray(r.inventory) ? r.inventory : [];
+  shopping = Array.isArray(r.shopping) ? r.shopping : [];
+  mealPlan = r.mealPlan && typeof r.mealPlan === 'object' ? r.mealPlan : {};
+  if(r.cookStats) cookStats = r.cookStats;
+  if(Array.isArray(r.recipes)) recipes = r.recipes;
+  if(r.pantry) pantry = r.pantry;
+  if(r.ledger) ledger = r.ledger;
+  if(Array.isArray(r.favorites)) favorites = r.favorites;
+  if(Array.isArray(r.activity)) activity = r.activity;
   missionCelePending = false;
   logActivity('undo', {});
   save(); renderAll(); closeModal();
@@ -2355,7 +2365,7 @@ function modalOpen(){return document.getElementById('modalBackdrop').classList.c
 // 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
-function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(typeof tutPendingAfterModal!=='undefined'&&tutPendingAfterModal)setTimeout(()=>{if(!modalOpen()&&tutPendingAfterModal)openTutorial({first:true})},300)}
+function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250)}
 // now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
@@ -2866,6 +2876,24 @@ function mergePhotoItems(items){
   return out;
 }
 // AI 인식 결과를 사용자가 수정하는 화면
+// 같은 영수증을 또 찍었는지 봐요 (점검 24번, 2026-12-16).
+// 같은 구매일에 사진으로 넣은 기록 중, 재료 이름이 거의 같고(가게 이름이 있으면 가게도 같고) 하면 "이미 넣은 것 같아요"로 알려 줘요.
+// 막지는 않아요. 같은 날 같은 걸 또 산 사람도 있으니까 사용자가 골라요.
+function findSameReceipt(purchaseDate, store, names){
+  names = (names||[]).map(n=>String(n||'').trim()).filter(Boolean);
+  if(!purchaseDate || !names.length) return null;
+  const old = (ledger.purchases||[]).filter(p=>p.source==='photo' && p.date===purchaseDate && (!store || !p.store || p.store===store));
+  if(!old.length) return null;
+  const hit = names.filter(n=>old.some(p=>sameIngredient(p.name, n) || p.name===n)).length;
+  const need = names.length===1 ? 1 : Math.max(2, Math.ceil(names.length*0.6));
+  return hit >= need ? {hit, total:names.length} : null;
+}
+function sameReceiptNote(purchaseDate){
+  const same = findSameReceipt(purchaseDate, receiptMeta.store||'', receiptDraft.map(x=>x.name));
+  if(!same) return '';
+  const what = (receiptMeta.store || receiptMeta.total) ? '영수증' : '사진';
+  return `<div class="note block" role="status" style="margin:0 0 15px;line-height:1.6;background:var(--warn-bg);color:var(--warn-ink)"><b>이미 넣은 ${what} 같아요</b><br>${shortDate(purchaseDate)}에 같은 재료를 사진으로 넣었어요.<br>또 저장하면 냉장고와 가계부에 두 번 들어가요.</div>`;
+}
 function renderReceiptReview(purchaseDate){
   const rows = receiptDraft.map((item,index)=>`
     <div class="panel" style="box-shadow:none;padding:13px;margin-bottom:10px">
@@ -2931,6 +2959,7 @@ function renderReceiptReview(purchaseDate){
     <p class="hint">
       읽은 재료가 맞는지 보고, 다르면 고쳐 주세요.
     </p>
+    ${sameReceiptNote(purchaseDate)}
 
     <div class="field" style="margin-bottom:15px">
       <label>구매일</label>
@@ -5938,37 +5967,59 @@ function renderAll(){normalizeInventory();renderAiCredits();renderHome();renderS
 
 // ── 휴대폰 앱 알림: 저녁 6시에 "곧 먹어야 할 재료"를 알려 줘요 ─────────────
 // 스토어 앱(Capacitor)은 휴대폰 안에서 예약하고, 웹은 서버가 보내는 웹 알림(push-send)을 받아요.
-const EXPIRY_NOTICE_ID = 101;
+// 스토어 앱 로컬 알림은 앞으로 7일 치를 한꺼번에 예약해요 (점검 55·58번, 2026-12-16).
+//  - 예전에는 다음 한 번만 예약해서, 앱을 이틀 안 열면 알림이 끊겼어요.
+//  - 날마다 그날 기준으로 곧 먹어야 할 재료를 따로 골라요. 재료가 바뀌면(나든 가족이든) 다시 예약해요.
+//  - 앱으로 돌아올 때 서버 최신 내용을 받아서 다시 예약해요. 그 사이 다 먹은 재료가 알림에 남지 않게요.
+const EXPIRY_NOTICE_ID = 101;               // 예전 한 번짜리 번호 (지우기만 해요)
+const EXPIRY_NOTICE_BASE = 1100;            // 1100~1106: 오늘부터 7일 동안 저녁 6시
+const NOTICE_DAYS = 7;
 let expiryNoticeTimer = null;
 function queueExpiryNotice(){
   if (!isNativeApp()) { syncWebPush(); return; }
   clearTimeout(expiryNoticeTimer);
   expiryNoticeTimer = setTimeout(scheduleExpiryNotice, 1500);
 }
+// 그날(day 0시) 기준으로 오늘·내일까지인 재료 (남은 게 있는 것만)
+function expiringOn(day){
+  return inventory.filter(x => x.expiry && Number(x.qty) > 0 && ensureRough(x).level > 0).filter(x => {
+    const d = Math.ceil((new Date(x.expiry + 'T00:00:00') - day) / 86400000);
+    return d >= 0 && d <= 1;
+  });
+}
+function expiryNoticeText(soon){
+  const names = soon.slice(0, 3).map(x => x.name).join(', ') + (soon.length > 3 ? ` 외 ${soon.length - 3}개` : '');
+  return { title: `곧 먹어야 할 재료가 ${soon.length}개 있어요`, body: `${names}. 오늘 저녁에 냉큼 써 볼까요?` };
+}
+// 로그아웃·계정 지우기: 이 휴대폰에 예약해 둔 알림을 다 지워요 (다음 사람이 내 재료 이름을 보지 않게)
+async function dropLocalNotices(){
+  clearTimeout(expiryNoticeTimer);
+  const LN = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  if (!LN) return;
+  const ids = [{ id: EXPIRY_NOTICE_ID }, { id: DAILY_NOTICE_ID }];
+  for (let k = 0; k < NOTICE_DAYS; k++) ids.push({ id: EXPIRY_NOTICE_BASE + k }, { id: DAILY_NOTICE_BASE + k });
+  try { await LN.cancel({ notifications: ids }); } catch (e) { console.warn('알림 지우기 실패', e); }
+}
 async function scheduleExpiryNotice(){
   const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
   if (!LN || !currentHouseholdId) return;
   scheduleDailyNudge(LN);
   try {
-    await LN.cancel({ notifications: [{ id: EXPIRY_NOTICE_ID }] });
-    const at = new Date(); at.setHours(18, 0, 0, 0);
-    if (at <= new Date()) at.setDate(at.getDate() + 1);
-    // 알림이 울리는 날 기준으로 오늘·내일까지인 재료
-    const base = new Date(at); base.setHours(0, 0, 0, 0);
-    const soon = inventory.filter(x => x.expiry && x.qty > 0).filter(x => {
-      const d = Math.ceil((new Date(x.expiry + 'T00:00:00') - base) / 86400000);
-      return d >= 0 && d <= 1;
-    });
-    if (!soon.length) return;
+    const ids = [{ id: EXPIRY_NOTICE_ID }];
+    for (let k = 0; k < NOTICE_DAYS; k++) ids.push({ id: EXPIRY_NOTICE_BASE + k });
+    await LN.cancel({ notifications: ids });
     const perm = await LN.checkPermissions();
     if (perm.display !== 'granted') return;
-    const names = soon.slice(0, 3).map(x => x.name).join(', ') + (soon.length > 3 ? ` 외 ${soon.length - 3}개` : '');
-    await LN.schedule({ notifications: [{
-      id: EXPIRY_NOTICE_ID,
-      title: `곧 먹어야 할 재료가 ${soon.length}개 있어요`,
-      body: `${names}. 오늘 저녁에 냉큼 써 볼까요?`,
-      schedule: { at, allowWhileIdle: true }
-    }] });
+    const now = new Date(), list = [];
+    for (let k = 0; k < NOTICE_DAYS; k++) {
+      const at = new Date(now); at.setDate(at.getDate() + k); at.setHours(18, 0, 0, 0);
+      if (at <= now) continue;
+      const day = new Date(at); day.setHours(0, 0, 0, 0);
+      const soon = expiringOn(day);
+      if (!soon.length) continue;
+      list.push({ id: EXPIRY_NOTICE_BASE + k, ...expiryNoticeText(soon), schedule: { at, allowWhileIdle: true } });
+    }
+    if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.warn('알림 예약 실패', e); }
 }
 
@@ -7042,6 +7093,15 @@ function queueCloudSave() {
   }, 650);
 }
 
+// 서버에 마지막으로 맞춘 내용(cloudBase)과 달라진 칸만 골라요. 누가 언제 저장했는지는 늘 보내요.
+let patchSaveOk = true;    // 서버에 save_household_patch가 없으면 false → 통째로 저장
+function statePatch(state){
+  const base = cloudBase || {}, out = {};
+  Object.keys(state).forEach(k => {
+    if (k === 'updatedBy' || k === 'updatedAt' || !nkEq(state[k], base[k])) out[k] = state[k];
+  });
+  return out;
+}
 // 가족 데이터 저장
 async function persistCloudState() {
   if (!cloudReady || !currentHouseholdId || applyingRemote) return;
@@ -7067,12 +7127,25 @@ async function persistCloudState() {
         break;
       }
 
-      const { data, error } = await sb.rpc('save_household_state', {
-        p_household_id: hid,
-        p_base_version: cloudVersion,
-        p_name: household,
-        p_state: state
-      });
+      // 바뀐 칸만 보내요 (점검 67번, 2026-12-16). 레시피 사진·가계부처럼 큰 칸은 바뀌었을 때만 가요.
+      let data, error;
+      if (patchSaveOk) {
+        ({ data, error } = await sb.rpc('save_household_patch', {
+          p_household_id: hid,
+          p_base_version: cloudVersion,
+          p_name: household,
+          p_patch: statePatch(state)
+        }));
+        if (error && (error.code === 'PGRST202' || /Could not find the function|function .* does not exist/i.test(error.message || ''))) { patchSaveOk = false; error = null; data = undefined; }
+      }
+      if (!patchSaveOk) {
+        ({ data, error } = await sb.rpc('save_household_state', {
+          p_household_id: hid,
+          p_base_version: cloudVersion,
+          p_name: household,
+          p_state: state
+        }));
+      }
       if (error) {
         if (error.code === 'PGRST202' || /Could not find the function|does not exist/i.test(error.message || '')) {
           cloudVersion = null; // 함수가 아직 없어요 → 예전 방식으로
@@ -7529,7 +7602,22 @@ async function checkStillMember(){
   if (error || hid !== currentHouseholdId) return;
   if (!data || !data.length) onFridgeLost();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkStillMember(); });
+// 앱으로 돌아오면 그 사이 가족이 바꾼 게 있는지 봐요 (휴대폰이 잠든 동안 실시간 소식을 놓칠 수 있어요).
+// 버전 숫자만 먼저 보고, 바뀌었을 때만 내용을 받아요. 받은 뒤 알림도 새 내용으로 다시 예약돼요.
+async function refreshFromCloud(){
+  if (!sb || !currentUser || !currentHouseholdId || !cloudReady || fridgeBusy || cloudSaving || cloudVersion === null) return;
+  const hid = currentHouseholdId;
+  const v = await sb.from('households').select('state_version').eq('id', hid).single();
+  if (v.error || !v.data || hid !== currentHouseholdId || !cloudReady) return;
+  if (Number(v.data.state_version) <= cloudVersion) return;
+  const { data, error } = await sb.from('households').select('name, state, state_version').eq('id', hid).single();
+  if (error || !data || hid !== currentHouseholdId || !cloudReady) return;
+  if (cloudSaving || Number(data.state_version) <= cloudVersion) return;
+  const needSave = mergeWithCloud(data.state, data.name || household, Number(data.state_version));
+  renderAll();
+  if (needSave) queueCloudSave();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkStillMember(); refreshFromCloud().catch(e => console.warn('최신 내용 받기 실패', e)); } });
 
 // ── 휴대폰 앱(스토어 앱) 안에서 열렸는지 ─────────────
 // 앱 안에서는 주소가 localhost라서, 초대 링크·메일 링크는 웹 주소(WEB_URL)로 만들어요.
@@ -7585,6 +7673,7 @@ async function deleteAccount(){
     return;
   }
   closeModal();
+  await dropLocalNotices();
   if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
   currentUser = null; currentHouseholdId = null; obInviteCache = null;
@@ -7599,6 +7688,7 @@ async function deleteAccount(){
 async function signOut() {
   if (!sb) return;
   await dropWebPush();
+  await dropLocalNotices();
 
   const { error } = await sb.auth.signOut();
 
@@ -7664,14 +7754,12 @@ function markGuideSeen(name){
 }
 
 // ── 냉큼 사용법 안내 ─────────────
-// 처음 가입한 사람이 양념 고르기를 마치면 한 번 보여 줘요. 내 정보 > [사용법 다시 보기]로 언제든 다시 볼 수 있어요.
+// 빈 홈의 [처음이라면 · 1분 눌러보기], 三 메뉴·내 정보의 [사용법 다시 보기]에서 열어요. (예전 첫 화면·알림 장은 2026-12-16에 정리)
 // 연습은 모두 이 화면 안의 가짜 냉장고(tut.s)에서만 일어나요.
 // save()·inventory·recipes를 건드리지 않아서 진짜 냉장고와 가족 데이터는 그대로이고, AI 횟수도 쓰지 않아요.
 // 다 봤는지(건너뛰었는지)는 계정에 기억해요(guideSeen). 냉장고 데이터에는 넣지 않아요.
 const TUT_STEPS = 5;
 let tut = null;
-let tutPendingAfterModal = false;
-function tutSeen(){ return guideSeen('tut'); }
 function tutMarkSeen(){ markGuideSeen('tut'); }
 const TUT_ICO = {
   back: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -7683,83 +7771,22 @@ const TUT_ICO = {
   pen: '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>'
 };
 
-// 첫 화면이 끝날 때 불러요. 이미 본 사람에게는 다시 띄우지 않아요.
-function maybeStartTutorial(){
-  if(tutSeen()) return;
-  if(modalOpen()){ tutPendingAfterModal = true; return; }
-  setTimeout(()=>openTutorial({first:true}), 350);
-}
-function openTutorial(opts){
-  opts = opts || {};
-  tutPendingAfterModal = false;
-  tut = { i: opts.first ? 0 : 1, first: !!opts.first, s: {} };
+// 三 메뉴·내 정보·빈 홈의 [사용법 다시 보기]에서 열어요.
+function openTutorial(){
+  tut = { i: 1, s: {} };
   document.getElementById('tut').classList.add('show');
   document.body.style.overflow = 'hidden';
   renderTutorial();
 }
-// 처음 가입한 사람은 사용법이 끝나면(건너뛰어도) 알림 켜기 화면을 꼭 거쳐요(사용자 요청 2026-12-02).
-function closeTutorial(how){
-  if(tut && tut.first && !tut.notifStep){
-    tut.notifStep = true;
-    notifState().then(st=>{ if(!tut) return; if(st === 'prompt'){ tut.notifNext = how; renderTutNotif(); } else finishTutorial(how); });
-    return;
-  }
-  finishTutorial(how);
-}
-function renderTutNotif(){
-  if(!tut) return;
-  try{ localStorage.setItem(NOTIF_ASKED_KEY, '1'); }catch(_){}
-  const item = (ico, b, sub) => `<div class="nt-item"><span class="nt-ico" aria-hidden="true">${ico}</span><div class="grow"><b>${b}</b><small>${sub}</small></div></div>`;
-  const warned = !!tut.notifWarned;
-  document.getElementById('tutBody').innerHTML = `
-    <div class="tut-top"><span></span><span></span><span></span></div>
-    <h2 class="tut-title" id="tutTitle">알림을 꼭 켜 주세요</h2>
-    <p class="tut-desc">알림이 있어야 냉큼을 제대로 쓸 수 있어요</p>
-    <div class="tut-push" aria-label="알림 예시"><span class="tut-push-ico" aria-hidden="true">${LOGO_SVG}</span><div class="grow"><small>냉큼 · 밤 9시</small><p>${NOTI_TEXT.daily.title}</p><span>${NOTI_TEXT.daily.body}</span></div></div>
-    <div class="nt-list" style="margin-top:12px">
-      ${item('🌙', '밤 9시, 오늘의 미션 3개', `다 하면 하루 ${DAY_POINTS}P. 5,900P를 모으면 한 달 무료예요`)}
-      ${item('⏰', '소비기한이 다가오면 알려 줘요', '깜빡해서 버리는 재료가 줄어요')}
-      ${item('👌', '하루에 많아야 두 번', '미션을 다 했으면 그날 밤 알림은 안 와요')}
-    </div>
-    ${warned ? `<p class="tut-warn">알림이 없으면 미션을 잊기 쉬워요. 그러면 포인트를 모으기 어려워요.</p>` : ''}
-    <div class="ob-spacer"></div>
-    <div class="ob-actions" style="margin-top:16px">
-      <button class="btn big" onclick="tutEnableNotif()">알림 켜기</button>
-      <button class="ob-link" onclick="tutNoNotif()">${warned ? '그래도 알림 없이 시작하기' : '나중에 켤게요'}</button>
-    </div>`;
-  document.getElementById('tut').scrollTop = 0;
-}
-async function tutEnableNotif(){
-  let st = 'unsupported';
-  try{
-    const LN = lnPlugin();
-    if(LN){ const p = await LN.requestPermissions(); st = p.display === 'granted' ? 'granted' : 'denied'; }
-    else if('Notification' in window){ const p = await Notification.requestPermission(); st = p === 'granted' ? 'granted' : 'denied'; }
-  }catch(e){ console.warn('알림 권한 요청 실패', e); }
-  const how = tut ? tut.notifNext : 'done';
-  finishTutorial(how, true);
-  if(st === 'granted'){ showToast('알림을 켰어요'); queueExpiryNotice(); if(!isNativeApp()) syncWebPush(true); }
-  else showToast(lnPlugin() ? '휴대폰 설정 > 냉큼 > 알림에서 켤 수 있어요' : '내 정보에서 알림을 다시 켤 수 있어요');
-  renderNotifRow();
-}
-// 한 번은 왜 필요한지 다시 알려 주고, 그래도 원하면 알림 없이 시작해요
-function tutNoNotif(){
-  if(!tut) return;
-  if(!tut.notifWarned){ tut.notifWarned = true; renderTutNotif(); return; }
-  finishTutorial(tut.notifNext, true);
-  showToast('알림은 내 정보에서 언제든 켤 수 있어요');
-}
-function finishTutorial(how, notifAsked){
+function closeTutorial(how){ finishTutorial(how); }
+function finishTutorial(how){
   tutMarkSeen();
   document.getElementById('tut').classList.remove('show');
   if(!document.getElementById('onboard').classList.contains('show')) document.body.style.overflow = '';
-  const first = tut && tut.first;
   tut = null;
-  if(how === 'invite'){ navigate('home'); openInviteFromMenu(); return; }
-  if(how === 'skip' && first && !notifAsked) showToast('사용법은 내 정보에서 다시 볼 수 있어요');
-  if(how === 'done' && first){ navigate('home'); if(!notifAsked) setTimeout(()=>maybeAskNotif('tutorial'), 400); }
+  if(how === 'invite'){ navigate('home'); openInviteFromMenu(); }
 }
-function tutGo(i){ if(!tut) return; tut.i = Math.max(0, Math.min(TUT_STEPS, i)); tut.s.msg = ''; renderTutorial(); document.getElementById('tut').scrollTop = 0; }
+function tutGo(i){ if(!tut) return; tut.i = Math.max(1, Math.min(TUT_STEPS, i)); tut.s.msg = ''; renderTutorial(); document.getElementById('tut').scrollTop = 0; }
 function tutDots(i){ return `<div class="tut-dots" aria-label="${i}/${TUT_STEPS}단계">${Array.from({length:TUT_STEPS},(_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`; }
 const tutPractice = '<div class="tut-badge">연습이라 진짜 냉장고는 그대로예요</div>';
 const tutAsk = t => `<p class="tut-ask">${TUT_ICO.tap}${t}</p>`;
@@ -7793,26 +7820,7 @@ function renderTutorial(){
   if(!tut) return;
   const el = document.getElementById('tutBody');
   const i = tut.i, s = tut.s;
-  if(i === 0){
-    el.innerHTML = `
-      <div class="tut-top"><span></span><button class="tut-skip" onclick="closeTutorial('skip')">건너뛰기</button></div>
-      <h2 class="tut-title" id="tutTitle">냉큼 사용법을<br>알려 드릴게요</h2>
-      <p class="tut-desc">직접 눌러 보면서 1분이면 배워요<br>연습이라 진짜 냉장고는 그대로예요</p>
-      <ol class="tut-list">
-        <li><span>1</span><div><b>사진 한 장이면 정리 끝</b><small>영수증, 주문 내역, 재료 사진</small></div></li>
-        <li><span>2</span><div><b>요리하면 알아서 줄어요</b><small>남은 양을 고칠 필요 없어요</small></div></li>
-        <li><span>3</span><div><b>링크 하나로 내 레시피북</b><small>있는 재료로 만들 요리부터</small></div></li>
-        <li><span>4</span><div><b>얼마 아꼈는지 보여요</b><small>영수증 한 장이면 가계부도 끝</small></div></li>
-        <li><span>5</span><div><b>둘이 같이 쓰는 냉장고</b><small>누가 넣고 꺼내도 두 폰이 똑같아요</small></div></li>
-      </ol>
-      <div class="ob-spacer"></div>
-      <div class="ob-actions">
-        <button class="btn big" onclick="tutGo(1)">따라 해 보기</button>
-        <button class="ob-link" onclick="closeTutorial('skip')">건너뛰기</button>
-      </div>`;
-    return;
-  }
-  const top = `<div class="tut-top">${i>1||tut.first?`<button class="ob-back" aria-label="뒤로" onclick="tutGo(${i-1})">${TUT_ICO.back}</button>`:'<span></span>'}${tutDots(i)}<button class="tut-skip" onclick="closeTutorial('skip')">${tut.first?'건너뛰기':'닫기'}</button></div>`;
+  const top = `<div class="tut-top">${i>1?`<button class="ob-back" aria-label="뒤로" onclick="tutGo(${i-1})">${TUT_ICO.back}</button>`:'<span></span>'}${tutDots(i)}<button class="tut-skip" onclick="closeTutorial('skip')">닫기</button></div>`;
   let title = '', desc = '', stage = '', done = false, last = false;
 
   if(i === 1){
@@ -7921,7 +7929,7 @@ function renderTutorial(){
     <div class="tut-stage">${stage}</div>
     <div class="ob-spacer"></div>
     <div class="ob-actions" style="margin-top:16px">
-      ${last ? `<button class="btn big" onclick="closeTutorial('done')">${tut.first?'냉큼 시작하기':'사용법 닫기'}</button>
+      ${last ? `<button class="btn big" onclick="closeTutorial('done')">사용법 닫기</button>
         ${fam ? `<button class="btn big ghost" onclick="closeTutorial('invite')">가족 초대하기</button>` : ''}`
       : `<button class="btn big ${done?'':'ghost'}" onclick="tutGo(${i+1})">다음</button>`}
     </div>`;
@@ -8216,16 +8224,24 @@ async function renderNotifRow(){
   el.innerHTML = notifRowHtml(await notifView());
 }
 // 밤 9시(사용자 결정 2026-12-02): 하루 한 번, 오늘 미션 3개를 아직 다 안 했을 때만 와요. 다 하면 오늘 알림은 지우고 내일로 미뤄요.
+// 밤 9시 미션 알림도 7일 치를 예약해요. 오늘 미션을 다 했으면 오늘 것만 빼요.
+const DAILY_NOTICE_BASE = 1200;            // 1200~1206
 async function scheduleDailyNudge(LN){
   try{
+    const ids = [{ id: DAILY_NOTICE_ID }];
+    for(let k = 0; k < NOTICE_DAYS; k++) ids.push({ id: DAILY_NOTICE_BASE + k });
+    await LN.cancel({ notifications: ids });
     const perm = await LN.checkPermissions();
     if(perm.display !== 'granted') return;
-    await LN.cancel({ notifications: [{ id: DAILY_NOTICE_ID }] });
     const e = missionDay(), doneToday = missionDone(e) || !!e.done;
-    const at = new Date(); at.setHours(21, 0, 0, 0);
-    if(doneToday || at <= new Date()) at.setDate(at.getDate() + 1);
     const txt = inventory.length ? NOTI_TEXT.daily : NOTI_TEXT.shop;
-    await LN.schedule({ notifications: [{ id: DAILY_NOTICE_ID, title: txt.title, body: txt.body, schedule: { at, allowWhileIdle: true } }] });
+    const now = new Date(), list = [];
+    for(let k = 0; k < NOTICE_DAYS; k++){
+      const at = new Date(now); at.setDate(at.getDate() + k); at.setHours(21, 0, 0, 0);
+      if(at <= now || (k === 0 && doneToday)) continue;
+      list.push({ id: DAILY_NOTICE_BASE + k, title: txt.title, body: txt.body, schedule: { at, allowWhileIdle: true } });
+    }
+    if(list.length) await LN.schedule({ notifications: list });
   }catch(err){ console.warn('저녁 알림 예약 실패', err); }
 }
 
@@ -8455,7 +8471,7 @@ window.addEventListener('resize', ()=>{ if(coach) finishCoach(); });
 initApp();
 
 // 주소 끝에 #tutorial을 붙이면 로그인 없이도 사용법 안내를 미리 볼 수 있어요 (연습용이라 데이터는 그대로예요).
-if (location.hash === '#tutorial') setTimeout(() => openTutorial({ first: true }), 600);
+if (location.hash === '#tutorial') setTimeout(() => openTutorial(), 600);
 
 
 </script>
