@@ -468,6 +468,46 @@ body:has(#page-home.active) footer{display:none}
 /* 오픈소스·출처 */
 .lic-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);color:var(--text);text-decoration:none}
 .lic-row .grow{flex:1;min-width:0}.lic-row small{display:block;font-size:12px;color:var(--t3)}.lic-row b{display:block;font-size:15px;margin:2px 0}.lic-row .go{color:var(--t3)}
+
+/* ===== 움직임 (2026-12-16, 냉큼 움직임·마감 기준) : 짧게, 위치·투명도만 ===== */
+:root{--ease-out:cubic-bezier(0,0,.2,1);--ease-in:cubic-bezier(.4,0,1,1)}
+/* 누름 반응: 버튼은 살짝 작아지고, 줄은 회색으로 */
+.btn,.todo-btn,.lv-btn,.chip,.pchip,.nav-btn,.icon-btn,.text-btn,.modal-x,.photo-cta,.seg button,.ptab{transition:transform .1s var(--ease-out),background-color .1s}
+.btn:active,.todo-btn:active,.lv-btn:active,.chip:active,.pchip:active,.nav-btn:active,.icon-btn:active,.text-btn:active,.modal-x:active,.photo-cta:active,.seg button:active{transform:scale(.96)}
+.dr-row,.food-info,.exp-sum,.tonight-row,.ms-points,.lic-row,.lg-item{transition:background-color .1s}
+.dr-row:active,.exp-sum:active,.tonight-row:active,.ms-points:active,.lic-row:active,.lg-item:active{background-color:var(--band)}
+/* 탭 바꾸기: 새 화면이 살짝 올라오며 나타나요 */
+.page.active{animation:pageIn .22s var(--ease-out)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 창: 아래에서 올라오고, 닫힐 땐 복사본이 내려가요 */
+.modal-backdrop.show{animation:dimIn .2s var(--ease-out)}
+.modal-backdrop.show .modal{animation:sheetIn .25s var(--ease-out)}
+@keyframes dimIn{from{background-color:rgba(16,28,26,0)}}
+@keyframes sheetIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.mo-ghost{position:fixed;inset:0;z-index:60;pointer-events:none}
+.mo-sheet{background:rgba(16,28,26,.42);animation:dimOut .2s var(--ease-in) forwards}
+.mo-sheet>*{animation:sheetOut .2s var(--ease-in) forwards}
+.mo-drawer{z-index:106;background:rgba(0,0,0,.4);animation:dimOut .2s var(--ease-in) forwards}
+.mo-drawer>*{animation:drawerOut .2s var(--ease-in) forwards}
+@keyframes dimOut{to{background-color:rgba(0,0,0,0)}}
+@keyframes sheetOut{to{transform:translateY(32px);opacity:0}}
+@keyframes drawerOut{to{transform:translateX(100%)}}
+/* 알림: 아래에서 올라와요 */
+.toast{transform:translate(-50%,12px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.toast.show{transform:translate(-50%,0)}
+/* 접힌 칸 펼치기 */
+details[open]>*:not(summary){animation:fadeIn .2s var(--ease-out)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){
+  .page.active,.modal-backdrop.show,.modal-backdrop.show .modal,details[open]>*:not(summary),.ms-day.on.pop span{animation:none}
+  .toast{transition:opacity .2s}
+}
+/* ===== 웹 티 지우기: 누를 때 번쩍임·길게 누름 메뉴·글자 선택 막기, 숫자 폭 맞추기 ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,.nav-btn,.dr-row,.lic-row,.chip,.pchip,.seg,.ptab,header,.bottom-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-touch-callout:none;-webkit-user-drag:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+.ms-points b,.lv-btn,.dr-pt-top b,.pt-hrow>span,.lg-total,.lg-bar-val,.cele-points b{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="auth-pending">
@@ -1937,7 +1977,7 @@ function listenBackButton(){
   const App = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if(App) App.addListener('backButton', handleBackButton);
 }
-function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo(0,0)}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null, undoSeq = 0;
 function showToast(msg, opt){
@@ -2439,12 +2479,26 @@ function renderStorage(){
  arr.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ko'):sort==='newest'?b.id.localeCompare(a.id):(daysLeft(a.expiry)??9999)-(daysLeft(b.expiry)??9999));
  document.getElementById('storageList').innerHTML=arr.length?arr.map(x=>itemRow(x)).join(''):inventory.length?'<div class="empty"><b>찾는 재료가 없어요</b>다른 이름이나 다른 칸으로 찾아 보세요.</div>':'<div class="empty"><b>냉장고가 비어 있어요</b>위의 [사진으로 넣기]나 [＋ 직접 넣기]로 채워 보세요.</div>';
 }
-function openModal(content){stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
+// 닫히는 움직임 (2026-12-16): 진짜 창은 바로 닫고, 그 모습을 복사한 그림만 0.2초 동안 내려가며 사라져요.
+// 복사본은 누를 수 없어서, 닫는 도중에 다시 열거나 다른 걸 눌러도 엉키지 않아요. '동작 줄이기'를 켠 폰은 생략해요.
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function motionGhost(el, kind){
+  try{
+    if(!el || reduceMotion()) return;
+    const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const wrap = document.createElement('div'); wrap.className = 'mo-ghost mo-' + kind; wrap.setAttribute('aria-hidden','true');
+    const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    Object.assign(c.style, {position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', margin:'0', maxHeight:'none', overflow:'hidden'});
+    const sc = el.scrollTop; wrap.appendChild(c); document.body.appendChild(wrap); c.scrollTop = sc;
+    setTimeout(()=>wrap.remove(), 260);
+  }catch(_){}
+}
+function openModal(content){document.querySelectorAll('.mo-sheet').forEach(g=>g.remove());stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 // 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
-function closeModal(){stopCamera();const wasOpen=modalOpen();document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
+function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen)motionGhost(document.querySelector('#modalBackdrop .modal'),'sheet');document.getElementById('modalBackdrop').classList.remove('show');if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
 // now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
@@ -8336,6 +8390,7 @@ function openMenu(){
 }
 function closeMenu(){
   const m = document.getElementById('nkMenu'); if(m.hidden) return;
+  motionGhost(m.querySelector('.dr-sheet'),'drawer');
   m.hidden = true; if(!modalOpen()) document.body.classList.remove('no-scroll'); overlayClosed();
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
