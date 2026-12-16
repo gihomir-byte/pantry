@@ -508,6 +508,25 @@ button,.nav-btn,.dr-row,.lic-row,.chip,.pchip,.seg,.ptab,header,.bottom-nav{-web
 img,svg{-webkit-touch-callout:none;-webkit-user-drag:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .ms-points b,.lv-btn,.dr-pt-top b,.pt-hrow>span,.lg-total,.lg-bar-val,.cele-points b{font-variant-numeric:tabular-nums}
+/* ===== 나머지 탭도 홈처럼 (2026-12-16): 바깥 카드 없이 흰 바탕 + 회색 띠, 밑줄 탭, 회색 검색칸, 둥근 칩 ===== */
+footer{display:none}
+@media(max-width:759px){
+  .page:not(#page-home) .panel{margin:0 -16px;border:0;border-radius:0;box-shadow:none;padding:20px;background:#fff}
+  .page:not(#page-home) .panel:not([hidden]) ~ .panel{border-top:12px solid var(--band)}
+  .page:not(#page-home) .panel .panel-head{padding:0;margin:0 0 12px}
+  .page:not(#page-home) .panel-head h3{font-size:17px;font-weight:700;letter-spacing:-.4px}
+  .seg{background:none;border-radius:0;padding:0 16px;margin:-18px -16px 16px;gap:0;border-bottom:1px solid var(--border)}
+  .seg button{border-radius:0;min-height:48px;font-size:16px;color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .seg button.on{background:none;box-shadow:none;color:var(--text);border-bottom-color:var(--text)}
+  .seg button:active{transform:none}
+}
+.search,.select{background:var(--band);border-color:transparent;border-radius:10px}
+.search:focus,.select:focus{background:#fff;border-color:var(--text)}
+.tab{border-radius:999px;padding:8px 14px;font-size:14px;border-color:var(--border);color:var(--t2)}
+.sh-bought{border:0;background:var(--band);border-radius:10px;min-height:40px;font-weight:600}
+
+.tut-ring{display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #D1D6DB}
+.ob-done-ico .svg-ico,.ob-ico .svg-ico,.pick-emoji .svg-ico{width:28px;height:28px;stroke:var(--brand)}
 </style>
 </head>
 <body class="auth-pending">
@@ -656,7 +675,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   <!-- 냉장고 만드는 중 (로그인 직후 자동) -->
   <section class="ob-screen" data-screen="making">
     <div class="ob-top"><span></span><button class="ob-link" style="padding:8px" onclick="signOut()">로그아웃</button></div>
-    <div class="ob-done-ico"><span style="font-size:32px">🧊</span></div>
+    <div class="ob-done-ico"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9.5 5.5v1.5M9.5 12.5v3"/></svg></div>
     <h2 class="ob-title">우리 집 냉장고를<br>만들고 있어요</h2>
     <p class="ob-desc">잠깐이면 돼요. 이름은 나중에 바꿀 수 있어요.</p>
     <p class="ob-msg" id="obMakingMsg"></p>
@@ -712,7 +731,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
     <div class="ob-top"><button class="ob-back" aria-label="뒤로" onclick="obGo('code')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <h2 class="ob-title" id="obConfirmTitle">가족이 초대했어요</h2>
     <p class="ob-desc" id="obConfirmDesc">들어가면 가족과 같은 냉장고를 함께 봐요.</p>
-    <div class="ob-fridge"><span class="ob-ico">🧊</span><span><b id="obConfirmFridge">가족 냉장고</b><small id="obConfirmMembers"></small></span></div>
+    <div class="ob-fridge"><span class="ob-ico"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9.5 5.5v1.5M9.5 12.5v3"/></svg></span><span><b id="obConfirmFridge">가족 냉장고</b><small id="obConfirmMembers"></small></span></div>
     <div class="field" style="margin-top:16px"><label for="obJoinName">가족에게 보일 내 이름</label><input id="obJoinName" maxlength="10" placeholder="예: 민지, 엄마, 짝꿍"></div>
     <div class="ob-note" id="obConfirmSwitch" style="display:none;margin-top:12px">들어가면 이 냉장고를 보게 돼요.<br>지금 냉장고도 그대로 남아요. 三 메뉴 맨 위에서 언제든 바꿀 수 있어요.</div>
     <p class="ob-msg" id="obConfirmMsg"></p>
@@ -845,7 +864,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   <div class="seg" role="tablist"><button class="on" onclick="navigate('shopping')">장보기 목록</button><button onclick="navigate('ledger')">가계부</button></div>
   <div class="welcome"><h2>장보기 목록</h2></div>
   <div class="panel" id="buySoon" hidden></div>
-  <div class="panel"><div class="panel-head"><h3 id="shopListTitle">살 재료</h3><button class="btn small" onclick="addShoppingItem()">＋ 직접 추가</button></div><div id="shopStampNudge"></div><div id="shoppingList"></div><div id="shopClearAll"></div></div>
+  <div class="panel"><div class="panel-head"><h3 id="shopListTitle">살 재료</h3><button class="text-btn" onclick="addShoppingItem()">＋ 직접 넣기</button></div><div id="shopStampNudge"></div><div id="shoppingList"></div><div id="shopClearAll"></div></div>
 </section>
 
 <section class="page" id="page-ledger">
@@ -2857,7 +2876,7 @@ function stopCamera(){
 async function openCamera(){
   camShots = [];
   setTimeout(()=>loadAiCredits(true), 0); // 남은 무료 횟수를 새로 받아 와서 찍는 화면에 보여 줘요
-  openModal(`<div class="cam-head"><h3>📷 사진으로 넣기</h3><button class="btn small secondary cam-album" onclick="openAlbumPicker()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>앨범에서 고르기</button></div>
+  openModal(`<div class="cam-head"><h3>사진으로 넣기</h3><button class="btn small secondary cam-album" onclick="openAlbumPicker()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>앨범에서 고르기</button></div>
     <div class="cam-view" onclick="tapFocus(event)"><video id="camVideo" playsinline autoplay muted></video><div class="cam-flash" id="camFlash"></div><div class="cam-focus" id="camFocus"></div><div class="cam-msg" id="camMsg">카메라를 켜는 중이에요</div></div>
     <p class="hint" style="margin:8px 0 6px">영수증에서 <b>한 뼘(20cm)</b> 떨어져서 찍어 주세요. 너무 가까우면 흐려져요. 흐리면 화면을 톡 눌러 주세요. 긴 영수증은 나눠서 여러 장 찍어도 돼요 (최대 5장).</p>
     <label class="cam-native">초점이 계속 안 맞으면 <u>휴대폰 카메라로 찍기</u><input type="file" accept="image/*" capture="environment" style="display:none" onchange="stopCamera();handleReceiptFile(event)"></label>
@@ -3284,7 +3303,7 @@ function renderReceiptReview(purchaseDate){
   `).join('');
 
   openModal(`
-    <h3>🧾 인식 결과 확인</h3>
+    <h3>인식 결과 확인</h3>
     <p class="hint">
       읽은 재료가 맞는지 보고, 다르면 고쳐 주세요.
     </p>
@@ -4958,12 +4977,12 @@ function streakAtRiskOld(){
   const thisWeek = (ledger.stamps||[]).some(s=>weekKey(s.date)===weekKey(today));
   return st.streak>0 && !thisWeek && (dow===6 || dow===0) ? {streak:st.streak, last: dow===0} : null;
 }
-function streakRiskText(r){ return `🔥 ${r.streak}주 연속이 끊겨요`; }
+function streakRiskText(r){ return `${r.streak}주 연속이 끊겨요`; }
 // 종: 지금 챙길 알림을 한 창에 모아 보여 줘요. 시작 준비 중엔 미션 대신 시작 준비를 보여 줘요(홈과 같게).
 function setupDone(){ return inventory.length > 0 && !!pantry.setup; }
 function bellItems(){
   const out = [];
-  const row = (ico, title, sub, btn, act) => out.push(`<div class="todo-row"><div class="todo-ico">${ico}</div><div class="todo-txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div><button class="todo-btn" onclick="${act}">${btn}</button></div>`);
+  const row = (ico, title, sub, btn, act) => out.push(`<div class="todo-row"><div class="todo-txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div><button class="todo-btn" onclick="${act}">${btn}</button></div>`);
   if(!setupDone()){
     const n = (inventory.length?1:0) + (pantry.setup?1:0);
     row('🧊', `시작 준비 ${n}/2`, !inventory.length ? '냉장고를 채워 볼까요?' : '있는 양념만 고르면 끝나요', '하러 가기', `closeModal();${!inventory.length ? 'openReceiptPicker()' : 'openPantrySheet({intro:true})'}`);
@@ -5013,7 +5032,7 @@ function stampCardHtml(monthKey){
   return `<div class="panel stamp-card">
     <div class="stamp-head"><div><b>이번 달 영수증 ${n}장</b><small>${n>=STAMP_GOAL ? `${STAMP_GOAL}장 다 모았어요 🎉` : `${STAMP_GOAL}장 모으면 도장판 완성`}${whoTxt}</small></div>${isNow && st.streak ? `<span class="streak">🔥 ${st.streak}주 연속</span>` : ''}</div>
     <div class="stamp-grid">${cells}</div>
-    ${isNow ? `<button class="btn" style="width:100%;margin-top:12px" onclick="openReceiptPicker()">📷 영수증 찍기</button>` : ''}
+    ${isNow ? `<button class="btn" style="width:100%;margin-top:12px" onclick="openReceiptPicker()">영수증 찍기</button>` : ''}
   </div>`;
 }
 function showStampCelebration(before, r){
@@ -5357,8 +5376,8 @@ function missionCheckYes(id){
 // 포인트 창: 어떻게 쌓이고, 어디에 쓰고, 어떻게 받는지 (사용자 요청 2026-12-02: 겉핥기 말고 제대로)
 function couponBoxHtml(c){
   if(!c) return '';
-  if(c.status === 'sent') return `<div class="pt-coupon"><span>🎟️</span><div class="grow"><b>다음 결제가 0원으로 예약됐어요</b><small>한 달 무료 쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 5,900P를 그대로 돌려드려요</small></div></div>`;
-  return `<div class="pt-coupon"><span>🎟️</span><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small><button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
+  if(c.status === 'sent') return `<div class="pt-coupon"><div class="grow"><b>다음 결제가 0원으로 예약됐어요</b><small>한 달 무료 쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 5,900P를 그대로 돌려드려요</small></div></div>`;
+  return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small><button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
 }
 function openPointsSheet(rerender){
   if(!rerender) refreshPoints();
@@ -5368,12 +5387,12 @@ function openPointsSheet(rerender){
     : c ? couponBoxHtml(c)
     : d.can_claim ? `<p class="hint" style="margin-top:8px"><b>5,900P가 모였어요!</b> 버튼을 누르면 한 달 무료 쿠폰을 받아요</p><button class="btn" style="width:100%;margin-top:8px" onclick="openClaimFreeMonth()">한 달 무료 받기</button>`
     : `<p class="hint" style="margin-top:8px"><b>${(goal-p).toLocaleString()}P</b> 더 모으면 한 달 무료 쿠폰을 받을 수 있어요</p>`;
-  const it = (ico, title, sub) => `<div class="nt-item"><span class="nt-ico">${ico}</span><div class="grow"><b>${title}</b><small>${sub}</small></div></div>`;
+  const it = (ico, title, sub) => `<div class="nt-item"><div class="grow"><b>${title}</b><small>${sub}</small></div></div>`;
   openModal(`<div class="modal-top"><h3>모은 포인트 ${d ? p.toLocaleString() + 'P' : ''}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="pt-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     <div class="pt-scale"><span>0P</span><span>${goal.toLocaleString()}P = 한 달 무료</span></div>
     ${top}
-    ${pointsExpiring() ? `<div class="pt-exp">⏳ <b>${expiringText(pointsExpiring())}</b></div>` : ''}
+    ${pointsExpiring() ? `<div class="pt-exp"><b>${expiringText(pointsExpiring())}</b></div>` : ''}
     <h4 class="pt-h">포인트로 구독료 내기</h4>
     <div class="nt-list">
       ${it('🎟️', `${goal.toLocaleString()}P를 모으면 한 달 무료 쿠폰`, `[한 달 무료 받기]를 누르면 ${goal.toLocaleString()}P가 빠지고 쿠폰 1장이 생겨요`)}
@@ -5396,8 +5415,8 @@ function openClaimFreeMonth(){
   claimReq = newReqId();
   openModal(`<div class="modal-top"><h3>한 달 무료 쿠폰을 받을까요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="nt-list">
-      <div class="nt-item"><span class="nt-ico">➖</span><div class="grow"><b>${d.goal.toLocaleString()}P가 빠져요</b><small>지금 ${d.balance.toLocaleString()}P → 받은 뒤 ${(d.balance-d.goal).toLocaleString()}P</small></div></div>
-      <div class="nt-item"><span class="nt-ico">🎟️</span><div class="grow"><b>쿠폰 1장이 생겨요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small></div></div>
+      <div class="nt-item"><div class="grow"><b>${d.goal.toLocaleString()}P가 빠져요</b><small>지금 ${d.balance.toLocaleString()}P → 받은 뒤 ${(d.balance-d.goal).toLocaleString()}P</small></div></div>
+      <div class="nt-item"><div class="grow"><b>쿠폰 1장이 생겨요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small></div></div>
     </div>
     <div class="modal-actions" style="margin-top:14px"><button class="btn ghost" style="flex:1" onclick="openPointsSheet()">다음에</button><button class="btn" style="flex:1" id="claimBtn" onclick="doClaimFreeMonth()">받기</button></div>`);
 }
@@ -5831,7 +5850,7 @@ function renderLedger(){
     ${cycles.length ? `<div class="panel"><div class="panel-head"><h3>우리 집 장보기 주기</h3></div><ul class="ins-list">${cycles.map(c=>`<li><span>${esc(c.name)} <small>보통 ${c.avg}일마다</small></span><b class="${c.due?'up':'same'}">${c.due?'살 때 됐어요':`${Math.max(1,c.avg-c.since)}일 뒤쯤`}</b></li>`).join('')}</ul></div>` : ''}
     ${catRows.length ? `<div class="panel"><div class="panel-head"><h3>분류별</h3></div>${catRows.map(([c,v])=>`<div class="lg-bar"><span class="lg-bar-name">${esc(c)}</span><span class="lg-bar-track"><span style="width:${Math.max(4,Math.round(v/max*100))}%"></span></span><span class="lg-bar-val">${won(v)}</span></div>`).join('')}</div>` : ''}
     <div class="panel">
-      <div class="panel-head"><h3>산 기록</h3><button class="btn small secondary" onclick="openPurchaseEdit()">＋ 직접 적기</button></div>
+      <div class="panel-head"><h3>산 기록</h3><button class="text-btn" onclick="openPurchaseEdit()">＋ 직접 적기</button></div>
       ${Object.keys(byDate).length ? Object.entries(byDate).map(([d,list])=>`<div class="lg-day"><div class="lg-day-head"><b>${dayLabel2(d)}${dayStores(list)?` <small>${esc(dayStores(list))}</small>`:''}</b><span>${won(list.reduce((s,x)=>s+(x.price||0),0))}</span></div>${list.map(x=>`<button class="lg-item" onclick="openPurchaseEdit('${x.id}')"><span class="grow">${esc(x.name)}${x.qty?` <small>${esc(String(x.qty))}${esc(x.unit||'')}</small>`:''}</span><span class="${x.price?'':'lg-noprice'}">${x.price?won(x.price):'가격 적기'}</span></button>`).join('')}</div>`).join('') : '<div class="empty"><b>이 달에는 산 기록이 없어요</b>영수증을 찍거나 장보기에서 체크하면 자동으로 적혀요.</div>'}
     </div>`;
 }
@@ -7756,7 +7775,7 @@ function renderFridgeList(){
   el.innerHTML = myFridges.map(f => {
     const on = f.id === currentHouseholdId;
     const sub = [on ? '지금 보는 냉장고' : '', fridgeMembersText(f)].filter(Boolean).join(' · ');
-    return `<button class="pick-row" ${on ? 'aria-current="true" style="border-color:var(--primary)"' : ''} onclick="${on ? 'closeModal()' : `switchFridge('${esc(f.id)}')`}"><span class="pick-emoji" aria-hidden="true">🧊</span><span style="flex:1;min-width:0"><b>${esc(f.name || '우리 집 냉장고')}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? '<span aria-hidden="true" style="color:var(--primary-ink);font-weight:800">✓</span>' : '<span class="go" aria-hidden="true" style="color:var(--faint)">›</span>'}</button>`;
+    return `<button class="pick-row" ${on ? 'aria-current="true" style="border-color:var(--primary)"' : ''} onclick="${on ? 'closeModal()' : `switchFridge('${esc(f.id)}')`}"><span class="pick-emoji" aria-hidden="true"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9.5 5.5v1.5M9.5 12.5v3"/></svg></span><span style="flex:1;min-width:0"><b>${esc(f.name || '우리 집 냉장고')}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? '<span aria-hidden="true" style="color:var(--primary-ink);font-weight:800">✓</span>' : '<span class="go" aria-hidden="true" style="color:var(--faint)">›</span>'}</button>`;
   }).join('');
 }
 function askNewFridge(){
@@ -8161,14 +8180,14 @@ function tutFreeBox(){
     <p>5,900P를 모으면 한 달 무료 쿠폰을 받아요(구독은 냉장고 하나당 한 달 5,900원)</p>
   </div>`;
 }
-const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['🧈','두부','1모','12월 4일까지']];
+const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['','두부','1모','12월 4일까지']];
 function tutSourceArt(k){
   if(k === 'receipt') return `<div class="tut-receipt"><b>OO마트</b><small>11월 30일 18:42</small>
       <p><span>서울우유 1L</span><span>2,800</span></p><p><span>특란 10구</span><span>4,900</span></p><p><span>양파 1망(3입)</span><span>3,500</span></p><p><span>국산콩 두부</span><span>1,500</span></p>
       <p class="sum"><span>합계</span><span>12,700원</span></p></div>`;
   if(k === 'app') return `<div class="tut-order"><div class="tut-order-head"><b>주문 내역</b><small>내일 아침 도착</small></div>
-      ${TUT_READ.map(([e,n,q])=>`<p><span class="th">${e}</span><span>${n} ${q}</span></p>`).join('')}</div>`;
-  return `<div class="tut-shot" aria-label="식탁 위 재료 사진">${TUT_READ.map(([e])=>`<span>${e}</span>`).join('')}</div>`;
+      ${TUT_READ.map(([e,n,q])=>`<p><span class="th">${ingredientIcon(n)}</span><span>${n} ${q}</span></p>`).join('')}</div>`;
+  return `<div class="tut-shot" aria-label="식탁 위 재료 사진">${TUT_READ.map(([e,n])=>`<span>${ingredientIcon(n)}</span>`).join('')}</div>`;
 }
 function renderTutorial(){
   if(!tut) return;
@@ -8187,7 +8206,7 @@ function renderTutorial(){
       ${s.reading ? `<div class="tut-reading" role="status"><span class="tut-spin"></span>사진 읽는 중이에요</div>`
         : done ? `<div class="tut-card new">
             <div class="tut-card-head"><span>냉장고에 넣은 재료</span><span>${TUT_READ.length}개</span></div>
-            ${TUT_READ.map(([e,n,q,d])=>`<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}<small>${d}</small></div><span class="amt">${q}</span></div>`).join('')}
+            ${TUT_READ.map(([e,n,q,d])=>`<div class="tut-row"><span class="em">${ingredientIcon(n)}</span><div class="grow">${n}<small>${d}</small></div><span class="amt">${q}</span></div>`).join('')}
           </div>`
         : `<button class="tut-photo tut-target" onclick="tutRead()" aria-label="이 사진으로 넣어 보기">${tutSourceArt(src)}<span class="tut-photo-go">${TUT_ICO.camera}이 사진으로 넣어 보기</span></button>`}
       ${done ? tutOk('사진 한 장으로 재료 4개를 넣었어요') : s.reading ? '' : tutAsk('예시 사진을 눌러 보세요')}
@@ -8200,12 +8219,12 @@ function renderTutorial(){
     done = c >= 3;
     title = '요리하면 알아서 줄어요';
     desc = '만든 요리를 고르면 레시피만큼 재료가 줄어요<br>틀린 것만 고치면 돼요';
-    const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${e}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
+    const row = (e, n, before, after) => `<div class="tut-row"><span class="em">${ingredientIcon(n)}</span><div class="grow">${n}</div>${done&&before!==after?`<span class="amt down"><s>${before}</s>${after}</span>`:`<span class="amt">${before}</span>`}</div>`;
     const ghost = t => `<button class="tut-btn ghost" style="width:100%" disabled>${t}</button>`;
     let box = '';
     if(c === 0) box = `<div class="tut-card">
         <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
-        <div class="tut-row"><span class="em">🍳</span><div class="grow">오늘 사용한 재료가 있나요?<small>요리했으면 쓴 재료가 줄어요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
+        <div class="tut-row"><span class="em tut-ring" aria-hidden="true"></span><div class="grow">오늘 사용한 재료가 있나요?<small>요리했으면 쓴 재료가 줄어요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
       </div>${tutAsk('[확인하기]를 눌러 보세요')}`;
     if(c === 1) box = `<div class="tut-card new">
         <div class="tut-card-head"><span>오늘 사용한 재료가 있나요?</span></div>
@@ -8213,8 +8232,8 @@ function renderTutorial(){
       </div>${tutAsk('[요리했어요]를 눌러 보세요')}`;
     if(c === 2) box = `<div class="tut-card new">
         <div class="tut-card-head"><span>오늘 뭐 만들었어요?</span></div>
-        <button class="tut-check tut-target" onclick="tutCook(3)"><span class="em" style="font-size:22px">🍳</span><div class="grow"><b>계란말이</b><small>냉장고 재료 3개를 써요</small></div></button>
-        <div class="tut-check" style="pointer-events:none"><span class="em" style="font-size:22px">🍲</span><div class="grow"><b>김치찌개</b><small>냉장고 재료 2개를 써요</small></div></div>
+        <button class="tut-check tut-target" onclick="tutCook(3)"><div class="grow"><b>계란말이</b><small>냉장고 재료 3개를 써요</small></div></button>
+        <div class="tut-check" style="pointer-events:none"><div class="grow"><b>김치찌개</b><small>냉장고 재료 2개를 써요</small></div></div>
       </div>${tutAsk('[계란말이]를 눌러 보세요')}`;
     if(done) box = `<div class="tut-card new">
         <div class="tut-row"><div class="grow"><b>레시피만큼 줄였어요</b><small>계란 · 우유 · 양파</small></div><span class="tut-btn ghost" style="display:grid;place-items:center">고치기</span></div>
@@ -8520,7 +8539,7 @@ async function maybeAskNotif(from){
 }
 function openNotifSheet(from){
   try{ localStorage.setItem(NOTIF_ASKED_KEY, '1'); }catch(_){}
-  const item = (ico, b, s) => `<div class="nt-item"><span class="nt-ico" aria-hidden="true">${ico}</span><div class="grow"><b>${b}</b><small>${s}</small></div></div>`;
+  const item = (ico, b, s) => `<div class="nt-item"><div class="grow"><b>${b}</b><small>${s}</small></div></div>`;
   const first = from === 'first-item', shop = from === 'shop';
   openModal(`<div class="modal-top"><h3>${shop ? '장 본 날 잊지 않게 알려 드릴까요?' : first ? '소비기한을 알려 드릴까요?' : '알림을 켜 주세요'}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:0 0 12px">${shop ? '냉장고가 비어 있는 동안 밤 9시에 한 번 물어볼게요' : first ? '방금 넣은 재료 중 곧 먹어야 할 게 생기면 알려 드려요' : '알림을 켜 둬야 쓴 재료를 빠짐없이 적을 수 있어요'}</p>
