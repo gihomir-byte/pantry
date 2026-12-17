@@ -82,6 +82,7 @@ test('직접 넣기에서 인분을 고르면 몇 인분인지 적고, 개수로
   await expect(page.locator('#ingQtyLbl')).toHaveText('얼마나 있어요?');
   await expect(page.locator('#ingQty')).toHaveValue('1');
   await expect(page.locator('select[name=unit]')).toBeVisible();
+  await expect(page.locator('#ingQtyWord')).toBeHidden();
 });
 
 test('화면 확대가 막혀 있어요: [+]를 빨리 두 번 누르거나 두 손가락으로 벌려도 안 커져요', async ({ page }) => {

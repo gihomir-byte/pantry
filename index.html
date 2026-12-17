@@ -67,7 +67,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:var(--r-m);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
 .modal-backdrop{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
-.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}.ing-qty-word{flex:0 0 96px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--text);padding-left:4px}
+.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}.ing-qty-word[hidden]{display:none}.ing-qty-word{flex:0 0 96px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--text);padding-left:4px}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field .lbl{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.modal-actions .btn,.panel-head .btn,.cam-head .btn,.cam-bar .btn{white-space:nowrap}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
 .toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8ED9BB;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
@@ -2905,7 +2905,7 @@ function openIngredientModal(opts){
  <div class="or-line"><span>또는 직접 적기</span></div>`}
  <form id="ingredientForm" data-now="${now?1:''}" onsubmit="saveIngredient(event)"><div class="form-grid">
  <div class="field full"><label for="ingName">재료 이름</label><input id="ingName" name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
- <div class="field full"><label for="ingQty" id="ingQtyLbl">얼마나 있어요?</label><div class="ing-qty"><input id="ingQty" name="qty" type="number" min="0.01" step="any" required value="1" inputmode="decimal" oninput="renderAddMode(this.form)"><select name="unit" aria-label="단위" onchange="this.dataset.touched=1;renderAddMode(this.form)"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select><span class="ing-qty-word" id="ingQtyWord" hidden></span></div></div>
+ <div class="field full"><label for="ingQty" id="ingQtyLbl">얼마나 있어요?</label><div class="ing-qty"><input id="ingQty" name="qty" type="number" min="0.01" step="any" required value="1" inputmode="decimal" oninput="if(this.form.dataset.qtyMode&&this.form.dataset.qtyMode!=='count')this.form.dataset.qtyEdited=1;renderAddMode(this.form)"><select name="unit" aria-label="단위" onchange="this.dataset.touched=1;renderAddMode(this.form)"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select><span class="ing-qty-word" id="ingQtyWord" hidden></span></div></div>
  <div class="field full"><span class="lbl" id="ingModeLbl">어떻게 셀까요?</span><input type="hidden" name="show"><div class="mode-pick add-mode" id="ingModePick" role="group" aria-labelledby="ingModeLbl"></div><span class="sub" id="ingModeNote"></span></div>
  </div>
  <details class="ing-more"><summary>더 적기<small>소비기한, 보관 장소, 가격, 메모 · 안 적어도 돼요</small></summary><div class="form-grid">
@@ -2937,10 +2937,9 @@ function syncAddQty(form, d, mode){
   if(prev === mode) return;
   if(prev === 'count') form.dataset.countQty = form.qty.value;
   form.dataset.qtyMode = mode;
+  delete form.dataset.qtyEdited;
   const t = ADD_QTY_TEXT[mode], sel = form.unit, word = document.getElementById('ingQtyWord'), lbl = document.getElementById('ingQtyLbl');
   form.qty.value = mode==='count' ? (form.dataset.countQty || 1) : addGuessQty(d, mode);
-  form.qty.step = mode==='count' ? 'any' : '1';
-  form.qty.min = mode==='count' ? '0.01' : '1';
   if(lbl) lbl.textContent = t ? t[0] : '얼마나 있어요?';
   sel.hidden = !!t;
   if(word){ word.hidden = !t; word.textContent = t ? t[1] : ''; }
@@ -3259,14 +3258,16 @@ function saveIngredient(e) {
   let category = f.get('category');
 
   // 세는 방법이 인분·컵·요리 횟수면 적은 숫자는 '몇 인분·몇 잔·몇 번'이에요. 무게(g)나 L로 바꿔서 넣어요.
-  const form = e.target, qmode = form.dataset.qtyMode || 'count', n = Number(f.get('qty')) || 1;
+  // 단, 사용자가 세는 방법을 고르거나 숫자를 고치지 않았으면 앱이 짐작한 숫자라서, 처음 적은 양(개수·단위)을 그대로 넣어요.
+  const form = e.target, userSet = !!((form.show.dataset.pick && form.show.dataset.pick === form.dataset.qtyMode) || form.dataset.qtyEdited);
+  const qmode = userSet ? (form.dataset.qtyMode || 'count') : 'count', n = userSet ? (Number(f.get('qty')) || 1) : addCountQty(form);
   const draft = {name, category, unit: f.get('unit'), qty: addCountQty(form), note: f.get('note')};
   let amount;
   if(qmode==='cups') amount = {qty: Math.round(n * CUP_ML) / 1000, unit: 'L'};
-  else if(qmode==='servings') amount = {qty: Math.round(n * servingBasis(draft).per), unit: 'g'};
+  else if(qmode==='servings') amount = {qty: Math.round(n * ((servingBasis(draft)||{}).per || 90)), unit: 'g'};
   else if(qmode==='cooks' && cookBasis(draft).per) amount = {qty: Math.round(n * cookBasis(draft).per), unit: 'g'};
-  else if(qmode==='cooks') amount = liquidAmount(name, draft.qty, draft.unit); // 요리 1번 양을 모르면 산 양은 그대로 두고 횟수만 적어요
-  else amount = liquidAmount(name, n, f.get('unit'));
+  else if(qmode==='cooks') amount = liquidAmount(name, draft.qty, draft.unit, draft.note); // 요리 1번 양을 모르면 산 양은 그대로 두고 횟수만 적어요
+  else amount = liquidAmount(name, n, f.get('unit'), draft.note);
   inventory.push({
     id: uid(),
     name,
@@ -3281,7 +3282,7 @@ function saveIngredient(e) {
   });
   const added = inventory[inventory.length-1];
   // 사용자가 직접 고른 세는 방법만 저장해요. 안 골랐으면 앱 규칙(autoMode·fixUnit)을 그대로 따라가요.
-  const show = qmode!=='count' ? qmode : f.get('show');
+  const show = userSet && qmode!=='count' ? qmode : f.get('show');
   if(show && modeOptions(added).includes(show)) added.show = show;
   ensureRough(added);
   // 사용자가 적은 '몇 번·몇 인분'을 그대로 써요. 나중에 무게로 다시 셈하지 않게 표시도 해 둬요.
