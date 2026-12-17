@@ -587,6 +587,23 @@ footer{display:none}
 .ck-btns .todo-btn{border:0;border-radius:10px;font-weight:600;background:var(--band);color:var(--text)}
 .ck-btns .todo-btn:not(.ghost){background:var(--brand);color:#fff}
 .ck-btns .todo-btn:not(.ghost):active{background:var(--brand-press)}
+
+/* 미션 줄(12/17): 왼쪽 표시 없음, 한 건 오른쪽 ✓했어요 */
+#homeMission .ms-ico{display:none}
+#homeMission .ms-row.done .ms-txt b{text-decoration:none;color:var(--t3)}
+#homeMission .ms-btns.two{padding-left:0}
+.ms-done{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 4px;color:var(--brand);font-size:14px;font-weight:700;white-space:nowrap}
+.ms-done svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ms-row.just .ms-done{animation:msDone .3s var(--ease-out)}
+.ms-row.just .ms-done path{stroke-dasharray:20;stroke-dashoffset:20;animation:msDraw .25s .1s var(--ease-out) forwards}
+@keyframes msDone{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ms-row.just .ms-done,.ms-row.just .ms-done path{animation:none;stroke-dashoffset:0}}
+/* 있는 양념(12/17): 버튼처럼 보이던 칩 대신 종류별 줄 */
+.pn-rows{margin-top:6px;border-top:1px solid var(--border)}
+.pn-row{display:flex;gap:16px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line,#F2F4F6);background:none;font:inherit;text-align:left;color:var(--text)}
+.pn-row:last-child{border-bottom:0}
+.pn-row b{flex:0 0 76px;font-weight:500;color:var(--t3);font-size:14px;line-height:1.6}
+.pn-row span{flex:1;min-width:0;font-size:15px;line-height:1.6;word-break:keep-all}
 </style>
 </head>
 <body class="auth-pending">
@@ -1772,7 +1789,12 @@ function renderPantry(){
   el.innerHTML = `<div class="pantry-row"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 [고치기]에서 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><button class="btn small secondary" onclick="openPantrySheet()">고치기</button></div>`;
   // 양념 화면에서는 있는 양념 이름을 한눈에 보여 줘요 (누르면 고치기 창)
   const haveKeys = allSeasoningKeys().filter(k=>seasonStatus(k)==='have');
-  if(haveKeys.length) el.innerHTML += `<div class="stock-chips" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">${haveKeys.map(k=>`<button class="stock-chip" onclick="openPantrySheet()">${esc(k)}</button>`).join('')}</div>`;
+  // 버튼처럼 보이지 않게, 고치기 창과 같은 종류 순서로 한 줄씩 (사용자 결정 2026-12-17)
+  const haveSet = new Set(haveKeys);
+  const rows = SEASONING_CATS.map(([c,list])=>[c, list.map(g=>g[0]).filter(k=>haveSet.has(k))]);
+  const custom = (pantry.custom||[]).filter(k=>haveSet.has(k));
+  if(custom.length) rows.push(['직접 추가', custom]);
+  if(haveKeys.length) el.innerHTML += `<div class="pn-rows">${rows.filter(r=>r[1].length).map(([c,l])=>`<div class="pn-row"><b>${esc(c)}</b><span>${l.map(esc).join(', ')}</span></div>`).join('')}</div>`;
 }
 // ===== 가계부: 산 기록 =====
 function recordPurchase(it, source, store){
@@ -5307,7 +5329,8 @@ function renderMission(){
   const home = document.getElementById('page-home'), anchor = document.getElementById('homeSetup');
   if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
   // after: 끝난 줄에 붙이는 작은 버튼 (요리한 날 재료 고치기만). 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02).
-  const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-ico" aria-hidden="true">${done?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':''}</div><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?(after?`<div class="ms-btns">${after}</div>`:''):`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
+  // 왼쪽 동그라미는 눌러야 할 칸처럼 보여서 없앴어요 (사용자 결정 2026-12-17). 할 일은 오른쪽 버튼 하나, 한 건 그 자리에 ✓했어요.
+  const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns">${after||''}<span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
@@ -8298,7 +8321,7 @@ function renderTutorial(){
     let box = '';
     if(c === 0) box = `<div class="tut-card">
         <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
-        <div class="tut-row"><span class="em tut-ring" aria-hidden="true"></span><div class="grow">오늘 사용한 재료가 있나요?<small>요리했으면 쓴 재료가 줄어요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
+        <div class="tut-row"><div class="grow">오늘 사용한 재료가 있나요?<small>요리했으면 쓴 재료가 줄어요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
       </div>${tutAsk('[확인하기]를 눌러 보세요')}`;
     if(c === 1) box = `<div class="tut-card new">
         <div class="tut-card-head"><span>오늘 사용한 재료가 있나요?</span></div>
