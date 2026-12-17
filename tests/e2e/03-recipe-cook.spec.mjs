@@ -98,10 +98,11 @@ test('옛날에 재료 칸에 들어간 페퍼론치노도 우리 집 양념에 
   await expect(row).not.toContainText('장보기에 있어요');
 });
 
-test('레시피 정리 기다림 문구는 30초, 꼼꼼히 살펴본다고 알려 줘요', async ({ page }) => {
+test('레시피 정리 기다림 문구는 두 줄: 꼼꼼히 정리한다는 말과 30초', async ({ page }) => {
   await signUp(page);
   const html = await page.evaluate(() => importLoadingHtml());
   expect(html).toContain('30초쯤 걸려요');
-  expect(html).toContain('AI가 재료와 만드는 법을 꼼꼼히 살펴보고 있어요');
+  expect(html).toContain('AI가 레시피를 꼼꼼히 정리하고 있어요');
+  expect(html).not.toContain('앱을 나가도'); // 최대 두 줄 (사용자 결정 12/17)
   expect(html).not.toContain('10초');
 });

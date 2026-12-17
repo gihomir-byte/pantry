@@ -4419,7 +4419,7 @@ let importToken = 0;
 let importJob = null;
 function importLoadingHtml(){
   return `<div class="rb-loading" role="status" data-lock><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
-    <p class="hint" style="margin-top:8px">AI가 재료와 만드는 법을 꼼꼼히 살펴보고 있어요.<br>30초쯤 걸려요.<br>다른 화면을 보거나 앱을 나가도 계속 정리해요.</p>
+    <p class="hint" style="margin-top:8px">AI가 레시피를 꼼꼼히 정리하고 있어요.<br>30초쯤 걸려요.</p>
     <div class="modal-actions" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="cancelImport()">그만하기</button><button class="btn" style="flex:1" onclick="importInBackground()">다른 일 하기</button></div></div>`;
 }
 // [그만하기]: 서버에 "그만"이라고 알려서 무료 횟수가 빠지지 않게 해요.
