@@ -123,4 +123,4 @@ Certificates, Identifiers & Profiles → Identifiers → `kr.naengkeum.app`
 - **구독자 한도**(영수증 하루 20번, 레시피 한 달 300개)는 아직 서버에 없어요. 지금은 구독하면 운영자 계정처럼 넉넉해요. 출시 전에 따로 넣어요.
 - **애플 로그인으로 가입한 사람이 계정을 지울 때** 애플 토큰을 되돌리는(revoke) 일은 아직 없어요. 애플이 권장하는 것이라 출시 전에 넣는 게 좋아요.
 - **안드로이드(구글 결제)**는 나중에: RevenueCat에 Play Store 앱 추가, `REVENUECAT_ANDROID_KEY` 넣기, `AndroidManifest.xml`의 `launchMode`를 `singleTop`으로.
-- 한국에서 앱으로 구독을 팔면 **통신판매업 신고**가 필요할 수 있어요. 세무서·구청에 확인해 주세요. 신고하면 번호를 이용약관·소개 페이지 아래에 적어요.
+- 통신판매업은 신고해 두었어요. 신고번호는 이용약관·소개 페이지 아래 사업자 정보 줄에 넣어요.
