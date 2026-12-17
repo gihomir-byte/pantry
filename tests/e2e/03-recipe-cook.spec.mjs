@@ -106,3 +106,29 @@ test('레시피 정리 기다림 문구는 두 줄: 꼼꼼히 정리한다는 �
   expect(html).not.toContain('앱을 나가도'); // 최대 두 줄 (사용자 결정 12/17)
   expect(html).not.toContain('10초');
 });
+
+test('레시피·영수증 기다림은 진행 막대: 예상 시간에 맞춰 차오르다 끝 직전에 멈추고, 결과가 오면 끝까지 채워요', async ({ page }) => {
+  await signUp(page);
+  const r = await page.evaluate(async () => {
+    const html = importLoadingHtml();
+    // 예상 시간 안에서는 끝까지 안 차고, 아무리 오래 걸려도 95%를 넘지 않아요
+    const mid = progAt(RECIPE_WAIT_MS, RECIPE_WAIT_MS), late = progAt(10 * 60000, RECIPE_WAIT_MS);
+    const box = document.createElement('div');
+    box.innerHTML = progressBarHtml(Date.now() - 5000, RECEIPT_WAIT_MS, '사진 읽기 진행');
+    document.body.appendChild(box);
+    startProgress();
+    const before = Number(box.querySelector('.nk-prog').getAttribute('aria-valuenow'));
+    await fillProgress(box);
+    const after = box.querySelector('.nk-prog').getAttribute('aria-valuenow');
+    box.remove();
+    return { bar: html.includes('role="progressbar"'), spin: html.includes('spin'), mid, late, before, after };
+  });
+  expect(r.bar).toBe(true);
+  expect(r.spin).toBe(false);
+  expect(r.mid).toBeGreaterThan(0.6);
+  expect(r.mid).toBeLessThan(0.9);
+  expect(r.late).toBeLessThanOrEqual(0.95);
+  expect(r.before).toBeGreaterThan(0);
+  expect(r.before).toBeLessThan(100);
+  expect(r.after).toBe('100');
+});
