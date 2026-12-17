@@ -112,7 +112,8 @@ grant execute on function public.get_subscription(uuid) to authenticated;
 -- ─────────────────────────────────────────────
 -- 4) 포인트 쿠폰을 애플 혜택에 걸기 (앱이 부름, 가족만)
 -- ─────────────────────────────────────────────
--- 구독 중: 앱이 애플 "프로모션 오퍼"(다음 결제 한 번 0원)를 성공한 뒤 부름 → 쿠폰 ready → sent
+-- 구독 중(또는 예전에 구독했던 냉장고): 앱이 애플 "프로모션 오퍼"를 걸기 **전에** 부름 → 쿠폰 ready → sent
+-- (먼저 잡아 두어야 결제 뒤 앱이 꺼져도 쿠폰을 두 번 쓰지 못해요. 결제 창을 닫으면 unsend_promo_coupon 으로 되돌려요)
 create or replace function public.mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p_store text)
 returns json
 language plpgsql security definer
@@ -128,6 +129,66 @@ begin
 end; $$;
 revoke all on function public.mark_coupon_promo_sent(uuid, uuid, text) from public, anon;
 grant execute on function public.mark_coupon_promo_sent(uuid, uuid, text) to authenticated;
+
+-- 애플 결제 창을 닫았을 때: 걸어 둔 프로모션 쿠폰을 다시 ready 로 (아직 결제 기록이 없을 때만)
+create or replace function public.unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid)
+returns json
+language plpgsql security definer
+set search_path to 'public'
+as $$
+declare me uuid := public.nk_require_member(p_household_id); n int;
+begin
+  update public.free_month_coupons
+     set status = 'ready', sent_at = null, store = null, store_offer_ref = null
+   where id = p_coupon_id and household_id = p_household_id and status = 'sent'
+     and coalesce(store_offer_ref, '') like 'promo:%' and store_transaction_id is null;
+  get diagnostics n = row_count;
+  return json_build_object('ok', n > 0);
+end; $$;
+revoke all on function public.unsend_promo_coupon(uuid, uuid) from public, anon;
+grant execute on function public.unsend_promo_coupon(uuid, uuid) to authenticated;
+
+-- 코드를 받았지만 60일이 지나도록 쓰지 못한 쿠폰은 5,900P로 돌려받아요.
+-- (애플 오퍼 코드 묶음은 만든 날부터 60일 안에 끝나게 만들어요. 그래서 60일 뒤엔 그 코드로 무료를 받을 수 없어요)
+create or replace function public.return_code_coupon(p_household_id uuid, p_coupon_id uuid)
+returns json
+language plpgsql security definer
+set search_path to 'public'
+as $$
+declare me uuid := public.nk_require_member(p_household_id); c public.free_month_coupons;
+begin
+  select * into c from public.free_month_coupons where id = p_coupon_id and household_id = p_household_id;
+  if c.id is null then return json_build_object('ok', false, 'reason', 'NO_COUPON'); end if;
+  if c.status <> 'sent' or coalesce(c.store_offer_ref, '') not like 'code:%' then
+    return json_build_object('ok', false, 'reason', 'BAD_STATUS', 'status', c.status);
+  end if;
+  if c.sent_at > now() - interval '60 days' then
+    return json_build_object('ok', false, 'reason', 'TOO_EARLY',
+                             'after', to_char((c.sent_at + interval '60 days') at time zone 'Asia/Seoul', 'YYYY-MM-DD'));
+  end if;
+  return public.nk_coupon_return(c.id, 'code_unused', me, true);
+end; $$;
+revoke all on function public.return_code_coupon(uuid, uuid) from public, anon;
+grant execute on function public.return_code_coupon(uuid, uuid) to authenticated;
+
+-- 쿠폰을 어디에 걸었는지(코드/프로모션) 앱이 알 수 있게
+create or replace function public.get_coupon_store(p_household_id uuid)
+returns json
+language plpgsql stable security definer
+set search_path to 'public'
+as $$
+declare me uuid := public.nk_require_member(p_household_id); c public.free_month_coupons;
+begin
+  select * into c from public.free_month_coupons
+   where household_id = p_household_id and status in ('ready', 'sent')
+   order by claimed_at desc limit 1;
+  if c.id is null then return null; end if;
+  return json_build_object('id', c.id, 'status', c.status, 'sent_at', c.sent_at,
+    'kind', case when coalesce(c.store_offer_ref, '') like 'code:%' then 'code'
+                 when coalesce(c.store_offer_ref, '') like 'promo:%' then 'promo' else null end);
+end; $$;
+revoke all on function public.get_coupon_store(uuid) from public, anon;
+grant execute on function public.get_coupon_store(uuid) to authenticated;
 
 -- 구독 전: 1회용 오퍼 코드를 하나 꺼내 줌 → 쿠폰 ready → sent. 같은 쿠폰이면 같은 코드를 다시 줘요.
 create or replace function public.take_offer_code(p_household_id uuid, p_coupon_id uuid)
@@ -192,67 +253,55 @@ revoke all on function public.store_set_subscription(uuid, text, text, text, tex
 grant execute on function public.store_set_subscription(uuid, text, text, text, text, timestamptz, boolean, boolean, uuid) to service_role;
 
 -- 스토어 알림 한 건을 보고 걸어 둔 쿠폰을 "썼음" 또는 "실패(포인트 되돌림)"로 정리해요.
---  · 오퍼 코드로 시작한 결제(offer_code 가 우리 코드) → 그 쿠폰 used
---  · 구독 중에 건 프로모션 오퍼: 다음 갱신이 PROMOTIONAL 이면 used, NORMAL 로 돈이 나가면 failed
---  · 구독이 끝남(EXPIRATION) → 걸려 있던 쿠폰 failed
+-- 같은 알림이 또 와도 한 번만 (알림 번호 적기와 정리를 한 번에 해서, 중간에 실패하면 둘 다 없던 일이 돼요)
+--  · 오퍼 코드로 시작한 첫 결제: 애플은 어떤 1회용 코드였는지 알려 주지 않아요.
+--    그래서 그 냉장고에 코드를 걸어 둔 쿠폰이 있고, 첫 결제가 오퍼(offer_code 있음 또는 무료 기간)로 시작했으면 used
+--  · 프로모션 오퍼: 다음 갱신이 PROMOTIONAL 이면 used.
+--    걸어 둔 지 2일이 지난 뒤 NORMAL 로 돈이 나가면 failed (애플은 갱신 하루 전쯤 미리 결제해서, 그 사이에 건 건 그다음 갱신에 적용돼요)
+--  · 구독이 끝남(EXPIRATION) → 걸려 있던 프로모션 쿠폰 failed
+drop function if exists public.store_event_seen(text, uuid, text);
+drop function if exists public.store_settle_coupons(uuid, text, text, text, text);
 create or replace function public.store_settle_coupons(
-  p_household_id uuid, p_type text, p_period_type text, p_offer_code text, p_transaction_id text)
+  p_event_id text, p_household_id uuid, p_type text, p_period_type text, p_offer_code text,
+  p_transaction_id text, p_purchased_at timestamptz)
 returns json
 language plpgsql security definer
 set search_path to 'public'
 as $$
-declare c public.free_month_coupons; n int := 0;
+declare c public.free_month_coupons; n int := 0; ins text;
 begin
-  if p_offer_code is not null and p_offer_code <> '' then
-    select f.* into c from public.store_offer_codes o
-      join public.free_month_coupons f on f.id = o.coupon_id
-     where o.code = p_offer_code and f.status = 'sent';
-    if c.id is not null then
-      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'code:' || p_offer_code));
+  if p_event_id is null or p_event_id = '' then raise exception 'EVENT_ID_REQUIRED'; end if;
+  delete from public.store_events where received_at < now() - interval '40 days';
+  insert into public.store_events(id, household_id, type) values (p_event_id, p_household_id, p_type)
+  on conflict (id) do nothing returning id into ins;
+  if ins is null then return json_build_object('ok', true, 'already', true); end if;
+
+  if p_type = 'INITIAL_PURCHASE'
+     and (coalesce(p_offer_code, '') <> '' or p_period_type in ('PROMOTIONAL', 'INTRO', 'TRIAL')) then
+    for c in select * from public.free_month_coupons
+              where household_id = p_household_id and status = 'sent'
+                and coalesce(store_offer_ref, '') like 'code:%'
+    loop
+      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'offer:' || p_event_id));
       n := n + 1;
-    end if;
+    end loop;
   end if;
 
   for c in select * from public.free_month_coupons
             where household_id = p_household_id and status = 'sent'
               and coalesce(store_offer_ref, '') like 'promo:%'
   loop
-    if p_type = 'RENEWAL' and p_period_type = 'PROMOTIONAL' then
-      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'promo:' || c.id::text));
+    if p_type in ('RENEWAL', 'INITIAL_PURCHASE') and p_period_type = 'PROMOTIONAL' then
+      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'promo:' || p_event_id));
       n := n + 1;
-    elsif (p_type = 'RENEWAL' and coalesce(p_period_type, 'NORMAL') = 'NORMAL') or p_type = 'EXPIRATION' then
+    elsif (p_type = 'RENEWAL' and coalesce(p_period_type, 'NORMAL') = 'NORMAL'
+           and coalesce(p_purchased_at, now()) > c.sent_at + interval '2 days')
+          or p_type = 'EXPIRATION' then
       perform public.store_coupon_failed(c.id, 'store_' || lower(p_type));
       n := n + 1;
     end if;
   end loop;
-
-  if p_type = 'EXPIRATION' then
-    for c in select f.* from public.free_month_coupons f
-              where f.household_id = p_household_id and f.status = 'sent'
-                and coalesce(f.store_offer_ref, '') like 'code:%'
-                and f.sent_at < now() - interval '30 days'
-    loop
-      perform public.store_coupon_failed(c.id, 'store_expired');
-      n := n + 1;
-    end loop;
-  end if;
   return json_build_object('ok', true, 'settled', n);
 end; $$;
-revoke all on function public.store_settle_coupons(uuid, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.store_settle_coupons(uuid, text, text, text, text) to service_role;
-
--- 알림을 처음 받는 거면 true (같은 알림이 또 오면 false)
-create or replace function public.store_event_seen(p_event_id text, p_household_id uuid, p_type text)
-returns boolean
-language plpgsql security definer
-set search_path to 'public'
-as $$
-declare ins text;
-begin
-  delete from public.store_events where received_at < now() - interval '40 days';
-  insert into public.store_events(id, household_id, type) values (p_event_id, p_household_id, p_type)
-  on conflict (id) do nothing returning id into ins;
-  return ins is not null;
-end; $$;
-revoke all on function public.store_event_seen(text, uuid, text) from public, anon, authenticated;
-grant execute on function public.store_event_seen(text, uuid, text) to service_role;
+revoke all on function public.store_settle_coupons(text, uuid, text, text, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.store_settle_coupons(text, uuid, text, text, text, text, timestamptz) to service_role;

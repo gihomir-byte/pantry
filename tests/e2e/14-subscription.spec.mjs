@@ -14,6 +14,12 @@ function setSub(hid, { days = 30, renew = true } = {}) {
   sql(`select public.store_set_subscription(${lit(hid)}::uuid, 'naengkeum_monthly', 'APP_STORE', 'SANDBOX', 'NORMAL',
        now() + interval '${days} days', ${renew}, false, null)`);
 }
+let evSeq = 0;
+// 결제 알림 한 건 (store-webhook 이 부르는 것과 같은 함수)
+function settle(hid, type, period, offerCode = null, purchasedAt = 'now()') {
+  return sql(`select public.store_settle_coupons('ev-${Date.now()}-${evSeq++}', ${lit(hid)}::uuid, ${lit(type)}, ${lit(period)},
+    ${offerCode ? lit(offerCode) : 'null'}, 'tx-${Date.now()}-${evSeq++}', ${purchasedAt})`);
+}
 const modal = page => page.locator('#modalContent');
 async function openSub(page) {
   await page.locator('#menuBtn').click();
@@ -121,8 +127,14 @@ test('포인트 쿠폰: 구독 전이면 1회용 코드를 받고, 그 코드로
   expect(got.t2).toEqual({ ok: true, code });   // 두 번 눌러도 같은 코드
   expect(got.status).toBe('sent');
 
-  // 애플에서 그 코드로 첫 결제 → 결제 알림이 쿠폰을 "썼음"으로
-  sql(`select public.store_settle_coupons(${lit(hid)}::uuid, 'INITIAL_PURCHASE', 'PROMOTIONAL', ${lit(code)}, 'tx-${code}')`);
+  // 코드를 받았어도 60일 전에는 포인트로 돌려받을 수 없어요 (코드가 아직 쓸 수 있어서)
+  const early = await page.evaluate(async ([hid, id]) => (await sb.rpc('return_code_coupon', { p_household_id: hid, p_coupon_id: id })).data, [hid, got.couponId]);
+  expect(early.ok).toBe(false);
+  expect(early.reason).toBe('TOO_EARLY');
+
+  // 애플에서 그 코드로 첫 결제 → 결제 알림이 쿠폰을 "썼음"으로.
+  // 애플은 어떤 1회용 코드였는지 안 알려 주고 오퍼 이름만 줘요.
+  settle(hid, 'INITIAL_PURCHASE', 'NORMAL', 'POINT_FREE_MONTH');
   expect(sql(`select status from public.free_month_coupons where id = ${lit(got.couponId)}::uuid`)).toBe('used');
 });
 
@@ -140,10 +152,35 @@ test('포인트 쿠폰: 구독 중에 건 다음 달 0원이 안 되고 돈이 �
   }, hid);
   expect(r).toMatchObject({ ok: true, balance: 0, status: 'sent' });
 
-  sql(`select public.store_settle_coupons(${lit(hid)}::uuid, 'RENEWAL', 'NORMAL', null, 'tx-normal-${Date.now()}')`);
+  // 쿠폰을 건 바로 다음 날 결제(애플이 하루 전에 미리 결제)는 그대로 두고, 그다음 갱신에 0원이 돼야 해요
+  settle(hid, 'RENEWAL', 'NORMAL', null, "now() + interval '1 day'");
+  expect(sql(`select status from public.free_month_coupons where id = ${lit(r.couponId)}::uuid`)).toBe('sent');
+  // 그다음 갱신도 돈이 나가면 → 5,900P를 돌려줘요
+  settle(hid, 'RENEWAL', 'NORMAL', null, "now() + interval '31 days'");
   expect(sql(`select status from public.free_month_coupons where id = ${lit(r.couponId)}::uuid`)).toBe('returned');
   const bal = await page.evaluate(async hid => (await sb.rpc('get_points', { p_household_id: hid })).data.balance, hid);
   expect(bal).toBe(5900);
+  // 같은 알림이 또 와도 두 번 정리하지 않아요
+  const evId = `dup-${Date.now()}`;
+  const once = sql(`select public.store_settle_coupons(${lit(evId)}, ${lit(hid)}::uuid, 'EXPIRATION', null, null, null, now())`);
+  const twice = sql(`select public.store_settle_coupons(${lit(evId)}, ${lit(hid)}::uuid, 'EXPIRATION', null, null, null, now())`);
+  expect(JSON.parse(once).already).toBeUndefined();
+  expect(JSON.parse(twice).already).toBe(true);
+});
+
+test('포인트 쿠폰: 다음 달 0원이 되면 쓴 것으로 정리돼요', async ({ page }) => {
+  await signUp(page);
+  const hid = await page.evaluate(() => currentHouseholdId);
+  setSub(hid);
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  const id = await page.evaluate(async hid => {
+    await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() });
+    const c = (await sb.rpc('get_points', { p_household_id: hid })).data.coupon;
+    await sb.rpc('mark_coupon_promo_sent', { p_household_id: hid, p_coupon_id: c.id, p_store: 'APP_STORE' });
+    return c.id;
+  }, hid);
+  settle(hid, 'RENEWAL', 'PROMOTIONAL', 'free_month', "now() + interval '30 days'");
+  expect(sql(`select status from public.free_month_coupons where id = ${lit(id)}::uuid`)).toBe('used');
 });
 
 test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결제하고, 서버가 알면 구독 중으로 바뀌어요', async ({ page }) => {
@@ -158,7 +195,8 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
       set(v) { cfg = Object.assign({}, v, { REVENUECAT_IOS_KEY: 'appl_test' }); },
     });
     const ok = v => Promise.resolve(v);
-    const pkg = { identifier: '$rc_monthly', product: { identifier: 'naengkeum_monthly', priceString: '₩5,900', discounts: [] } };
+    const pkg = { identifier: '$rc_monthly', product: { identifier: 'naengkeum_monthly', priceString: '₩5,900',
+      discounts: [{ identifier: 'free_month', price: 0, priceString: '₩0', periodUnit: 'MONTH', periodNumberOfUnits: 1 }] } };
     window.Capacitor = {
       isNativePlatform: () => true,
       getPlatform: () => 'ios',
@@ -166,7 +204,11 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
         Purchases: {
           configure: o => { calls.push(['configure', o.appUserID]); return ok(); },
           logIn: o => { calls.push(['logIn', o.appUserID]); return ok({}); },
-          setAttributes: o => { calls.push(['setAttributes', o.attributes]); return ok(); },
+          setAttributes: o => { calls.push(['setAttributes', o]); return ok(); },
+          getPromotionalOffer: o => { calls.push(['getPromotionalOffer', o.discount.identifier]); return ok({ identifier: 'free_month', signature: 'x' }); },
+          purchaseDiscountedPackage: () => { calls.push(['purchaseDiscountedPackage']);
+            return window.__rcCancelPromo ? Promise.reject({ code: '1', userCancelled: true, message: 'Purchase was cancelled.' })
+                                          : ok({ customerInfo: { entitlements: { active: { fridge: { isActive: true } } } } }); },
           getOfferings: () => ok({ current: { monthly: pkg, availablePackages: [pkg] } }),
           purchasePackage: o => { calls.push(['purchasePackage', o.aPackage.identifier]);
             return ok({ customerInfo: { entitlements: { active: { fridge: { isActive: true } } } } }); },
@@ -183,14 +225,44 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
   const buy = modal(page).getByRole('button', { name: '월 ₩5,900로 구독하기' });
   await expect(buy).toBeVisible();
   await expect(modal(page).getByRole('button', { name: '구독 다시 불러오기' })).toBeVisible();
+  // 창을 열기만 해서는 "누가 결제했는지"를 적지 않아요
+  expect((await page.evaluate(() => window.__rcCalls)).some(c => c[0] === 'setAttributes')).toBe(false);
   await buy.click();
   // 결제 알림이 서버에 닿은 것처럼
   setSub(hid);
   await expect(modal(page)).toContainText('이 냉장고는 구독 중이에요', { timeout: 15_000 });
+  await expect(modal(page).getByRole('button', { name: '구독 관리·해지하기' })).toBeVisible();
   const calls = await page.evaluate(() => window.__rcCalls);
   expect(calls).toContainEqual(['configure', hid]);
   expect(calls).toContainEqual(['setAttributes', { nk_user_id: uid }]);
   expect(calls).toContainEqual(['purchasePackage', '$rc_monthly']);
+
+  // 포인트 쿠폰: 결제 창을 닫으면 쿠폰이 그대로 남고, 끝까지 하면 걸어 둔 쿠폰이 돼요
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  await page.evaluate(async hid => { await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() }); await refreshPoints(); }, hid);
+  await page.locator('#modalContent .modal-x').click();
+  await openSub(page);
+  const useBtn = modal(page).getByRole('button', { name: '쿠폰으로 다음 달 0원 만들기' });
+  await page.evaluate(() => { window.__rcCancelPromo = true; });
+  await useBtn.click();
+  await expect.poll(() => page.evaluate(async hid => (await sb.rpc('get_points', { p_household_id: hid })).data.coupon.status, hid)).toBe('ready');
+  await page.evaluate(() => { window.__rcCancelPromo = false; });
+  await expect(useBtn).toBeEnabled();
+  await useBtn.click();
+  await expect.poll(() => page.evaluate(async hid => (await sb.rpc('get_points', { p_household_id: hid })).data.coupon.status, hid)).toBe('sent');
+});
+
+test('구독 창이 늦게 불러와져도 다른 창을 덮어쓰지 않아요', async ({ page }) => {
+  await signUp(page);
+  await openSub(page);
+  await page.locator('#modalContent .modal-x').click();
+  await page.locator('#menuBtn').click();
+  await page.getByRole('button', { name: /궁금한 점 물어보기/ }).click();
+  await expect(modal(page)).toContainText('궁금한 점 물어보기');
+  await page.evaluate(() => loadSubscription(true));
+  await page.waitForTimeout(500);
+  await expect(modal(page)).toContainText('궁금한 점 물어보기');
+  await expect(modal(page)).not.toContainText('냉장고 구독');
 });
 
 test('앱 소개 페이지와 이용약관 페이지가 열려요', async ({ page }) => {

@@ -44,7 +44,10 @@ async function fetchSub(hid: string, key: string): Promise<Sub> {
 
 // 비밀 키가 아직 없을 때: 알림 내용만으로 맞춰요
 function subFromEvent(ev: any, hid: string): Sub {
-  const mine = ev.app_user_id === hid && !(ev.transferred_from || []).includes(hid);
+  // 옮기기(TRANSFER) 알림에는 app_user_id 가 없고, 옮겨 간 쪽(transferred_to)이 새 주인이에요
+  const to: string[] = (ev.transferred_to || []).map((x: string) => String(x).toLowerCase());
+  const from: string[] = (ev.transferred_from || []).map((x: string) => String(x).toLowerCase());
+  const mine = ev.type === "TRANSFER" ? to.includes(hid) : (String(ev.app_user_id || "").toLowerCase() === hid && !from.includes(hid));
   const ents: string[] = ev.entitlement_ids || [];
   const hasEnt = !ents.length || ents.includes(ENTITLEMENT);
   const buyer = ev.subscriber_attributes?.nk_user_id?.value || null;
@@ -54,7 +57,9 @@ function subFromEvent(ev: any, hid: string): Sub {
     store: ev.store || null,
     environment: ev.environment || null,
     period_type: ev.period_type || null,
-    expires_at: ev.type === "EXPIRATION" ? new Date().toISOString() : exp,
+    // 옮기기 알림에는 끝나는 날이 없어서, 비밀 키 없이는 받은 쪽을 30일로 잡아 두고 다음 알림에서 바로잡아요
+    expires_at: ev.type === "EXPIRATION" ? new Date().toISOString()
+      : ev.type === "TRANSFER" && mine ? new Date(Date.now() + 30 * 864e5).toISOString() : exp,
     will_renew: mine && !["CANCELLATION", "EXPIRATION", "BILLING_ISSUE"].includes(ev.type),
     billing_issue: ev.type === "BILLING_ISSUE",
     buyer_user_id: buyer && UUID.test(buyer) ? buyer : null,
@@ -95,18 +100,15 @@ Deno.serve(async (req) => {
       if (error) throw error;
     }
 
-    // 포인트 쿠폰 정리는 같은 알림이 또 와도 한 번만
+    // 포인트 쿠폰 정리 (같은 알림이 또 와도 서버가 한 번만 해요. 실패하면 500 → RevenueCat이 다시 보내요)
     const main = typeof ev.app_user_id === "string" && UUID.test(ev.app_user_id) ? ev.app_user_id.toLowerCase() : null;
     if (main && ev.id) {
-      const { data: first, error: e1 } = await sb.rpc("store_event_seen", { p_event_id: String(ev.id), p_household_id: main, p_type: ev.type });
-      if (e1) throw e1;
-      if (first) {
-        const { error: e2 } = await sb.rpc("store_settle_coupons", {
-          p_household_id: main, p_type: ev.type, p_period_type: ev.period_type || null,
-          p_offer_code: ev.offer_code || null, p_transaction_id: ev.transaction_id || null,
-        });
-        if (e2) console.error("쿠폰 정리 실패", ev.id, e2);
-      }
+      const { error: e2 } = await sb.rpc("store_settle_coupons", {
+        p_event_id: String(ev.id), p_household_id: main, p_type: ev.type, p_period_type: ev.period_type || null,
+        p_offer_code: ev.offer_code || null, p_transaction_id: ev.transaction_id || null,
+        p_purchased_at: ev.purchased_at_ms ? new Date(ev.purchased_at_ms).toISOString() : null,
+      });
+      if (e2) throw e2;
     }
     return Response.json({ ok: true, fridges: ids.size });
   } catch (e) {
