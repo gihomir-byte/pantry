@@ -77,3 +77,25 @@ test('미션 3번은 냉장고 탭에서 이름·소비기한까지 제대로 �
   await tab(page, '냉장고');
   await expect(bar).toBeHidden();
 });
+
+test('레시피 없이 요리했어요: 바로 쓴 재료를 고르고, 미션 2번엔 [재료 고치기]가 없어요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '두부', 2);
+  await pickSeasonings(page);
+
+  await mission(page, '오늘 사용한 재료').getByRole('button', { name: '확인하기' }).click();
+  await modal(page).getByRole('button', { name: '요리했어요' }).click();
+  await modal(page).getByRole('button', { name: '레시피 없이 기록하기' }).click();
+
+  // 쓴 재료 고르기 창이 바로 열려요
+  await expect(modal(page)).toContainText('오늘 쓴 재료 고치기');
+  await modal(page).getByRole('button', { name: '+ 쓴 재료 더 고르기' }).click();
+  await modal(page).getByRole('button', { name: /두부/ }).click();
+  await modal(page).getByRole('button', { name: '이렇게 고치기' }).click();
+
+  const row2 = mission(page, '오늘 사용한 재료');
+  await expect(row2).toContainText('했어요');
+  await expect(row2.getByRole('button', { name: '재료 고치기' })).toHaveCount(0);
+  await tab(page, '냉장고');
+  await expect(page.locator('#storageList .food-row').filter({ hasText: '두부' })).toContainText(/1\s?(개|모)/);
+});
