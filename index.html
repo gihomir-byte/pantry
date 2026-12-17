@@ -582,8 +582,29 @@ footer{display:none}
 .rd-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:16px;padding-top:8px;border-top:1px solid var(--border)}
 .rd-foot .text-btn{min-height:44px;color:var(--t2);font-weight:500;font-size:14px}
 .rd-foot .text-btn.danger{color:var(--danger-ink,#C62828)}
-.rd-serv{background:var(--band)}
 .rd-serv small{color:var(--t3)}
+
+/* 레시피 창(12/17): 사진을 누르면 원본, 상자 대신 줄, 상태는 색 글자 */
+a.rd-hero{display:block;position:relative;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.rd-hero:active img{filter:brightness(.92)}
+.rd-hero-go{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 10px 0 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600;line-height:1}
+.rd-hero-go .svg-ico,.rd-src-link .svg-ico{width:16px;height:16px;stroke-width:2.2}
+.rd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:-4px 0 16px;font-size:14px;line-height:1.5;color:var(--t3)}
+.rd-meta b{color:var(--brand);font-weight:700}
+.rd-meta .rb-stars{font-size:13px}
+.rd-src-link{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-12px 0 4px;color:var(--t2);font-size:14px;font-weight:600;text-decoration:none}
+.rd-src-link[hidden]{display:none}
+.rd-serv{background:none;border-radius:0;padding:12px 0;margin:0 0 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.rd-step{gap:0;background:var(--band);border-radius:999px}
+.rd-step button{border:0;background:none;font-size:20px}
+.rd-step button:active{background:rgba(0,0,0,.06)}
+.rd-step b{min-width:56px;font-size:15px}
+.yn,.yn.have,.yn.no,.yn.shop{background:none;padding:4px 0;font-size:13px}
+.yn.have{color:var(--brand)}
+.yn.no{color:var(--warn-ink)}
+.yn.shop{color:var(--t3);font-weight:500}
+.yn-out{border:0;background:var(--band);border-radius:8px;color:var(--t2);padding:6px 10px}
+.rd-num{width:20px;height:auto;background:none;color:var(--t3);font-size:15px;line-height:1.55;place-items:start center;margin-top:2px}
 .rb-add-label{font-size:17px;letter-spacing:-.4px;margin-bottom:12px}
 .rb-add-row input{background:var(--band);border:0;border-radius:10px;padding:12px 14px}
 .rb-add-row input:focus{box-shadow:inset 0 0 0 2px var(--brand)}
@@ -3917,6 +3938,9 @@ function sourceOfUrl(url){
   if(/10000recipe\.com$/.test(h)) return '10000recipe';
   return 'web';
 }
+// 사진 위 작은 표시엔 채널 이름 없이 짧게 (예: 인스타그램)
+function srcName(r){ return (SOURCE_INFO[r.source] || SOURCE_INFO.web)[1]; }
+const OUT_ICO = '<svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 function sourceLabel(r){
   const name = (SOURCE_INFO[r.source] || SOURCE_INFO.web)[1];
   if(r.source==='text' || !r.sourceName || r.sourceName===name) return name;
@@ -4177,7 +4201,7 @@ function thumbSrcs(url, shorts){
 function thumbFail(img){
   const next = (img.dataset.alt||'').split(' ').filter(Boolean);
   if(next.length){ img.dataset.alt = next.slice(1).join(' '); img.src = next[0]; return; }
-  if(img.dataset.rm){ img.parentNode && img.parentNode.remove(); return; }
+  if(img.dataset.rm){ const box = img.closest('#modalContent'); img.parentNode && img.parentNode.remove(); box?.querySelector('[data-noimg]')?.removeAttribute('hidden'); return; }
   img.replaceWith(document.createTextNode(img.dataset.e));
 }
 function thumbLoad(img){ if(img.naturalWidth && img.naturalWidth <= 120) thumbFail(img); }
@@ -4775,7 +4799,7 @@ function showRecipe(id, fallbackName){
   const ingredientRows=sc.ingredients.map(([name,qty,unit,label])=>{
     const nd=recipeLineNeed(r.id,[name,qty,unit],sources), inShop=nd && shopping.some(s=>!s.checked && sameIngredient(s.name, name));
     const tag=!nd ? '<span class="yn have">있어요</span>'
-      : inShop ? '<span class="yn no">장보기에 있어요</span>'
+      : inShop ? '<span class="yn shop">장보기에 있어요</span>'
       : nd.partial ? '<span class="yn no">부족해요</span>'
       : '<span class="yn no">없어요</span>';
     // 이 요리만 보면 있지만, 식단의 다른 요리와 같이 쓰면 모자라요
@@ -4786,23 +4810,24 @@ function showRecipe(id, fallbackName){
     const st = seasonStatus(seasonKey(x[0]));
     const k = seasonKey(x[0]);
     const tag = st==='have' ? `<span class="yn-acts"><button type="button" class="yn-out" onclick="markSeasoningOut('${k}','${r.id}')" aria-label="${esc(k)} 다 썼어요">다 썼어요</button><span class="yn have">있어요</span></span>`
-      : st==='out' ? `<span class="yn no">${shopping.some(s=>!s.checked && seasonKey(s.name)===k) ? '장보기에 있어요' : '없어요'}</span>` : '';
+      : st==='out' ? (shopping.some(s=>!s.checked && seasonKey(s.name)===k) ? '<span class="yn shop">장보기에 있어요</span>' : '<span class="yn no">없어요</span>') : '';
     return `<div class="rd-ing"><span>${esc(amountLine(x, scaled))}</span>${tag}</div>`;
   }).join('');
   const needBuy = r.missing.length + r.sOut.length;
-  const sub = [r.time ? `${r.time}분` : '', `재료 ${r.ingredients.length}가지`, r.steps.length ? `${r.steps.length}단계` : ''].filter(Boolean).join(' · ');
+  const sub = [r.time ? `${r.time}분` : '', `재료 ${r.ingredients.length}가지`].filter(Boolean).join(' · ');
 
   const ago = lastCooked(r) ? sinceText(Math.max(0, Math.round((new Date(datePlus(0)) - new Date(lastCooked(r)))/86400000))) : '';
   openModal(`
-    ${r.image?(()=>{ const sh = isShorts(r), [a, ...b] = thumbSrcs(r.image, sh); return `<div class="rd-hero"><img${sh?' class="thumb-v"':''} src="${esc(a)}" alt="${esc(r.name)} 사진" referrerpolicy="no-referrer" data-rm="1" data-alt="${esc(b.join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)"></div>`; })():''}
+    ${r.image?(()=>{ const sh = isShorts(r), [a, ...b] = thumbSrcs(r.image, sh), img = `<img${sh?' class="thumb-v"':''} src="${esc(a)}" alt="${esc(r.name)} 사진" referrerpolicy="no-referrer" data-rm="1" data-alt="${esc(b.join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
+      // 링크가 있으면 사진을 눌러 원본을 봐요 (사진 위 표시로 누를 수 있다는 걸 보여 줘요)
+      return r.url ? `<a class="rd-hero" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(srcName(r))}에서 원본 보기">${img}<span class="rd-hero-go">${esc(srcName(r))}에서 보기${OUT_ICO}</span></a>` : `<div class="rd-hero">${img}</div>`; })():''}
     <div class="modal-top"><h3>${esc(r.name)}</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">${esc(sub)}</p>
-    <div class="rb-tags" style="margin:-8px 0 12px">${favorites.includes(r.name)?'<span class="rb-src fav">단골</span>':''}<span class="rb-src">${esc(recipeCat(r))}</span>${recipeStars(r)?`<span class="rb-stars" aria-label="별 ${recipeStars(r)}개">${starText(recipeStars(r))}</span>`:''}</div>
-    ${r.url ? `<a class="rd-source" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><span class="grow"><b>${esc(sourceLabel(r))}</b><small>${r.source==='youtube'||r.source==='tiktok' ? '영상을 같이 보면 더 쉬워요' : '사진과 자세한 설명이 있어요'}</small></span><span class="go">원본 보기</span></a>` : ''}
+    <p class="rd-meta">${favorites.includes(r.name)?'<b>단골</b>':''}<span>${esc([recipeCat(r), sub].filter(Boolean).join(' · '))}</span>${recipeStars(r)?`<span class="rb-stars" aria-label="별 ${recipeStars(r)}개">${starText(recipeStars(r))}</span>`:''}</p>
+    ${r.url ? `<a class="rd-src-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-noimg ${r.image?'hidden':''}>${esc(srcName(r))}에서 원본 보기${OUT_ICO}</a>` : ''}
     ${r.memo ? `<div class="rd-memo"><b>내 메모</b>${esc(r.memo)}</div>` : ''}
     ${timesCooked(r) ? `<div class="cook-hist"><b>${timesCooked(r)}번 해 먹었어요</b>${lastCooked(r)?`<small>마지막 ${fmtMD(lastCooked(r))} · ${esc(ago)}</small>`:''}
       ${(r.log||[]).filter(x=>x.stars||x.memo).slice(-5).reverse().map(x=>`<div class="cl-row"><span>${fmtMD(x.d)}</span>${x.stars?`<span class="rb-stars">${starText(x.stars)}</span>`:''}${x.memo?`<em>${esc(x.memo)}</em>`:''}</div>`).join('')}</div>` : ''}
-    <div class="rd-serv"><span class="grow"><b>몇 인분 만들까요?</b><small>${scaled ? `원래 레시피는 ${baseServings(r)}인분이에요` : r.servings ? '레시피 그대로예요' : '2인분으로 적어 뒀어요'}</small></span>
+    <div class="rd-serv"><span class="grow"><b>몇 인분 만들까요?</b>${scaled ? `<small>원래 레시피는 ${baseServings(r)}인분이에요</small>` : r.servings ? '' : '<small>2인분으로 적어 뒀어요</small>'}</span>
       <span class="rd-step"><button type="button" aria-label="1인분 줄이기" onclick="changeServings('${r.id}',-1)" ${nServ<=1?'disabled':''}>−</button><b aria-live="polite">${nServ}인분</b><button type="button" aria-label="1인분 늘리기" onclick="changeServings('${r.id}',1)">＋</button></span></div>
     <div class="rd-sec">
       <div class="rd-sec-head"><b>재료</b>${r.ingredients.length ? `<small>있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개</small>` : ''}</div>
