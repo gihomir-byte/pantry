@@ -55,3 +55,53 @@ test('레시피를 지우면 레시피북에서 사라져요', async ({ page }) 
   await modal(page).getByRole('button', { name: '지울게요' }).click();
   await expect(page.locator('#page-recipes')).not.toContainText('두부조림');
 });
+
+test('만드는 중인 요리를 그만 만들면 그 요리 몫 장보기 재료도 빠지고, 빠졌다고 알려 줘요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '두부', 2);
+  await writeRecipe(page);
+  await modal(page).getByRole('button', { name: '이 요리 만들기' }).click();
+  await expect(modal(page)).toContainText('살 재료 1개를 장보기에 넣었어요');
+  // 누르기 전에 미리 알려 줘요
+  await expect(modal(page)).toContainText('그만 만들기를 누르면 이 요리 때문에 장보기에 넣은 재료도 빠져요');
+
+  await modal(page).getByRole('button', { name: '그만 만들기' }).click();
+  await expect(modal(page)).toContainText('장보기에서 이 요리 재료 1개도 뺐어요');
+  await page.evaluate(() => closeModal());
+  await tab(page, '장보기');
+  await expect(page.locator('#shoppingList')).not.toContainText('대파');
+});
+
+test('옛날에 재료 칸에 들어간 페퍼론치노도 우리 집 양념에 있다고 하면 레시피에 있어요로 나와요', async ({ page }) => {
+  await signUp(page);
+  // 12/02 전에 저장한 레시피처럼 페퍼론치노가 재료 칸에 들어 있어요 (기기에 저장된 옛 모양 그대로 불러와요)
+  await page.evaluate(() => {
+    pantry.setup = true; pantry.items = Object.assign({}, pantry.items, { '페퍼론치노': 'out' });
+    save();
+    localStorage.setItem('ms_recipebook', JSON.stringify([{ id: 'rold1', name: '알리오올리오', ingredients: [['파스타면', 100, 'g'], ['페퍼론치노', 3, '개']], seasonings: [['올리브유', 3, '큰술']], steps: ['면을 삶아요'] }]));
+    load(); renderAll(); showRecipe('rold1');
+  });
+  await modal(page).getByRole('button', { name: '이 요리 만들기' }).click();
+  await page.evaluate(() => closeModal());
+  await tab(page, '장보기');
+  await expect(page.locator('#shoppingList')).toContainText('페퍼론치노');
+
+  // 우리 집 양념에서 페퍼론치노를 있다고 표시해요
+  await page.evaluate(() => openPantrySheet());
+  await page.locator('#pantrySearch').fill('페퍼론치노');
+  await page.locator('#pantryChips .pchip', { hasText: '페퍼론치노' }).click();
+  await page.locator('#pantrySaveBtn').click();
+
+  await page.evaluate(() => showRecipe('rold1'));
+  const row = modal(page).locator('.rd-ing', { hasText: '페퍼론치노' });
+  await expect(row).toContainText('있어요');
+  await expect(row).not.toContainText('장보기에 있어요');
+});
+
+test('레시피 정리 기다림 문구는 30초, 꼼꼼히 살펴본다고 알려 줘요', async ({ page }) => {
+  await signUp(page);
+  const html = await page.evaluate(() => importLoadingHtml());
+  expect(html).toContain('30초쯤 걸려요');
+  expect(html).toContain('AI가 재료와 만드는 법을 꼼꼼히 살펴보고 있어요');
+  expect(html).not.toContain('10초');
+});

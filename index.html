@@ -1645,7 +1645,7 @@ const SEASONING_CATS = [
   ['식초·단맛', [['식초',['식초','양조식초','사과식초','현미식초','감식초','허브식초','식초물','홍초','화이트와인식초']],['발사믹식초',['발사믹식초','발사믹소스','발사믹','발사믹글레이즈']],['올리고당',['올리고당','요리당','알룰로스','스테비아']],['물엿',['물엿','조청']],['꿀',['꿀']],['매실청',['매실청','매실액','매실원액']],['유자청',['유자청']],['생강청',['생강청']],['레몬즙',['레몬즙','레몬주스']]]],
   ['소스', [['굴소스',['굴소스']],['케첩',['케첩','케찹','토마토케첩']],['마요네즈',['마요네즈','마요']],['머스터드',['머스터드','홀그레인머스터드','씨겨자','디종머스터드','머스타드','홀그레인머스터즈','르네디종홀그레인머스터']],['연겨자',['연겨자','겨자','겨자가루','겨자분말']],['와사비',['와사비','고추냉이']],['칠리소스',['칠리소스','스위트칠리','스위트칠리소스']],['스리라차',['스리라차','스리라차소스']],['돈가스소스',['돈가스소스','돈까스소스']],['토마토소스',['토마토소스','파스타소스']],['토마토페이스트',['토마토페이스트']],['데리야끼소스',['데리야끼소스','데리야키소스']],['노두유',['노두유']],['우스터소스',['우스터소스','우스타소스']],['땅콩버터',['땅콩버터','땅콩잼']]]],
   ['가루', [['고춧가루',['고춧가루','고운고춧가루','굵은고춧가루']],['밀가루',['밀가루','중력분','박력분','강력분']],['전분',['전분','녹말','녹말가루','감자전분','옥수수전분','물녹말','물전분','전분물']],['부침가루',['부침가루']],['튀김가루',['튀김가루']],['빵가루',['빵가루']],['카레가루',['카레가루','카레']],['들깻가루',['들깻가루','들깨가루']],['베이킹파우더',['베이킹파우더']]]],
-  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['다진 마늘',['다진마늘','간마늘','다진마늘양념','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['페퍼론치노',['페퍼론치노','페페론치노','페퍼론치니','건고추','베트남고추','쥐똥고추']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
+  ['향신·기타', [['깨',['깨','통깨','참깨','깨소금','흑임자','검은깨','검정깨']],['다진 마늘',['다진마늘','간마늘','다진마늘양념','마늘가루']],['생강',['생강','다진생강','생강즙','생강가루']],['맛술',['맛술','미림','미향','청주','정종']],['와인',['와인','레드와인','화이트와인','포도주']],['버터',['버터','무염버터']],['계피가루',['계피가루','시나몬','시나몬가루']],['강황가루',['강황가루','강황']],['페퍼론치노',['페퍼론치노','페페론치노','페퍼론치니','페퍼론치노홀','홀페퍼론치노','건고추','마른고추','말린고추','베트남고추','베트남건고추','쥐똥고추','크러쉬드페퍼','크러쉬드레드페퍼','레드페퍼플레이크']],['파슬리가루',['파슬리가루','파스리가루']],['월계수잎',['월계수잎']],['오레가노',['오레가노']],['바질가루',['바질가루']],['파프리카가루',['파프리카가루']],['양파가루',['양파가루']]]],
 ];
 const SEASONING_GROUPS = SEASONING_CATS.flatMap(c=>c[1]);
 // 처음 화면에 먼저 보여 줄 자주 쓰는 양념
@@ -1691,6 +1691,12 @@ function recipeSeasonKeys(r){
   return [...new Set((r.seasonings||[]).map(x=>seasonKey(x[0])).filter(Boolean))];
 }
 function seasoningsOut(r){ return recipeSeasonKeys(r).filter(k=>seasonStatus(k)==='out'); }
+// 있다고 표시한 양념은 장보기에서 산 것으로 체크해요. 체크한 줄 수를 돌려줘요.
+function checkSeasoningBought(k){
+  const list = shopping.filter(s=>!s.checked && seasonKey(s.name)===k);
+  list.forEach(s=>{ s.checked = true; s.seasoningKey = k; });
+  return list.length;
+}
 function setSeasoning(key, v){
   pantry.items = pantry.items || {};
   pantry.items[key] = v;
@@ -1784,9 +1790,7 @@ function savePantrySheet(){
     pantry.setup = true;
     allSeasoningKeys().forEach(k=>{
       const nowHave = draft.has(k);
-      if(nowHave){
-        shopping.filter(s=>!s.checked && seasonKey(s.name)===k).forEach(s=>{ s.checked = true; s.seasoningKey = k; bought++; });
-      }
+      if(nowHave) bought += checkSeasoningBought(k);
       setSeasoning(k, nowHave ? 'have' : 'out');
     });
   }, ()=> `양념 ${draft.size}개 있다고 저장했어요` + (added ? ` · 떨어진 ${added}개 장보기에 넣었어요` : '') + (bought ? ` · 장보기 ${bought}개 체크` : ''));
@@ -3997,6 +4001,19 @@ function splitGarlic(ing, sea){
     seasonings: sea.filter(x=>!(isG(x) && !minced(x))).concat(ing.filter(x=>isG(x) && minced(x)))
   };
 }
+// 재료 칸에 있는 양념(페퍼론치노, 간장…)은 양념 칸으로 옮겨요. test: 어느 줄을 옮길지
+function moveSeasoningLines(ing, sea, test){
+  test = test || (x=>isSeasoningName(x[0]));
+  return splitGarlic(ing.filter(x=>!test(x)), sea.concat(ing.filter(test)));
+}
+// 옛날에 저장한 레시피(불러올 때마다): 기본 양념 목록에 있는 이름만 옮겨요 (12/17 페퍼론치노 오류)
+// - 직접 추가한 양념 이름은 안 써요(대파 같은 재료가 모든 레시피에서 빠지지 않게)
+// - 버터·생강은 냉장고에 넣어 두는 집이 많아서 요리 끝낼 때 줄어들도록 재료 칸에 그대로 둬요
+function oldSeasoningLine(x){
+  const n = String(x[0]||'').replace(/\s/g,'').replace(/\([^)]*\)/g,'');
+  const k = SEASONING_ALIAS.get(n);
+  return !!k && k!=='버터' && k!=='생강';
+}
 function normRecipes(arr){
   if(!Array.isArray(arr)) return [];
   const seen = new Set();
@@ -4009,7 +4026,7 @@ function normRecipes(arr){
       url: safeLink(r.url), source: SOURCE_INFO[r.source] ? r.source : (r.url ? sourceOfUrl(r.url) : 'text'),
       sourceName: String(r.sourceName||'').slice(0,40),
       time: Number(r.time)>0 ? Math.round(Number(r.time)) : null, servings: Number(r.servings)>0 ? Math.round(Number(r.servings)) : null,
-      ...splitGarlic((Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean), (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean)),
+      ...moveSeasoningLines((Array.isArray(r.ingredients)?r.ingredients:[]).map(normIng).filter(Boolean), (Array.isArray(r.seasonings)?r.seasonings:[]).map(normIng).filter(Boolean), oldSeasoningLine),
       steps: (Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==='string' && s.trim()).map(s=>toHaeyo(s.trim()).slice(0,400)),
       addedAt: typeof r.addedAt==='string' ? r.addedAt : '', by: String(r.by||'').slice(0,20),
       cooking: /^\d{4}-\d{2}-\d{2}$/.test(r.cooking||'') ? r.cooking : '',
@@ -4163,7 +4180,7 @@ function changeServings(id, d){
   servingsView[id] = Math.max(1, Math.min(12, viewServings(r) + d));
   showRecipe(id);
 }
-const isSeasoningName = n => !!seasonKey(n) || SEASONING_SET.has(normIngredientName(n));
+function isSeasoningName(n){ return !!seasonKey(n) || SEASONING_SET.has(normIngredientName(n)); }
 // 레시피 사진: 유튜브는 큰 사진(maxres) → 보통 사진(hq) → 이모지 순서로 바꿔 끼워요.
 // 큰 사진이 없는 영상은 유튜브가 120px짜리 회색 '없음' 그림을 주기 때문에 크기로도 확인해요.
 // 쇼츠(세로 영상)는 세로 사진(oardefault)을 쓰고, 칸에 잘리지 않게 통째로 보여 줘요.
@@ -4342,9 +4359,9 @@ function importRecipeFromInput(){
 // 정리는 서버에서 따로 끝까지 해요(앱을 나가도 안 멈춰요). 앱은 끝났는지 물어봐서 결과를 가져와요.
 let importToken = 0;
 let importJob = null;
-function importLoadingHtml(isVideo){
+function importLoadingHtml(){
   return `<div class="rb-loading" role="status" data-lock><div class="rb-spin" aria-hidden="true"></div><h3>레시피를 정리하는 중이에요</h3>
-    <p class="hint" style="margin-top:8px">${isVideo ? '영상이라 30초쯤 걸려요.' : '10초쯤 걸려요.'}<br>다른 화면을 보거나 앱을 나가도 계속 정리해요.</p>
+    <p class="hint" style="margin-top:8px">AI가 재료와 만드는 법을 꼼꼼히 살펴보고 있어요.<br>30초쯤 걸려요.<br>다른 화면을 보거나 앱을 나가도 계속 정리해요.</p>
     <div class="modal-actions" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="cancelImport()">그만하기</button><button class="btn" style="flex:1" onclick="importInBackground()">다른 일 하기</button></div></div>`;
 }
 // [그만하기]: 서버에 "그만"이라고 알려서 무료 횟수가 빠지지 않게 해요.
@@ -4365,7 +4382,7 @@ function importInBackground(){
 function reopenImportLoading(){
   if(!importJob || importJob.state !== 'working') return;
   importJob.bg = false; renderImportBar();
-  openModal(importLoadingHtml(importJob.isVideo));
+  openModal(importLoadingHtml());
 }
 function renderImportBar(){
   let el = document.getElementById('importBar');
@@ -4470,7 +4487,7 @@ async function importRecipe(payload){
   const j = importJob = { token: ++importToken, reqId: newReqId(), hid: currentHouseholdId, payload,
     isVideo: !!(payload.url && ['youtube','tiktok'].includes(sourceOfUrl(payload.url))), bg: false, state: 'working' };
   renderImportBar();
-  openModal(importLoadingHtml(j.isVideo));
+  openModal(importLoadingHtml());
   savePendingImport(j);
   let res;
   try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: j.hid, request_id: j.reqId, async: true }) }); }
@@ -4612,9 +4629,7 @@ function saveRecipeDraft(){
   let ing = lines('reIng').map(lineToIng).filter(Boolean);
   let sea = lines('reSea').map(lineToIng).filter(Boolean);
   // 재료 칸에 적은 양념(간장, 소금…)은 양념으로 옮겨요
-  sea = sea.concat(ing.filter(x=>isSeasoningName(x[0])));
-  ing = ing.filter(x=>!isSeasoningName(x[0]));
-  ({ingredients: ing, seasonings: sea} = splitGarlic(ing, sea));
+  ({ingredients: ing, seasonings: sea} = moveSeasoningLines(ing, sea));
   const steps = lines('reSteps').map(s=>s.replace(/^\d+\s*[.)]\s*/,'')).filter(Boolean).slice(0,30);
   if(!ing.length && !sea.length && !steps.length){ showToast('재료나 만드는 법을 적어 주세요'); return; }
   const old = d.id && recipes.find(r=>r.id===d.id);
@@ -4662,7 +4677,7 @@ function askRecipeSeasonings(id){
 let seasonAskDraft = new Set();
 function toggleSeasonAsk(el){ const k = el.dataset.k; if(seasonAskDraft.has(k)) seasonAskDraft.delete(k); else seasonAskDraft.add(k); el.classList.toggle('on', seasonAskDraft.has(k)); }
 function saveSeasonAsk(id, keys){
-  withUndo(()=>{ keys.forEach(k=>setSeasoning(k, seasonAskDraft.has(k) ? 'have' : 'out')); }, `양념 ${keys.length}개를 우리 집 양념에 저장했어요`);
+  withUndo(()=>{ keys.forEach(k=>{ const have = seasonAskDraft.has(k); if(have) checkSeasoningBought(k); setSeasoning(k, have ? 'have' : 'out'); }); }, `양념 ${keys.length}개를 우리 집 양념에 저장했어요`);
   showRecipe(id);
 }
 // [이 요리 만들기]: 없는 재료·양념은 장보기에 넣고 '만드는 중'으로 표시해요.
@@ -4698,15 +4713,26 @@ function undoInRecipe(id){
   showRecipe(id);
   document.getElementById('modalContent').scrollTop = y;
 }
+// 그만 만들면 이 요리 때문에 장보기에 넣은 재료도 빠져요 (식단·직접 적은 것은 남아요). 빠진 줄 수를 돌려줘요.
+function cookShopIds(id){ return shopping.filter(s=>!s.checked && (s.from||[]).includes(cookKey(id))).map(s=>s.id); }
+// 그만 만들면 빠질 줄: 이 요리 몫만 있고, 직접 양을 적거나 남겨 두기로 한 게 아닌 것
+function cookOnlyShop(id){ const k = cookKey(id); return shopping.filter(s=>!s.checked && !s.qty && !s.keep && (s.from||[]).length===1 && s.from[0]===k); }
+function endCooking(base){
+  const ids = cookShopIds(base.id);
+  base.cooking = '';
+  pruneShoppingSources();
+  return ids.filter(i=>!shopping.some(s=>s.id===i)).length;
+}
+const stopCookMsg = (name, n) => `${name ? name+' ' : ''}만들기를 그만뒀어요` + (n ? `. 장보기에서 이 요리 재료 ${n}개도 뺐어요` : '');
 function stopCookingHere(id){
   const base = recipes.find(x=>x.id===id);
   if(!base) return;
-  withUndo(()=>{ base.cooking = ''; }, `${base.name} 만들기를 그만뒀어요`);
+  withUndo(()=>endCooking(base), n=>stopCookMsg(base.name, n), {ms:3500});
 }
 function stopCooking(id){
   const base = recipes.find(x=>x.id===id);
   if(!base) return;
-  withUndo(()=>{ base.cooking = ''; }, ()=>setRecipeNote(id, '만들기를 그만뒀어요'));
+  withUndo(()=>endCooking(base), n=>setRecipeNote(id, stopCookMsg('', n)), {ms:3500});
   showRecipe(id);
 }
 // 이름을 바꾸면 단골·해 먹은 기록도 따라가요
@@ -4818,7 +4844,7 @@ function showRecipe(id, fallbackName){
     <div class="rd-main${r.cooking ? ' two' : ''}">
       ${r.cooking ? `<button class="btn big secondary" onclick="stopCooking('${r.id}')">그만 만들기</button><button class="btn big" onclick="openCookConfirm('${r.id}')">요리 끝내기</button>` : `<button class="btn big" onclick="startCooking('${r.id}')">이 요리 만들기</button>`}
     </div>
-    <p class="hint rd-main-why">${r.cooking ? '요리 끝내기를 누르면 쓴 재료만큼 냉장고에서 줄여요.<br>다르게 쓴 재료는 다음 화면에서 고칠 수 있어요.' : needBuy ? `없거나 모자란 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
+    <p class="hint rd-main-why">${r.cooking ? '요리 끝내기를 누르면 쓴 재료만큼 냉장고에서 줄여요.<br>다르게 쓴 재료는 다음 화면에서 고칠 수 있어요.' + (cookOnlyShop(r.id).length ? '<br>그만 만들기를 누르면 이 요리 때문에 장보기에 넣은 재료도 빠져요.' : '') : needBuy ? `없거나 모자란 재료 ${needBuy}개는 장보기에 넣어 줘요.` : '재료가 다 있어요.'}</p>
     <div class="rd-foot">
       <button type="button" class="text-btn" onclick="toggleFavorite('${r.id}');showRecipe('${r.id}')">${favorites.includes(r.name)?'단골에서 빼기':'단골로 넣기'}</button>
       <button type="button" class="text-btn" onclick="editRecipe('${r.id}')">레시피 고치기</button>
