@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>냉큼(Fridzip) - 버리기 전에, 냉큼</title>
+<meta name="description" content="버리기 전에 냉큼 확인하는 우리 집 냉장고. 영수증 한 장으로 재료를 넣고, 먼저 먹을 재료와 있는 재료로 만들 요리를 알려 줘요.">
+<meta property="og:title" content="냉큼(Fridzip) - 버리기 전에, 냉큼">
+<meta property="og:description" content="버리기 전에 냉큼 확인하는 우리 집 냉장고. 영수증 한 장으로 재료를 넣고, 먼저 먹을 재료와 있는 재료로 만들 요리를 알려 줘요.">
+<meta property="og:image" content="https://fridzip.com/icons/icon-512.png">
+<link rel="icon" href="/icons/favicon-48.png?v=5">
+<style>
+  :root{--bg:#FFFFFF;--surface:#F5F6F8;--text:#17191C;--muted:#646B73;--border:#E5E8EB;--primary:#1E7D55}
+  @media (prefers-color-scheme: dark){:root{--bg:#101214;--surface:#1B1E22;--text:#ECEEF1;--muted:#9AA3AE;--border:#2A2F35;--primary:#3CC4AC}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+  h1,h2,h3{text-wrap:balance} p,li,td{text-wrap:pretty} .nk-nw{white-space:nowrap}
+  main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:24px;line-height:1.4;margin:8px 0 4px}
+  h2{font-size:18px;line-height:1.4;margin:32px 0 8px}
+  p,li{margin:0 0 8px}
+  ul{padding-left:20px;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:14px}
+  .box{background:var(--surface);border-radius:12px;padding:16px;margin:16px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{border-bottom:1px solid var(--border);text-align:left;padding:8px 6px;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  a{color:var(--primary)}
+  .back{display:inline-block;margin-bottom:8px;font-size:15px;text-decoration:none}
+</style>
+<style>
+  .biz{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+  .hero{text-align:center;padding:24px 0 8px}
+  .hero img{width:88px;height:88px;border-radius:22px;border:1px solid var(--border)}
+  .hero h1{font-size:30px;margin:12px 0 0}
+  .hero .tag{font-size:18px;font-weight:700;margin:4px 0 0}
+  .hero .sub{margin-top:6px}
+  .cta{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:12px;background:var(--primary);color:#fff;font-weight:700;text-decoration:none}
+  .feat{display:grid;gap:12px;margin:24px 0}
+  .feat div{background:var(--surface);border-radius:12px;padding:16px}
+  .feat b{display:block;font-size:17px;margin-bottom:2px}
+  .feat p{margin:0;color:var(--muted);font-size:15px}
+  .price{border:1.5px solid var(--primary);border-radius:12px;padding:16px;margin:16px 0}
+  .price b{font-size:18px}
+  details{border-bottom:1px solid var(--border);padding:12px 0}
+  summary{font-weight:700;cursor:pointer}
+  details p{margin:8px 0 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="/icons/icon-512.png" alt="냉큼 앱 아이콘" width="88" height="88">
+    <h1>냉큼</h1>
+    <p class="tag">버리기 전에, 냉큼</p>
+    <p class="sub">버리기 전에 냉큼 확인하는 우리 집 냉장고</p>
+    <a class="cta" href="/">냉큼 시작하기</a>
+  </div>
+
+  <div class="feat">
+    <div><b>영수증 한 장이면 냉장고가 채워져요</b><p>장 본 영수증을 찍으면 재료와 가격이 한 번에 들어가요. 직접 적어도 돼요.</p></div>
+    <div><b>먼저 먹을 재료를 알려 줘요</b><p>소비기한이 가까운 재료부터 보여 줘서 버리는 음식이 줄어요.</p></div>
+    <div><b>있는 재료로 만들 요리</b><p>유튜브·블로그 레시피를 담아 두면 지금 있는 재료와 부족한 재료를 나눠 보여 줘요. 부족한 건 장보기로 바로 넣어요.</p></div>
+    <div><b>하루 1분 냉장고 질문 3개</b><p>새로 들어온 재료, 쓴 재료, 실제 냉장고와 맞추기. 3개를 다 하면 100P를 받아요.</p></div>
+    <div><b>가족과 같은 냉장고를 봐요</b><p>초대 번호 하나로 가족이 같은 냉장고를 함께 써요. 냉장고는 여러 개 둘 수 있고, 냉장고마다 내용은 따로예요.</p></div>
+  </div>
+
+  <h2>요금</h2>
+  <div class="price">
+    <p><b>무료로 시작해요</b><br>사진으로 넣기 한 달 5번, 레시피 담기 한 달 10번을 무료로 써요.</p>
+    <p style="margin:0"><b>냉장고 구독 월 5,900원</b><br>냉장고 하나에 한 번 내면 같이 쓰는 가족 모두 사진으로 넣기와 레시피 담기를 넉넉하게 써요. 5,900P를 모으면 한 달을 무료로 써요.</p>
+  </div>
+
+  <h2>자주 묻는 질문</h2>
+  <details><summary>구독은 어떻게 해지하나요?</summary><p>아이폰 설정 → 내 이름 → 구독 → 냉큼에서 해지해요. 해지해도 이미 낸 기간이 끝날 때까지 쓸 수 있어요.</p></details>
+  <details><summary>휴대폰을 바꿨는데 구독이 안 보여요</summary><p>같은 냉장고에 로그인한 뒤 三 메뉴 → 냉장고 구독 → [구독 다시 불러오기]를 눌러 주세요.</p></details>
+  <details><summary>가족도 구독해야 하나요?</summary><p>아니요. 냉장고 하나에 한 사람만 구독하면 그 냉장고를 같이 쓰는 가족 모두 혜택을 받아요.</p></details>
+  <details><summary>포인트는 어디에 쓰나요?</summary><p>5,900P를 모으면 한 달 무료 쿠폰으로 바꿔요. 포인트는 구독료로만 쓰고 현금으로는 바꿀 수 없어요. 모은 날부터 1년이 지나면 사라져요.</p></details>
+  <details><summary>계정은 어떻게 지우나요?</summary><p>앱의 내 정보 → 내 계정 → 계정 지우기를 누르면 바로 지워져요. 구독은 따로 아이폰 설정에서 해지해 주세요.</p></details>
+  <details><summary>다른 궁금한 점이 있어요</summary><p><a href="mailto:fridzip.help@gmail.com">fridzip.help@gmail.com</a>로 보내 주세요. 10일 안에 답할게요.</p></details>
+  <footer class="biz">
+    <p>냉큼(Fridzip) · 대표 윤기호 · 사업자등록번호 869-11-03227<br>문의 <a href="mailto:fridzip.help@gmail.com">fridzip.help@gmail.com</a></p>
+    <p><a href="/about.html">냉큼 소개</a> · <a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보 처리방침</a></p>
+  </footer>
+</main>
+<script>
+// ── 줄바꿈 다듬기 ─────────────
+// 화면에 글이 들어올 때마다 한 번에 맞춰요. (팝업·안내·토스트·빈 화면도 모두)
+// · 문장이 끝나면(…요. …다. …까?) 다음 문장은 새 줄에서 시작해요.
+// · [버튼 이름], ‘이름’, 날짜(12월 7일), 시각(오후 3시 20분)은 중간에서 끊기지 않아요.
+// 글자는 그대로 두고 줄만 바꿔요(<br>과 묶음 칸만 더해요).
+(function(){
+  if(window.__nkLineBreak) return; window.__nkLineBreak = true;
+  var SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE|PRE)$/;
+  var KEEP = /\[[^\[\]\n]{1,30}\][가-힣]{0,3}|‘[^‘’\n]{1,30}’[가-힣]{0,3}|“[^“”\n]{1,30}”[가-힣]{0,3}|\d{4}년 \d{1,2}월(?: \d{1,2}일)?|\d{1,2}월 \d{1,2}일|(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|\d{1,2}시 \d{1,2}분|\([^()\n]{1,12}\)/;
+  // 한글 다음 . ? ! 가 오고, 띄어쓰기 뒤에 글이 더 있으면 문장 끝으로 봐요.
+  var SENT = /[가-힣][.?!]["”’)]?[  ]+(?=[^\s])/;
+  var END = /[가-힣][.?!]["”’)]?$/, END_SP = /[가-힣][.?!]["”’)]?[ \u00a0]+$/;
+  function oneLine(el){
+    for(var e = el; e && e.nodeType === 1; e = e.parentElement){
+      var s = getComputedStyle(e);
+      if(s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre' || s.textOverflow === 'ellipsis' || (s.webkitLineClamp && s.webkitLineClamp !== 'none')) return true;
+      if(s.display !== 'inline') return false;
+    }
+    return false;
+  }
+  function fix(t){
+    var p = t.parentNode, d = t.data;
+    if(!p || p.nodeType !== 1 || SKIP.test(p.nodeName) || p.isContentEditable) return;
+    if(p.classList && p.classList.contains('nk-nw')) return;
+    if(p.closest && p.closest('svg,[data-nk-lb="off"]')) return;
+    // 문장 끝이 글 조각 경계에 걸친 경우: "…요. <a>…</a>" 나 "<b>…요.</b> 다음…"
+    var tail = END_SP.test(d) && t.nextSibling && t.nextSibling.nodeName !== 'BR';
+    var prev = t.previousSibling;
+    var head = /^[ \u00a0]+\S/.test(d) && prev && prev.nodeName !== 'BR' && END.test((prev.textContent || '').replace(/[ \u00a0]+$/, ''));
+    var hasKeep = KEEP.test(d), hasSent = SENT.test(d) || tail || head;
+    if(!hasKeep && !hasSent) return;
+    var noBr = hasSent && (p.closest('button,.btn,input,label.chip') || oneLine(p));
+    if(!noBr && (tail || head)){
+      if(tail) p.insertBefore(document.createElement('br'), t.nextSibling);
+      if(head) p.insertBefore(document.createElement('br'), t);
+      if(!hasKeep && !SENT.test(d)) return;
+    }
+    if(!hasKeep && noBr) return;
+    var frag = document.createDocumentFragment(), changed = false;
+    var re = new RegExp(KEEP.source + (noBr ? '' : '|' + SENT.source), 'g');
+    var last = 0, m;
+    while((m = re.exec(d))){
+      if(m[0] === '') { re.lastIndex++; continue; }
+      if(m.index > last) frag.appendChild(document.createTextNode(d.slice(last, m.index)));
+      if(/^[가-힣][.?!]/.test(m[0])){
+        frag.appendChild(document.createTextNode(m[0]));
+        frag.appendChild(document.createElement('br'));
+      } else {
+        var sp = document.createElement('span'); sp.className = 'nk-nw'; sp.textContent = m[0];
+        frag.appendChild(sp);
+      }
+      changed = true; last = m.index + m[0].length;
+    }
+    if(!changed) return;
+    if(last < d.length) frag.appendChild(document.createTextNode(d.slice(last)));
+    p.replaceChild(frag, t);
+  }
+  function walk(root){
+    if(root.nodeType === 3){ fix(root); return; }
+    if(root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while((n = w.nextNode())) if(/[가-힣]/.test(n.data)) list.push(n);
+    for(var i = 0; i < list.length; i++) fix(list[i]);
+  }
+  var mo = new MutationObserver(function(recs){
+    for(var i = 0; i < recs.length; i++){
+      var r = recs[i];
+      for(var j = 0; j < r.addedNodes.length; j++){ var a = r.addedNodes[j]; if(a.isConnected) walk(a); }
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ walk(document.body); });
+  else walk(document.body);
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 시험 서버(로컬 Supabase)에 진짜 서버와 같은 구조를 넣어요.
 #  1) tests/db/schema.sql (진짜 서버에서 뽑은 구조)를 넣고
-#  2) 그 뒤에 새로 만든 supabase/migrations/*.sql 만 차례로 더 넣어요.
+#  2) 그날과 그 뒤에 만든 supabase/migrations/*.sql 만 차례로 더 넣어요.
 #     (schema.sql 을 뽑은 날짜는 tests/db/SNAPSHOT_DATE 에 적어 둬요)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -16,7 +16,8 @@ if [ -f tests/db/schema.sql ]; then
   since="$(cat tests/db/SNAPSHOT_DATE 2>/dev/null || echo 00000000)"
   for f in supabase/migrations/*.sql; do
     d="$(basename "$f" | cut -c1-8)"
-    if [[ "$d" > "$since" ]]; then
+    # 같은 날 만든 SQL도 넣어요(뽑은 뒤에 만들었을 수 있어요). 서버 SQL은 여러 번 실행해도 괜찮게 만들어요.
+    if [[ "$d" > "$since" || "$d" == "$since" ]]; then
       echo "  + 새 SQL: $f"
       psql_run -f "$f" > /dev/null
     fi

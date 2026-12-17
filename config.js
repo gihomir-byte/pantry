@@ -7,6 +7,10 @@ window.APP_CONFIG = {
   // 스토어 앱 안에서 초대 링크·메일 링크·개인정보 처리방침을 열 웹 주소예요.
   // 도메인을 사면 여기만 바꾸면 돼요. (끝에 / 없이)
   WEB_URL: "https://fridzip.com",
+  // 구독 결제(RevenueCat) 공개 키. RevenueCat > Project settings > API keys 의 앱별 Public API key (appl_ 로 시작).
+  // 비어 있으면 앱 구독 화면에 "곧 열려요"로 보여요. 비밀 키(sk_)는 절대 여기 넣지 않아요.
+  REVENUECAT_IOS_KEY: "",
+  REVENUECAT_ANDROID_KEY: "",
   // 웹 알림(웹 푸시) 공개 키. 짝이 되는 비밀 키는 Supabase Secrets(VAPID_PRIVATE_KEY)에만 있어요.
   VAPID_PUBLIC_KEY: "BL4CoE29lydtIXGtj77K1F_Cc5P3VyKNErVTFroUzGPmNUY9RIwpzw8s85vNhvA0cewrbu450gWIYXAJY1uWk3w"
 };
