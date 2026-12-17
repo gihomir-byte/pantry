@@ -535,7 +535,7 @@ footer{display:none}
 .st-add .credit-hint{flex:1;margin:0}
 #page-storage .toolbar{flex-wrap:nowrap;margin:8px 0 14px}
 #page-storage .toolbar .search{min-width:0}
-#page-storage .toolbar .select{flex:none;padding:10px 8px;font-size:14px;max-width:104px}
+#page-storage .toolbar .select{flex:none;padding:10px 8px;font-size:14px;max-width:120px}
 
 /* 미션 체크 채움·포인트 숫자 */
 .ms-row.just .ms-ico{animation:msFill .3s var(--ease-out)}
@@ -872,7 +872,7 @@ footer{display:none}
   style="display:none"
   onchange="handleReceiptFile(event)"
 >
-    <div class="toolbar"><input class="search" id="searchInput" placeholder="재료 찾기" oninput="renderStorage()"><select class="select" id="storageFilter" onchange="renderStorage()"><option value="all">전체 위치</option><option>냉장</option><option>냉동</option><option>실온</option><option>김치냉장고</option></select><select class="select" id="sortFilter" onchange="renderStorage()"><option value="expiry">소비기한 순</option><option value="name">이름순</option><option value="newest">최근 넣은 순</option></select></div>
+    <div class="toolbar"><input class="search" id="searchInput" placeholder="재료 찾기" oninput="renderStorage()"><select class="select" id="sortFilter" onchange="renderStorage()"><option value="expiry">소비기한 순</option><option value="name">이름순</option><option value="newest">최근 넣은 순</option></select></div>
     <div class="tabs" id="categoryTabs"><button class="tab active" data-cat="all" onclick="setCategory('all',this)">전체</button><button class="tab" data-cat="채소" onclick="setCategory('채소',this)">채소</button><button class="tab" data-cat="과일" onclick="setCategory('과일',this)">과일</button><button class="tab" data-cat="육류" onclick="setCategory('육류',this)">고기·생선</button><button class="tab" data-cat="유제품" onclick="setCategory('유제품',this)">우유·계란</button><button class="tab" data-cat="기타" onclick="setCategory('기타',this)">기타</button></div>
     <div id="storageList" class="item-list" style="margin-top:13px"></div>
   </div>
@@ -1684,12 +1684,12 @@ function addRecipeShopping(r, key){
   (r.sOut||[]).forEach(k=>{ if(addShoppingOnce(k, false, '', key)) n++; });
   return n;
 }
-let pantryDraft = null, pantryTab = '자주 쓰는', pantryIntro = false;
+let pantryDraft = null, pantryTab = '전체', pantryIntro = false;
 function allSeasoningKeys(){ return SEASONING_GROUPS.map(g=>g[0]).concat(pantry.custom||[]); }
 function openPantrySheet(opts){
   pantryIntro = !!(opts && opts.intro);
   pantryDraft = new Set(allSeasoningKeys().filter(k=>seasonStatus(k)==='have'));
-  pantryTab = '자주 쓰는';
+  pantryTab = '전체';
   openModal(`<h3>우리 집 양념</h3>
     <p class="hint">${!pantry.setup ? '<b>많이 쓰는 양념을 미리 골라 뒀어요.</b> 없는 건 눌러서 빼 주세요. 쓰다가 언제든 냉장고 탭에서 고칠 수 있어요.' : '있는 양념을 눌러 주세요. 양이나 기한은 안 적어도 돼요.'}</p>
     <input class="search" id="pantrySearch" style="width:100%" placeholder="양념 이름 찾기 (예: 참치액젓)" oninput="renderPantrySheet()">
@@ -1701,11 +1701,11 @@ function openPantrySheet(opts){
 }
 function renderPantrySheet(){
   const q = (document.getElementById('pantrySearch')?.value||'').replace(/\s/g,'');
-  const tabs = [['자주 쓰는', POPULAR_SEASONINGS]].concat(SEASONING_CATS.map(([c,list])=>[c, list.map(g=>g[0])]));
+  const tabs = [['전체', [...new Set(POPULAR_SEASONINGS.concat(SEASONING_GROUPS.map(g=>g[0])))]]].concat(SEASONING_CATS.map(([c,list])=>[c, list.map(g=>g[0])]));
   if((pantry.custom||[]).length) tabs.push(['직접 추가', pantry.custom]);
   document.getElementById('pantryTabs').innerHTML = tabs.map(([c,keys])=>{
     const n = keys.filter(k=>pantryDraft.has(k)).length;
-    return `<button type="button" class="ptab ${!q && pantryTab===c?'on':''}" onclick="pantryTab='${c}';document.getElementById('pantrySearch').value='';renderPantrySheet()">${c}${n?`<em>${n}</em>`:''}</button>`;
+    return `<button type="button" class="ptab ${!q && pantryTab===c?'on':''}" onclick="pantryTab='${c}';document.getElementById('pantrySearch').value='';renderPantrySheet()">${c}${n && c!=='전체'?`<em>${n}</em>`:''}</button>`;
   }).join('');
   let keys;
   if(q){
@@ -1717,7 +1717,7 @@ function renderPantrySheet(){
   let html = keys.map(chip).join('');
   if(q && !SEASONING_ALIAS.has(q) && !(pantry.custom||[]).includes(q)) html += `<button type="button" class="chip" style="border-style:dashed" onclick="addCustomSeasoning('${esc(q).replace(/'/g,'')}')">＋ '${esc(q)}' 추가</button>`;
   const head = document.getElementById('pantryTabHead');
-  if(head) head.innerHTML = q ? `'${esc(q)}' 찾은 결과` : `있는 양념 모두 <b>${pantryDraft.size}가지</b> <span>눌러서 있음/없음</span>`;
+  if(head){ head.innerHTML = q ? `'${esc(q)}' 찾은 결과` : ''; head.hidden = !q; }
   document.getElementById('pantryChips').innerHTML = html || '<div class="sub">찾는 양념이 없어요</div>';
   const b = document.getElementById('pantrySaveBtn');
   if(b) b.textContent = '이렇게 저장';
@@ -5316,7 +5316,7 @@ function renderMission(){
   if(h.todayDone && missionPopState[key] === false) missionPopState[key] = Date.now(); // 방금 끝낸 순간
   else if(!(key in missionPopState) || !h.todayDone) missionPopState[key] = h.todayDone ? true : false;
   const popToday = typeof missionPopState[key] === 'number' && Date.now() - missionPopState[key] < 1500;
-  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? `${left}개 남았어요 · 3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div></div>
+  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? `3개 다 하면 ${DAY_POINTS}P` : `${ptsData() && ptsData().today_earned ? `오늘 ${DAY_POINTS}P가 냉장고에 들어갔어요 · ` : ''}내일 또 만나요`}</small></div></div>
     <button class="ms-points" onclick="openPointsSheet()"><span>모은 포인트 <b>${pt.toLocaleString()}P</b></span><span>${ptsData() && ptsData().coupon ? '한 달 무료 쿠폰이 있어요' : pt >= pointsGoal() ? '한 달 무료를 받을 수 있어요' : `${(pointsGoal()-pt).toLocaleString()}P 더 모으면 한 달 무료`}</span></button>
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
