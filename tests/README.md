@@ -25,7 +25,7 @@ PR을 올릴 때마다 GitHub가 이 시험을 저절로 돌려요(`.github/work
 - `db/schema.sql`: 진짜 서버에서 뽑은 구조(표·규칙·함수·권한). 사용자 데이터는 없어요.
 - `db/SNAPSHOT_DATE`: schema.sql 을 뽑은 날짜(YYYYMMDD). 이 날짜보다 새 `supabase/migrations/*.sql` 은 시험 때 위에 더 넣어요.
 - `db/load.sh`: 위 둘을 시험 서버에 넣는 스크립트.
-- schema.sql 이 없으면 저장소 SQL + `db/임시_서버흉내.sql` 로 대신 만들어요(진짜와 다를 수 있어요).
+- 저장소의 옛 SQL(`supabase-setup.sql` 과 오래된 migrations)은 진짜 서버와 많이 달라요. 시험은 schema.sql 기준이에요.
 
 ### 서버 구조 새로 뽑기
 1. `db/서버구조_뽑기.sql` 을 Supabase SQL Editor 에서 실행 (읽기만 해요)

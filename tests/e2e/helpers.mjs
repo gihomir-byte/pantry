@@ -40,8 +40,7 @@ export { expect };
 export async function signUp(page, { email = newEmail(), keepCoach = false } = {}) {
   await page.goto('/');
   await page.locator('#obEmailStart').click();
-  await page.locator('#authEmail').fill(email);
-  await page.locator('#authPassword').fill(PASSWORD);
+  await fillLogin(page, email);
   await page.locator('#obAgree').check();
   await page.locator('#obEmailSubmit').click();
   await expect(page.locator('#onboard')).not.toHaveClass(/show/, { timeout: 20_000 });
@@ -52,12 +51,21 @@ export async function signUp(page, { email = newEmail(), keepCoach = false } = {
   return email;
 }
 
+// 이메일 화면은 열리고 조금 뒤(50ms) 이메일 칸으로 커서를 옮겨요.
+// 그 전에 비밀번호를 쓰면 글자가 이메일 칸으로 갈 수 있어서, 커서가 옮겨진 뒤에 써요.
+async function fillLogin(page, email) {
+  await expect(page.locator('#authEmail')).toBeFocused();
+  await page.locator('#authEmail').fill(email);
+  await page.locator('#authPassword').fill(PASSWORD);
+  await expect(page.locator('#authEmail')).toHaveValue(email);
+  await expect(page.locator('#authPassword')).toHaveValue(PASSWORD);
+}
+
 export async function signIn(page, email) {
   await page.goto('/');
   await page.locator('#obEmailStart').click();
   await page.locator('#obEmailSwitch').click();
-  await page.locator('#authEmail').fill(email);
-  await page.locator('#authPassword').fill(PASSWORD);
+  await fillLogin(page, email);
   await page.locator('#obEmailSubmit').click();
   await expect(page.locator('#onboard')).not.toHaveClass(/show/, { timeout: 20_000 });
 }
