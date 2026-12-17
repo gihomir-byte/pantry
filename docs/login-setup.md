@@ -51,6 +51,8 @@
 
 필요한 것: Services ID(`kr.naengkeum.app.login`), Sign in with Apple 키(.p8 파일), Team ID, Key ID → Supabase **Providers → Apple**에 넣기. 비밀 값은 6개월마다 새로 만들어 넣어야 해요.
 
+자세한 순서는 `docs/store-setup.md`의 1-1, 1-2, 3-3에 있어요. 아이폰 앱에서는 웹 창 대신 아이폰 기본 애플 로그인 창(Face ID)이 떠요.
+
 ## 3단계. 구글 로그인 (선택)
 
 1. console.cloud.google.com → 새 프로젝트 `Fridzip`

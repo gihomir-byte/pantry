@@ -389,6 +389,8 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .dr-h{font-size:13px;color:var(--muted);font-weight:600;padding:4px 20px 4px}
 .dr-row{display:flex;align-items:center;gap:12px;padding:0 20px;min-height:48px;font-size:15px;color:var(--text);width:100%;border:0;background:none;text-align:left;text-decoration:none;font-family:inherit}
 .dr-row:active{background:var(--surface-2)}
+.dr-row .dr-note{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.dr-row .dr-note:empty{display:none}
+.sub-legal{margin:16px 0 6px;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}.sub-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px}.sub-links .text-btn{font-size:12.5px}
 .dr-row .svg-ico{color:var(--muted)}
 .dr-row .grow{flex:1}
 .dr-row .go{color:var(--faint);font-size:17px}
@@ -841,6 +843,7 @@ footer{display:none}
 <button class="dr-fridge" onclick="closeMenu();openFridgeSheet()" aria-label="냉장고 바꾸기"><span class="grow"><small>지금 보는 냉장고</small><b id="menuHousehold">우리 집 냉장고</b></span><span class="dr-switch">바꾸기 ›</span></button>
 <div class="dr-points" id="menuPoints"></div>
 <div class="dr-sec">
+<button class="dr-row" id="menuSubRow" onclick="closeMenu();openSubscription()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="grow">냉장고 구독<small id="menuSubText" class="dr-note"></small></span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openInviteFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M19 8v6M16 11h6"/></svg><span class="grow">가족 초대하기</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openCodeFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg><span class="grow">초대 번호 넣기</span><span class="go" aria-hidden="true">›</span></button>
 </div>
@@ -856,6 +859,7 @@ footer{display:none}
 <div class="dr-sec"><div class="dr-h">설정</div>
 <button class="dr-row" onclick="closeMenu();navigate('more')"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span class="grow">내 정보</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();setTimeout(openLicenses,250)"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span class="grow">오픈소스·출처</span><span class="go" aria-hidden="true">›</span></button>
 </div>
 </div>
@@ -971,7 +975,7 @@ footer{display:none}
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <div class="panel"><div class="panel-head"><h3>알림</h3></div><div id="notifRow"></div></div>
-  <div class="panel svc"><div class="panel-head"><h3>서비스 정보</h3></div><div class="svc-app"><img src="/icons/icon-192.png?v=5" alt="" width="48" height="48"><div><b>냉큼</b><small>버리기 전에, 냉큼 확인하는 우리 집 냉장고</small></div></div><div class="svc-list"><button class="dr-row" onclick="openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button></div><p class="svc-mail">문의 메일 fridzip.help@gmail.com</p></div>
+  <div class="panel svc"><div class="panel-head"><h3>서비스 정보</h3></div><div class="svc-app"><img src="/icons/icon-192.png?v=5" alt="" width="48" height="48"><div><b>냉큼</b><small>버리기 전에, 냉큼 확인하는 우리 집 냉장고</small></div></div><div class="svc-list"><button class="dr-row" onclick="openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button></div><p class="svc-mail">문의 메일 fridzip.help@gmail.com</p></div>
 </section>
 <footer>버리기 전에, 냉큼</footer>
 </main>
@@ -2597,7 +2601,7 @@ function motionGhost(el, kind){
     setTimeout(()=>wrap.remove(), 260);
   }catch(_){}
 }
-function openModal(content){document.querySelectorAll('.mo-sheet').forEach(g=>g.remove());stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
+function openModal(content){document.querySelectorAll('.mo-sheet').forEach(g=>g.remove());stopCamera();const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;delete mc.dataset.view;document.getElementById('modalBackdrop').classList.add('show');document.body.classList.add('no-scroll');overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 // 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
@@ -5482,8 +5486,8 @@ function missionCheckYes(id){
 // 포인트 창: 어떻게 쌓이고, 어디에 쓰고, 어떻게 받는지 (사용자 요청 2026-12-02: 겉핥기 말고 제대로)
 function couponBoxHtml(c){
   if(!c) return '';
-  if(c.status === 'sent') return `<div class="pt-coupon"><div class="grow"><b>다음 결제가 0원으로 예약됐어요</b><small>한 달 무료 쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 5,900P를 그대로 돌려드려요</small></div></div>`;
-  return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small><button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
+  if(c.status === 'sent') return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰을 쓰고 있어요</b><small>쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 5,900P를 그대로 돌려드려요</small>${storeReady() ? `<button class="btn ghost" style="width:100%;margin-top:8px" onclick="openSubscription()">구독 화면에서 보기</button>` : ''}</div></div>`;
+  return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small>${storeReady() ? `<button class="btn" style="width:100%;margin-top:8px" onclick="openSubscription()">쿠폰 쓰러 가기</button>` : ''}<button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
 }
 function openPointsSheet(rerender){
   if(!rerender) refreshPoints();
@@ -6909,6 +6913,7 @@ function renderSnsButtons() {
 async function startOAuth(provider) {
   if (!sb) return;
   obMsg('obStartMsg', '');
+  if (provider === 'apple' && appleNativePlugin()) return appleNativeLogin();
   const code = localStorage.getItem(INVITE_KEY);
   const native = isNativeApp();
   const opts = { redirectTo: native ? NATIVE_LOGIN_URL : (code ? inviteLink(code) : appOrigin()) };
@@ -6924,6 +6929,37 @@ async function startOAuth(provider) {
   } catch (e) {
     console.error('OAuth 시작 실패', provider, e);
     obMsg('obStartMsg', '로그인 창을 열지 못했어요. 이메일로 시작해 주세요.');
+  }
+}
+
+// 아이폰 앱의 애플 로그인: 웹 창 대신 아이폰 기본 창(Face ID)으로 해요 (2026-12-17).
+// 애플이 준 확인표(identity token)를 Supabase에 넘겨서 로그인해요. 그 뒤는 다른 로그인과 같아요.
+function appleNativePlugin(){
+  if (!isNativeApp()) return null;
+  try { if (window.Capacitor.getPlatform() !== 'ios') return null; } catch (_) { return null; }
+  return (window.Capacitor.Plugins && window.Capacitor.Plugins.SignInWithApple) || null;
+}
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function appleNativeLogin(){
+  const A = appleNativePlugin();
+  try {
+    const raw = newReqId() + newReqId();
+    const r = await A.authorize({ clientId: 'kr.naengkeum.app', redirectURI: appOrigin(), scopes: 'email name', nonce: await sha256Hex(raw) });
+    const res = r && r.response;
+    if (!res || !res.identityToken) throw new Error('NO_TOKEN');
+    const { error } = await sb.auth.signInWithIdToken({ provider: 'apple', token: res.identityToken, nonce: raw });
+    if (error) throw error;
+    // 애플은 이름을 처음 한 번만 알려 줘요. 받았으면 계정에 적어 둬요.
+    const name = [res.familyName, res.givenName].filter(Boolean).join('');
+    if (name) sb.auth.updateUser({ data: { full_name: name, name } }).catch(() => {});
+  } catch (e) {
+    // 사용자가 창을 닫음(1001)은 조용히 넘어가요
+    if (String(e && (e.code || e.message || '')).includes('1001')) return;
+    console.error('애플 로그인 실패', e);
+    obMsg('obStartMsg', '애플로 로그인하지 못했어요. 다시 해 주세요.');
   }
 }
 
@@ -7344,6 +7380,7 @@ async function afterLogin(opts = {}) {
     setSyncStatus('동기화 완료');
     setFamilyMessage('가족이 넣고 뺀 재료가 바로 보여요.');
     aiCredits = null; renderAiCredits(); loadAiCredits(true);
+    subState = null; loadSubscription(true);
     setTimeout(resumePendingImport, 800);
     document.getElementById('householdName').value = household;
     renderAll();
@@ -7939,7 +7976,7 @@ function resetFridgeView(){
   receiptDraft = []; receiptMeta = {store:'', total:0, others:[]};
   Object.keys(servingsView).forEach(k => delete servingsView[k]);
   hhMembers = []; fridgeOwner = null; renderHeaderFamily();
-  aiCredits = null; obInviteCache = null;
+  aiCredits = null; obInviteCache = null; subState = null;
   if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   cloudReady = false; cloudBase = null; cloudBaseName = ''; cloudVersion = null;
 }
@@ -8016,7 +8053,8 @@ async function askLeaveFridge(){
   const lines = alone
     ? `• 혼자 쓰는 냉장고라 <b>재료·레시피·가계부·포인트가 모두 지워져요.</b><br>• 되돌릴 수 없어요.`
     : `• 나만 빠지고, 가족은 계속 써요.<br>• 다시 들어오려면 가족에게 초대 번호를 받아야 해요.`;
-  const next = others.length ? `<br>• 나가면 ${esc(qname(others[0].name || '다른 냉장고', '을/를'))} 보여 드려요.` : `<br>• 나가면 빈 냉장고가 새로 생겨요.`;
+  const next = (others.length ? `<br>• 나가면 ${esc(qname(others[0].name || '다른 냉장고', '을/를'))} 보여 드려요.` : `<br>• 나가면 빈 냉장고가 새로 생겨요.`)
+    + (subActive() ? `<br>• <b>이 냉장고는 구독 중이에요.</b> 내가 결제했다면 나가도 결제는 이어져요. 아이폰 설정 > 내 이름 > 구독에서 해지해 주세요.` : '');
   openModal(`<h3>${esc(qname(household, '에서/에서'))} 나갈까요?</h3>
     <div class="note block" style="margin-top:12px;line-height:1.7">${lines}${next}</div>
     <p id="leaveMsg" class="ob-msg" style="margin-top:8px"></p>
@@ -8113,12 +8151,14 @@ function openLicenses(){
   const rows = LICENSES.map(([what, name, who, url]) => `<a class="lic-row" href="${url}" target="_blank" rel="noopener" onclick="if(isNativeApp()){window.open('${url}','_blank');return false}"><span class="grow"><small>${what}</small><b>${name}</b><small>${who}</small></span><span class="go" aria-hidden="true">›</span></a>`).join('');
   openModal(`<div class="modal-top"><h3>오픈소스·출처</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hint" style="margin:0 0 8px">냉큼은 아래 것들을 고맙게 쓰고 있어요.</p><div class="lic-list">${rows}</div>`);
 }
-function openPrivacy(){
-  const url = appOrigin() + '/privacy.html';
+function openPrivacy(){ openWebPage('/privacy.html'); }
+function openTerms(){ openWebPage('/terms.html'); }
+function openWebPage(path){
+  const url = appOrigin() + path;
   if (isNativeApp()) { window.open(url, '_blank'); return; }
   // 三 메뉴에서 누르면 메뉴가 닫히면서 '뒤로 가기'가 한 번 일어나요.
   // 그때 바로 주소를 바꾸면 뒤로 가기에 막혀서 안 열려요. 메뉴 기록을 걷어 낸 뒤에 열어요.
-  const go = () => { location.href = '/privacy.html'; };
+  const go = () => { location.href = path; };
   setTimeout(() => {
     if (ovBack) { pendingNav = go; return; }
     if (history.state && history.state.ov) { ovBack = true; pendingNav = go; history.back(); ovSafety(); return; }
@@ -8134,7 +8174,8 @@ function askDeleteAccount(){
     <div class="note block" style="margin-top:12px;line-height:1.7">
       • 내 계정과 이메일이 지워져요. 되돌릴 수 없어요.<br>
       • <b>혼자 쓰던 냉장고</b>는 재료와 가계부까지 모두 지워져요.<br>
-      • <b>가족과 같이 쓰던 냉장고</b>는 가족이 계속 쓸 수 있어요. 나만 빠져요.
+      • <b>가족과 같이 쓰던 냉장고</b>는 가족이 계속 쓸 수 있어요. 나만 빠져요.<br>
+      • 냉장고 구독은 계정을 지워도 저절로 해지되지 않아요. 아이폰 설정 > 내 이름 > 구독에서 해지해 주세요.
     </div>
     <p id="delAccMsg" class="ob-msg" style="margin-top:8px"></p>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">그만두기</button><button class="btn danger" style="flex:1" id="delAccBtn" onclick="deleteAccount()">계정 지우기</button></div>`);
@@ -8507,16 +8548,281 @@ function renderMenuPoints(){
   const el = document.getElementById('menuPoints'); if(!el) return;
   const d = ptsData(), p = pointsTotal(), goal = pointsGoal(), pct = Math.min(100, Math.round(p / goal * 100));
   const sub = !d ? (ptsLoadFailed ? '포인트를 불러오지 못했어요' : '포인트를 불러오고 있어요')
-    : d.coupon ? (d.coupon.status === 'sent' ? '다음 결제가 0원으로 예약됐어요' : '한 달 무료 쿠폰이 있어요')
+    : d.coupon ? (d.coupon.status === 'sent' ? '한 달 무료 쿠폰을 쓰고 있어요' : '한 달 무료 쿠폰이 있어요')
     : d.can_claim ? '5,900P가 모였어요! 한 달 무료를 받을 수 있어요'
     : pointsExpiring() ? expiringText(pointsExpiring())
     : pointsLeftText(p);
   el.innerHTML = `<button class="dr-pt-btn" onclick="closeMenu();openPointsSheet()"><span class="dr-pt-top"><span>내 포인트</span><b>${d ? p.toLocaleString() + 'P' : ''}</b></span><span class="pt-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small>${sub}</small></button>`
     + (d && d.can_claim ? `<button class="btn dr-claim" onclick="closeMenu();openClaimFreeMonth()">한 달 무료 받기</button>` : '');
 }
-function openSubscribeSoon(){ showToast('구독은 곧 열려요. 조금만 기다려 주세요'); }
+// ── 냉장고 구독 (2026-12-17) ─────────────
+// 구독은 사람이 아니라 냉장고에 붙어요 (사용자 결정 2026-12-16). 냉장고 하나에 월 5,900원, 같이 쓰는 가족 모두 혜택.
+// 결제는 RevenueCat이 애플(나중에 구글)과 주고받아요. RevenueCat의 사용자 번호 = 냉장고 번호(household_id)예요.
+// 진짜 구독 상태는 서버(get_subscription)가 정해요. 결제 직후엔 서버가 알림을 받기까지 몇 초 걸려서 잠깐 앱이 먼저 보여 줘요.
+// RevenueCat 키(config.js REVENUECAT_IOS_KEY)가 아직 없으면 "곧 열려요"로 보여요.
+const SUB_ENTITLEMENT = 'fridge';
+const SUB_PRICE = '월 5,900원';
+let subState = null;              // { hid, data, at }
+let subOptimistic = null;         // 결제 직후 서버가 알기 전 잠깐: { hid, until }
+async function loadSubscription(force){
+  if(!sb || !currentUser || !currentHouseholdId) return;
+  const hid = currentHouseholdId;
+  if(!force && subState && subState.hid === hid && Date.now() - subState.at < 60000) return;
+  const { data, error } = await sb.rpc('get_subscription', { p_household_id: hid });
+  if(error){ console.warn('구독 상태를 불러오지 못했어요', error); return; }
+  if(hid !== currentHouseholdId) return;
+  subState = { hid, data: data || {}, at: Date.now() };
+  renderMenuSub();
+  renderSubSheet();
+}
+function subSheetOpen(){ const mc = document.getElementById('modalContent'); return !!(mc && mc.dataset.view === 'sub' && modalOpen()); }
+function subData(){ return subState && subState.hid === currentHouseholdId ? subState.data : null; }
+function subActive(){
+  const d = subData();
+  if(d && d.active) return true;
+  return !!(subOptimistic && subOptimistic.hid === currentHouseholdId && Date.now() < subOptimistic.until);
+}
+function subDateText(v){ if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : `${d.getMonth()+1}월 ${d.getDate()}일`; }
+function renderMenuSub(){
+  const el = document.getElementById('menuSubText'); if(!el) return;
+  const d = subData();
+  el.textContent = subActive() ? '구독 중' : (d ? SUB_PRICE : '');
+}
+
+// 스토어 결제 도구 (아이폰 앱에서만. 안드로이드는 나중에)
+function rcPlugin(){ return isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases; }
+function rcPlatform(){ try{ return window.Capacitor.getPlatform(); }catch(_){ return 'web'; } }
+function rcKey(){
+  const c = window.APP_CONFIG || {};
+  return rcPlatform() === 'ios' ? (c.REVENUECAT_IOS_KEY || '') : rcPlatform() === 'android' ? (c.REVENUECAT_ANDROID_KEY || '') : '';
+}
+function storeReady(){ return !!(rcPlugin() && rcKey()); }
+let rcUser = null;
+async function rcFor(hid){
+  const P = rcPlugin(); if(!P || !rcKey()) throw new Error('STORE_NOT_READY');
+  if(rcUser === null){
+    await P.configure({ apiKey: rcKey(), appUserID: hid });
+  }else if(rcUser !== hid){
+    await P.logIn({ appUserID: hid });
+  }
+  rcUser = hid;
+  return P;
+}
+// 결제·다시 불러오기·코드 넣기 바로 전에만 "누가 했는지"를 적어요 (구독은 냉장고에 붙어서, 창만 연 가족 이름이 덮어쓰지 않게)
+async function rcMarkBuyer(P){
+  if(currentUser) await P.setAttributes({ nk_user_id: currentUser.id }).catch(()=>{});
+}
+async function rcPackage(P){
+  const o = await P.getOfferings();
+  const cur = o && o.current;
+  return cur && (cur.monthly || (cur.availablePackages || [])[0]) || null;
+}
+function rcCancelled(e){ return !!(e && (e.userCancelled || e.code === '1' || e.code === 1 || /cancel/i.test(e.message || ''))); }
+function rcHasEnt(info){ const ci = info && (info.customerInfo || info); return !!(ci && ci.entitlements && ci.entitlements.active && ci.entitlements.active[SUB_ENTITLEMENT]); }
+// 결제 뒤 서버가 알림을 받을 때까지 몇 번 다시 물어봐요
+async function waitServerSub(hid){
+  subOptimistic = { hid, until: Date.now() + 5 * 60000 };
+  renderMenuSub();
+  for(const ms of [1500, 3000, 5000, 8000]){
+    await new Promise(r => setTimeout(r, ms));
+    if(hid !== currentHouseholdId) return;
+    await loadSubscription(true);
+    if(subData() && subData().active){ subOptimistic = null; break; }
+  }
+  aiCredits = null; loadAiCredits(true);
+}
+
+let subPkg = null, subBusy = false, subCode = '', subCoupon = null, subPast = false;
+// 쿠폰을 어디에 걸었는지(코드/프로모션)는 서버에 물어봐요
+async function loadSubCoupon(){
+  if(!sb || !currentHouseholdId) return;
+  const hid = currentHouseholdId;
+  const { data, error } = await sb.rpc('get_coupon_store', { p_household_id: hid });
+  if(error || hid !== currentHouseholdId) return;
+  subCoupon = data ? Object.assign({ hid }, data) : null;
+  renderSubSheet();
+}
+async function openSubscription(){
+  subCode = ''; subCoupon = null; subPast = false;
+  openModal('<div class="modal-top"><h3>냉장고 구독</h3></div><p class="hint">불러오고 있어요</p>');
+  document.getElementById('modalContent').dataset.view = 'sub';
+  renderSubSheet();
+  loadSubscription(true); refreshPoints(); loadSubCoupon();
+  if(storeReady() && currentHouseholdId){
+    try{
+      const P = await rcFor(currentHouseholdId); subPkg = await rcPackage(P);
+      // 이 애플 계정이 예전에 구독한 적 있는지 (있으면 쿠폰은 코드 대신 프로모션 오퍼로)
+      const r = await P.getCustomerInfo(); const ci = r && (r.customerInfo || r);
+      subPast = !!(ci && ((ci.allPurchasedProductIdentifiers || []).length || Object.keys((ci.entitlements && ci.entitlements.all) || {}).length));
+    }
+    catch(e){ console.warn('구독 상품을 불러오지 못했어요', e); subPkg = null; }
+    renderSubSheet();
+  }
+}
+function subPriceText(){
+  const p = subPkg && subPkg.product;
+  return p && p.priceString ? `월 ${p.priceString}` : SUB_PRICE;
+}
+function renderSubSheet(){
+  if(!subSheetOpen()) return;
+  const mc = document.getElementById('modalContent');
+  const d = subData(), active = subActive(), pd = ptsData(), coupon = pd && pd.coupon;
+  const x = '<button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const it = (t, s) => `<div class="nt-item"><div class="grow"><b>${t}</b><small>${s}</small></div></div>`;
+  const native = storeReady();
+  let state = '', main = '', couponHtml = '';
+  if(!d && !active){
+    state = `<p class="hint" style="text-align:center;margin:18px 0">${navigator.onLine ? '구독 상태를 불러오고 있어요' : '인터넷이 끊겼어요<br>연결되면 구독 상태를 보여 드려요'}</p>`;
+  }else if(active){
+    const end = subDateText(d && d.expires_at);
+    state = `<div class="pt-coupon"><div class="grow"><b>이 냉장고는 구독 중이에요</b><small>${
+      d && d.billing_issue ? '결제가 안 됐어요. 결제 수단을 확인해 주세요'
+      : d && d.will_renew ? (end ? `다음 결제일은 ${end}이에요` : '매달 저절로 이어져요')
+      : end ? `${end}에 구독이 끝나요` : '결제를 확인하고 있어요'}</small>${d && d.active && !d.mine ? '<small>해지는 결제한 사람의 아이폰에서 해요</small>' : ''}</div></div>`;
+    if(native) main = `<button class="btn ghost" style="width:100%" onclick="openManageSub()">구독 관리·해지하기</button>`;
+  }else{
+    state = `<div class="nt-list">
+      ${it('사진으로 넣기를 넉넉하게', '영수증 사진으로 재료를 마음껏 넣어요')}
+      ${it('레시피 담기를 넉넉하게', '유튜브·블로그 레시피를 걱정 없이 담아요')}
+      ${it('가족 모두 함께', '이 냉장고를 같이 쓰는 사람 모두 구독 혜택을 받아요')}
+    </div>`;
+    main = native
+      ? (subPkg ? `<button class="btn" style="width:100%" id="subBuyBtn" onclick="buySubscription()">${esc(subPriceText())}로 구독하기</button>
+                   <p class="hint" style="text-align:center;margin-top:8px">애플 계정 하나로는 냉장고 하나만 구독할 수 있어요</p>`
+                : `<p class="hint" style="text-align:center">구독 상품을 불러오고 있어요</p>`)
+      : isNativeApp() ? `<p class="hint" style="text-align:center">구독은 곧 열려요. 조금만 기다려 주세요</p>`
+      : `<p class="hint" style="text-align:center">구독은 냉큼 앱(아이폰)에서 할 수 있어요</p>`;
+  }
+  // 포인트 쿠폰 (5,900P = 한 달 무료)
+  const sc = subCoupon && subCoupon.hid === currentHouseholdId ? subCoupon : null;
+  if(coupon && coupon.status === 'ready' && native && (d || active)){
+    const promo = active || subPast;
+    couponHtml = `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>${active ? '누르면 다음 구독료 한 번이 0원이 돼요' : '첫 달을 무료로 시작해요'}</small><button class="btn" style="width:100%;margin-top:8px" id="subCouponBtn"${promo && !subPkg ? ' disabled' : ''} onclick="${promo ? 'useCouponPromo' : 'useCouponCode'}('${esc(coupon.id)}')">${active ? '쿠폰으로 다음 달 0원 만들기' : '쿠폰으로 한 달 무료 시작하기'}</button></div></div>`;
+  }else if(coupon && coupon.status === 'sent' && subCode){
+    couponHtml = subCodeHtml(subCode);
+  }else if(coupon && coupon.status === 'sent' && sc && sc.kind === 'code' && !active){
+    const old = sc.sent_at && Date.now() - new Date(sc.sent_at) > 60 * 864e5;
+    couponHtml = `<div class="pt-coupon"><div class="grow"><b>쿠폰 코드를 받아 두었어요</b><small>코드를 넣으면 한 달 무료로 시작해요</small>
+      ${native ? `<button class="btn" style="width:100%;margin-top:8px" id="subCouponBtn" onclick="useCouponCode('${esc(coupon.id)}')">코드 다시 보기</button>` : ''}
+      ${old ? `<button class="pt-link" onclick="returnCodeCoupon('${esc(coupon.id)}')">코드를 못 썼어요 · 포인트 돌려받기</button>` : ''}</div></div>`;
+  }
+  const legal = `<p class="sub-legal">냉큼 냉장고 구독 · 1개월 · ${esc(subPriceText())}<br>해지하지 않으면 한 달마다 저절로 결제돼요.<br>다음 결제 24시간 전까지 언제든 해지할 수 있어요.<br>해지는 아이폰 설정 > 내 이름 > 구독에서 해요.</p>
+    <div class="sub-links"><button class="text-btn" onclick="openTerms()">이용약관</button><button class="text-btn" onclick="openPrivacy()">개인정보 처리방침</button>${native ? '<button class="text-btn" onclick="restoreSubscription()">구독 다시 불러오기</button>' : ''}</div>`;
+  mc.innerHTML = `<div class="modal-top"><h3>냉장고 구독</h3>${x}</div>
+    <p class="sub" style="margin:4px 0 12px">${esc(currentHouseholdName())} · 냉장고 하나에 ${esc(subPriceText())}</p>
+    ${state}
+    ${couponHtml}
+    <div style="margin-top:14px">${main}</div>
+    ${legal}`;
+}
+function currentHouseholdName(){ const el = document.getElementById('menuHousehold'); return (el && el.textContent) || '우리 집 냉장고'; }
+async function buySubscription(){
+  if(subBusy || !subPkg || !currentHouseholdId) return;
+  if(!navigator.onLine){ showToast('인터넷이 끊겼어요. 연결한 뒤 다시 해 주세요'); return; }
+  subBusy = true;
+  const hid = currentHouseholdId, btn = document.getElementById('subBuyBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '결제 창을 여는 중…'; }
+  try{
+    const P = await rcFor(hid);
+    await rcMarkBuyer(P);
+    const r = await P.purchasePackage({ aPackage: subPkg });
+    if(rcHasEnt(r)){ showToast('구독했어요. 고마워요!'); waitServerSub(hid); }
+    else showToast('이 애플 계정은 이미 다른 냉장고를 구독하고 있어요');
+    renderSubSheet();
+  }catch(e){
+    if(!rcCancelled(e)){ console.error('구독 결제 실패', e); showToast('결제하지 못했어요. 잠시 뒤 다시 해 주세요'); }
+    renderSubSheet();
+  }finally{ subBusy = false; }
+}
+async function restoreSubscription(){
+  if(subBusy || !currentHouseholdId) return;
+  subBusy = true;
+  const hid = currentHouseholdId;
+  try{
+    const P = await rcFor(hid);
+    await rcMarkBuyer(P);
+    const r = await P.restorePurchases();
+    if(rcHasEnt(r)){ showToast('구독을 다시 불러왔어요'); waitServerSub(hid); }
+    else showToast('이 냉장고에 불러올 구독이 없어요');
+  }catch(e){ console.error('구독 다시 불러오기 실패', e); showToast('불러오지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  finally{ subBusy = false; renderSubSheet(); }
+}
+async function openManageSub(){
+  let url = 'https://apps.apple.com/account/subscriptions';
+  try{ const P = await rcFor(currentHouseholdId); const r = await P.getCustomerInfo(); const ci = r && (r.customerInfo || r); if(ci && ci.managementURL) url = ci.managementURL; }catch(_){}
+  const Browser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+  if(Browser) Browser.open({ url }).catch(()=>window.open(url, '_blank')); else window.open(url, '_blank');
+}
+// 구독 중(또는 예전에 구독했던 애플 계정): 애플 "프로모션 오퍼"로 한 달 0원 (App Store Connect 오퍼 ID free_month)
+// 쿠폰을 서버에서 먼저 잡아 두고(ready → sent) 결제 창을 열어요. 창을 닫으면 다시 ready 로 돌려요.
+async function useCouponPromo(couponId){
+  if(subBusy || !subPkg || !currentHouseholdId) return;
+  if(!navigator.onLine){ showToast('인터넷이 끊겼어요. 연결한 뒤 다시 해 주세요'); return; }
+  subBusy = true;
+  const hid = currentHouseholdId, wasActive = subActive(), btn = document.getElementById('subCouponBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '쿠폰을 거는 중…'; }
+  let reserved = false, paid = false;
+  try{
+    const P = await rcFor(hid);
+    const prod = subPkg.product, disc = (prod.discounts || []).find(x => x.identifier === 'free_month');
+    if(!disc) throw new Error('NO_PROMO_OFFER');
+    const offer = await P.getPromotionalOffer({ product: prod, discount: disc });
+    if(!offer) throw new Error('PROMO_NOT_ELIGIBLE');
+    const { data, error } = await sb.rpc('mark_coupon_promo_sent', { p_household_id: hid, p_coupon_id: couponId, p_store: 'APP_STORE' });
+    if(error || !(data && data.ok)) throw (error || new Error('COUPON_' + (data && data.reason)));
+    reserved = true;
+    await rcMarkBuyer(P);
+    await P.purchaseDiscountedPackage({ aPackage: subPkg, discount: offer });
+    paid = true;
+    showToast(wasActive ? '다음 결제가 0원으로 예약됐어요' : '한 달 무료로 구독을 시작했어요');
+    if(!wasActive) waitServerSub(hid);
+  }catch(e){
+    // 결제 창을 닫았으면 쿠폰을 그대로 돌려 둬요. 결제 중 알 수 없는 오류면 서버 알림이 정리해요.
+    if(reserved && !paid && rcCancelled(e)){ try{ await sb.rpc('unsend_promo_coupon', { p_household_id: hid, p_coupon_id: couponId }); }catch(_){} }
+    if(!rcCancelled(e)){ console.error('쿠폰 걸기 실패', e); showToast('쿠폰을 걸지 못했어요. 궁금한 점 물어보기로 알려 주세요'); }
+  }finally{ subBusy = false; await refreshPoints(); loadSubCoupon(); }
+}
+// 구독 전: 서버에서 1회용 오퍼 코드를 받아 애플 코드 넣는 창을 열어요
+async function useCouponCode(couponId){
+  if(subBusy || !currentHouseholdId) return;
+  subBusy = true;
+  const hid = currentHouseholdId, btn = document.getElementById('subCouponBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '코드를 받는 중…'; }
+  try{
+    const { data, error } = await sb.rpc('take_offer_code', { p_household_id: hid, p_coupon_id: couponId });
+    if(error) throw error;
+    if(!data || !data.ok){
+      showToast(data && data.reason === 'NO_CODE_LEFT' ? '쿠폰 코드를 준비하고 있어요. 조금 뒤 다시 해 주세요' : '쿠폰을 쓰지 못했어요');
+      return;
+    }
+    subCode = data.code;
+    await refreshPoints();
+  }catch(e){ console.error('쿠폰 코드 받기 실패', e); showToast('쿠폰을 쓰지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  finally{ subBusy = false; renderSubSheet(); }
+}
+function subCodeHtml(code){
+  return `<div class="pt-coupon"><div class="grow"><b>쿠폰 코드가 나왔어요</b><small>아래 코드를 복사한 뒤 [코드 넣기]를 눌러 붙여 넣어 주세요</small>
+    <div class="ob-code" style="margin:10px 0"><b style="font-size:17px;user-select:all">${esc(code)}</b></div>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="copySubCode()">코드 복사하기</button><button class="btn" style="flex:1" onclick="redeemSubCode()">코드 넣기</button></div></div></div>`;
+}
+async function copySubCode(){ try{ await navigator.clipboard.writeText(subCode); showToast('코드를 복사했어요'); }catch(_){ showToast('코드를 길게 눌러 복사해 주세요'); } }
+async function redeemSubCode(){
+  const hid = currentHouseholdId;
+  try{ const P = await rcFor(hid); await rcMarkBuyer(P); await P.presentCodeRedemptionSheet(); setTimeout(()=>waitServerSub(hid), 3000); }
+  catch(e){ console.error('코드 넣는 창 열기 실패', e); showToast('코드 넣는 창을 열지 못했어요'); }
+}
+async function returnCodeCoupon(couponId){
+  if(subBusy || !currentHouseholdId) return;
+  subBusy = true;
+  try{
+    const { data, error } = await sb.rpc('return_code_coupon', { p_household_id: currentHouseholdId, p_coupon_id: couponId });
+    if(error) throw error;
+    showToast(data && data.ok ? '5,900P를 돌려드렸어요' : '아직 돌려받을 수 없어요');
+  }catch(e){ console.error('쿠폰 돌려받기 실패', e); showToast('돌려받지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  finally{ subBusy = false; await refreshPoints(); loadSubCoupon(); }
+}
 function openMenu(){
-  renderMenuPoints(); refreshPoints();
+  renderMenuPoints(); refreshPoints(); renderMenuSub(); loadSubscription();
   const m = document.getElementById('nkMenu'); m.hidden = false;
   document.body.classList.add('no-scroll'); overlayOpened();
   document.getElementById('menuBtn').setAttribute('aria-expanded','true');
