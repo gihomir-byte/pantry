@@ -1598,7 +1598,7 @@ function cookAndDeduct(recipe, plan){
 }
 
 // [요리 끝내기] → 확인 창 없이 레시피만큼 바로 줄여요.
-// 레시피와 다르게 썼으면 알림의 [고치기]나 미션의 [재료 고치기]에서 그것만 고쳐요.
+// 레시피와 다르게 썼으면 요리 끝 창·알림의 [고치기]에서 그것만 고쳐요. 나중엔 냉장고 탭에서 고쳐요.
 function openCookConfirm(recipeId, mealDate){
   const r0 = recipes.find(x=>x.id===recipeId);
   const r = r0 && scaledRecipe(r0);
@@ -5435,9 +5435,9 @@ function renderMission(){
   // 미션이 남았으면 홈 맨 위(시작 카드 바로 아래), 다 끝나면 홈 맨 아래로 (사용자 요청 2026-12-01)
   const home = document.getElementById('page-home'), anchor = document.getElementById('homeSetup');
   if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
-  // after: 끝난 줄에 붙이는 작은 버튼 (요리한 날 재료 고치기만). 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02).
+  // 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02). 세 줄 모두 같은 모양: 끝나면 ✓했어요만 (2번에만 있던 [재료 고치기]는 뺐어요, 사용자 의견 2026-12-17).
   // 왼쪽 동그라미는 눌러야 할 칸처럼 보여서 없앴어요 (사용자 결정 2026-12-17). 할 일은 오른쪽 버튼 하나, 한 건 그 자리에 ✓했어요.
-  const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns">${after||''}<span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
+  const row = (ico, title, sub, done, btns) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns"><span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
@@ -5451,9 +5451,9 @@ function renderMission(){
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
       ${row('🛒', '오늘 새로 들어온 재료가 있나요?', e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장 본 재료를 넣어 주세요', !!(e.inq || e.shop==='receipt'),
-        `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`, '')}
+        `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`)}
       ${row('🍳', '오늘 사용한 재료가 있나요?', e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 사용한 재료가 없어요' : e.meal==='used' ? '쓴 재료를 냉장고에 적었어요' : '요리했으면 쓴 재료가 줄어요', !!e.meal,
-        `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`, e.meal==='cook' ? `<button class="todo-btn ghost" onclick="openCookEdit()">재료 고치기</button>` : '')}
+        `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`)}
       ${missionCheckRow(e, checkDone, row)}
     </div>
     ${fam.length ? `<div class="ms-fam">${fam.map(([k,v])=>`${esc(k)} ${missionDone(v)||v.done?'✓ 다 했어요':`${missionCount(v)}/3`}`).join(' · ')}</div>` : ''}
@@ -5565,12 +5565,12 @@ function missionInqYes(){
 function missionCheckRow(e, checkDone, row){
   const goal = missionCheckGoal();
   // ③은 ①(새로 들어온 재료)과 ②(사용한 재료)를 끝낸 뒤에만 할 수 있어요. ①②끼리는 순서 없음(사용자 요청 2026-12-02).
-  if(!checkDone && !missionCheckReady(e)) return row('🔒', '실제 냉장고 속 재료와 맞춰 주세요', '위 미션 2개를 먼저 해 주세요', false, `<button class="todo-btn" disabled aria-disabled="true">확인하기</button>`, '').replace('class="ms-row ', 'class="ms-row locked ');
-  if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`, '');
-  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '', '');
+  if(!checkDone && !missionCheckReady(e)) return row('🔒', '실제 냉장고 속 재료와 맞춰 주세요', '위 미션 2개를 먼저 해 주세요', false, `<button class="todo-btn" disabled aria-disabled="true">확인하기</button>`).replace('class="ms-row ', 'class="ms-row locked ');
+  if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`);
+  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '');
   const n = inventory.filter(x=>x.level>0).length;
   return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', `냉장고 탭에서 재료 ${n}개를 보고, 다른 것만 고쳐요`, false,
-    `<button class="todo-btn" onclick="startFridgeCheck()">확인하기</button>`, '');
+    `<button class="todo-btn" onclick="startFridgeCheck()">확인하기</button>`);
 }
 function missionCheckReady(e){ e = e || missionDay(); return !!e.meal && !!(e.inq || e.shop==='receipt'); }
 // 포인트 창: 어떻게 쌓이고, 어디에 쓰고, 어떻게 받는지 (사용자 요청 2026-12-02: 겉핥기 말고 제대로)
@@ -5704,6 +5704,8 @@ function openCookPicker(){
 function cookWithoutRecipe(){
   closeModal();
   withUndo(()=>{ logActivity('cook_free', {}); missionMark('meal', 'cook'); }, '오늘 요리한 걸 적었어요');
+  // 레시피 없이 요리한 날: 바로 쓴 재료를 고르게 해요 (미션 2번의 [재료 고치기]를 뺐어요, 2026-12-17). 안 골라도 닫으면 돼요.
+  if(inventory.some(x=>x.level>0)) openCookEdit();
 }
 // ===== 오늘 먹은 것: 쓴 재료 고치기 =====
 // 요리해서 줄인 재료는 오늘 미션 기록(e.used)에 남겨 둬요. 냉장고마다 따로 저장돼요.
