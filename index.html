@@ -67,8 +67,8 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:var(--r-m);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
 .modal-backdrop{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
-.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}
-.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.modal-actions .btn,.panel-head .btn,.cam-head .btn,.cam-bar .btn{white-space:nowrap}.modal-actions>*{flex:1}
+.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field .lbl{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.modal-actions .btn,.panel-head .btn,.cam-head .btn,.cam-bar .btn{white-space:nowrap}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
 .toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8ED9BB;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
 button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
@@ -1876,6 +1876,7 @@ function autoFillIngredient(form){
   if(!form.category.dataset.touched){ form.category.value = cat; changed.push(cat); }
   if(!form.location.dataset.touched){ form.location.value = loc; changed.push(loc); }
   if(!form.unit.dataset.touched){ form.unit.value = unit; }
+  renderAddMode(form);
   const place = {'냉장':'냉장실','냉동':'냉동실','실온':'실온','김치냉장고':'김치냉장고'}[form.location.value] || form.location.value;
   if(hint) hint.textContent = changed.length ? `${place}에 둘게요. 다르면 [더 적기]에서 바꿔요` : '';
 }
@@ -2615,7 +2616,8 @@ function openIngredientModal(opts){
  <div class="or-line"><span>또는 직접 적기</span></div>`}
  <form id="ingredientForm" data-now="${now?1:''}" onsubmit="saveIngredient(event)"><div class="form-grid">
  <div class="field full"><label for="ingName">재료 이름</label><input id="ingName" name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
- <div class="field full"><label for="ingQty">얼마나 있어요?</label><div class="ing-qty"><input id="ingQty" name="qty" type="number" min="0.01" step="any" required value="1" inputmode="decimal"><select name="unit" aria-label="단위" onchange="this.dataset.touched=1"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select></div></div>
+ <div class="field full"><label for="ingQty">얼마나 있어요?</label><div class="ing-qty"><input id="ingQty" name="qty" type="number" min="0.01" step="any" required value="1" inputmode="decimal" oninput="renderAddMode(this.form)"><select name="unit" aria-label="단위" onchange="this.dataset.touched=1;renderAddMode(this.form)"><option>개</option><option>모</option><option>팩</option><option>봉</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option></select></div></div>
+ <div class="field full"><span class="lbl" id="ingModeLbl">어떻게 셀까요?</span><input type="hidden" name="show"><div class="mode-pick add-mode" id="ingModePick" role="group" aria-labelledby="ingModeLbl"></div><span class="sub" id="ingModeNote"></span></div>
  </div>
  <details class="ing-more"><summary>더 적기<small>소비기한, 보관 장소, 가격, 메모 · 안 적어도 돼요</small></summary><div class="form-grid">
  <div class="field"><label>소비기한</label><input name="expiry" type="date"></div>
@@ -2625,7 +2627,30 @@ function openIngredientModal(opts){
  <div class="field"><label>가격</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="예: 3500"></div>
  <div class="field"><label>메모</label><input name="note" placeholder="예: 개봉함"></div>
  </div></details><div class="modal-actions"><button type="submit" class="btn ghost" data-more="1">넣고 하나 더</button><button type="submit" class="btn" style="flex:1">냉장고에 넣기</button></div>${now ? `<button type="button" class="text-btn" style="display:block;width:100%;min-height:40px;color:var(--muted);font-size:13px" onclick="closeModal();openReceiptPicker()">📷 사진으로 한 번에 넣기</button>` : ''}<button type="button" class="text-btn" style="display:block;width:100%;min-height:44px;color:var(--muted)" onclick="closeModal()">닫기</button></form>`);
+ renderAddMode(document.getElementById('ingredientForm'));
 }
+// 직접 넣기에서도 "어떻게 셀까요?"(개수·컵·인분·요리 횟수)를 고를 수 있어요 (사용자 요청 2026-12-17).
+// 재료 자세히 보기의 같은 칸과 같은 함수(modeOptions·autoMode·modeNote)를 써요. 안 고르면 앱이 알아서 골라요.
+function addDraft(form){
+  return {name: form.name.value.trim(), qty: Number(form.qty.value)||1, unit: form.unit.value, category: form.category.value, note: form.note ? form.note.value : ''};
+}
+function renderAddMode(form){
+  const box = document.getElementById('ingModePick');
+  if(!form || !box) return;
+  const d = addDraft(form), opts = modeOptions(d);
+  const picked = form.show.dataset.touched && opts.includes(form.show.value) ? form.show.value : addAutoMode(d);
+  form.show.value = picked;
+  box.innerHTML = opts.map(m=>`<button type="button" class="${picked===m?'on':''}" aria-pressed="${picked===m}" onclick="pickAddMode(this.form,'${m}')">${m==='count' ? esc(countWord(d)) : MODE_WORD[m]}</button>`).join('');
+  const note = document.getElementById('ingModeNote');
+  if(note) note.innerHTML = picked==='count' ? '' : modeNote(Object.assign(d, {show: picked}));
+}
+// 안 골랐을 때 보여 줄 칸: 넣은 뒤 fixUnit이 고를 것과 같게 (고기 1팩처럼 무게를 모르면 요리 횟수)
+function addAutoMode(d){
+  const r = unitRule(d.name);
+  if(r && r[1]==='g' && !r[2] && ['개','팩',''].includes(d.unit||'') && !gramsPerUnit(d)) return 'cooks';
+  return autoMode(d);
+}
+function pickAddMode(form, mode){ form.show.value = mode; form.show.dataset.touched = 1; renderAddMode(form); }
 // 재료 그림 고르기 (사용자 결정 2026-12-09): 엉뚱한 그림보다 종류 그림이나 글자가 나아요.
 //  1) 확실히 아는 재료 → 그 재료 그림 (사과 🍎, 계란 🥚 …)
 //  2) 그림이 애매한 재료 → 종류 그림: 면 🍜 · 고기 🥩 · 생선·해산물 🐟 · 채소 🥬 · 양념 🫙 · 간식 🍪 · 마실 것 🥤 · 우유류 🥛 · 가루·곡물 🌾 · 콩 🫘
@@ -2931,8 +2956,12 @@ function saveIngredient(e) {
     price: Number(f.get('price'))||0,
     emoji: getIngredientEmoji(name, category)
   });
-  ensureRough(inventory[inventory.length-1]);
-  recordPurchase(inventory[inventory.length-1], 'manual');
+  const added = inventory[inventory.length-1];
+  // 사용자가 직접 고른 세는 방법만 저장해요. 안 골랐으면 앱 규칙(autoMode·fixUnit)을 그대로 따라가요.
+  const show = f.get('show');
+  if(e.target.show.dataset.touched && show && modeOptions(added).includes(show)) added.show = show;
+  ensureRough(added);
+  recordPurchase(added, 'manual');
   if(seasonKey(name)) setSeasoning(seasonKey(name), 'have');
   logActivity('add_manual', {item:name});
 
