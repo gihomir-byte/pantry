@@ -1,0 +1,50 @@
+name: 자동 시험
+
+# PR을 올리거나 고칠 때마다, 그리고 main에 합칠 때마다 돌아요.
+# 하나라도 빨간색(실패)이면 합치지 않아요.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: 핵심 흐름 시험 (진짜 Supabase 구조)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 필요한 것 설치
+        run: npm ci
+
+      - name: 시험용 브라우저 설치
+        run: npx playwright install --with-deps chromium
+
+      - name: 시험 서버(로컬 Supabase) 켜고 서버 구조 넣기
+        run: npm run test:server
+
+      - name: 시험 돌리기
+        run: npx playwright test
+        env:
+          CI: "1"
+
+      - name: 실패한 화면 사진 올리기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 실패한-시험-결과
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
