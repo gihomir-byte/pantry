@@ -295,7 +295,8 @@ span.tut-btn{display:grid;place-items:center}
 .tut-photo{display:block;width:100%;border:1px dashed var(--faint);border-radius:var(--r-l);background:var(--surface-2);padding:16px 16px 12px;font-family:inherit;text-align:left;color:var(--text)}
 .tut-photo-go{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;font-size:13px;font-weight:700;color:var(--primary-ink)}
 .tut-photo-go .svg-ico{width:16px;height:16px}
-.tut-photo-sm .tut-receipt p:nth-of-type(n+3):not(.sum){display:none}
+.tut-photo-sm .tut-receipt p:nth-of-type(n+3):not(.sum):not(.more){display:none}
+.tut-receipt p.more{display:none}.tut-photo-sm .tut-receipt p.more{display:flex}
 .tut-receipt{max-width:220px;margin:0 auto;background:#fff;border:1px solid var(--border);padding:12px;font-size:12px;line-height:1.6;transform:rotate(-1.5deg);box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .tut-receipt b{display:block;text-align:center;font-size:13px}.tut-receipt small{display:block;text-align:center;color:var(--muted);margin-bottom:8px}
 .tut-receipt p{display:flex;justify-content:space-between;margin:0}.tut-receipt p.sum{border-top:1px dashed var(--faint);margin-top:4px;padding-top:4px;font-weight:700}
@@ -1360,6 +1361,15 @@ function shopInfo(s, sources){
   let why = shortList(items);
   if(partial) why += ` · 집에 ${amtText(s.name, nd.have, sum.unit)} 있어요`;
   return {qty, why, buy};
+}
+// 창이 열리고 조금 뒤 첫 칸으로 커서를 옮겨요.
+// 그 사이에 사용자가 벌써 다른 칸을 눌렀으면 커서를 빼앗지 않아요(쓰던 글자가 엉뚱한 칸으로 가지 않게).
+function focusLater(id, ms){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    if(a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== id) return;
+    document.getElementById(id)?.focus();
+  }, ms);
 }
 function shortList(arr){ return arr.length > 2 ? `${arr.slice(0,2).join(', ')} 외 ${arr.length-2}개` : arr.join(', '); }
 // 식단에서 뺐거나 먹은 요리, 만들기를 그만둔 요리 몫은 장보기에서 빼요.
@@ -4524,7 +4534,7 @@ function openNeedText(payload, info){
     <p class="hint">${insta ? '인스타그램 글은 바로 읽을 수 없어요.<br>게시물 글을 복사해서 아래에 붙여 주세요.' : yt ? '이 영상에서 레시피를 찾지 못했어요.<br>영상 설명이나 고정 댓글을 복사해 붙여 주세요.' : '이 링크에서 레시피를 찾지 못했어요.<br>레시피 글을 복사해서 아래에 붙여 주세요.'}</p>${importWhyHtml(info)}
     <div class="field"><label for="needText">레시피 글</label><textarea id="needText" rows="7" placeholder="예: 두부 1모, 대파 1대, 간장 2큰술&#10;1. 두부를 썰어요&#10;2. 팬에 구워요"></textarea></div>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="openRecipeEditor({url:lastImport.url, source:lastImport.url?sourceOfUrl(lastImport.url):'text', name:(lastImport.meta.title||'').slice(0,30), image:lastImport.meta.image||'', sourceName:lastImport.meta.sourceName||''})">직접 쓰기</button><button class="btn" style="flex:1" onclick="submitNeedText()">정리하기</button></div>`);
-  setTimeout(()=>document.getElementById('needText')?.focus(), 80);
+  focusLater('needText', 80);
 }
 function submitNeedText(){
   const t = (document.getElementById('needText')?.value || '').trim();
@@ -4561,7 +4571,7 @@ function openRecipeEditor(draft, opts){
     <div class="field" style="margin-top:12px"><label for="reMemo">내 메모 (선택)</label><textarea id="reMemo" rows="2" maxlength="300" placeholder="예: 설탕은 반만 넣어야 딱 맞아요">${esc(d.memo||'')}</textarea></div>
     <p class="re-help">재료 이름을 냉장고와 같게 쓰면 있는 재료를 찾아 줘요.</p>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="${editing ? `showRecipe('${d.id}')` : 'closeModal()'}">취소</button><button class="btn" style="flex:2" onclick="saveRecipeDraft()">${editing ? '저장하기' : '레시피북에 넣기'}</button></div>`);
-  if(!opts.fresh && !editing) setTimeout(()=>document.getElementById('reName')?.focus(), 80);
+  if(!opts.fresh && !editing) focusLater('reName', 80);
 }
 // 사진은 작게 줄여서 저장해요 (가족 냉장고 데이터가 너무 무거워지지 않게)
 function setRecipePhoto(e){
@@ -6538,7 +6548,7 @@ async function saveMyName(name) {
     currentUser = data.user;
     const el = document.getElementById('myNameInput');
     if (el) el.value = name;
-    rememberMyName(); renderHeaderFamily();
+    rememberMyName(); renderHeaderFamily(); renderFridgeMembers();
   }
 }
 
@@ -6583,7 +6593,7 @@ function obGo(screen, opts = {}) {
     document.getElementById('authPasswordLabel').textContent = signup ? '비밀번호 (8자 이상, 영문과 숫자 섞기)' : '비밀번호';
     document.getElementById('obForgotPw').style.display = signup ? 'none' : '';
     obMsg('authMessage', '');
-    setTimeout(() => document.getElementById('authEmail').focus(), 50);
+    focusLater('authEmail', 50);
   }
 
   if (screen === 'invite') {
@@ -6597,12 +6607,12 @@ function obGo(screen, opts = {}) {
 
   if (screen === 'newpw') {
     obMsg('obNewPwMsg', '');
-    setTimeout(() => document.getElementById('newPassword').focus(), 50);
+    focusLater('newPassword', 50);
   }
 
   if (screen === 'code') {
     obMsg('obCodeMsg', '');
-    setTimeout(() => document.getElementById('inviteCode').focus(), 50);
+    focusLater('inviteCode', 50);
   }
 }
 
@@ -8288,6 +8298,7 @@ const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10
 function tutSourceArt(k){
   if(k === 'receipt') return `<div class="tut-receipt"><b>OO마트</b><small>11월 30일 18:42</small>
       <p><span>서울우유 1L</span><span>2,800</span></p><p><span>특란 10구</span><span>4,900</span></p><p><span>양파 1망(3입)</span><span>3,500</span></p><p><span>국산콩 두부</span><span>1,500</span></p>
+      <p class="more"><span>그 밖에 2개</span><span>5,000</span></p>
       <p class="sum"><span>합계</span><span>12,700원</span></p></div>`;
   if(k === 'app') return `<div class="tut-order"><div class="tut-order-head"><b>주문 내역</b><small>내일 아침 도착</small></div>
       ${TUT_READ.map(([e,n,q])=>`<p><span class="th">${ingredientIcon(n)}</span><span>${n} ${q}</span></p>`).join('')}</div>`;
