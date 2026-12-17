@@ -93,3 +93,35 @@ test('단골로 넣고 뺄 수 있어요', async ({ page }) => {
   await modal(page).getByRole('button', { name: '단골에서 빼기' }).click();
   await expect(modal(page).getByRole('button', { name: '단골로 넣기' })).toBeVisible();
 });
+
+test('링크로 넣은 레시피는 사진을 눌러 원본을 볼 수 있어요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '레시피');
+  const url = 'https://www.instagram.com/p/naengkeum-test/';
+  // 링크 가져오기 대신 같은 고치기 창을 바로 열어요 (사진은 큰 그림이어야 보여요)
+  await page.evaluate((url) => {
+    const c = document.createElement('canvas'); c.width = c.height = 240;
+    const g = c.getContext('2d'); g.fillStyle = '#c0502a'; g.fillRect(0, 0, 240, 240);
+    openRecipeEditor({ url, source: 'instagram', name: '닭갈비', image: c.toDataURL('image/jpeg') });
+  }, url);
+  await page.locator('#reIng').fill('닭다리살 500g');
+  await page.locator('#reSteps').fill('볶아요');
+  await page.getByRole('button', { name: '레시피북에 넣기' }).click();
+  const save = modal(page).getByRole('button', { name: '이렇게 저장' });
+  if (await save.waitFor({ timeout: 3000 }).then(() => true, () => false)) await save.click();
+  await expect(modal(page)).toContainText('닭갈비');
+
+  // 사진 자체가 원본 링크예요. 원본 보기 상자는 따로 없어요
+  const hero = modal(page).locator('a.rd-hero');
+  await expect(hero).toHaveAttribute('href', url);
+  await expect(hero).toContainText('인스타그램에서 보기');
+  await expect(modal(page).locator('.rd-source')).toHaveCount(0);
+  await expect(modal(page).getByText('사진과 자세한 설명이 있어요')).toHaveCount(0);
+  // 사진이 있으면 글자 링크는 숨어 있어요 (겹치는 버튼 없이)
+  await expect(modal(page).locator('.rd-src-link')).toBeHidden();
+
+  // 사진을 못 불러오면 글자 링크가 대신 나와요
+  await page.evaluate(() => { const img = document.querySelector('a.rd-hero img'); img.dataset.alt = ''; thumbFail(img); });
+  await expect(modal(page).locator('a.rd-hero')).toHaveCount(0);
+  await expect(modal(page).getByRole('link', { name: '인스타그램에서 원본 보기' })).toHaveAttribute('href', url);
+});
