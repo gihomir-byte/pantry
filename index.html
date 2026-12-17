@@ -5355,8 +5355,11 @@ function missionEdit(fn){
 let missionQuiet = false;
 function missionProgressToast(n){
   const msg = `미션 1개를 완성했어요 (3개 중 ${n}개)`;
-  // 다른 알림(되돌리기 등)이 떠 있으면 끝난 뒤에 보여요
-  setTimeout(()=>{ const t = document.getElementById('toast'); if(t && t.classList.contains('show')) setTimeout(()=>showToast(msg), 2100); else showToast(msg); }, 30);
+  // 다른 알림(되돌리기 등)이 떠 있으면 끝난 뒤에 보여요.
+  // 기다리는 사이 새 알림이 또 떴으면 또 기다려요 (미션 알림이 방금 지운 재료의 [되돌리기]를 덮지 않게, 12/17 시험에서 찾음)
+  let waits = 0;
+  const show = () => { const t = document.getElementById('toast'); if(t && t.classList.contains('show') && waits++ < 5){ setTimeout(show, 2100); return; } showToast(msg); };
+  setTimeout(show, 30);
 }
 // 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료를 넣으면 ①, 양을 줄이거나 다 쓰면 ②.
 // ③(냉장고와 똑같나요)은 [확인하기] 확인 화면에서만 쳐요. 재료 하나 고쳐서 ②③이 한꺼번에 끝나지 않게(사용자 지적 2026-12-02).
