@@ -507,7 +507,8 @@ details[open]>*:not(summary){animation:fadeIn .2s var(--ease-out)}
   .toast{transition:opacity .2s}
 }
 /* ===== 웹 티 지우기: 누를 때 번쩍임·길게 누름 메뉴·글자 선택 막기, 숫자 폭 맞추기 ===== */
-html{-webkit-tap-highlight-color:transparent}
+html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* 아이폰: 버튼을 빨리 두 번 누르면 화면이 커지던 것 막기 (두 손가락으로 키우기는 그대로) */
 button,.nav-btn,.dr-row,.lic-row,.chip,.pchip,.seg,.ptab,header,.bottom-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg{-webkit-touch-callout:none;-webkit-user-drag:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}

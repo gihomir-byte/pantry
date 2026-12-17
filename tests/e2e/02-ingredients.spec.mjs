@@ -66,3 +66,10 @@ test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르
   await foodRow(page, '쌀').locator('.food-info').click();
   await expect(modal(page).locator('.mode-pick button.on')).toHaveText('요리 횟수');
 });
+
+test('아이폰에서 [+]를 빨리 두 번 눌러도 화면이 커지지 않게 막아 두었어요', async ({ page }) => {
+  await signUp(page);
+  // 화면 전체에 "두 번 눌러 키우기 끄기"가 걸려 있어야 해요 (두 손가락으로 키우기는 그대로)
+  const html = await page.evaluate(() => getComputedStyle(document.documentElement).touchAction);
+  expect(html).toBe('manipulation');
+});
