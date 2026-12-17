@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="버리기 전에, 냉큼 확인하는 우리 집 냉장고.">
 <link rel="manifest" href="/manifest.json?v=5">
@@ -507,7 +507,8 @@ details[open]>*:not(summary){animation:fadeIn .2s var(--ease-out)}
   .toast{transition:opacity .2s}
 }
 /* ===== 웹 티 지우기: 누를 때 번쩍임·길게 누름 메뉴·글자 선택 막기, 숫자 폭 맞추기 ===== */
-html{-webkit-tap-highlight-color:transparent}
+/* 화면 확대 막기(사용자 결정 12-17): 빨리 두 번 누르기·두 손가락 벌리기 모두 확대 안 됨. 위아래·옆으로 밀기는 그대로 */
+html{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 button,.nav-btn,.dr-row,.lic-row,.chip,.pchip,.seg,.ptab,header,.bottom-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg{-webkit-touch-callout:none;-webkit-user-drag:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
@@ -634,6 +635,9 @@ button.yn{padding:4px 8px;border-radius:8px}
 </head>
 <body class="auth-pending">
 <script>
+/* 아이폰 사파리는 user-scalable=no를 안 따라서 두 손가락 확대를 직접 막아요 */
+['gesturestart','gesturechange'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false}); });
+
 // ── 줄바꿈 다듬기 ─────────────
 // 화면에 글이 들어올 때마다 한 번에 맞춰요. (팝업·안내·토스트·빈 화면도 모두)
 // · 문장이 끝나면(…요. …다. …까?) 다음 문장은 새 줄에서 시작해요.
