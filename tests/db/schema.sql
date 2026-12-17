@@ -98,6 +98,20 @@ create table public.household_short_invites (
   expires_at timestamp with time zone default (now() + '7 days'::interval) not null
 );
 
+-- [3] household_subscriptions
+create table public.household_subscriptions (
+  household_id uuid not null,
+  product_id text,
+  store text,
+  environment text,
+  period_type text,
+  expires_at timestamp with time zone,
+  will_renew boolean default false not null,
+  billing_issue boolean default false not null,
+  buyer_user_id uuid,
+  updated_at timestamp with time zone default now() not null
+);
+
 -- [3] households
 create table public.households (
   id uuid default gen_random_uuid() not null,
@@ -219,6 +233,23 @@ create table public.recipes_external (
   updated_at timestamp with time zone default now() not null
 );
 
+-- [3] store_events
+create table public.store_events (
+  id text not null,
+  household_id uuid,
+  type text,
+  received_at timestamp with time zone default now() not null
+);
+
+-- [3] store_offer_codes
+create table public.store_offer_codes (
+  code text not null,
+  store text default 'APP_STORE'::text not null,
+  coupon_id uuid,
+  given_at timestamp with time zone,
+  created_at timestamp with time zone default now() not null
+);
+
 -- [4] ai_limits.ai_limits_monthly_limit_check
 alter table public.ai_limits add constraint ai_limits_monthly_limit_check CHECK ((monthly_limit >= 0));
 
@@ -266,6 +297,9 @@ alter table public.household_members add constraint household_members_pkey PRIMA
 
 -- [4] household_short_invites.household_short_invites_pkey
 alter table public.household_short_invites add constraint household_short_invites_pkey PRIMARY KEY (code);
+
+-- [4] household_subscriptions.household_subscriptions_pkey
+alter table public.household_subscriptions add constraint household_subscriptions_pkey PRIMARY KEY (household_id);
 
 -- [4] households.households_invite_code_key
 alter table public.households add constraint households_invite_code_key UNIQUE (invite_code);
@@ -366,6 +400,15 @@ alter table public.recipes_external add constraint recipes_external_review_check
 -- [4] recipes_external.recipes_external_source_unique
 alter table public.recipes_external add constraint recipes_external_source_unique UNIQUE (source_provider, source_recipe_id);
 
+-- [4] store_events.store_events_pkey
+alter table public.store_events add constraint store_events_pkey PRIMARY KEY (id);
+
+-- [4] store_offer_codes.store_offer_codes_coupon_id_key
+alter table public.store_offer_codes add constraint store_offer_codes_coupon_id_key UNIQUE (coupon_id);
+
+-- [4] store_offer_codes.store_offer_codes_pkey
+alter table public.store_offer_codes add constraint store_offer_codes_pkey PRIMARY KEY (code);
+
 -- [5] ai_requests.ai_requests_household_id_fkey
 alter table public.ai_requests add constraint ai_requests_household_id_fkey FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE;
 
@@ -398,6 +441,9 @@ alter table public.household_short_invites add constraint household_short_invite
 
 -- [5] household_short_invites.household_short_invites_household_id_fk
 alter table public.household_short_invites add constraint household_short_invites_household_id_fkey FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE;
+
+-- [5] household_subscriptions.household_subscriptions_household_id_fk
+alter table public.household_subscriptions add constraint household_subscriptions_household_id_fkey FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE;
 
 -- [5] households.households_created_by_fkey
 alter table public.households add constraint households_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -437,6 +483,9 @@ alter table public.push_subscriptions add constraint push_subscriptions_user_id_
 
 -- [5] recipe_ingredients.recipe_ingredients_recipe_id_fkey
 alter table public.recipe_ingredients add constraint recipe_ingredients_recipe_id_fkey FOREIGN KEY (recipe_id) REFERENCES recipes_external(id) ON DELETE CASCADE;
+
+-- [5] store_offer_codes.store_offer_codes_coupon_id_fkey
+alter table public.store_offer_codes add constraint store_offer_codes_coupon_id_fkey FOREIGN KEY (coupon_id) REFERENCES free_month_coupons(id) ON DELETE SET NULL;
 
 -- [6] ai_requests_household_idx
 CREATE INDEX ai_requests_household_idx ON public.ai_requests USING btree (household_id, kind, status, created_at);
@@ -980,6 +1029,25 @@ begin
 end; $function$
 ;
 
+-- [7] get_coupon_store(p_household_id uuid)
+CREATE OR REPLACE FUNCTION public.get_coupon_store(p_household_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := public.nk_require_member(p_household_id); c public.free_month_coupons;
+begin
+  select * into c from public.free_month_coupons
+   where household_id = p_household_id and status in ('ready', 'sent')
+   order by claimed_at desc limit 1;
+  if c.id is null then return null; end if;
+  return json_build_object('id', c.id, 'status', c.status, 'sent_at', c.sent_at,
+    'kind', case when coalesce(c.store_offer_ref, '') like 'code:%' then 'code'
+                 when coalesce(c.store_offer_ref, '') like 'promo:%' then 'promo' else null end);
+end; $function$
+;
+
 -- [7] get_point_history(p_household_id uuid, p_limit integer, p_befor
 CREATE OR REPLACE FUNCTION public.get_point_history(p_household_id uuid, p_limit integer DEFAULT 30, p_before_id bigint DEFAULT NULL::bigint)
  RETURNS json
@@ -1046,6 +1114,30 @@ begin
     'expiring', case when soon.first_on is null then null else json_build_object(
                   'first_on', soon.first_on, 'first_points', soon.first_pts, 'points', soon.total_pts) end
   );
+end; $function$
+;
+
+-- [7] get_subscription(p_household_id uuid)
+CREATE OR REPLACE FUNCTION public.get_subscription(p_household_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  me uuid := public.nk_require_member(p_household_id);
+  s public.household_subscriptions;
+begin
+  select * into s from public.household_subscriptions where household_id = p_household_id;
+  return json_build_object(
+    'active', s.household_id is not null and s.expires_at > now(),
+    'expires_at', s.expires_at,
+    'will_renew', coalesce(s.will_renew, false),
+    'billing_issue', coalesce(s.billing_issue, false),
+    'store', s.store,
+    'product_id', s.product_id,
+    'mine', s.buyer_user_id is not null and s.buyer_user_id = me,
+    'had', s.household_id is not null);
 end; $function$
 ;
 
@@ -1145,6 +1237,23 @@ begin
     execute 'delete from public.push_subscriptions where household_id = $1 and user_id = $2' using p_household_id, me;
   end if;
   return json_build_object('ok', true, 'deleted', false);
+end; $function$
+;
+
+-- [7] mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p
+CREATE OR REPLACE FUNCTION public.mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p_store text)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := public.nk_require_member(p_household_id);
+begin
+  if not exists (select 1 from public.free_month_coupons
+                  where id = p_coupon_id and household_id = p_household_id) then
+    return json_build_object('ok', false, 'reason', 'NO_COUPON');
+  end if;
+  return public.store_coupon_sent(p_coupon_id, coalesce(nullif(p_store, ''), 'APP_STORE'), 'promo:free_month');
 end; $function$
 ;
 
@@ -1295,6 +1404,18 @@ begin
 end; $function$
 ;
 
+-- [7] nk_household_subscribed(p_household_id uuid)
+CREATE OR REPLACE FUNCTION public.nk_household_subscribed(p_household_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (select 1 from public.household_subscriptions s
+                  where s.household_id = p_household_id and s.expires_at > now());
+$function$
+;
+
 -- [7] nk_household_unlimited(p_household_id uuid)
 CREATE OR REPLACE FUNCTION public.nk_household_unlimited(p_household_id uuid)
  RETURNS boolean
@@ -1307,7 +1428,8 @@ AS $function$
     select 1 from public.household_members m
       join auth.users u on u.id = m.user_id
       join public.ai_unlimited a on lower(a.email) = lower(u.email)
-     where m.household_id = p_household_id);
+     where m.household_id = p_household_id)
+      or public.nk_household_subscribed(p_household_id);
 $function$
 ;
 
@@ -1677,6 +1799,28 @@ begin
 end; $function$
 ;
 
+-- [7] return_code_coupon(p_household_id uuid, p_coupon_id uuid)
+CREATE OR REPLACE FUNCTION public.return_code_coupon(p_household_id uuid, p_coupon_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := public.nk_require_member(p_household_id); c public.free_month_coupons;
+begin
+  select * into c from public.free_month_coupons where id = p_coupon_id and household_id = p_household_id;
+  if c.id is null then return json_build_object('ok', false, 'reason', 'NO_COUPON'); end if;
+  if c.status <> 'sent' or coalesce(c.store_offer_ref, '') not like 'code:%' then
+    return json_build_object('ok', false, 'reason', 'BAD_STATUS', 'status', c.status);
+  end if;
+  if c.sent_at > now() - interval '60 days' then
+    return json_build_object('ok', false, 'reason', 'TOO_EARLY',
+                             'after', to_char((c.sent_at + interval '60 days') at time zone 'Asia/Seoul', 'YYYY-MM-DD'));
+  end if;
+  return public.nk_coupon_return(c.id, 'code_unused', me, true);
+end; $function$
+;
+
 -- [7] return_free_month(p_household_id uuid, p_coupon_id uuid)
 CREATE OR REPLACE FUNCTION public.return_free_month(p_household_id uuid, p_coupon_id uuid)
  RETURNS json
@@ -1845,6 +1989,125 @@ begin
 end; $function$
 ;
 
+-- [7] store_set_subscription(p_household_id uuid, p_product_id text, 
+CREATE OR REPLACE FUNCTION public.store_set_subscription(p_household_id uuid, p_product_id text, p_store text, p_environment text, p_period_type text, p_expires_at timestamp with time zone, p_will_renew boolean, p_billing_issue boolean, p_buyer_user_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if not exists (select 1 from public.households where id = p_household_id) then
+    return json_build_object('ok', false, 'reason', 'NO_HOUSEHOLD');
+  end if;
+  insert into public.household_subscriptions as s
+    (household_id, product_id, store, environment, period_type, expires_at, will_renew, billing_issue, buyer_user_id, updated_at)
+  values (p_household_id, p_product_id, p_store, p_environment, p_period_type, p_expires_at,
+          coalesce(p_will_renew, false), coalesce(p_billing_issue, false), p_buyer_user_id, now())
+  on conflict (household_id) do update set
+    product_id = excluded.product_id, store = excluded.store, environment = excluded.environment,
+    period_type = excluded.period_type, expires_at = excluded.expires_at,
+    will_renew = excluded.will_renew, billing_issue = excluded.billing_issue,
+    buyer_user_id = coalesce(excluded.buyer_user_id, s.buyer_user_id), updated_at = now();
+  return json_build_object('ok', true);
+end; $function$
+;
+
+-- [7] store_settle_coupons(p_event_id text, p_household_id uuid, p_ty
+CREATE OR REPLACE FUNCTION public.store_settle_coupons(p_event_id text, p_household_id uuid, p_type text, p_period_type text, p_offer_code text, p_transaction_id text, p_purchased_at timestamp with time zone)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare c public.free_month_coupons; n int := 0; ins text;
+begin
+  if p_event_id is null or p_event_id = '' then raise exception 'EVENT_ID_REQUIRED'; end if;
+  delete from public.store_events where received_at < now() - interval '40 days';
+  insert into public.store_events(id, household_id, type) values (p_event_id, p_household_id, p_type)
+  on conflict (id) do nothing returning id into ins;
+  if ins is null then return json_build_object('ok', true, 'already', true); end if;
+ 
+  if p_type = 'INITIAL_PURCHASE'
+     and (coalesce(p_offer_code, '') <> '' or p_period_type in ('PROMOTIONAL', 'INTRO', 'TRIAL')) then
+    for c in select * from public.free_month_coupons
+              where household_id = p_household_id and status = 'sent'
+                and coalesce(store_offer_ref, '') like 'code:%'
+    loop
+      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'offer:' || p_event_id));
+      n := n + 1;
+    end loop;
+  end if;
+ 
+  for c in select * from public.free_month_coupons
+            where household_id = p_household_id and status = 'sent'
+              and coalesce(store_offer_ref, '') like 'promo:%'
+  loop
+    if p_type in ('RENEWAL', 'INITIAL_PURCHASE') and p_period_type = 'PROMOTIONAL' then
+      perform public.store_coupon_used(c.id, coalesce(nullif(p_transaction_id, ''), 'promo:' || p_event_id));
+      n := n + 1;
+    elsif (p_type = 'RENEWAL' and coalesce(p_period_type, 'NORMAL') = 'NORMAL'
+           and coalesce(p_purchased_at, now()) > c.sent_at + interval '2 days')
+          or p_type = 'EXPIRATION' then
+      perform public.store_coupon_failed(c.id, 'store_' || lower(p_type));
+      n := n + 1;
+    end if;
+  end loop;
+  return json_build_object('ok', true, 'settled', n);
+end; $function$
+;
+
+-- [7] take_offer_code(p_household_id uuid, p_coupon_id uuid)
+CREATE OR REPLACE FUNCTION public.take_offer_code(p_household_id uuid, p_coupon_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  me uuid := public.nk_require_member(p_household_id);
+  c public.free_month_coupons;
+  v text;
+  r json;
+begin
+  select * into c from public.free_month_coupons
+   where id = p_coupon_id and household_id = p_household_id for update;
+  if c.id is null then return json_build_object('ok', false, 'reason', 'NO_COUPON'); end if;
+ 
+  select code into v from public.store_offer_codes where coupon_id = c.id;
+  if v is not null then return json_build_object('ok', true, 'code', v); end if;
+  if c.status <> 'ready' then return json_build_object('ok', false, 'reason', 'BAD_STATUS', 'status', c.status); end if;
+ 
+  update public.store_offer_codes set coupon_id = c.id, given_at = now()
+   where code = (select code from public.store_offer_codes
+                  where coupon_id is null and given_at is null
+                  order by created_at, code limit 1 for update skip locked)
+  returning code into v;
+  if v is null then return json_build_object('ok', false, 'reason', 'NO_CODE_LEFT'); end if;
+ 
+  r := public.store_coupon_sent(c.id, 'APP_STORE', 'code:' || v);
+  return json_build_object('ok', true, 'code', v);
+end; $function$
+;
+
+-- [7] unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid)
+CREATE OR REPLACE FUNCTION public.unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := public.nk_require_member(p_household_id); n int;
+begin
+  update public.free_month_coupons
+     set status = 'ready', sent_at = null, store = null, store_offer_ref = null
+   where id = p_coupon_id and household_id = p_household_id and status = 'sent'
+     and coalesce(store_offer_ref, '') like 'promo:%' and store_transaction_id is null;
+  get diagnostics n = row_count;
+  return json_build_object('ok', n > 0);
+end; $function$
+;
+
 -- [7] use_ai_credit(p_household_id uuid, p_kind text)
 CREATE OR REPLACE FUNCTION public.use_ai_credit(p_household_id uuid, p_kind text)
  RETURNS json
@@ -1915,6 +2178,9 @@ alter table public.household_members enable row level security;
 -- [10] household_short_invites
 alter table public.household_short_invites enable row level security;
 
+-- [10] household_subscriptions
+alter table public.household_subscriptions enable row level security;
+
 -- [10] households
 alter table public.households enable row level security;
 
@@ -1941,6 +2207,12 @@ alter table public.recipe_ingredients enable row level security;
 
 -- [10] recipes_external
 alter table public.recipes_external enable row level security;
+
+-- [10] store_events
+alter table public.store_events enable row level security;
+
+-- [10] store_offer_codes
+alter table public.store_offer_codes enable row level security;
 
 -- [11] household_members.Users can view their own membership
 create policy "Users can view their own membership" on public.household_members as PERMISSIVE for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
@@ -1978,19 +2250,19 @@ revoke execute on function public.admin_adjust_points(p_household_id uuid, p_del
 revoke execute on function public.admin_adjust_points(p_household_id uuid, p_delta integer, p_memo text) from authenticated;
 
 -- [12] admin_points_audit()
-revoke execute on function public.admin_points_audit() from public;
+revoke execute on function public.admin_points_audit() from authenticated;
 
 -- [12] admin_points_audit()
-revoke execute on function public.admin_points_audit() from authenticated;
+revoke execute on function public.admin_points_audit() from public;
 
 -- [12] admin_points_audit()
 revoke execute on function public.admin_points_audit() from anon;
 
 -- [12] ai_credit_fail(p_request_id uuid, p_result jsonb)
-revoke execute on function public.ai_credit_fail(p_request_id uuid, p_result jsonb) from public;
+revoke execute on function public.ai_credit_fail(p_request_id uuid, p_result jsonb) from anon;
 
 -- [12] ai_credit_fail(p_request_id uuid, p_result jsonb)
-revoke execute on function public.ai_credit_fail(p_request_id uuid, p_result jsonb) from anon;
+revoke execute on function public.ai_credit_fail(p_request_id uuid, p_result jsonb) from public;
 
 -- [12] ai_credit_finish(p_request_id uuid, p_result jsonb)
 revoke execute on function public.ai_credit_finish(p_request_id uuid, p_result jsonb) from anon;
@@ -1999,16 +2271,16 @@ revoke execute on function public.ai_credit_finish(p_request_id uuid, p_result j
 revoke execute on function public.ai_credit_finish(p_request_id uuid, p_result jsonb) from public;
 
 -- [12] ai_credit_start(p_household_id uuid, p_kind text, p_request_id 
-revoke execute on function public.ai_credit_start(p_household_id uuid, p_kind text, p_request_id uuid) from anon;
-
--- [12] ai_credit_start(p_household_id uuid, p_kind text, p_request_id 
 revoke execute on function public.ai_credit_start(p_household_id uuid, p_kind text, p_request_id uuid) from public;
 
--- [12] ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind t
-revoke execute on function public.ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind text) from anon;
+-- [12] ai_credit_start(p_household_id uuid, p_kind text, p_request_id 
+revoke execute on function public.ai_credit_start(p_household_id uuid, p_kind text, p_request_id uuid) from anon;
 
 -- [12] ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind t
 revoke execute on function public.ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind text) from public;
+
+-- [12] ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind t
+revoke execute on function public.ai_credit_stop(p_request_id uuid, p_household_id uuid, p_kind text) from anon;
 
 -- [12] ai_request_result(p_request_id uuid)
 revoke execute on function public.ai_request_result(p_request_id uuid) from anon;
@@ -2053,10 +2325,10 @@ revoke execute on function public.delete_push_subscription(p_endpoint text) from
 revoke execute on function public.delete_push_subscription(p_endpoint text) from public;
 
 -- [12] fridge_members(p_household_id uuid)
-revoke execute on function public.fridge_members(p_household_id uuid) from anon;
+revoke execute on function public.fridge_members(p_household_id uuid) from public;
 
 -- [12] fridge_members(p_household_id uuid)
-revoke execute on function public.fridge_members(p_household_id uuid) from public;
+revoke execute on function public.fridge_members(p_household_id uuid) from anon;
 
 -- [12] get_ai_credits(p_household_id uuid)
 revoke execute on function public.get_ai_credits(p_household_id uuid) from public;
@@ -2064,56 +2336,74 @@ revoke execute on function public.get_ai_credits(p_household_id uuid) from publi
 -- [12] get_ai_credits(p_household_id uuid)
 revoke execute on function public.get_ai_credits(p_household_id uuid) from anon;
 
--- [12] get_point_history(p_household_id uuid, p_limit integer, p_befor
-revoke execute on function public.get_point_history(p_household_id uuid, p_limit integer, p_before_id bigint) from anon;
+-- [12] get_coupon_store(p_household_id uuid)
+revoke execute on function public.get_coupon_store(p_household_id uuid) from anon;
+
+-- [12] get_coupon_store(p_household_id uuid)
+revoke execute on function public.get_coupon_store(p_household_id uuid) from public;
 
 -- [12] get_point_history(p_household_id uuid, p_limit integer, p_befor
 revoke execute on function public.get_point_history(p_household_id uuid, p_limit integer, p_before_id bigint) from public;
 
--- [12] get_points(p_household_id uuid)
-revoke execute on function public.get_points(p_household_id uuid) from public;
+-- [12] get_point_history(p_household_id uuid, p_limit integer, p_befor
+revoke execute on function public.get_point_history(p_household_id uuid, p_limit integer, p_before_id bigint) from anon;
 
 -- [12] get_points(p_household_id uuid)
 revoke execute on function public.get_points(p_household_id uuid) from anon;
 
--- [12] join_household(p_invite_code text)
-revoke execute on function public.join_household(p_invite_code text) from anon;
+-- [12] get_points(p_household_id uuid)
+revoke execute on function public.get_points(p_household_id uuid) from public;
+
+-- [12] get_subscription(p_household_id uuid)
+revoke execute on function public.get_subscription(p_household_id uuid) from anon;
+
+-- [12] get_subscription(p_household_id uuid)
+revoke execute on function public.get_subscription(p_household_id uuid) from public;
 
 -- [12] join_household(p_invite_code text)
 revoke execute on function public.join_household(p_invite_code text) from public;
 
--- [12] join_with_invite(p_code text)
-revoke execute on function public.join_with_invite(p_code text) from public;
+-- [12] join_household(p_invite_code text)
+revoke execute on function public.join_household(p_invite_code text) from anon;
 
 -- [12] join_with_invite(p_code text)
 revoke execute on function public.join_with_invite(p_code text) from anon;
 
--- [12] leave_fridge(p_household_id uuid)
-revoke execute on function public.leave_fridge(p_household_id uuid) from public;
+-- [12] join_with_invite(p_code text)
+revoke execute on function public.join_with_invite(p_code text) from public;
 
 -- [12] leave_fridge(p_household_id uuid)
 revoke execute on function public.leave_fridge(p_household_id uuid) from anon;
 
--- [12] my_fridges()
-revoke execute on function public.my_fridges() from anon;
+-- [12] leave_fridge(p_household_id uuid)
+revoke execute on function public.leave_fridge(p_household_id uuid) from public;
+
+-- [12] mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p
+revoke execute on function public.mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p_store text) from public;
+
+-- [12] mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p
+revoke execute on function public.mark_coupon_promo_sent(p_household_id uuid, p_coupon_id uuid, p_store text) from anon;
 
 -- [12] my_fridges()
 revoke execute on function public.my_fridges() from public;
 
+-- [12] my_fridges()
+revoke execute on function public.my_fridges() from anon;
+
 -- [12] nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, 
-revoke execute on function public.nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, p_allow_sent boolean) from public;
+revoke execute on function public.nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, p_allow_sent boolean) from authenticated;
 
 -- [12] nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, 
 revoke execute on function public.nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, p_allow_sent boolean) from anon;
 
 -- [12] nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, 
-revoke execute on function public.nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, p_allow_sent boolean) from authenticated;
-
--- [12] nk_expire_points(p_household_id uuid)
-revoke execute on function public.nk_expire_points(p_household_id uuid) from anon;
+revoke execute on function public.nk_coupon_return(p_coupon_id uuid, p_reason text, p_user uuid, p_allow_sent boolean) from public;
 
 -- [12] nk_expire_points(p_household_id uuid)
 revoke execute on function public.nk_expire_points(p_household_id uuid) from authenticated;
+
+-- [12] nk_expire_points(p_household_id uuid)
+revoke execute on function public.nk_expire_points(p_household_id uuid) from anon;
 
 -- [12] nk_expire_points(p_household_id uuid)
 revoke execute on function public.nk_expire_points(p_household_id uuid) from public;
@@ -2136,8 +2426,14 @@ revoke execute on function public.nk_fridge_owner(p_household_id uuid) from auth
 -- [12] nk_fridge_owner(p_household_id uuid)
 revoke execute on function public.nk_fridge_owner(p_household_id uuid) from public;
 
--- [12] nk_household_unlimited(p_household_id uuid)
-revoke execute on function public.nk_household_unlimited(p_household_id uuid) from anon;
+-- [12] nk_household_subscribed(p_household_id uuid)
+revoke execute on function public.nk_household_subscribed(p_household_id uuid) from authenticated;
+
+-- [12] nk_household_subscribed(p_household_id uuid)
+revoke execute on function public.nk_household_subscribed(p_household_id uuid) from public;
+
+-- [12] nk_household_subscribed(p_household_id uuid)
+revoke execute on function public.nk_household_subscribed(p_household_id uuid) from anon;
 
 -- [12] nk_household_unlimited(p_household_id uuid)
 revoke execute on function public.nk_household_unlimited(p_household_id uuid) from public;
@@ -2145,23 +2441,26 @@ revoke execute on function public.nk_household_unlimited(p_household_id uuid) fr
 -- [12] nk_household_unlimited(p_household_id uuid)
 revoke execute on function public.nk_household_unlimited(p_household_id uuid) from authenticated;
 
+-- [12] nk_household_unlimited(p_household_id uuid)
+revoke execute on function public.nk_household_unlimited(p_household_id uuid) from anon;
+
+-- [12] nk_lock_wallet(p_household_id uuid)
+revoke execute on function public.nk_lock_wallet(p_household_id uuid) from authenticated;
+
 -- [12] nk_lock_wallet(p_household_id uuid)
 revoke execute on function public.nk_lock_wallet(p_household_id uuid) from anon;
 
 -- [12] nk_lock_wallet(p_household_id uuid)
 revoke execute on function public.nk_lock_wallet(p_household_id uuid) from public;
 
--- [12] nk_lock_wallet(p_household_id uuid)
-revoke execute on function public.nk_lock_wallet(p_household_id uuid) from authenticated;
+-- [12] nk_period_key(p_household_id uuid)
+revoke execute on function public.nk_period_key(p_household_id uuid) from anon;
 
 -- [12] nk_period_key(p_household_id uuid)
 revoke execute on function public.nk_period_key(p_household_id uuid) from public;
 
 -- [12] nk_period_key(p_household_id uuid)
 revoke execute on function public.nk_period_key(p_household_id uuid) from authenticated;
-
--- [12] nk_period_key(p_household_id uuid)
-revoke execute on function public.nk_period_key(p_household_id uuid) from anon;
 
 -- [12] nk_period_next(p_household_id uuid)
 revoke execute on function public.nk_period_next(p_household_id uuid) from anon;
@@ -2176,10 +2475,10 @@ revoke execute on function public.nk_period_next(p_household_id uuid) from publi
 revoke execute on function public.nk_period_start(p_household_id uuid) from authenticated;
 
 -- [12] nk_period_start(p_household_id uuid)
-revoke execute on function public.nk_period_start(p_household_id uuid) from anon;
+revoke execute on function public.nk_period_start(p_household_id uuid) from public;
 
 -- [12] nk_period_start(p_household_id uuid)
-revoke execute on function public.nk_period_start(p_household_id uuid) from public;
+revoke execute on function public.nk_period_start(p_household_id uuid) from anon;
 
 -- [12] nk_points_move(p_household_id uuid, p_delta integer, p_kind tex
 revoke execute on function public.nk_points_move(p_household_id uuid, p_delta integer, p_kind text, p_day date, p_coupon_id uuid, p_user uuid, p_memo text) from public;
@@ -2191,10 +2490,10 @@ revoke execute on function public.nk_points_move(p_household_id uuid, p_delta in
 revoke execute on function public.nk_points_move(p_household_id uuid, p_delta integer, p_kind text, p_day date, p_coupon_id uuid, p_user uuid, p_memo text) from authenticated;
 
 -- [12] nk_random_code()
-revoke execute on function public.nk_random_code() from anon;
+revoke execute on function public.nk_random_code() from public;
 
 -- [12] nk_random_code()
-revoke execute on function public.nk_random_code() from public;
+revoke execute on function public.nk_random_code() from anon;
 
 -- [12] nk_random_code()
 revoke execute on function public.nk_random_code() from authenticated;
@@ -2221,16 +2520,16 @@ revoke execute on function public.push_targets(p_kind text) from anon;
 revoke execute on function public.push_targets(p_kind text) from public;
 
 -- [12] record_mission_step(p_household_id uuid, p_step text, p_day dat
-revoke execute on function public.record_mission_step(p_household_id uuid, p_step text, p_day date) from anon;
-
--- [12] record_mission_step(p_household_id uuid, p_step text, p_day dat
 revoke execute on function public.record_mission_step(p_household_id uuid, p_step text, p_day date) from public;
 
--- [12] refund_ai_credit(p_household_id uuid, p_kind text)
-revoke execute on function public.refund_ai_credit(p_household_id uuid, p_kind text) from anon;
+-- [12] record_mission_step(p_household_id uuid, p_step text, p_day dat
+revoke execute on function public.record_mission_step(p_household_id uuid, p_step text, p_day date) from anon;
 
 -- [12] refund_ai_credit(p_household_id uuid, p_kind text)
 revoke execute on function public.refund_ai_credit(p_household_id uuid, p_kind text) from public;
+
+-- [12] refund_ai_credit(p_household_id uuid, p_kind text)
+revoke execute on function public.refund_ai_credit(p_household_id uuid, p_kind text) from anon;
 
 -- [12] refund_ai_credit(p_household_id uuid, p_kind text)
 revoke execute on function public.refund_ai_credit(p_household_id uuid, p_kind text) from authenticated;
@@ -2241,11 +2540,17 @@ revoke execute on function public.remove_fridge_member(p_household_id uuid, p_us
 -- [12] remove_fridge_member(p_household_id uuid, p_user_id uuid)
 revoke execute on function public.remove_fridge_member(p_household_id uuid, p_user_id uuid) from public;
 
--- [12] return_free_month(p_household_id uuid, p_coupon_id uuid)
-revoke execute on function public.return_free_month(p_household_id uuid, p_coupon_id uuid) from public;
+-- [12] return_code_coupon(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.return_code_coupon(p_household_id uuid, p_coupon_id uuid) from public;
+
+-- [12] return_code_coupon(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.return_code_coupon(p_household_id uuid, p_coupon_id uuid) from anon;
 
 -- [12] return_free_month(p_household_id uuid, p_coupon_id uuid)
 revoke execute on function public.return_free_month(p_household_id uuid, p_coupon_id uuid) from anon;
+
+-- [12] return_free_month(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.return_free_month(p_household_id uuid, p_coupon_id uuid) from public;
 
 -- [12] save_household_patch(p_household_id uuid, p_base_version bigint
 revoke execute on function public.save_household_patch(p_household_id uuid, p_base_version bigint, p_name text, p_patch jsonb) from anon;
@@ -2266,37 +2571,67 @@ revoke execute on function public.save_push_subscription(p_household_id uuid, p_
 revoke execute on function public.save_push_subscription(p_household_id uuid, p_endpoint text, p_p256dh text, p_auth text) from anon;
 
 -- [12] store_coupon_failed(p_coupon_id uuid, p_reason text)
-revoke execute on function public.store_coupon_failed(p_coupon_id uuid, p_reason text) from public;
-
--- [12] store_coupon_failed(p_coupon_id uuid, p_reason text)
 revoke execute on function public.store_coupon_failed(p_coupon_id uuid, p_reason text) from anon;
 
 -- [12] store_coupon_failed(p_coupon_id uuid, p_reason text)
 revoke execute on function public.store_coupon_failed(p_coupon_id uuid, p_reason text) from authenticated;
 
+-- [12] store_coupon_failed(p_coupon_id uuid, p_reason text)
+revoke execute on function public.store_coupon_failed(p_coupon_id uuid, p_reason text) from public;
+
 -- [12] store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref t
 revoke execute on function public.store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref text) from anon;
 
 -- [12] store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref t
-revoke execute on function public.store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref text) from authenticated;
-
--- [12] store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref t
 revoke execute on function public.store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref text) from public;
 
+-- [12] store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref t
+revoke execute on function public.store_coupon_sent(p_coupon_id uuid, p_store text, p_offer_ref text) from authenticated;
+
 -- [12] store_coupon_used(p_coupon_id uuid, p_transaction_id text)
-revoke execute on function public.store_coupon_used(p_coupon_id uuid, p_transaction_id text) from anon;
+revoke execute on function public.store_coupon_used(p_coupon_id uuid, p_transaction_id text) from authenticated;
 
 -- [12] store_coupon_used(p_coupon_id uuid, p_transaction_id text)
 revoke execute on function public.store_coupon_used(p_coupon_id uuid, p_transaction_id text) from public;
 
 -- [12] store_coupon_used(p_coupon_id uuid, p_transaction_id text)
-revoke execute on function public.store_coupon_used(p_coupon_id uuid, p_transaction_id text) from authenticated;
+revoke execute on function public.store_coupon_used(p_coupon_id uuid, p_transaction_id text) from anon;
 
--- [12] use_ai_credit(p_household_id uuid, p_kind text)
-revoke execute on function public.use_ai_credit(p_household_id uuid, p_kind text) from public;
+-- [12] store_set_subscription(p_household_id uuid, p_product_id text, 
+revoke execute on function public.store_set_subscription(p_household_id uuid, p_product_id text, p_store text, p_environment text, p_period_type text, p_expires_at timestamp with time zone, p_will_renew boolean, p_billing_issue boolean, p_buyer_user_id uuid) from authenticated;
+
+-- [12] store_set_subscription(p_household_id uuid, p_product_id text, 
+revoke execute on function public.store_set_subscription(p_household_id uuid, p_product_id text, p_store text, p_environment text, p_period_type text, p_expires_at timestamp with time zone, p_will_renew boolean, p_billing_issue boolean, p_buyer_user_id uuid) from public;
+
+-- [12] store_set_subscription(p_household_id uuid, p_product_id text, 
+revoke execute on function public.store_set_subscription(p_household_id uuid, p_product_id text, p_store text, p_environment text, p_period_type text, p_expires_at timestamp with time zone, p_will_renew boolean, p_billing_issue boolean, p_buyer_user_id uuid) from anon;
+
+-- [12] store_settle_coupons(p_event_id text, p_household_id uuid, p_ty
+revoke execute on function public.store_settle_coupons(p_event_id text, p_household_id uuid, p_type text, p_period_type text, p_offer_code text, p_transaction_id text, p_purchased_at timestamp with time zone) from anon;
+
+-- [12] store_settle_coupons(p_event_id text, p_household_id uuid, p_ty
+revoke execute on function public.store_settle_coupons(p_event_id text, p_household_id uuid, p_type text, p_period_type text, p_offer_code text, p_transaction_id text, p_purchased_at timestamp with time zone) from authenticated;
+
+-- [12] store_settle_coupons(p_event_id text, p_household_id uuid, p_ty
+revoke execute on function public.store_settle_coupons(p_event_id text, p_household_id uuid, p_type text, p_period_type text, p_offer_code text, p_transaction_id text, p_purchased_at timestamp with time zone) from public;
+
+-- [12] take_offer_code(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.take_offer_code(p_household_id uuid, p_coupon_id uuid) from anon;
+
+-- [12] take_offer_code(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.take_offer_code(p_household_id uuid, p_coupon_id uuid) from public;
+
+-- [12] unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid) from anon;
+
+-- [12] unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid)
+revoke execute on function public.unsend_promo_coupon(p_household_id uuid, p_coupon_id uuid) from public;
 
 -- [12] use_ai_credit(p_household_id uuid, p_kind text)
 revoke execute on function public.use_ai_credit(p_household_id uuid, p_kind text) from anon;
+
+-- [12] use_ai_credit(p_household_id uuid, p_kind text)
+revoke execute on function public.use_ai_credit(p_household_id uuid, p_kind text) from public;
 
 -- [13] ai_limits:anon:delete
 revoke delete on table public.ai_limits from anon;
@@ -2486,6 +2821,30 @@ revoke select on table public.household_short_invites from authenticated;
 
 -- [13] household_short_invites:authenticated:update
 revoke update on table public.household_short_invites from authenticated;
+
+-- [13] household_subscriptions:anon:delete
+revoke delete on table public.household_subscriptions from anon;
+
+-- [13] household_subscriptions:anon:insert
+revoke insert on table public.household_subscriptions from anon;
+
+-- [13] household_subscriptions:anon:select
+revoke select on table public.household_subscriptions from anon;
+
+-- [13] household_subscriptions:anon:update
+revoke update on table public.household_subscriptions from anon;
+
+-- [13] household_subscriptions:authenticated:delete
+revoke delete on table public.household_subscriptions from authenticated;
+
+-- [13] household_subscriptions:authenticated:insert
+revoke insert on table public.household_subscriptions from authenticated;
+
+-- [13] household_subscriptions:authenticated:select
+revoke select on table public.household_subscriptions from authenticated;
+
+-- [13] household_subscriptions:authenticated:update
+revoke update on table public.household_subscriptions from authenticated;
 
 -- [13] households:anon:delete
 revoke delete on table public.households from anon;
@@ -2693,6 +3052,54 @@ revoke insert on table public.recipes_external from authenticated;
 
 -- [13] recipes_external:authenticated:update
 revoke update on table public.recipes_external from authenticated;
+
+-- [13] store_events:anon:delete
+revoke delete on table public.store_events from anon;
+
+-- [13] store_events:anon:insert
+revoke insert on table public.store_events from anon;
+
+-- [13] store_events:anon:select
+revoke select on table public.store_events from anon;
+
+-- [13] store_events:anon:update
+revoke update on table public.store_events from anon;
+
+-- [13] store_events:authenticated:delete
+revoke delete on table public.store_events from authenticated;
+
+-- [13] store_events:authenticated:insert
+revoke insert on table public.store_events from authenticated;
+
+-- [13] store_events:authenticated:select
+revoke select on table public.store_events from authenticated;
+
+-- [13] store_events:authenticated:update
+revoke update on table public.store_events from authenticated;
+
+-- [13] store_offer_codes:anon:delete
+revoke delete on table public.store_offer_codes from anon;
+
+-- [13] store_offer_codes:anon:insert
+revoke insert on table public.store_offer_codes from anon;
+
+-- [13] store_offer_codes:anon:select
+revoke select on table public.store_offer_codes from anon;
+
+-- [13] store_offer_codes:anon:update
+revoke update on table public.store_offer_codes from anon;
+
+-- [13] store_offer_codes:authenticated:delete
+revoke delete on table public.store_offer_codes from authenticated;
+
+-- [13] store_offer_codes:authenticated:insert
+revoke insert on table public.store_offer_codes from authenticated;
+
+-- [13] store_offer_codes:authenticated:select
+revoke select on table public.store_offer_codes from authenticated;
+
+-- [13] store_offer_codes:authenticated:update
+revoke update on table public.store_offer_codes from authenticated;
 
 -- [14] households
 alter publication supabase_realtime add table public.households;
