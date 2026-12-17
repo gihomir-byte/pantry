@@ -1,4 +1,4 @@
-import { test, expect, signUp, addIngredient, waitSaved, tab, foodRow } from './helpers.mjs';
+import { test, expect, signUp, addIngredient, waitSaved, tab, foodRow, closeFirstTimePopup } from './helpers.mjs';
 
 const modal = page => page.locator('#modalContent');
 
@@ -41,4 +41,28 @@ test('재료를 지우면 목록에서 사라지고 되돌릴 수 있어요', as
   await expect(foodRow(page, '양파')).toHaveCount(0);
   await page.getByRole('button', { name: '되돌리기' }).first().click();
   await expect(foodRow(page, '양파')).toHaveCount(1);
+});
+
+test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르면 그대로 저장돼요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '냉장고');
+  await page.getByRole('button', { name: /직접 넣기/ }).first().click();
+  await page.locator('#ingName').fill('쌀');
+  const pick = page.locator('#ingModePick');
+  // 쌀은 앱이 인분을 먼저 골라 두고, 기준을 한 줄로 알려 줘요
+  await expect(pick.getByRole('button', { name: '인분' })).toHaveClass(/on/);
+  await expect(page.locator('#ingModeNote')).toContainText('1인분');
+  // 요리 횟수로 바꿔서 넣어요
+  await pick.getByRole('button', { name: '요리 횟수' }).click();
+  await expect(pick.getByRole('button', { name: '요리 횟수' })).toHaveClass(/on/);
+  await page.getByRole('button', { name: '냉장고에 넣기' }).click();
+  await expect(page.locator('#ingName')).toBeHidden();
+  await closeFirstTimePopup(page);
+
+  // 새로 고침해도 자세히 보기에서 요리 횟수가 골라져 있어요
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await foodRow(page, '쌀').locator('.food-info').click();
+  await expect(modal(page).locator('.mode-pick button.on')).toHaveText('요리 횟수');
 });
