@@ -51,8 +51,7 @@ test('레시피를 지우면 레시피북에서 사라져요', async ({ page }) 
   await signUp(page);
   await writeRecipe(page);
   await modal(page).getByRole('button', { name: '레시피 지우기' }).click();
-  // 확인 창이 있으면 한 번 더 눌러요
-  const confirm = modal(page).getByRole('button', { name: /지우기|지울게요/ }).last();
-  if (await confirm.isVisible().catch(() => false)) await confirm.click();
+  // 정말 지울지 한 번 더 물어요
+  await modal(page).getByRole('button', { name: '지울게요' }).click();
   await expect(page.locator('#page-recipes')).not.toContainText('두부조림');
 });

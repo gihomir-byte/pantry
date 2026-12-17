@@ -18,9 +18,6 @@ test('장보기에 넣고 [샀어요]를 누르면 냉장고로 들어가요', a
 
   const row = page.locator('.shopping-row').filter({ hasText: '계란' });
   await row.getByRole('button', { name: '샀어요' }).click();
-  // 넣을 때 묻는 창이 있으면 넣기로 끝내요
-  const put = modal(page).getByRole('button', { name: /넣기|저장/ }).last();
-  if (await put.isVisible().catch(() => false)) await put.click();
 
   await expect(page.locator('#shoppingList')).not.toContainText('계란');
   await tab(page, '냉장고');
