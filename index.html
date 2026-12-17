@@ -4422,6 +4422,7 @@ function tickProgress(){
   if(!bars.length){ clearInterval(progTimer); progTimer = null; return; }
   const now = Date.now();
   bars.forEach(b=>{
+    if(!b.offsetParent){ delete b.dataset.start; return; } // 닫힌 창에 남은 막대는 멈춰요
     const p = Math.round(progAt(now - Number(b.dataset.start), Number(b.dataset.expect)) * 100);
     b.firstElementChild.style.width = p + '%'; b.setAttribute('aria-valuenow', p);
   });
@@ -4556,7 +4557,7 @@ function finishImport(j, res){
   importJob = null; renderImportBar();
   clearPendingImport(j.reqId);
   // 막대를 끝까지 채운 걸 잠깐 보여 주고 결과로 넘어가요
-  fillProgress(document.getElementById('modalContent')).then(()=>showImportResult(res, j.payload));
+  fillProgress(document.getElementById('modalContent')).then(()=>{ if(j.hid === currentHouseholdId) showImportResult(res, j.payload); else closeModal(); });
 }
 async function importRecipe(payload){
   if(!hasAiConsent()){ withAiConsent('link', ()=>importRecipe(payload)); return; }
