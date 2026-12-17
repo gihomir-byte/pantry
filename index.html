@@ -400,7 +400,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .nt-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}.nt-ico{font-size:22px;width:28px;text-align:center;flex:none}
 .nt-item .grow,.nt-row .grow{flex:1;min-width:0}.nt-item b,.nt-row b{display:block;font-size:15px}.nt-item small,.nt-row small{display:block;font-size:13px;color:var(--muted);line-height:1.5}
 .nt-row{display:flex;align-items:center;gap:12px}
-[data-tap]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-tap]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap-go{flex:none;margin-left:auto;color:var(--faint);font-size:20px;line-height:1}
 </style>
 <style id="design-1216">/* ===== 2026-12-16 디자인 개편 (사용자 결정): 숲 초록 단색, 당근처럼 흰 바탕+회색 띠, 알약 대신 색 글자, 이모지 줄이기 ===== */
 :root{--band:#F6F7F9;--t2:#4E5968;--t3:#8B95A1;--line:#F2F4F6}
@@ -1491,7 +1491,7 @@ function renderRoughHome(){
     (risk ? `<div class="todo-row risk"><div class="todo-ico">🔥</div><div class="todo-txt"><b><span class="urgent">${risk.streak}주 연속이 끊겨요</span></b><small>${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요</small></div><button class="todo-btn" onclick="openReceiptPicker()">찍기</button></div>` : '') +
     alerts.map(a=>{ const [t,sub] = short(a); return `<div class="todo-row" data-tap="item:${a.x.id}"><div class="todo-ico">${ingredientEmoji(a.x)}</div><div class="todo-txt"><b>${esc(a.x.name)} <span class="${a.kind==='low'?'warn':'urgent'}">${esc(t)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}</div>${a.kind==='low'
       ? `<button class="todo-btn" onclick="addToShoppingFromAlert('${a.x.id}')">장보기</button>`
-      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<button class="todo-btn" onclick="openItemDetail('${a.x.id}')">재료 보기</button>`}</div>`; }).join('') +
+      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<span class="tap-go" aria-hidden="true">›</span>`}</div>`; }).join('') +
     stale.map(x=>`<div class="todo-row wrap" data-tap="item:${x.id}"><div class="todo-ico">${ingredientEmoji(x)}</div><div class="todo-txt"><b>${esc(x.name)} <span class="ask">아직 있나요?</span></b><small>${STALE_DAYS}일 넘게 확인하지 않았어요${staleAll.length>1?` · ${staleIdx+1}/${staleAll.length}`:''}</small></div>${staleAll.length>1?`<button class="text-btn stale-next" onclick="staleIdx++;renderRoughHome()">다음 ›</button>`:''}<div class="todo-ans"><button class="todo-btn" onclick="answerStale('${x.id}','have')">있어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','used')">다 썼어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','discarded')">버렸어요</button></div></div>`).join('') +
     dueToBuy().slice(0,2).map(c=>`<div class="todo-row"><div class="todo-ico">🛒</div><div class="todo-txt"><b>${esc(c.name)} <span class="warn">살 때 됐어요</span></b><small>보통 ${c.avg}일마다 사요 · 마지막 ${shortDate(c.last)}</small></div><button class="todo-btn" onclick="addDueToShopping('${esc(c.name)}')">장보기</button></div>`).join('') +
     '</div>';
@@ -1787,7 +1787,7 @@ function renderPantry(){
   const have = allSeasoningKeys().filter(k=>seasonStatus(k)==='have').length;
   // 장보기에 담아 둔 양념이 있으면 보여 주고, 없으면 사용 안내
   const buyKeys = allSeasoningKeys().filter(k=>shopping.some(s=>!s.checked && seasonKey(s.name)===k));
-  el.innerHTML = `<div class="pantry-row" data-tap=".btn"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 [고치기]에서 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><button class="btn small secondary" onclick="openPantrySheet()">고치기</button></div>`;
+  el.innerHTML = `<div class="pantry-row" data-tap="fn:openPantrySheet"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 여기를 눌러 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><span class="tap-go" aria-hidden="true">›</span></div>`;
   // 양념 화면에서는 있는 양념 이름을 한눈에 보여 줘요 (누르면 고치기 창)
   const haveKeys = allSeasoningKeys().filter(k=>seasonStatus(k)==='have');
   // 버튼처럼 보이지 않게, 고치기 창과 같은 종류 순서로 한 줄씩 (사용자 결정 2026-12-17)
@@ -1795,7 +1795,7 @@ function renderPantry(){
   const rows = SEASONING_CATS.map(([c,list])=>[c, list.map(g=>g[0]).filter(k=>haveSet.has(k))]);
   const custom = (pantry.custom||[]).filter(k=>haveSet.has(k));
   if(custom.length) rows.push(['직접 추가', custom]);
-  if(haveKeys.length) el.innerHTML += `<div class="pn-rows" data-tap="#pantryPanel .pantry-row .btn">${rows.filter(r=>r[1].length).map(([c,l])=>`<div class="pn-row"><b>${esc(c)}</b><span>${l.map(esc).join(', ')}</span></div>`).join('')}</div>`;
+  if(haveKeys.length) el.innerHTML += `<div class="pn-rows" data-tap="fn:openPantrySheet">${rows.filter(r=>r[1].length).map(([c,l])=>`<div class="pn-row"><b>${esc(c)}</b><span>${l.map(esc).join(', ')}</span></div>`).join('')}</div>`;
 }
 // ===== 가계부: 산 기록 =====
 function recordPurchase(it, source, store){
@@ -2564,7 +2564,7 @@ function renderHome(){renderSetupCard();
  document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
  {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? (shopLaterOn() ? '장 본 날<br>냉장고를 채워요' : '지금 당장<br>다 넣지 않아도 괜찮아요') : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
  renderTonight(); renderHeaderFamily(); if(typeof maybeMissionTip==='function') maybeMissionTip();
- let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row" data-tap=".btn"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
+ let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row" data-tap="nav:meal"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><span class="tap-go" aria-hidden="true">›</span></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
 function setCategory(c,el){category=c;document.querySelectorAll('#categoryTabs .tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderStorage()}
 function renderStorage(){
@@ -3776,7 +3776,7 @@ function recipeCard(r){
     : r.missing.length===0 ? (r.sOut.length ? `재료는 다 있어요 · 양념 ${r.sOut.length}개 필요` : '냉장고 재료로 바로 만들 수 있어요')
     : !r.matches.length ? `냉장고 재료로 만들 요리가 아직 없어서 레시피북에서 골랐어요 · 사야 할 재료 ${r.missing.length}개`
     : `있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개`;
-  return `<div class="recipe-card" data-tap="recipe:${r.id}">
+  return `<div class="recipe-card" data-tap="recipe:${r.id}" role="button" tabindex="0" aria-label="${esc(r.name)} 레시피 보기">
     <div class="recipe-art">${recipeThumb(r)}</div>
     <div class="recipe-body">
       <h4>${esc(r.name)}</h4>
@@ -3785,7 +3785,6 @@ function recipeCard(r){
         ${r.source?`<span class="pill">${esc(sourceLabel(r))}</span>`:''}${r.time?`<span class="pill">${r.time}분</span>`:''}
         ${r.urgent.length?'<span class="pill warn">곧 먹을 재료 써요</span>':''}${r.sOut.length && r.missing.length?`<span class="pill gray">양념 ${r.sOut.length}개 필요</span>`:''}
       </div>
-      <button class="btn small" style="width:100%;margin-top:11px" onclick="showRecipe('${r.id}')">레시피 보기</button>
     </div>
   </div>`;
 }
@@ -8511,19 +8510,21 @@ function closeMenu(){
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
 // 목록 줄: 버튼이 아닌 글자·그림을 눌러도 그 줄의 기본 화면이 열려요 (사용자 요청 2026-12-17).
-// data-tap="item:ID" 재료 자세히 보기 · "recipe:ID" 레시피 · 그 밖엔 눌러 줄 버튼(줄 안에서 먼저 찾고, 없으면 화면 전체에서).
+// data-tap="item:ID" 재료 자세히 보기 · "recipe:ID" 레시피 · "nav:탭" · "fn:함수" · 그 밖엔 눌러 줄 버튼(줄 안에서 먼저 찾고, 없으면 화면 전체에서).
 document.addEventListener('click', e => {
   const row = e.target.closest('[data-tap]');
   if(!row) return;
   const own = e.target.closest('button,a,input,select,textarea,label,[role=button]');
-  if(own && row.contains(own)) return;
+  if(own && own !== row && row.contains(own)) return;
   const t = row.dataset.tap;
   if(t.startsWith('item:')) return openItemDetail(t.slice(5));
   if(t.startsWith('recipe:')) return showRecipe(t.slice(7));
+  if(t.startsWith('nav:')) return navigate(t.slice(4));
+  if(t.startsWith('fn:')){ const f = window[t.slice(3)]; return typeof f==='function' && f(); }
   const b = row.querySelector(t) || document.querySelector(t);
   if(b && !b.disabled) b.click();
 });
-document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
   let sx = null, sy = 0;
