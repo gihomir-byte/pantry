@@ -400,6 +400,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .nt-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}.nt-ico{font-size:22px;width:28px;text-align:center;flex:none}
 .nt-item .grow,.nt-row .grow{flex:1;min-width:0}.nt-item b,.nt-row b{display:block;font-size:15px}.nt-item small,.nt-row small{display:block;font-size:13px;color:var(--muted);line-height:1.5}
 .nt-row{display:flex;align-items:center;gap:12px}
+[data-tap]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap-go{flex:none;margin-left:auto;color:var(--faint);font-size:20px;line-height:1}
 </style>
 <style id="design-1216">/* ===== 2026-12-16 디자인 개편 (사용자 결정): 숲 초록 단색, 당근처럼 흰 바탕+회색 띠, 알약 대신 색 글자, 이모지 줄이기 ===== */
 :root{--band:#F6F7F9;--t2:#4E5968;--t3:#8B95A1;--line:#F2F4F6}
@@ -1488,10 +1489,10 @@ function renderRoughHome(){
   el.innerHTML = `<div class="panel-head"><h3>오늘 챙길 것</h3></div><div class="todo-list">` +
     cookingNow.map(r=>`<div class="todo-row"><button type="button" class="todo-link" onclick="showRecipe('${r.id}')"><div class="todo-ico">🍳</div><div class="todo-txt"><b>${esc(r.name)} <span class="ask">만드는 중</span></b><small>눌러서 만드는 법 보기 ›</small></div></button><button class="todo-btn" onclick="openCookConfirm('${r.id}')">요리 끝내기</button></div>`).join('') +
     (risk ? `<div class="todo-row risk"><div class="todo-ico">🔥</div><div class="todo-txt"><b><span class="urgent">${risk.streak}주 연속이 끊겨요</span></b><small>${risk.last?'오늘':'내일'}까지 영수증 한 장이면 이어져요</small></div><button class="todo-btn" onclick="openReceiptPicker()">찍기</button></div>` : '') +
-    alerts.map(a=>{ const [t,sub] = short(a); return `<div class="todo-row"><div class="todo-ico">${ingredientEmoji(a.x)}</div><div class="todo-txt"><b>${esc(a.x.name)} <span class="${a.kind==='low'?'warn':'urgent'}">${esc(t)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}</div>${a.kind==='low'
+    alerts.map(a=>{ const [t,sub] = short(a); return `<div class="todo-row" data-tap="item:${a.x.id}"><div class="todo-ico">${ingredientEmoji(a.x)}</div><div class="todo-txt"><b>${esc(a.x.name)} <span class="${a.kind==='low'?'warn':'urgent'}">${esc(t)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}</div>${a.kind==='low'
       ? `<button class="todo-btn" onclick="addToShoppingFromAlert('${a.x.id}')">장보기</button>`
-      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<button class="todo-btn" onclick="openItemDetail('${a.x.id}')">재료 보기</button>`}</div>`; }).join('') +
-    stale.map(x=>`<div class="todo-row wrap"><div class="todo-ico">${ingredientEmoji(x)}</div><div class="todo-txt"><b>${esc(x.name)} <span class="ask">아직 있나요?</span></b><small>${STALE_DAYS}일 넘게 확인하지 않았어요${staleAll.length>1?` · ${staleIdx+1}/${staleAll.length}`:''}</small></div>${staleAll.length>1?`<button class="text-btn stale-next" onclick="staleIdx++;renderRoughHome()">다음 ›</button>`:''}<div class="todo-ans"><button class="todo-btn" onclick="answerStale('${x.id}','have')">있어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','used')">다 썼어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','discarded')">버렸어요</button></div></div>`).join('') +
+      : a.recipe ? `<button class="todo-btn" onclick="showRecipe('${a.recipe.id}')">레시피</button>` : `<span class="tap-go" aria-hidden="true">›</span>`}</div>`; }).join('') +
+    stale.map(x=>`<div class="todo-row wrap" data-tap="item:${x.id}"><div class="todo-ico">${ingredientEmoji(x)}</div><div class="todo-txt"><b>${esc(x.name)} <span class="ask">아직 있나요?</span></b><small>${STALE_DAYS}일 넘게 확인하지 않았어요${staleAll.length>1?` · ${staleIdx+1}/${staleAll.length}`:''}</small></div>${staleAll.length>1?`<button class="text-btn stale-next" onclick="staleIdx++;renderRoughHome()">다음 ›</button>`:''}<div class="todo-ans"><button class="todo-btn" onclick="answerStale('${x.id}','have')">있어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','used')">다 썼어요</button><button class="todo-btn ghost" onclick="answerStale('${x.id}','discarded')">버렸어요</button></div></div>`).join('') +
     dueToBuy().slice(0,2).map(c=>`<div class="todo-row"><div class="todo-ico">🛒</div><div class="todo-txt"><b>${esc(c.name)} <span class="warn">살 때 됐어요</span></b><small>보통 ${c.avg}일마다 사요 · 마지막 ${shortDate(c.last)}</small></div><button class="todo-btn" onclick="addDueToShopping('${esc(c.name)}')">장보기</button></div>`).join('') +
     '</div>';
 }
@@ -1780,13 +1781,13 @@ function renderPantry(){
   const el = document.getElementById('pantryPanel');
   if(!el) return;
   if(!pantry.setup){
-    el.innerHTML = `<div class="pantry-row"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>우리 집 양념</b><small>한 번만 체크해 두면 레시피에서 없는 양념을 알려 드려요</small></span><button class="btn small" onclick="openPantrySheet()">체크하기</button></div>`;
+    el.innerHTML = `<div class="pantry-row" data-tap=".btn"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>우리 집 양념</b><small>한 번만 체크해 두면 레시피에서 없는 양념을 알려 드려요</small></span><button class="btn small" onclick="openPantrySheet()">체크하기</button></div>`;
     return;
   }
   const have = allSeasoningKeys().filter(k=>seasonStatus(k)==='have').length;
   // 장보기에 담아 둔 양념이 있으면 보여 주고, 없으면 사용 안내
   const buyKeys = allSeasoningKeys().filter(k=>shopping.some(s=>!s.checked && seasonKey(s.name)===k));
-  el.innerHTML = `<div class="pantry-row"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 [고치기]에서 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><button class="btn small secondary" onclick="openPantrySheet()">고치기</button></div>`;
+  el.innerHTML = `<div class="pantry-row" data-tap="fn:openPantrySheet"><span class="food-icon">${ingredientIcon('소금')}</span><span class="grow"><b>있는 양념 ${have}가지</b><small>${buyKeys.length ? '장보기에 담긴 양념: '+buyKeys.slice(0,6).map(esc).join(', ')+(buyKeys.length>6?` 외 ${buyKeys.length-6}개`:'') : '다 떨어진 양념은 여기를 눌러 꺼 주세요. 장보기에 자동으로 담아 드려요.'}</small></span><span class="tap-go" aria-hidden="true">›</span></div>`;
   // 양념 화면에서는 있는 양념 이름을 한눈에 보여 줘요 (누르면 고치기 창)
   const haveKeys = allSeasoningKeys().filter(k=>seasonStatus(k)==='have');
   // 버튼처럼 보이지 않게, 고치기 창과 같은 종류 순서로 한 줄씩 (사용자 결정 2026-12-17)
@@ -1794,7 +1795,7 @@ function renderPantry(){
   const rows = SEASONING_CATS.map(([c,list])=>[c, list.map(g=>g[0]).filter(k=>haveSet.has(k))]);
   const custom = (pantry.custom||[]).filter(k=>haveSet.has(k));
   if(custom.length) rows.push(['직접 추가', custom]);
-  if(haveKeys.length) el.innerHTML += `<div class="pn-rows">${rows.filter(r=>r[1].length).map(([c,l])=>`<div class="pn-row"><b>${esc(c)}</b><span>${l.map(esc).join(', ')}</span></div>`).join('')}</div>`;
+  if(haveKeys.length) el.innerHTML += `<div class="pn-rows" data-tap="fn:openPantrySheet">${rows.filter(r=>r[1].length).map(([c,l])=>`<div class="pn-row"><b>${esc(c)}</b><span>${l.map(esc).join(', ')}</span></div>`).join('')}</div>`;
 }
 // ===== 가계부: 산 기록 =====
 function recordPurchase(it, source, store){
@@ -1910,7 +1911,6 @@ function save(){
 }
   
 function daysLeft(date){if(!date)return null;return Math.ceil((new Date(date+'T00:00:00')-today)/86400000)}
-function expiryStatus(item){let d=daysLeft(item.expiry);if(d===null)return ['날짜 없음','gray'];if(d<0)return ['날짜가 지났어요','danger'];if(d===0)return ['오늘까지','danger'];if(d<=3)return ['곧 먹어야 해요','danger'];if(d<=7)return ['이번 주','warn'];return ['여유','good']}
 // 새로고침해도 보던 탭과 위치에 그대로 있게 기억해요. (이 창을 닫으면 잊어요)
 const PAGE_KEY = 'ms_page', SCROLL_KEY = 'ms_scroll';
 let pendingScroll = null;
@@ -2448,7 +2448,7 @@ function pickLevel(id, level, reason){
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
   }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
-function itemRow(x, opt){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
+function itemRow(x, opt){ensureRough(x);return `<div class="food-row" data-tap="item:${x.id}"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // ── 처음 쓰는 냉장고: 꼭 해야 할 2가지 ─────────────
 // 냉장고가 비어 있거나 양념을 아직 안 골랐으면 홈 맨 위에 보여 줘요. 둘 다 하면 저절로 사라져요.
@@ -2494,7 +2494,7 @@ function openExpiredSheet(){
  const arr=homeExpired();
  if(!arr.length){closeModal();return;}
  openModal(`<h3>소비기한이 지난 재료 ${arr.length}개</h3><p class="hint">괜찮은지 보고 하나씩 정리해 주세요. 아직 괜찮으면 [소비기한 고치기]를 눌러요.</p>
-  <div class="exp-list">${arr.map(x=>`<div class="exp-row"><span class="food-icon">${ingredientEmoji(x)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(expiryText(x))}</small></span></div><div class="exp-acts"><button class="todo-btn ghost" onclick="openItemDetail('${x.id}')">소비기한 고치기</button><button class="todo-btn ghost" onclick="pickLevel('${x.id}',0)">다 먹었어요</button><button class="todo-btn" onclick="pickLevel('${x.id}',0,'discarded')">버렸어요</button></div>`).join('')}</div>
+  <div class="exp-list">${arr.map(x=>`<div class="exp-row" data-tap="item:${x.id}"><span class="food-icon">${ingredientEmoji(x)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(expiryText(x))}</small></span></div><div class="exp-acts"><button class="todo-btn ghost" onclick="openItemDetail('${x.id}')">소비기한 고치기</button><button class="todo-btn ghost" onclick="pickLevel('${x.id}',0)">다 먹었어요</button><button class="todo-btn" onclick="pickLevel('${x.id}',0,'discarded')">버렸어요</button></div>`).join('')}</div>
   <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
 // 홈 제목(사용자 결정 2026-12-03): 오늘·내일까지 먹어야 하는 재료가 있으면 "오늘 안 먹으면 버려요", 없으면 "오늘 할 일 1분이면 끝나요"
@@ -2564,7 +2564,7 @@ function renderHome(){renderSetupCard();
  document.body.classList.toggle('home-setup', !!inventory.length && !pantry.setup);
  {const t=document.getElementById('homeTitle'); if(t) t.innerHTML = !inventory.length ? (shopLaterOn() ? '장 본 날<br>냉장고를 채워요' : '지금 당장<br>다 넣지 않아도 괜찮아요') : homeUrgent().length ? '오늘 안 먹으면<br>버려요' : '오늘 할 일<br>1분이면 끝나요';}
  renderTonight(); renderHeaderFamily(); if(typeof maybeMissionTip==='function') maybeMissionTip();
- let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><button class="btn small secondary" onclick="navigate('meal')">확인</button></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
+ let todayKey=datePlus(0),meal=mealPlan[todayKey];(document.getElementById('homeMeal')||{}).innerHTML=meal?`<div class="food-row" data-tap="nav:meal"><div class="food-icon">${meal.emoji}</div><div class="food-info"><b>${esc(meal.name)}</b><small>오늘 저녁 · ${meal.done?'먹었어요':'아직 안 했어요'}</small></div><span class="tap-go" aria-hidden="true">›</span></div>`:'<div class="empty"><b>오늘 저녁 메뉴가 아직 없어요</b>레시피 탭의 [이번 주 식단]에서 정할 수 있어요.</div>';
 }
 function setCategory(c,el){category=c;document.querySelectorAll('#categoryTabs .tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderStorage()}
 function renderStorage(){
@@ -3592,13 +3592,13 @@ function openItemDetail(id){
     return;
   }
   ensureRough(x);
-  const [status, kind] = expiryStatus(x);
+  const st = expiryStatus(x);
   openModal(`
     <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
     <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
     <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
       <div style="display:grid;gap:12px;font-size:13px">
-        <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b> <span class="pill ${kind === 'good' ? '' : kind}">${status}</span></div>
+        <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b>${st ? ` <span class="pill ${st.k}">${st.t}</span>` : ''}</div>
         <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(catLabel(x.category))}</b></div>
         <div><span class="sub">산 날</span><br><b>${esc(x.purchase || '날짜 없음')}</b></div>
         ${x.price?`<div><span class="sub">산 가격</span><br><b>${Number(x.price).toLocaleString()}원</b></div>`:''}
@@ -3776,7 +3776,7 @@ function recipeCard(r){
     : r.missing.length===0 ? (r.sOut.length ? `재료는 다 있어요 · 양념 ${r.sOut.length}개 필요` : '냉장고 재료로 바로 만들 수 있어요')
     : !r.matches.length ? `냉장고 재료로 만들 요리가 아직 없어서 레시피북에서 골랐어요 · 사야 할 재료 ${r.missing.length}개`
     : `있는 재료 ${r.matches.length}개 · 사야 할 재료 ${r.missing.length}개`;
-  return `<div class="recipe-card">
+  return `<div class="recipe-card" data-tap="recipe:${r.id}" role="button" tabindex="0" aria-label="${esc(r.name)} 레시피 보기">
     <div class="recipe-art">${recipeThumb(r)}</div>
     <div class="recipe-body">
       <h4>${esc(r.name)}</h4>
@@ -3785,7 +3785,6 @@ function recipeCard(r){
         ${r.source?`<span class="pill">${esc(sourceLabel(r))}</span>`:''}${r.time?`<span class="pill">${r.time}분</span>`:''}
         ${r.urgent.length?'<span class="pill warn">곧 먹을 재료 써요</span>':''}${r.sOut.length && r.missing.length?`<span class="pill gray">양념 ${r.sOut.length}개 필요</span>`:''}
       </div>
-      <button class="btn small" style="width:100%;margin-top:11px" onclick="showRecipe('${r.id}')">레시피 보기</button>
     </div>
   </div>`;
 }
@@ -4862,7 +4861,7 @@ function renderMeal(){
       : m.done ? '' : `<button class="btn small" onclick="completeMeal('${d}')">했어요</button><button class="btn small ghost" onclick="chooseMeal('${d}')">바꾸기</button>`;
     const k = m && !m.done ? mealMissingCount(d, ranked) : 0;
     const miss = k ? `<div class="meal-miss">살 재료 ${k}개 <button class="text-btn" onclick="mealToShopping('${d}')">장보기에 넣기</button></div>` : '';
-    return `<div class="meal-row${m?' has':''}${daysLeft(d)===0?' today':''}${m&&m.done?' done':''}"><div class="meal-day"><b>${L.main}</b><small>${L.date}</small></div><div class="meal-mid">${name}${miss}</div><div class="meal-acts">${acts}</div></div>`;
+    return `<div class="meal-row${m?' has':''}${daysLeft(d)===0?' today':''}${m&&m.done?' done':''}" data-tap="${m ? '.meal-name' : '.meal-acts .btn'}"><div class="meal-day"><b>${L.main}</b><small>${L.date}</small></div><div class="meal-mid">${name}${miss}</div><div class="meal-acts">${acts}</div></div>`;
   }).join('');
   // 식단 전체에 없는 재료를 한 번에 (장보기 탭에서 옮겨 왔어요, 사용자 요청 2026-12-03)
   const all = mealPlanMissing(ranked);
@@ -5330,7 +5329,7 @@ function renderMission(){
   if(home && anchor){ if(left > 0){ if(anchor.nextElementSibling !== el) anchor.after(el); } else if(home.lastElementChild !== el) home.appendChild(el); }
   // after: 끝난 줄에 붙이는 작은 버튼 (요리한 날 재료 고치기만). 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02).
   // 왼쪽 동그라미는 눌러야 할 칸처럼 보여서 없앴어요 (사용자 결정 2026-12-17). 할 일은 오른쪽 버튼 하나, 한 건 그 자리에 ✓했어요.
-  const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns">${after||''}<span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
+  const row = (ico, title, sub, done, btns, after) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns">${after||''}<span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
   const pt = pointsTotal();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
@@ -5986,7 +5985,7 @@ function renderShopping(){const nudge=document.getElementById('shopStampNudge');
   // 살 양은 만들기로 한 요리를 모두 더해서 셈하고, 어느 요리 몫인지 같이 보여 줘요 (직접 적은 재료는 적은 그대로)
   const sources = demandSources();
   document.getElementById('shoppingList').innerHTML =
-    (todo.length ? todo.map(x=>{ const si = shopInfo(x, sources); return `<div class="shopping-row"><span class="sh-emo" aria-hidden="true">${emo(x.name)}</span><div class="grow"><b>${esc(x.name)}</b><div class="sub">${esc(si.qty)}</div>${si.why ? `<div class="sub sh-from">${esc(si.why)}</div>` : ''}</div><button class="sh-bought" onclick="toggleShopping('${x.id}',true)">${ck}샀어요</button><button class="sh-more" aria-label="${esc(x.name)} 더 하기" onclick="openShoppingMenu('${x.id}')">⋯</button></div>`; }).join('')
+    (todo.length ? todo.map(x=>{ const si = shopInfo(x, sources); return `<div class="shopping-row" data-tap=".sh-more"><span class="sh-emo" aria-hidden="true">${emo(x.name)}</span><div class="grow"><b>${esc(x.name)}</b><div class="sub">${esc(si.qty)}</div>${si.why ? `<div class="sub sh-from">${esc(si.why)}</div>` : ''}</div><button class="sh-bought" onclick="toggleShopping('${x.id}',true)">${ck}샀어요</button><button class="sh-more" aria-label="${esc(x.name)} 더 하기" onclick="openShoppingMenu('${x.id}')">⋯</button></div>`; }).join('')
       : `<div class="empty"><b>살 재료가 없어요</b>필요한 재료를 넣어 보세요.</div>`);
   // '최근에 산 것 N개 냉장고에 넣었어요' 칸은 뺐어요(사용자 요청 2026-12-03). [샀어요]를 누른 직후 알림의 [되돌리기]로 되돌릴 수 있어요.
 }
@@ -8510,7 +8509,22 @@ function closeMenu(){
   m.hidden = true; if(!modalOpen()) document.body.classList.remove('no-scroll'); overlayClosed();
   const b = document.getElementById('menuBtn'); b.setAttribute('aria-expanded','false');
 }
-document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
+// 목록 줄: 버튼이 아닌 글자·그림을 눌러도 그 줄의 기본 화면이 열려요 (사용자 요청 2026-12-17).
+// data-tap="item:ID" 재료 자세히 보기 · "recipe:ID" 레시피 · "nav:탭" · "fn:함수" · 그 밖엔 눌러 줄 버튼(줄 안에서 먼저 찾고, 없으면 화면 전체에서).
+document.addEventListener('click', e => {
+  const row = e.target.closest('[data-tap]');
+  if(!row) return;
+  const own = e.target.closest('button,a,input,select,textarea,label,[role=button]');
+  if(own && own !== row && row.contains(own)) return;
+  const t = row.dataset.tap;
+  if(t.startsWith('item:')) return openItemDetail(t.slice(5));
+  if(t.startsWith('recipe:')) return showRecipe(t.slice(7));
+  if(t.startsWith('nav:')) return navigate(t.slice(4));
+  if(t.startsWith('fn:')){ const f = window[t.slice(3)]; return typeof f==='function' && f(); }
+  const b = row.querySelector(t) || document.querySelector(t);
+  if(b && !b.disabled) b.click();
+});
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
   let sx = null, sy = 0;
