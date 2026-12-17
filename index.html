@@ -7897,12 +7897,20 @@ async function createFridge(){
     if (error) throw error;
     if (!data) throw new Error('NO_ID');
     fridgeBusy = false;
-    await switchFridge(String(data), { made: true });
+    const hid = String(data);
+    await switchFridge(hid, { made: true });
+    // 만들었는데 그 냉장고로 못 바꿨으면(서버가 나를 가족으로 안 넣음) 조용히 넘어가지 않고 알려요
+    if (currentHouseholdId !== hid) {
+      openFridgeSheet();
+      showToast('새 냉장고를 열지 못했어요. 잠시 후 다시 해 주세요.');
+      console.error('새 냉장고 만들기 실패: 만든 냉장고에 들어가지 못함', hid);
+    }
   } catch (e) {
     console.error('새 냉장고 만들기 실패', e);
     const m = (e && e.message) || '';
     if (msg) msg.textContent = /TOO_MANY_FRIDGES/.test(m) ? '냉장고는 10개까지 만들 수 있어요.'
       : /NO_SECOND_FRIDGE|belongs to a household/i.test(m) ? '아직 준비 중이에요. 조금만 기다려 주세요.'
+      : /MEMBER_INSERT_FAILED/.test(m) ? '새 냉장고를 열지 못했어요. 잠시 후 다시 해 주세요.'
       : !navigator.onLine ? '인터넷이 끊겼어요. 연결되면 다시 해 주세요.' : '만들지 못했어요. 잠시 후 다시 해 주세요.';
     if (btn) btn.disabled = false;
   } finally { fridgeBusy = false; }
