@@ -374,7 +374,7 @@ span.tut-btn{display:grid;place-items:center}
 .header-actions{display:flex;gap:0;flex-shrink:0}
 header .icon-btn{border:0;background:none;width:44px;height:44px}
 header .icon-btn .svg-ico{width:24px;height:24px}
-#nkMenu{position:fixed;inset:0;z-index:105}#homeRecipePanel,#homeTonight,#homeStock,#homeAlerts{display:none!important}#page-home .dashboard-cols{grid-template-columns:1fr!important}body.no-scroll{overflow:hidden;overscroll-behavior:none}/* 창이 떠 있을 땐 크롬의 '당겨서 새로 고침'도 막아요(사용자 제보 2026-12-17: 직접 넣기 창에서 끌면 새로 고침). 크롬은 html 쪽 값을 봐요 */html:has(>body.no-scroll){overscroll-behavior:none}.modal{overscroll-behavior:contain}
+#nkMenu{position:fixed;inset:0;z-index:105}#homeRecipePanel,#homeTonight,#homeStock,#homeAlerts{display:none!important}#page-home .dashboard-cols{grid-template-columns:1fr!important}body.no-scroll{overflow:hidden;overscroll-behavior:none}/* 창·메뉴·첫 화면·튜토리얼이 떠 있을 땐 크롬의 '당겨서 새로 고침'도 막아요(사용자 제보 2026-12-17: 직접 넣기 창에서 끌면 새로 고침). 크롬은 html 쪽 값을 봐요 */html:has(>body.no-scroll),html:has(#onboard.show),html:has(#tut.show){overscroll-behavior-y:none}.modal{overscroll-behavior:contain}
 #nkMenu[hidden]{display:none}
 .dr-dim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
 .dr-sheet{position:absolute;top:0;right:0;bottom:0;width:min(86%,360px);background:var(--surface);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 24px);animation:drIn .2s ease-out}

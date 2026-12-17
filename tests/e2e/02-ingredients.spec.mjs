@@ -85,5 +85,5 @@ test('창이 떠 있으면 끌어도 새로 고침되지 않게 막아요', asyn
   await expect(page.locator('#ingName')).toBeVisible();
   expect(await pull()).toBe('none');
   await page.evaluate(() => closeModal());
-  await expect.poll(pull).not.toBe('none');
+  await expect.poll(pull).toBe('auto');
 });
