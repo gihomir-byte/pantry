@@ -1910,7 +1910,6 @@ function save(){
 }
   
 function daysLeft(date){if(!date)return null;return Math.ceil((new Date(date+'T00:00:00')-today)/86400000)}
-function expiryStatus(item){let d=daysLeft(item.expiry);if(d===null)return ['날짜 없음','gray'];if(d<0)return ['날짜가 지났어요','danger'];if(d===0)return ['오늘까지','danger'];if(d<=3)return ['곧 먹어야 해요','danger'];if(d<=7)return ['이번 주','warn'];return ['여유','good']}
 // 새로고침해도 보던 탭과 위치에 그대로 있게 기억해요. (이 창을 닫으면 잊어요)
 const PAGE_KEY = 'ms_page', SCROLL_KEY = 'ms_scroll';
 let pendingScroll = null;
@@ -2448,7 +2447,7 @@ function pickLevel(id, level, reason){
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
   }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
-function itemRow(x, opt){ensureRough(x);return `<div class="food-row"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
+function itemRow(x, opt){ensureRough(x);return `<div class="food-row"><div class="food-icon" style="cursor:pointer" aria-hidden="true" onclick="openItemDetail('${x.id}')">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // ── 처음 쓰는 냉장고: 꼭 해야 할 2가지 ─────────────
 // 냉장고가 비어 있거나 양념을 아직 안 골랐으면 홈 맨 위에 보여 줘요. 둘 다 하면 저절로 사라져요.
@@ -3592,13 +3591,13 @@ function openItemDetail(id){
     return;
   }
   ensureRough(x);
-  const [status, kind] = expiryStatus(x);
+  const st = expiryStatus(x);
   openModal(`
     <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
     <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
     <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
       <div style="display:grid;gap:12px;font-size:13px">
-        <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b> <span class="pill ${kind === 'good' ? '' : kind}">${status}</span></div>
+        <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b>${st ? ` <span class="pill ${st.k}">${st.t}</span>` : ''}</div>
         <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(catLabel(x.category))}</b></div>
         <div><span class="sub">산 날</span><br><b>${esc(x.purchase || '날짜 없음')}</b></div>
         ${x.price?`<div><span class="sub">산 가격</span><br><b>${Number(x.price).toLocaleString()}원</b></div>`:''}
