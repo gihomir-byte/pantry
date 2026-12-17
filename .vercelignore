@@ -8,3 +8,9 @@ supabase
 *.sql
 capacitor.config.json
 codemagic.yaml
+tests
+.github
+playwright.config.mjs
+test-results
+playwright-report
+CLAUDE.md

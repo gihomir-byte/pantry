@@ -1,2 +1,7 @@
 node_modules/
 www/
+test-results/
+playwright-report/
+supabase/.temp/
+tests/supabase/.temp/
+tests/supabase/.branches/
