@@ -17,7 +17,7 @@ npm run test:server   # 진짜 Supabase 구조로 시험 서버 켜기 (Docker �
 npm test
 ```
 
-- GitHub에서도 같은 시험이 돌 수 있어요(`.github/workflows/test.yml`). 토큰은 안 들어요.
+- GitHub에서는 PR마다 같은 시험이 저절로 돌아요(`.github/workflows/test.yml`). 토큰은 안 들어요(사용자 결정 12/17).
   빨간색(실패)이면 합치지 않아요. 시험을 지우거나 건너뛰어서 초록색으로 만들지 않아요.
 - 시험이 이상하게 가끔만 실패하면 그것도 오류예요. 다시 돌려서 넘어가지 말고 원인을 찾아요.
 
