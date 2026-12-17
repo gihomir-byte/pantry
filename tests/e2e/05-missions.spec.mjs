@@ -31,6 +31,8 @@ test('미션 3개를 다 하면 100P가 쌓이고, 다시 들어와도 그대로
   await page.locator('#fcDone').click();
   await expect(page.locator('#page-home')).toHaveClass(/active/);
   await expect(mission(page, '실제 냉장고')).toContainText('했어요');
+  // 3개 다 하면 축하 창이 떠요. 닫고 나서 아래 탭을 눌러요
+  await modal(page).getByRole('button', { name: '좋아요' }).click();
 
   await tab(page, '홈');
   await expect(page.locator('#page-home')).toContainText('100P', { timeout: 15_000 });
@@ -51,7 +53,7 @@ test('빈 냉장고에서는 미션 대신 채우기 안내가 나와요', async
 test('미션 3번은 냉장고 탭에서 이름·소비기한까지 제대로 고치고 끝내요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '두부');
-  await tab(page, '홈');
+  await pickSeasonings(page);
   await mission(page, '오늘 사용한 재료').getByRole('button', { name: '확인하기' }).click();
   await modal(page).getByRole('button', { name: '오늘은 사용한 재료가 없어요' }).click();
 
@@ -71,6 +73,7 @@ test('미션 3번은 냉장고 탭에서 이름·소비기한까지 제대로 �
   await expect(bar).toBeVisible();
   await page.locator('#fcDone').click();
   await expect(mission(page, '실제 냉장고')).toContainText('했어요');
+  await modal(page).getByRole('button', { name: '좋아요' }).click();
   await tab(page, '냉장고');
   await expect(bar).toBeHidden();
 });

@@ -7941,6 +7941,7 @@ async function flushCloudSave(){
 }
 // 냉장고를 바꿀 때 화면에 남은 것들을 비워요 (다른 냉장고 데이터가 섞이지 않게)
 function resetFridgeView(){
+  fridgeCheck = null; // 미션 ③ 맞추기는 그 냉장고에서만
   closeModal(); closeMenu();
   undoSnap = null;                                   // 되돌리기가 다른 냉장고 재료로 덮어쓰지 않게
   receiptDraft = []; receiptMeta = {store:'', total:0, others:[]};
