@@ -531,6 +531,8 @@ html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:n
   /* 칸 줄은 스크롤해도 위에 붙어 있어요. 옆으로 밀 때 밑줄이 늘 보이고, 넘어간 뒤에도 칸 줄이 툭 나타나지 않아요 */
   .page>.seg{position:sticky;top:var(--hdr-h,64px);z-index:9;background:var(--bg)}
 }
+/* 431~759px 폭은 본문 여백이 22px이라 칸 줄도 그만큼 넓혀요(위에 붙었을 때 양옆 틈·4px 어긋남 없게) */
+@media (min-width:431px) and (max-width:759px){.page>.seg{margin:-22px -22px 16px;padding:0 22px}}
 .page.active.seg-sib{animation:none}
 .page.seg-sib.seg-l>:not(.seg){animation:segInL .22s var(--ease-out)}
 .page.seg-sib.seg-r>:not(.seg){animation:segInR .22s var(--ease-out)}
@@ -9309,8 +9311,16 @@ function segAfterNav(prev, next){
 (function(){
   // 위에 붙는 칸 줄이 위쪽 줄(header) 바로 아래에 붙도록 높이를 알려 줘요
   const hdr = document.querySelector('.app > header');
-  const setH = () => { if(hdr) document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px'); };
-  setH(); if(hdr && window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
+  // 인터넷이 끊겨 위에 알림 줄(offlineBar)이 떠 있으면 그 아래에 붙어요
+  const ob = document.getElementById('offlineBar');
+  const setH = () => {
+    if(!hdr) return;
+    const h = Math.max(hdr.offsetHeight, ob && !ob.hidden ? ob.getBoundingClientRect().bottom : 0);
+    document.documentElement.style.setProperty('--hdr-h', Math.round(h) + 'px');
+  };
+  setH();
+  if(window.ResizeObserver){ const ro = new ResizeObserver(setH); if(hdr) ro.observe(hdr); if(ob) ro.observe(ob); }
+  window.addEventListener('online', () => setTimeout(setH, 0)); window.addEventListener('offline', () => setTimeout(setH, 0));
   const fit = () => document.querySelectorAll('.page.active > .seg').forEach(seg => { if(!seg.dataset.anim) segInk(seg, segIdx(seg), false); });
   if(window.ResizeObserver){ const ro = new ResizeObserver(fit); document.querySelectorAll('.page > .seg').forEach(seg => ro.observe(seg)); }
   window.addEventListener('resize', fit);
@@ -9428,9 +9438,12 @@ function segAfterNav(prev, next){
         const btn = st.peek && st.peek.btn;
         (st.parts || []).forEach(c => { c.style.transition = ''; c.style.transform = ''; });
         peekOff(st); // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
-        if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
         onAt(st, st.i); // 떠난 화면의 칸 줄은 원래대로(다음에 돌아올 때 맞게)
-      } finally { delete st.seg.dataset.anim; busy = false; } // 무슨 일이 있어도 밀기가 멈춰 버리지 않게
+        // 미끄러지는 사이 아래 탭·뒤로 가기로 다른 화면에 갔으면 끌고 오지 않아요
+        const still = document.querySelector('.page.active') === st.pg;
+        if(go && btn && still){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
+        else if(!still) segInk(st.seg, st.i, false);
+      } finally { onAt(st, st.i); delete st.seg.dataset.anim; busy = false; } // 무슨 일이 있어도 밀기가 멈춰 버리지 않게
     };
     busy = true;
     if(reduceMotion()){ fx(); return; }
