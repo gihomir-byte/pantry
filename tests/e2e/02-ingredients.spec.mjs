@@ -76,3 +76,14 @@ test('화면 확대가 막혀 있어요: [+]를 빨리 두 번 누르거나 두 
   expect(vp).toContain('user-scalable=no');
   expect(vp).toContain('maximum-scale=1');
 });
+
+test('창이 떠 있으면 끌어도 새로 고침되지 않게 막아요', async ({ page }) => {
+  await signUp(page);
+  const pull = () => page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY);
+  await tab(page, '냉장고');
+  await page.getByRole('button', { name: /직접 넣기/ }).first().click();
+  await expect(page.locator('#ingName')).toBeVisible();
+  expect(await pull()).toBe('none');
+  await page.evaluate(() => closeModal());
+  await expect.poll(pull).toBe('auto');
+});
