@@ -515,7 +515,7 @@ details[open]>*:not(summary){animation:fadeIn .2s var(--ease-out)}
 /* 목록 끝 살짝 늘어났다 돌아오기: 안드로이드 앱에서 기본 효과를 끄고 냉큼이 직접 해요(아이폰은 원래 돼요) */
 html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:none}
 /* 창·메뉴 안 목록 끝에서 더 밀어도 창이 늘어나거나 튀어 오르지 않아요(사용자 제보 2026-12-18: 양념·장보기에 넣기 창을 위로 끌면 다시 팝업) */
-.modal,.modal *,.dr-sheet{overscroll-behavior-y:none}
+.modal,.dr-sheet{overscroll-behavior-y:none}
 .modal.settled{animation:none!important}
 /* 맨 위에서 당겨서 새로 고침 (2026-12-18, 스토어 앱·홈 화면 냉큼). 크롬 탭은 크롬이 원래 해 줘요 */
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;opacity:0;transform:translateY(-56px) scale(.6);pointer-events:none}
@@ -2808,14 +2808,15 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
   const busy = () => document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
   document.addEventListener('touchstart', e => {
     g = null;
-    if(e.touches.length !== 1 || busy() || ptrBusy) return;
+    window.nkVDrag = false;
+    if(e.touches.length !== 1 || busy()) return;
     const t = e.target, p = e.touches[0];
     const modal = document.querySelector('#modalBackdrop.show .modal');
     let mode = null, el = null;
     if(modal){ mode = modal.contains(t) && matchMedia('(max-width:759px)').matches ? 'modal' : modal.contains(t) ? null : 'block'; el = modal; }
     else if(!document.getElementById('nkMenu').hidden){ mode = t.closest && t.closest('.dr-sheet') ? null : 'block'; }
     else if(RUB()){ mode = 'page'; el = document.querySelector('.page.active'); }
-    if(!mode) return;
+    if(!mode || (mode === 'page' && ptrBusy)) return; // 새로 고치는 동안엔 화면 당기기만 쉬어요(창·메뉴 처리는 그대로)
     if(mode !== 'block' && t.closest && (t.closest('textarea,input[type=range],.cam-view') || innerScroller(t, mode === 'modal' ? el : null))) return;
     g = {mode, el, x0:p.clientX, y0:p.clientY, dir:0, anchor:null, off:0, ly:p.clientY, lt:e.timeStamp, v:0};
   }, {passive:true});
@@ -2828,7 +2829,8 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
       const dx = p.clientX - g.x0, dy = y - g.y0;
       if(Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
       if(Math.abs(dx) > Math.abs(dy)){ g = null; return; }
-      g.dir = 1;
+      g.dir = 1; window.nkVDrag = true; // 세로로 정해졌어요: 좌우 밀기는 이번엔 안 봐요
+
     }
     const step = y - g.ly;
     g.ly = y; g.lt = e.timeStamp;
@@ -9254,7 +9256,8 @@ document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.match
 // 나눔 칸 버튼은 그대로 있어요(미는 건 덤이에요).
 (function(){
   let s = null;
-  const segBtns = () => { const pg = document.querySelector('.page.active'); const seg = pg && pg.querySelector(':scope > .seg'); return seg ? [...seg.querySelectorAll('button')] : []; };
+  // 숨겨 둔 칸(레시피가 없을 때 레시피북·식단 칸 등)으로는 가지 않아요
+  const segBtns = () => { const pg = document.querySelector('.page.active'); const seg = pg && pg.querySelector(':scope > .seg'); return seg && seg.offsetParent ? [...seg.querySelectorAll('button')].filter(b => b.offsetParent) : []; };
   const sideScroller = (t) => { for(let n = t; n && n !== document.body; n = n.parentElement){ if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
   const blocked = () => modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
   const reset = () => { if(s && s.pg){ s.pg.style.transition = 'transform .2s cubic-bezier(.2,0,0,1), opacity .2s'; s.pg.style.transform = ''; s.pg.style.opacity = ''; const pg = s.pg; setTimeout(() => { pg.style.transition = ''; }, 220); } };
@@ -9270,6 +9273,7 @@ document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.match
   }, {passive:true});
   document.addEventListener('touchmove', e => {
     if(!s || s.lock === 'v') return;
+    if(!s.lock && window.nkVDrag){ s.lock = 'v'; return; } // 당기기·스크롤로 이미 세로로 정해졌어요
     const p = e.touches[0]; s.dx = p.clientX - s.x0; s.dy = p.clientY - s.y0;
     if(!s.lock){
       if(Math.hypot(s.dx, s.dy) < 12) return;

@@ -125,17 +125,14 @@ test('재료 화면에서 옆으로 밀면 양념으로 가고, 비스듬한 세
   await expect(page.locator('#page-storage')).toHaveClass(/active/);
 });
 
-test('레시피 칸은 세 칸을 차례로 밀어 갈 수 있어요', async ({ page }) => {
+test('레시피가 없어 레시피북·식단 칸이 숨어 있으면 옆으로 밀어도 넘어가지 않아요', async ({ page }) => {
   await signUp(page);
   await page.evaluate(() => navigate('recipick'));
+  await expect(page.locator('#page-recipick .seg3')).toBeHidden();
   const vw = page.viewportSize().width;
   await touchDrag(page, vw - 40, 400, -(vw * 0.6), 0);
-  await expect(page.locator('#page-recipes')).toHaveClass(/active/);
-  await touchDrag(page, vw - 40, 400, -(vw * 0.6), 0);
-  await expect(page.locator('#page-meal')).toHaveClass(/active/);
-  // 마지막 칸에서 더 밀어도 그대로
-  await touchDrag(page, vw - 40, 400, -(vw * 0.6), 0);
-  await expect(page.locator('#page-meal')).toHaveClass(/active/);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#page-recipick')).toHaveClass(/active/);
 });
 
 test('앱에서 맨 위를 당기면 새로 고침해요', async ({ page }) => {
