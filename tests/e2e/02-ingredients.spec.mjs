@@ -55,6 +55,10 @@ test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르
   // 요리 횟수로 바꿔서 넣어요
   await pick.getByRole('button', { name: '요리 횟수' }).click();
   await expect(pick.getByRole('button', { name: '요리 횟수' })).toHaveClass(/on/);
+  // "얼마나 있어요?" 칸도 요리 횟수로 바뀌어요
+  await expect(page.locator('#ingQtyLbl')).toHaveText('요리 몇 번쯤 할 수 있어요?');
+  await expect(page.locator('#ingQtyWord')).toHaveText('번');
+  await page.locator('#ingQty').fill('3');
   await page.getByRole('button', { name: '냉장고에 넣기' }).click();
   await expect(page.locator('#ingName')).toBeHidden();
   await closeFirstTimePopup(page);
@@ -65,6 +69,20 @@ test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르
   await tab(page, '냉장고');
   await foodRow(page, '쌀').locator('.food-info').click();
   await expect(modal(page).locator('.mode-pick button.on')).toHaveText('요리 횟수');
+  await expect(modal(page)).toContainText('요리 3번');
+});
+
+test('직접 넣기에서 인분을 고르면 몇 인분인지 적고, 개수로 돌아가면 처음 숫자로 돌아와요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '냉장고');
+  await page.getByRole('button', { name: /직접 넣기/ }).first().click();
+  await page.locator('#ingName').fill('쌀');
+  await expect(page.locator('#ingQtyLbl')).toHaveText('몇 인분쯤 있어요?');
+  await page.locator('#ingModePick').getByRole('button', { name: '무게' }).click();
+  await expect(page.locator('#ingQtyLbl')).toHaveText('얼마나 있어요?');
+  await expect(page.locator('#ingQty')).toHaveValue('1');
+  await expect(page.locator('select[name=unit]')).toBeVisible();
+  await expect(page.locator('#ingQtyWord')).toBeHidden();
 });
 
 test('화면 확대가 막혀 있어요: [+]를 빨리 두 번 누르거나 두 손가락으로 벌려도 안 커져요', async ({ page }) => {
