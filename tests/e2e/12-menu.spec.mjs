@@ -102,3 +102,38 @@ test('계정을 지우면 다시 그 이메일로 로그인할 수 없어요', a
   await page.locator('#obEmailSubmit').click();
   await expect(page.locator('#authMessage')).toContainText(/맞지 않아요/);
 });
+
+test('있던 양념을 없다고 표시하면 장보기 [미리 사 두면 좋아요]에 나오고, [넣기]로 담을 수 있어요', async ({ page }) => {
+  await signUp(page);
+  await menu(page, /우리 집 양념/);
+  await active(page).getByRole('button', { name: '체크하기' }).click();
+  const chip = name => modal(page).locator('.pchip').filter({ hasText: new RegExp(`^✓${name}$`) });
+  // 처음 고를 때 뺀 양념(설탕)은 '떨어진 양념'으로 치지 않아요
+  await chip('설탕').click();
+  await modal(page).getByRole('button', { name: '이렇게 저장' }).click();
+
+  // 있던 간장을 다 썼다고 끄기
+  await active(page).getByText(/있는 양념 \d+가지/).click();
+  await expect(chip('간장')).toHaveClass(/\bon\b/);
+  await chip('간장').click();
+  await modal(page).getByRole('button', { name: '이렇게 저장' }).click();
+
+  await tab(page, '장보기');
+  const soon = page.locator('#buySoon');
+  const row = soon.locator('.shopping-row').filter({ hasText: '간장' });
+  await expect(row).toContainText('다 떨어졌어요');
+  await expect(soon).not.toContainText('설탕');
+  // 저절로 장보기에 들어가지는 않아요
+  await expect(page.locator('#shoppingList')).not.toContainText('간장');
+
+  await row.getByRole('button', { name: '넣기' }).click();
+  await expect(page.locator('#shoppingList')).toContainText('간장');
+  await expect(soon.locator('.shopping-row').filter({ hasText: '간장' })).toHaveCount(0);
+
+  // 사면 양념 칸만 채우고 냉장고 재료로는 넣지 않아요
+  await page.locator('#shoppingList .shopping-row').filter({ hasText: '간장' }).getByRole('button', { name: '샀어요' }).click();
+  await expect(page.locator('#shoppingList')).not.toContainText('간장');
+  await expect(soon.locator('.shopping-row').filter({ hasText: '간장' })).toHaveCount(0);
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '간장')).toHaveCount(0);
+});
