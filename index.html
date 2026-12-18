@@ -9330,10 +9330,10 @@ function segAfterNav(prev, next){
     s.peek = {dir, el, btn};
     return s.peek;
   }
-  function place(off, anim){
+  function place(st, off, anim){
     const tr = anim ? `transform .26s ${EASE}` : 'none';
-    s.parts.forEach(c => { c.style.transition = tr; c.style.transform = off ? `translateX(${off.toFixed(1)}px)` : ''; });
-    if(s.peek){ s.peek.el.style.transition = tr; s.peek.el.style.transform = `translateX(${(off + s.peek.dir * (s.W + GAP)).toFixed(1)}px)`; }
+    st.parts.forEach(c => { c.style.transition = tr; c.style.transform = off ? `translateX(${off.toFixed(1)}px)` : ''; });
+    if(st.peek){ st.peek.el.style.transition = tr; st.peek.el.style.transform = `translateX(${(off + st.peek.dir * (st.W + GAP)).toFixed(1)}px)`; }
   }
   document.addEventListener('touchstart', e => {
     if(busy) return;
@@ -9364,22 +9364,25 @@ function segAfterNav(prev, next){
     const dir = s.dx < 0 ? 1 : -1;
     const pk = s.dx ? peekOn(dir) : null;
     const off = pk ? s.dx : rubber(s.dx, 24); // 더 갈 칸이 없으면 조금만 움직여요
-    place(off, false);
+    place(s, off, false);
     segInk(s.seg, pk ? s.i + dir * Math.min(1, Math.abs(off) / (s.W + GAP)) : s.i, false);
   }, {passive:true});
   const finish = (st, go) => {
     const target = go ? -st.peek.dir * (st.W + GAP) : 0;
     const fx = () => {
-      const btn = st.peek && st.peek.btn;
-      st.parts.forEach(c => { c.style.transition = ''; c.style.transform = ''; });
-      peekOff(st); // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
-      if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
-      delete st.seg.dataset.anim; busy = false;
+      try{
+        const btn = st.peek && st.peek.btn;
+        (st.parts || []).forEach(c => { c.style.transition = ''; c.style.transform = ''; });
+        peekOff(st); // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
+        if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
+      } finally { delete st.seg.dataset.anim; busy = false; } // 무슨 일이 있어도 밀기가 멈춰 버리지 않게
     };
-    if(reduceMotion()){ busy = true; fx(); return; }
     busy = true;
-    place(target, true);
-    segInk(st.seg, go ? st.i + st.peek.dir : st.i, true);
+    if(reduceMotion()){ fx(); return; }
+    try{
+      place(st, target, true); // s는 이미 비웠어요. 꼭 st로 움직여요
+      segInk(st.seg, go ? st.i + st.peek.dir : st.i, true);
+    }catch(err){ console.warn('옆으로 밀기 움직임 실패', err); }
     setTimeout(fx, 270);
   };
   const end = () => {
