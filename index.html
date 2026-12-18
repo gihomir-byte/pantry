@@ -70,7 +70,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}.ing-qty-word[hidden]{display:none}.ing-qty-word{flex:0 0 96px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--text);padding-left:4px}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field .lbl{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.modal-actions .btn,.panel-head .btn,.cam-head .btn,.cam-bar .btn{white-space:nowrap}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
-.toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8ED9BB;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
+.toast-sub{display:block;font-size:12px;font-weight:500;opacity:.82;margin-top:2px}.cl-ms{margin:-4px 0 12px;font-size:13px;font-weight:600;color:var(--primary-ink)}.sh-ms-hint{margin:0 0 8px;font-size:13px;color:var(--muted)}.toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8ED9BB;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
 button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
 .lv-btn{flex-shrink:0;border:0;border-radius:var(--r-s);padding:8px 9px 8px 11px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:3px;min-height:38px;white-space:nowrap;background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}.lv-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.lv-btn.warn{background:var(--warn-bg);color:var(--warn-ink);box-shadow:none}.lv-btn.danger{background:var(--danger-bg);color:var(--danger-ink);box-shadow:none}.lv-btn.gray{background:var(--surface-3);color:var(--muted);box-shadow:none}
 .lv-options{display:grid;gap:8px}.lv-opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:14px;font-size:16px;font-weight:700;text-align:left;width:100%;color:var(--text);min-height:56px}.lv-opt.on{border-color:var(--primary);background:var(--soft)}.lv-opt em{margin-left:auto;font-style:normal;font-size:12px;color:var(--primary-ink);font-weight:800}
@@ -206,7 +206,7 @@ body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .fam-row .grow,.baby-rec .grow,.tried-row .grow,.baby-nudge .grow{flex:1;min-width:0}
 .baby-nudge{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--baby-bg);border:0;border-radius:var(--r-l);padding:14px;margin-bottom:14px;font:inherit;color:var(--text)}
 .baby-nudge b{display:block;font-size:15px}.baby-nudge small{font-size:12.5px;color:var(--muted)}
-.mission-card{background:var(--surface)}.ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ms-head b{display:block;font-size:16px}.ms-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}.ms-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 10px}.ms-day{display:flex;flex-direction:column;align-items:center;gap:3px}.ms-day span{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--on-primary)}.ms-day small{font-size:11px;color:var(--muted)}.ms-day.on span{background:var(--grad);border-color:transparent}.ms-day.on.pop span{animation:stampin .35s ease-out}.ms-day.rest span{background:#EEF2F6;border-color:#EEF2F6;font-size:14px}.ms-day.today span{border:2px dashed var(--brand)}.ms-day.today small{color:var(--primary-ink);font-weight:800}.ms-day.miss span{background:var(--surface-2)}.ms-list{display:grid;gap:6px}.ms-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);flex-wrap:wrap}.ms-row.done{background:var(--surface-2);border-color:transparent}.ms-row.done .ms-txt b{color:var(--muted);text-decoration:line-through}.ms-ico{width:34px;height:34px;flex-shrink:0;border-radius:var(--r-s);background:var(--surface-2);display:grid;place-items:center;font-size:18px}.ms-row.done .ms-ico{background:var(--grad);color:#fff;font-weight:900;font-size:16px}.ms-txt{flex:1;min-width:0}.ms-txt b{display:block;font-size:14px}.ms-txt b em{font-style:normal;color:var(--primary-ink);font-size:12px;margin-left:4px}.ms-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.ms-btns{display:flex;gap:5px;flex-shrink:0}.ms-btns.two{width:100%;padding-left:44px}.ms-btns.two .todo-btn{flex:1}.ms-fam{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}.ms-tip{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}.ms-waste{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:12px;padding:8px 0 0;border:0;border-top:1px solid var(--border);background:none;font:inherit;font-size:13px;color:var(--text);text-align:left}.ms-waste .grow{flex:1;min-width:0}.ms-waste b.down{color:var(--primary-ink)}.ms-waste .go{color:var(--muted);font-size:17px}.wr{position:relative}.wr h3{margin:0 0 4px;font-size:22px;line-height:1.35}.wr-box{border:1px solid var(--border);border-radius:var(--r-l);padding:12px 16px;margin-top:12px}.wr-bar{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;font-size:13px;padding:4px 0}.wr-bar span:first-child{color:var(--muted)}.wr-bar b{text-align:right}.wr-track{height:10px;background:var(--surface-2);border-radius:9px;overflow:hidden}.wr-track i{display:block;height:100%;border-radius:9px;background:var(--border-strong,#CBD4D1)}.wr-track i.on{background:var(--grad-h)}.wr-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:8px;padding-top:8px}.wr-line b{color:var(--text);text-align:right}.qc{text-align:center}.qc-step{font-size:12px;font-weight:800;color:var(--primary-ink)}.qc-ico{font-size:44px;margin:6px 0 2px}.qc h3{margin:0 0 4px}.qc .hint{margin:0 0 14px}.qc-btns{display:grid;gap:8px}.qc-btns .btn{width:100%}.qc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qc-bar{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin:6px auto 0;max-width:220px}.qc-bar i{display:block;height:100%;background:var(--grad-h);transition:width .25s}.qc-label{font-size:13px;font-weight:800;color:var(--muted);margin-top:8px}.qc-stepper{margin:4px 0 2px}.qc-cooks{display:grid;gap:6px}.qc-cooks .lv-opt{min-height:48px;padding:10px 12px;font-size:15px}.qc-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.qc-foot .text-btn{min-height:44px;color:var(--muted);font-size:13px}.badge-row{grid-template-columns:repeat(4,1fr)!important;row-gap:12px}
+.mission-card{background:var(--surface)}.ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ms-head b{display:block;font-size:16px}.ms-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}.ms-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 10px}.ms-day{display:flex;flex-direction:column;align-items:center;gap:3px}.ms-day span{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--on-primary)}.ms-day small{font-size:11px;color:var(--muted)}.ms-day.on span{background:var(--grad);border-color:transparent}.ms-day.on.pop span{animation:stampin .35s ease-out}.ms-day.rest span{background:#EEF2F6;border-color:#EEF2F6;font-size:14px}.ms-day.today span{border:2px dashed var(--brand)}.ms-day.today small{color:var(--primary-ink);font-weight:800}.ms-day.miss span{background:var(--surface-2)}.ms-list{display:grid;gap:6px}.ms-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-m);flex-wrap:wrap}.ms-row.done{background:var(--surface-2);border-color:transparent}.ms-row.done .ms-txt b{color:var(--muted);text-decoration:line-through}.ms-ico{width:34px;height:34px;flex-shrink:0;border-radius:var(--r-s);background:var(--surface-2);display:grid;place-items:center;font-size:18px}.ms-row.done .ms-ico{background:var(--grad);color:#fff;font-weight:900;font-size:16px}.ms-txt{flex:1;min-width:0}.ms-txt b{display:block;font-size:14px}.ms-txt b em{font-style:normal;color:var(--primary-ink);font-size:12px;margin-left:4px}.ms-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.ms-btns{display:flex;gap:5px;flex-shrink:0}.ms-btns.two{width:100%;padding-left:44px}.ms-btns.two .todo-btn{flex:1}.ms-tip{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}.ms-waste{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:12px;padding:8px 0 0;border:0;border-top:1px solid var(--border);background:none;font:inherit;font-size:13px;color:var(--text);text-align:left}.ms-waste .grow{flex:1;min-width:0}.ms-waste b.down{color:var(--primary-ink)}.ms-waste .go{color:var(--muted);font-size:17px}.wr{position:relative}.wr h3{margin:0 0 4px;font-size:22px;line-height:1.35}.wr-box{border:1px solid var(--border);border-radius:var(--r-l);padding:12px 16px;margin-top:12px}.wr-bar{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;font-size:13px;padding:4px 0}.wr-bar span:first-child{color:var(--muted)}.wr-bar b{text-align:right}.wr-track{height:10px;background:var(--surface-2);border-radius:9px;overflow:hidden}.wr-track i{display:block;height:100%;border-radius:9px;background:var(--border-strong,#CBD4D1)}.wr-track i.on{background:var(--grad-h)}.wr-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:8px;padding-top:8px}.wr-line b{color:var(--text);text-align:right}.qc{text-align:center}.qc-step{font-size:12px;font-weight:800;color:var(--primary-ink)}.qc-ico{font-size:44px;margin:6px 0 2px}.qc h3{margin:0 0 4px}.qc .hint{margin:0 0 14px}.qc-btns{display:grid;gap:8px}.qc-btns .btn{width:100%}.qc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qc-bar{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin:6px auto 0;max-width:220px}.qc-bar i{display:block;height:100%;background:var(--grad-h);transition:width .25s}.qc-label{font-size:13px;font-weight:800;color:var(--muted);margin-top:8px}.qc-stepper{margin:4px 0 2px}.qc-cooks{display:grid;gap:6px}.qc-cooks .lv-opt{min-height:48px;padding:10px 12px;font-size:15px}.qc-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.qc-foot .text-btn{min-height:44px;color:var(--muted);font-size:13px}.badge-row{grid-template-columns:repeat(4,1fr)!important;row-gap:12px}
 .ms-row.locked{background:var(--surface-2);border-color:transparent}.ms-row.locked .ms-txt b,.ms-row.locked .ms-txt small{color:var(--muted)}.ms-row.locked .todo-btn:disabled{background:var(--border);border-color:var(--border);color:var(--muted);cursor:not-allowed}.fc-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--primary);border-radius:var(--r-m);box-shadow:0 6px 20px rgba(0,0,0,.08);padding:10px 10px 10px 14px}.fc-bar[hidden]{display:none}.fc-bar .grow{flex:1;min-width:0}.fc-bar b{display:block;font-size:15px}.fc-bar small{display:block;font-size:13px;color:var(--muted);margin-top:2px}.fc-bar .btn{flex:none;min-height:44px;padding:0 16px}
 /* ===== 사용법 안내: 처음 한 번, 연습용 (진짜 냉장고는 건드리지 않아요) ===== */
 #tut{position:fixed;inset:0;z-index:110;background:linear-gradient(180deg,var(--soft) 0,var(--bg) 360px) var(--bg);display:none;overflow-y:auto}
@@ -451,7 +451,7 @@ body:has(#page-home.active) footer{display:none}
 #page-home .ms-row:not(.done):not(.locked) .todo-btn:not(.ghost){background:var(--brand);color:#fff}
 #page-home .ms-row:not(.done):not(.locked) ~ .ms-row .todo-btn:not(.ghost){background:var(--band);color:var(--text)}
 #page-home .ms-row:not(.done):not(.locked) ~ .ms-row.locked .todo-btn{color:#B0B8C1}
-#page-home .ms-fam,#page-home .ms-tip{padding:0 20px}
+#page-home .ms-tip{padding:0 20px}
 #page-home .ms-waste{margin:12px 20px 0;width:calc(100% - 40px)}
 /* 미션 체크 동그라미 (요일·미션 줄 공통) */
 .ms-ico{width:24px;height:24px;border-radius:50%;background:none;box-shadow:inset 0 0 0 2px #D1D6DB;font-size:0;color:#fff}
@@ -1014,7 +1014,7 @@ button.yn{padding:4px 8px;border-radius:8px}
 <section class="page" id="page-shopping">
   <div class="seg" role="tablist"><button class="on" onclick="navigate('shopping')">장보기 목록</button><button onclick="navigate('ledger')">가계부</button></div>
   <div class="panel" id="buySoon" hidden></div>
-  <div class="panel"><div class="panel-head"><h3 id="shopListTitle">살 재료</h3><button class="text-btn" onclick="addShoppingItem()">＋ 직접 넣기</button></div><div id="shopStampNudge"></div><div id="shoppingList"></div><div id="shopClearAll"></div></div>
+  <div class="panel"><div class="panel-head"><h3 id="shopListTitle">살 재료</h3><button class="text-btn" onclick="addShoppingItem()">＋ 직접 넣기</button></div><div id="shopStampNudge"></div><div id="shopMissionHint"></div><div id="shoppingList"></div><div id="shopClearAll"></div></div>
 </section>
 
 <section class="page" id="page-ledger">
@@ -1652,22 +1652,27 @@ function openCookConfirm(recipeId, mealDate){
   if(!r){ showToast('레시피를 찾을 수 없어요'); return; }
   normalizeInventory();
   closeModal();
-  const plan = cookAndDeduct(r0, planCook(r));
+  // 미션 ②가 끝났는지는 별점 창 안에 적어요. 창 위로 2초 뜨는 알림은 못 보고 지나쳐서요 (사용자 제보 2026-12-18)
+  const ms0 = missionCount(missionDay());
+  let plan;
+  missionQuiet = true;
+  try{ plan = cookAndDeduct(r0, planCook(r)); } finally { missionQuiet = false; }
+  const ms1 = missionCount(missionDay()), msText = ms1 > ms0 && ms1 < 3 ? missionProgressText(ms1, ms1 - ms0) : '';
   r0.cooking = '';
   const key = mealDate || datePlus(0);
   if(mealPlan[key] && (mealDate || mealPlan[key].recipeId===r0.id)) mealPlan[key].done = true;
   save(); renderAll();
   // 줄인 재료와 [고치기]는 별점 창 맨 위에 보여 줘요 (아래 알림과 겹치지 않게)
-  if(!openCookLog(r0.id, plan)) showToast(plan.length ? `재료 ${plan.length}가지를 레시피만큼 줄였어요` : '요리를 끝냈어요', {action:{label:'고치기', run:'openCookEdit()'}, ms:6000});
+  if(!openCookLog(r0.id, plan, msText)) showToast(plan.length ? `재료 ${plan.length}가지를 레시피만큼 줄였어요` : '요리를 끝냈어요', {action:{label:'고치기', run:'openCookEdit()'}, ms:6000, sub: msText});
 }
 // 요리 기록: 해 먹을 때마다 별점과 한 줄 메모가 차곡차곡 쌓여요 (덮어쓰지 않아요)
 let cookLogStars = 0;
-function openCookLog(id, plan){
+function openCookLog(id, plan, msText){
   const r = recipes.find(x=>x.id===id);
   if(!r || modalOpen()) return false;
   cookLogStars = 0;
   const names = (plan||[]).map(p=>p.name);
-  openModal(`${plan ? `<div class="cl-used"><span><b>${names.length ? `레시피만큼 줄였어요` : '냉장고에서 줄인 재료가 없어요'}</b>${names.length ? `<small>${esc(names.slice(0,4).join(' · '))}${names.length>4?` 외 ${names.length-4}개`:''}</small>` : ''}</span><button type="button" class="todo-btn ghost" onclick="closeModal();openCookEdit()">${names.length ? '고치기' : '고르기'}</button></div>` : ''}<h3>오늘 ${esc(r.name)}, 어땠어요?</h3>
+  openModal(`${plan ? `<div class="cl-used"><span><b>${names.length ? `레시피만큼 줄였어요` : '냉장고에서 줄인 재료가 없어요'}</b>${names.length ? `<small>${esc(names.slice(0,4).join(' · '))}${names.length>4?` 외 ${names.length-4}개`:''}</small>` : ''}</span><button type="button" class="todo-btn ghost" onclick="closeModal();openCookEdit()">${names.length ? '고치기' : '고르기'}</button></div>` : ''}${msText ? `<p class="cl-ms">✓ ${esc(msText)}</p>` : ''}<h3>오늘 ${esc(r.name)}, 어땠어요?</h3>
     <p class="hint">남겨 두면 다음에 다시 찾기 쉬워요.</p>
     <div class="cl-stars" id="clStars">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="별 ${n}개" onclick="setCookLogStars(${n})">☆</button>`).join('')}</div>
     <div class="field" style="margin-top:12px"><label for="clMemo">한 줄 메모 (선택)</label><input id="clMemo" maxlength="200" placeholder="예: 고춧가루를 더 넣으니 맛있었어요"></div>
@@ -2207,14 +2212,17 @@ let toastTimer = null, undoSnap = null, undoSeq = 0;
 function showToast(msg, opt){
   const el = document.getElementById('toast');
   clearTimeout(toastTimer);
+  // opt.sub: 아래 작은 줄 (예: 방금 한 일로 미션이 끝났을 때 같은 알림 안에서 알려요, 2026-12-18)
+  const body = `<span>${esc(msg)}${opt && opt.sub ? `<small class="toast-sub">${esc(opt.sub)}</small>` : ''}</span>`;
   if(opt && opt.action){ // 예: {label:'고치기', run:'openCookEdit()'}
-    el.innerHTML = `<span>${esc(msg)}</span><button class="toast-undo" onclick="document.getElementById('toast').classList.remove('show');${opt.action.run}">${esc(opt.action.label)}</button>`;
+    el.innerHTML = `${body}<button class="toast-undo" onclick="document.getElementById('toast').classList.remove('show');${opt.action.run}">${esc(opt.action.label)}</button>`;
     el.classList.add('has-action'); undoSnap = null;
   } else if(opt && opt.undo){
-    el.innerHTML = `<span>${esc(msg)}</span><button class="toast-undo" onclick="undoLast()">되돌리기</button>`;
+    el.innerHTML = `${body}<button class="toast-undo" onclick="undoLast()">되돌리기</button>`;
     el.classList.add('has-action');
   } else {
-    el.textContent = msg; el.classList.remove('has-action'); undoSnap = null;
+    if(opt && opt.sub) el.innerHTML = body; else el.textContent = msg;
+    el.classList.remove('has-action'); undoSnap = null;
   }
   el.classList.add('show');
   toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, 2000); // 모든 알림은 2초 (사용자 결정 2026-12-01)
@@ -2226,10 +2234,16 @@ function undoPick(){ return JSON.stringify({inventory, shopping, mealPlan, cookS
 function withUndo(fn, msg, opt){
   undoSeq++;
   const before = undoPick();
-  const ret = fn();
+  missionHold++; missionHeld = 0;
+  const msBefore = missionCount(missionDay());
+  let ret;
+  try{ ret = fn(); } finally { missionHold--; }
   const after = undoPick();
   save(); renderAll();
   const o = Object.assign({undo:true}, opt||{});
+  // 방금 한 일로 미션이 하나 끝났으면, 따로 늦게 뜨는 알림 대신 같은 알림 아래 줄에 보여 줘요 (사용자 제보 2026-12-18: 알림이 묻혀서 몰랐음)
+  if(missionHeld && !o.sub) o.sub = missionProgressText(missionHeld, missionHeld - msBefore);
+  missionHeld = 0;
   showToast(typeof msg === 'function' ? msg(ret) : msg, o);
   undoSnap = o.undo ? {before, after, hid: currentHouseholdId} : null;
   return ret;
@@ -2573,9 +2587,10 @@ function pickLevel(id, level, reason){
   const msg = level===0
     ? (reason==='discarded' ? `${josa(name,'을/를')} 버렸다고 적었어요` : `${josa(name,'을/를')} 다 썼어요${isImportant(x)?' · 장보기에 넣었어요':''}`)
     : `${name}: ${amountLabel(x, level)[2]}`;
+  const less = level < (x.level||0);
   withUndo(()=>{
     setLevel(x, level, reason || 'used');
-    logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level});
+    logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level, less});
   }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
 function itemRow(x, opt){ensureRough(x);return `<div class="food-row" data-tap="item:${x.id}"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
@@ -5631,21 +5646,45 @@ function showStampCelebration(before, r){
   </div>`);
 }
 // ===== 오늘의 냉장고 미션 (매일 1분) =====
-// ledger.missions[날짜][이름] = {inq:'add'|'none', meal:'cook'|'skip', check:확인한 재료 수, shop:'receipt', mealName}
+// ledger.missions[날짜]['_fridge'] = {inq:'add'|'none', meal:'cook'|'used'|'skip', check:확인한 재료 수, shop:'receipt', mealName, by:{new|used|check: 한 사람 이름}} (냉장고 기준, 2026-12-18)
 // 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 실제 냉장고 속 재료와 맞춰 주세요
 // 답 버튼은 [확인하기] 하나만 두고, 누르면 확인 화면으로 들어가 꼭 확인하게 해요(사용자 요청 2026-12-02).
 // 포인트(사용자 결정 2026-12-02): 질문마다 주지 않고, 하루 미션 3개를 모두 끝내면 한 번에 100P(1P=1원).
 // 미션은 딱 3개. 영수증은 '새로 들어온 재료' [확인하기] 안의 넣는 방법 중 하나예요(따로 미션·보너스 없음, 사용자 결정 2026-12-02).
 const MISSION_CHECK = 1;
 const DAY_POINTS = 100, FREE_MONTH_P = 5900;
-function missionWho(){ return myName() || '나'; }
-function missionDay(date, who){ const m = ledger.missions || {}; return (m[date||datePlus(0)]||{})[who||missionWho()] || {}; }
+// 미션은 냉장고 기준이에요(사용자 결정 2026-12-18: "가족 중 한 명이 하면 다 같이 끝난 거로").
+// 그날 기록은 ledger.missions[날짜][MS_FRIDGE] 한 칸에 모아요. 예전처럼 사람 이름 칸에 남은 기록은 합쳐서 봐요.
+const MS_FRIDGE = '_fridge';
+function missionWho(){ return MS_FRIDGE; }
+// 예전 이름별 기록 여러 개를 하나로 합쳐요(누구든 한 건 한 거예요).
+function missionMerge(list){
+  const r = {};
+  const mealRank = {cook:3, used:2, skip:1};
+  list.forEach(e=>{
+    if(!e || typeof e!=='object') return;
+    if(e.inq==='add' || (e.inq && !r.inq)) r.inq = e.inq;
+    if(e.shop) r.shop = e.shop;
+    if(e.meal && (mealRank[e.meal]||0) > (mealRank[r.meal]||0)){ r.meal = e.meal; ['mealName','mealRecipeId'].forEach(k=>{ if(e[k]) r[k] = e[k]; else delete r[k]; }); r.used = Array.isArray(e.used) ? e.used.slice() : undefined; if(!r.used) delete r.used; }
+    if(e.check) r.check = Math.max(r.check||0, e.check);
+    if(Array.isArray(e.ids)) r.ids = [...new Set([...(r.ids||[]), ...e.ids])];
+    if(e.done) r.done = true;
+  });
+  return r;
+}
+function missionDay(date){
+  const d = (ledger.missions || {})[date||datePlus(0)] || {};
+  const old = Object.keys(d).filter(k=>k!==MS_FRIDGE);
+  if(d[MS_FRIDGE] && !old.length) return d[MS_FRIDGE];
+  // 냉장고 칸이 있어도, 아직 예전 앱을 쓰는 가족이 이름 칸에 적은 것까지 합쳐서 봐요. 요리 기록(used)은 냉장고 칸 것이 먼저예요.
+  return missionMerge(d[MS_FRIDGE] ? [d[MS_FRIDGE], ...old.map(k=>d[k])] : old.map(k=>d[k]));
+}
 function missionCheckGoal(){ return Math.min(MISSION_CHECK, inventory.filter(x=>x.level>0).length); }
 function missionCount(e){ const g = missionCheckGoal(); return (g > 0 && (e.check||0) >= g ? 1 : 0) + (e.meal ? 1 : 0) + (e.inq || e.shop==='receipt' ? 1 : 0); }
 // ===== 포인트 (서버가 셈해요, 2026-12-02) =====
 // 돈과 이어진 부분이라 포인트는 서버(Supabase)만 더하고 빼요. 규칙은 supabase/migrations/20261202_points.sql
 // 앱은 "미션 하나 했어요"만 서버에 알리고, 잔액·쿠폰·내역은 서버에서 받아 보여 줘요(앱에서 숫자를 바꿀 수 없어요).
-// - 한 사람이 그날 미션 3개를 다 하면 냉장고에 100P. 냉장고마다 하루 한 번(가족이 여럿 해도 100P). 날짜는 한국 시간.
+// - 냉장고 가족이 나눠서라도 그날 미션 3가지를 다 하면 냉장고에 100P (2026-12-18부터 냉장고 기준, 20261218_mission_fridge.sql). 냉장고마다 하루 한 번(가족이 여럿 해도 100P). 날짜는 한국 시간.
 // - 5,900P가 모이면 [한 달 무료 받기] → 쿠폰 1장(5,900P 빠짐). 두 번 눌러도, 가족이 같이 눌러도 한 장만.
 let pts = null;          // {hid, data: get_points 결과}
 let ptsLoadFailed = false;
@@ -5752,16 +5791,30 @@ function missionEdit(fn){
   const who = missionWho(), today = datePlus(0);
   ledger.missions = ledger.missions || {};
   const day = ledger.missions[today] = ledger.missions[today] || {};
-  const before = missionDone(day[who]||{}), n0 = missionCount(day[who]||{});
-  const e = day[who] = day[who] || {};
-  e.done = !!e.done; fn(e);
+  // 냉장고 칸이 아직 없으면 오늘 가족이 이름 칸에 한 것(예전 앱)을 합쳐서 시작해요
+  if(!day[who]) day[who] = missionMerge(Object.values(day));
+  const before = missionDone(day[who]), n0 = missionCount(day[who]);
+  const e = day[who];
+  // done은 true일 때만 적어요. false를 적으면 가족 기기와 합칠 때 다 끝낸 날이 지워질 수 있어요(냉장고 한 칸을 같이 쓰니까).
+  const f0 = {inq: e.inq || e.shop, meal: e.meal, check: e.check||0};
+  fn(e);
+  // 누가 했는지: 이번에 실제로 바뀐 칸만 적어요 (재료 수가 바뀌어 저절로 '끝'이 된 것은 안 적어요)
+  const me = myName();
+  if(me){
+    const mark = st => { e.by = Object.assign({}, e.by); e.by[st] = me; };
+    if(!f0.inq && (e.inq || e.shop)) mark('new');
+    if(!f0.meal && e.meal) mark('used');
+    if((e.check||0) > f0.check) mark('check');
+  }
   if(!before && missionDone(e)){ e.done = true; queueMissionCele(); }
   // 미션 칸을 거치지 않고 다른 곳(냉장고 탭, 장보기 등)에서 해도 미션이 끝나면 알려 줘요(사용자 요청 2026-12-02)
-  else if(!missionQuiet && missionCount(e) > n0) missionProgressToast(missionCount(e));
+  else if(!missionQuiet && missionCount(e) > n0){ if(missionHold > 0) missionHeld = missionCount(e); else missionProgressToast(missionCount(e)); }
   // 끝낸 미션은 서버에 알려요. 100P는 서버가 정해요.
   if(missionCount(e) > n0) queueMissionSteps();
 }
 let missionQuiet = false;
+let missionHold = 0, missionHeld = 0; // withUndo 안에서 끝난 미션은 그 알림에 같이 보여 줘요
+function missionProgressText(n, k){ return `오늘 미션 ${Math.max(1, k||1)}개 끝 (3개 중 ${n}개)`; }
 function missionProgressToast(n){
   const msg = `미션 1개를 완성했어요 (3개 중 ${n}개)`;
   // 다른 알림(되돌리기 등)이 떠 있으면 끝난 뒤에 보여요.
@@ -5770,13 +5823,16 @@ function missionProgressToast(n){
   const show = () => { const t = document.getElementById('toast'); if(t && t.classList.contains('show') && waits++ < 5){ setTimeout(show, 2100); return; } showToast(msg); };
   setTimeout(show, 30);
 }
-// 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료를 넣으면 ①, 양을 줄이거나 다 쓰면 ②.
+// 앱 어디서 하든 같은 기준으로 미션을 쳐요: 재료가 냉장고에 들어오거나 늘면 ①, 줄거나 사라지면 ②.
+// (사용자 원칙 2026-12-18: 영수증이 없어도 재료가 들어오고 사라지면 미션을 한 거예요. 장보기 [집에 있어요]·양 늘리기·[버렸어요]도 쳐요)
+// 실수로 넣은 재료 지우기는 쓴 게 아니라서 치지 않아요.
 // ③(냉장고와 똑같나요)은 [확인하기] 확인 화면에서만 쳐요. 재료 하나 고쳐서 ②③이 한꺼번에 끝나지 않게(사용자 지적 2026-12-02).
 function missionFromActivity(type, d){
   if(typeof ledger==='undefined' || !ledger || document.getElementById('onboard')?.classList.contains('show')) return;
-  if(type==='add_manual' || type==='shopping_add') missionEdit(e=>{ if(e.inq!=='add') e.inq = 'add'; });
-  else if(type==='used_up') missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
-  else if(type==='manual_adjust' && d.less) missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
+  const added = type==='add_manual' || type==='shopping_add' || type==='shopping_have' || (type==='manual_adjust' && d.less===false);
+  const used = type==='used_up' || type==='discard' || (type==='manual_adjust' && d.less===true);
+  if(added) missionEdit(e=>{ if(e.inq!=='add') e.inq = 'add'; });
+  else if(used) missionEdit(e=>{ if(!e.meal || e.meal==='skip') e.meal = 'used'; });
 }
 // 확인한 재료: 같은 재료를 두 번 확인해도 한 번으로 세요.
 function missionTick(id){ missionEdit(e=>{
@@ -5785,12 +5841,11 @@ function missionTick(id){ missionEdit(e=>{
 }); }
 function missionMark(k, v, extra){ missionEdit(e=>{ if(!e[k] || v!=='skip') e[k] = v; Object.assign(e, extra||{}); }); }
 // 미션을 끝낸 날: 저장할 때 done을 남겨 둬서 재료 수가 바뀌어도 그날 기록은 그대로예요.
-function missionDoneOn(date, who){ const e = missionDay(date, who); return !!e.done || (date===datePlus(0) && missionDone(e)); }
+function missionDoneOn(date){ const e = missionDay(date); return !!e.done || Object.values((ledger.missions||{})[date]||{}).some(x=>x && x.done) || (date===datePlus(0) && missionDone(e)); }
 // 미션을 끝낸 날 모음. 몇 번 했는지는 화면에 안 보여요(사용자 결정 2026-12-13, 헷갈림) (포인트는 연속과 상관없이 한 날마다 100P, 사용자 결정 2026-12-03).
-function missionHistory(who){
-  who = who || missionWho();
+function missionHistory(){
   const m = ledger.missions || {}, today = datePlus(0);
-  const doneDays = new Set(Object.keys(m).filter(d=>missionDoneOn(d, who)));
+  const doneDays = new Set(Object.keys(m).filter(d=>missionDoneOn(d)));
   const rest = new Set(), restWeeks = new Set();
   let run = 0, best = 0;
   const first = [...doneDays].sort()[0];
@@ -5841,7 +5896,8 @@ function renderMission(){
   // 끝난 미션은 되돌리지 않아요(사용자 요청 2026-12-02). 세 줄 모두 같은 모양: 끝나면 ✓했어요만 (2번에만 있던 [재료 고치기]는 뺐어요, 사용자 의견 2026-12-17).
   // 왼쪽 동그라미는 눌러야 할 칸처럼 보여서 없앴어요 (사용자 결정 2026-12-17). 할 일은 오른쪽 버튼 하나, 한 건 그 자리에 ✓했어요.
   const row = (ico, title, sub, done, btns) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns"><span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
-  const fam = Object.entries((ledger.missions||{})[datePlus(0)]||{}).filter(([k])=>k!==missionWho());
+  // 가족이 한 미션은 누가 했는지 작게 보여 줘요 (미션은 냉장고 기준, 2026-12-18)
+  const byOther = step => { const b = (e.by||{})[step]; return b && b !== (myName()||'') ? ` · ${esc(b)}님이 했어요` : ''; };
   const pt = pointsTotal();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
   // 요일 도장 움직임은 오늘 미션을 방금 끝냈을 때 한 번만.
@@ -5853,13 +5909,12 @@ function renderMission(){
     <button class="ms-points" onclick="openPointsSheet()"><span>모은 포인트 <b>${pt.toLocaleString()}P</b></span><span>${ptsData() && ptsData().coupon ? '한 달 무료 쿠폰이 있어요' : pt >= pointsGoal() ? '한 달 무료를 받을 수 있어요' : `${(pointsGoal()-pt).toLocaleString()}P 더 모으면 한 달 무료`}</span></button>
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
-      ${row('🛒', '오늘 새로 들어온 재료가 있나요?', e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장 본 재료를 넣어 주세요', !!(e.inq || e.shop==='receipt'),
+      ${row('🛒', '오늘 새로 들어온 재료가 있나요?', (e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장보기에서 [샀어요]를 눌러도 끝나요') + byOther('new'), !!(e.inq || e.shop==='receipt'),
         `<button class="todo-btn" onclick="missionInqCheck()">확인하기</button>`)}
-      ${row('🍳', '오늘 사용한 재료가 있나요?', e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 사용한 재료가 없어요' : e.meal==='used' ? '쓴 재료를 냉장고에 적었어요' : '요리했으면 쓴 재료가 줄어요', !!e.meal,
+      ${row('🍳', '오늘 사용한 재료가 있나요?', (e.meal==='cook' ? `${esc(e.mealName||'요리')}에 쓴 만큼 줄였어요` : e.meal==='skip' ? '오늘은 사용한 재료가 없어요' : e.meal==='used' ? '쓴 재료를 냉장고에 적었어요' : '[요리 끝내기]를 누르면 쓴 만큼 줄고 끝나요') + byOther('used'), !!e.meal,
         `<button class="todo-btn" onclick="missionMealCheck()">확인하기</button>`)}
-      ${missionCheckRow(e, checkDone, row)}
+      ${missionCheckRow(e, checkDone, row, byOther('check'))}
     </div>
-    ${fam.length ? `<div class="ms-fam">${fam.map(([k,v])=>`${esc(k)} ${missionDone(v)||v.done?'✓ 다 했어요':`${missionCount(v)}/3`}`).join(' · ')}</div>` : ''}
     ${wasteLineHtml()}`;
   if(el._html === html && el.firstChild) return;
   el._html = html; el.innerHTML = html;
@@ -5945,8 +6000,8 @@ function missionSkip(k){
 // [확인하기] 1: 새로 들어온 재료 — 넣는 방법을 고르거나 '오늘은 없어요'
 function missionInqCheck(){
   openModal(`<div class="modal-top"><h3>오늘 새로 들어온 재료가 있나요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">장 봤거나 받은 재료가 있으면 넣어 주세요. 영수증이 있으면 찍기만 하면 돼요.</p>
-    <div class="modal-actions" style="flex-direction:column"><button class="btn big" onclick="closeModal();openReceiptPicker()">영수증·사진으로 넣기</button><button class="btn big secondary" onclick="closeModal();navigate('storage');openIngredientModal()">직접 넣기</button><button class="btn big ghost" onclick="closeModal();missionSkip('inq')">오늘은 새로 들어온 재료가 없어요</button></div>`);
+    <p class="hint">장 봤거나 받은 재료가 있으면 넣어 주세요.<br>${shopping.some(x=>!x.checked) ? '장보기 목록에서 [샀어요]만 눌러도 돼요.' : '영수증이 있으면 찍기만 하면 돼요.'}</p>
+    <div class="modal-actions" style="flex-direction:column">${shopping.some(x=>!x.checked) ? `<button class="btn big" onclick="closeModal();navigate('shopping')">장보기에서 산 것 누르기</button>` : ''}<button class="btn big${shopping.some(x=>!x.checked) ? ' secondary' : ''}" onclick="closeModal();openReceiptPicker()">영수증·사진으로 넣기</button><button class="btn big secondary" onclick="closeModal();navigate('storage');openIngredientModal()">직접 넣기</button><button class="btn big ghost" onclick="closeModal();missionSkip('inq')">오늘은 새로 들어온 재료가 없어요</button></div>`);
 }
 // [확인하기] 2: 사용한 재료 — 요리했으면 쓴 만큼 줄이고, 아니면 '오늘은 안 썼어요'
 function missionMealCheck(){
@@ -5962,15 +6017,15 @@ function missionUsedSome(){
 function missionInqYes(){
   openModal(`<div class="modal-top"><h3>새로 들어온 재료 넣기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">영수증이 있으면 찍기만 하면 돼요. 가격도 가계부에 같이 적혀요.</p>
-    <div class="modal-actions" style="flex-direction:column"><button class="btn big" onclick="closeModal();openReceiptPicker()">영수증·사진으로 넣기</button><button class="btn big ghost" onclick="closeModal();navigate('storage');openIngredientModal()">직접 넣기</button></div>`);
+    <div class="modal-actions" style="flex-direction:column">${shopping.some(x=>!x.checked) ? `<button class="btn big" onclick="closeModal();navigate('shopping')">장보기에서 산 것 누르기</button>` : ''}<button class="btn big${shopping.some(x=>!x.checked) ? ' secondary' : ''}" onclick="closeModal();openReceiptPicker()">영수증·사진으로 넣기</button><button class="btn big ghost" onclick="closeModal();navigate('storage');openIngredientModal()">직접 넣기</button></div>`);
 }
 // 재료 하나 확인: 홈에서 바로 '맞아요 / 달라요'
-function missionCheckRow(e, checkDone, row){
+function missionCheckRow(e, checkDone, row, by){
   const goal = missionCheckGoal();
   // ③은 ①(새로 들어온 재료)과 ②(사용한 재료)를 끝낸 뒤에만 할 수 있어요. ①②끼리는 순서 없음(사용자 요청 2026-12-02).
   if(!checkDone && !missionCheckReady(e)) return row('🔒', '실제 냉장고 속 재료와 맞춰 주세요', '위 미션 2개를 먼저 해 주세요', false, `<button class="todo-btn" disabled aria-disabled="true">확인하기</button>`).replace('class="ms-row ', 'class="ms-row locked ');
   if(!goal) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '재료를 넣으면 물어볼게요', false, `<button class="todo-btn" onclick="missionInqYes()">재료 넣기</button>`);
-  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요', true, '');
+  if(checkDone) return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', '확인했어요. 냉장고가 실제와 맞아요' + (by||''), true, '');
   const n = inventory.filter(x=>x.level>0).length;
   return row('🥬', '실제 냉장고 속 재료와 맞춰 주세요', `냉장고 탭에서 재료 ${n}개를 보고, 다른 것만 고쳐요`, false,
     `<button class="todo-btn" onclick="startFridgeCheck()">확인하기</button>`);
@@ -6085,22 +6140,24 @@ async function openPointHistory(more){
     <div class="modal-actions" style="margin-top:14px"><button class="btn ghost" style="flex:1" onclick="openPointsSheet()">포인트 설명</button><button class="btn" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
 function missionUnskip(k){
-  missionEdit(e=>{ if(k==='inq'){ if(e.inq==='none') delete e.inq; } else if(e[k]==='skip') delete e[k]; if(!missionDone(e)) e.done = false; });
+  missionEdit(e=>{ if(k==='inq'){ if(e.inq==='none') delete e.inq; } else if(e[k]==='skip') delete e[k]; if(!missionDone(e)) delete e.done; });
   save(); renderAll();
 }
-function missionCook(){
-  const meal = mealPlan[datePlus(0)];
-  if(meal && !meal.done && recipes.some(r=>r.id===meal.recipeId)){ openCookConfirm(meal.recipeId); return; }
-  const cooking = recipes.find(r=>r.cooking);
-  if(cooking){ openCookConfirm(cooking.id); return; }
-  openCookPicker();
-}
+// [요리했어요]: 묻지 않고 바로 줄이면 다른 요리를 한 날 엉뚱한 재료가 빠져요(2026-12-18 분석).
+// 그래서 늘 무엇을 만들었는지 먼저 골라요. 오늘 식단·만드는 중인 요리를 맨 위에 둬요.
+function missionCook(){ openCookPicker(); }
 // 오늘 만든 요리 고르기. 레시피북에 없는 요리를 했어도 미션은 끝낼 수 있어요.
 function openCookPicker(){
-  const arr = rankRecipes().slice(0, 12);
+  const meal = mealPlan[datePlus(0)];
+  const tag = {};
+  recipes.filter(r=>r.cooking).forEach(r=>{ tag[r.id] = '만드는 중'; });
+  if(meal && !meal.done && recipes.some(r=>r.id===meal.recipeId)) tag[meal.recipeId] = '오늘 식단';
+  const ranked = rankRecipes();
+  const top = ranked.filter(r=>tag[r.id]), rest = ranked.filter(r=>!tag[r.id]);
+  const arr = top.concat(rest).slice(0, Math.max(12, top.length));
   openModal(`<h3>오늘 뭐 만들었어요?</h3>
     <p class="hint">${arr.length ? '고르면 쓴 재료만큼 냉장고에서 줄여요.' : '레시피북에 넣은 요리가 아직 없어요.'}</p>
-    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${esc(safeEmoji(r.emoji))}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}</b><small>${r.matches.length+r.partial.length ? `냉장고 재료 ${r.matches.length+r.partial.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
+    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${esc(safeEmoji(r.emoji))}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}${tag[r.id] ? ` <span class="ask">${tag[r.id]}</span>` : ''}</b><small>${r.matches.length+r.partial.length ? `냉장고 재료 ${r.matches.length+r.partial.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
     <button class="btn secondary" style="width:100%;margin-top:12px" onclick="cookWithoutRecipe()">레시피 없이 기록하기</button>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
@@ -6409,6 +6466,9 @@ function renderShopping(){const nudge=document.getElementById('shopStampNudge');
   const ck = '<svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const todo = shopping.filter(x=>!x.checked);
   const head = document.getElementById('shopListTitle'); if(head) head.textContent = todo.length ? `살 재료 ${todo.length}개` : '살 재료';
+  // [샀어요]가 미션이라는 걸 화면에 적어 둬요. 오늘 '새로 들어온 재료' 미션을 아직 안 했을 때만 (사용자 제보 2026-12-18)
+  const msHint = document.getElementById('shopMissionHint');
+  if(msHint){ const me = missionDay(); msHint.innerHTML = todo.length && !(me.inq || me.shop==='receipt') ? `<p class="hint sh-ms-hint">[샀어요]를 누르면 냉장고나 양념 칸에 들어가요.<br>오늘 미션 '새로 들어온 재료'도 끝나요.</p>` : ''; }
   const clr = document.getElementById('shopClearAll'); if(clr) clr.innerHTML = todo.length >= 2 ? `<button class="btn ghost" style="width:100%;margin-top:12px" onclick="askClearShopping()">살 재료 모두 지우기</button>` : '';
   const emo = n => ingredientIcon(n);
   // 살 양은 만들기로 한 요리를 모두 더해서 셈하고, 어느 요리 몫인지 같이 보여 줘요 (직접 적은 재료는 적은 그대로)
@@ -6499,8 +6559,9 @@ function haveShopping(id){
   const name = x.name, sk = seasonKey(name), buy = shopInfo(x, demandSources()).buy;
   withUndo(()=>{
     shopping = shopping.filter(a=>a.id!==id);
-    if(sk){ setSeasoning(sk, 'have'); return; }
-    inventory.push(itemFromShopping(name, buy, '', ''));
+    if(sk) setSeasoning(sk, 'have');
+    else inventory.push(itemFromShopping(name, buy, '', ''));
+    logActivity('shopping_have', {item:name}); // 냉장고에 들어갔으니 미션 ①로 쳐요 (2026-12-18)
   }, sk ? `${josa(name,'을/를')} 양념에 넣었어요` : `${josa(name,'을/를')} 냉장고에 넣었어요`);
 }
 function removeShopping(id){const x=shopping.find(a=>a.id===id);if(!x)return;withUndo(()=>{shopping=shopping.filter(a=>a.id!==id)},`${josa(x.name,'을/를')} 목록에서 지웠어요`)}
