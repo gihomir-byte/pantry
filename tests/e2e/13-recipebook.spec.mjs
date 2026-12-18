@@ -7,7 +7,7 @@ async function writeRecipe(page, name, ingredients) {
   await tab(page, '레시피');
   // 레시피가 하나라도 있으면 위에 [레시피 담기·레시피북·식단] 칸이 생겨요
   const addTab = active(page).locator('.seg, [role=tablist]').getByRole('button', { name: '레시피 담기', exact: true });
-  if (await addTab.count()) await addTab.click();
+  if (await addTab.count()) { await addTab.click(); await expect(page.locator('#page-recipick')).toHaveClass(/active/); }
   await page.getByRole('button', { name: '링크 없이 직접 쓰기' }).click();
   await page.locator('#reName').fill(name);
   await page.locator('#reIng').fill(ingredients.join('\n'));
@@ -22,6 +22,8 @@ async function writeRecipe(page, name, ingredients) {
 async function openBook(page) {
   await tab(page, '레시피');
   await active(page).getByRole('button', { name: '레시피북', exact: true }).click();
+  // 칸 버튼을 누르면 옆으로 미끄러져 간 뒤에 바뀌어요(0.27초). 다 바뀐 뒤에 다음 일을 해요
+  await expect(page.locator('#page-recipes')).toHaveClass(/active/);
 }
 
 
