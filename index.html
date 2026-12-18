@@ -514,6 +514,21 @@ details[open]>*:not(summary){animation:fadeIn .2s var(--ease-out)}
 .modal.dragging{transition:none!important;animation:none!important}
 /* 목록 끝 살짝 늘어났다 돌아오기: 안드로이드 앱에서 기본 효과를 끄고 냉큼이 직접 해요(아이폰은 원래 돼요) */
 html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:none}
+/* 창·메뉴 안 목록 끝에서 더 밀어도 창이 늘어나거나 튀어 오르지 않아요(사용자 제보 2026-12-18: 양념·장보기에 넣기 창을 위로 끌면 다시 팝업) */
+.modal,.modal *,.dr-sheet{overscroll-behavior-y:none}
+.modal.settled{animation:none!important}
+/* 맨 위에서 당겨서 새로 고침 (2026-12-18, 스토어 앱·홈 화면 냉큼). 크롬 탭은 크롬이 원래 해 줘요 */
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;opacity:0;transform:translateY(-56px) scale(.6);pointer-events:none}
+#ptr svg{width:22px;height:22px;fill:none;stroke:var(--t3,#8B95A1);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#ptr.ready svg{stroke:var(--primary-ink,#13785A)}
+#ptr.spin svg{stroke:var(--primary-ink,#13785A);animation:ptrSpin .8s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+/* 좌우로 밀어 옆 칸으로 갈 때: 민 쪽에서 들어와요 */
+.page.active.slide-l{animation:slideL .24s var(--ease-out)}
+.page.active.slide-r{animation:slideR .24s var(--ease-out)}
+@keyframes slideL{from{opacity:.4;transform:translateX(40px)}}
+@keyframes slideR{from{opacity:.4;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.page.active.slide-l,.page.active.slide-r{animation:none}#ptr.spin svg{animation-duration:2s}}
 /* 누른 자리에서 열리는 창 (2026-12-17): 줄을 눌러 연 창은 그 줄 자리에서 커지고, 닫으면 그 줄로 돌아가요. 움직임은 JS(originOpen)가 맡아요 */
 .modal-backdrop.show.from-origin .modal{animation:none}
 .mo-origin{background:rgba(16,28,26,.42);animation:dimOut .22s var(--ease-in) forwards}
@@ -2675,7 +2690,7 @@ function motionGhost(el, kind){
     const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
     const wrap = document.createElement('div'); wrap.className = 'mo-ghost mo-' + kind; wrap.setAttribute('aria-hidden','true');
     const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
-    Object.assign(c.style, {position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', margin:'0', maxHeight:'none', overflow:'hidden', transform:'none', transition:'none'}); c.classList.remove('dragging');
+    Object.assign(c.style, {position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', margin:'0', maxHeight:'none', overflow:'hidden', transform:'none', transition:'none'}); c.classList.remove('dragging','settled');
     const sc = el.scrollTop; wrap.appendChild(c); document.body.appendChild(wrap); c.scrollTop = sc;
     setTimeout(()=>wrap.remove(), 260);
     return c;
@@ -2781,17 +2796,19 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
 (function(){
   let g = null, skipClick = 0;
   const RUB = () => document.documentElement.classList.contains('nk-rubber');
-  // 안드로이드 앱(스토어 앱·홈 화면에 추가한 냉큼)에서만 직접 늘어나기를 해요. 크롬 탭에서는 '당겨서 새로 고침'을 그대로 둬요.
+  // 앱(스토어 앱·홈 화면에 추가한 냉큼)에서만 직접 늘어나기·당겨서 새로 고침을 해요. 크롬 탭에서는 크롬의 '당겨서 새로 고침'을 그대로 둬요.
   try{
     const standalone = matchMedia('(display-mode: standalone)').matches;
-    if(/Android/i.test(navigator.userAgent) && (standalone || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())))
+    // 아이폰·아이패드 앱도 같아요: 맨 위에서 당기면 새로 고침이 되도록 직접 맡아요(2026-12-18)
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if(mobile && (standalone || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())))
       document.documentElement.classList.add('nk-rubber');
   }catch(_){}
   const innerScroller = (t, stop) => { for(let n = t; n && n !== stop; n = n.parentElement){ if(n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return n; } return null; };
   const busy = () => document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
   document.addEventListener('touchstart', e => {
     g = null;
-    if(e.touches.length !== 1 || busy()) return;
+    if(e.touches.length !== 1 || busy() || ptrBusy) return;
     const t = e.target, p = e.touches[0];
     const modal = document.querySelector('#modalBackdrop.show .modal');
     let mode = null, el = null;
@@ -2841,14 +2858,16 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
       document.getElementById('modalBackdrop').style.backgroundColor = `rgba(16,28,26,${(0.42 * Math.max(0, 1 - g.off / h)).toFixed(3)})`;
       return;
     }
-    if(RUB() && d !== 0 && ((d > 0 && top) || (d < 0 && bottom))){
-      g.off = rubber(d, Math.min(140, innerHeight * 0.15));
-      if(g.mode === 'modal'){ el.classList.add('dragging'); el.style.transform = `translateY(${g.off}px)`; }
-      else el.style.translate = `0 ${g.off}px`;
+    // 창은 아래 끝에 붙어 있어요. 위로 끌어도 늘어나지 않아요(위로 튀어 오르면 다시 열리는 것처럼 보여요, 2026-12-18)
+    if(g.mode === 'page' && RUB() && d !== 0 && ((d > 0 && top) || (d < 0 && bottom))){
+      if(e.cancelable) e.preventDefault();
+      g.off = rubber(d, d > 0 ? 150 : Math.min(140, innerHeight * 0.15));
+      el.style.translate = `0 ${g.off}px`;
+      ptrShow(g.off);
       return;
     }
     // 반대로 돌아가면 다시 평소 스크롤
-    if(g.off){ springBack(g); }
+    if(g.off){ springBack(g); ptrHide(); }
     g.anchor = null; g.off = 0;
   };
   // 막을 수 있는(passive가 아닌) 손가락 이동 처리는 창·메뉴가 떠 있을 때와 늘어나기를 쓸 때만 붙여요. 평소 스크롤은 느려지지 않아요.
@@ -2863,6 +2882,8 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
   function springBack(s){
     const el = s.el; if(!el) return;
     const bd = document.getElementById('modalBackdrop');
+    // 'dragging'을 떼면 여는 움직임(sheetUp)이 다시 시작돼서 창이 아래에서 또 튀어 올라요. 'settled'로 막아요(2026-12-18)
+    if(s.mode === 'modal') el.classList.add('settled');
     el.classList.remove('dragging');
     if(s.mode === 'modal'){
       el.style.transition = 'transform .25s cubic-bezier(.2,0,0,1)'; el.style.transform = '';
@@ -2882,8 +2903,44 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
       if(modalLocked()){ springBack(s); if(s.off > 30) lockedNudge(); return; }
       if(s.off > Math.min(140, h * 0.3) || (s.v > 0.8 && s.off > 60)){ sheetDrag.closing = true; closeModal(); return; }
     }
-    springBack(s);
+    if(s.mode === 'page' && s.off >= PTR_AT){ ptrRun(s); return; }
+    springBack(s); ptrHide();
   };
+  // ── 당겨서 새로 고침 (사용자 요청 2026-12-18) ──
+  // 맨 위에서 아래로 당기면 동그라미가 내려와요. 충분히 당긴 뒤 손을 떼면 가족이 바꾼 내용·포인트·남은 횟수를 다시 받아요.
+  const PTR_AT = 60;
+  let ptrBusy = false;
+  const ptrEl = () => {
+    let p = document.getElementById('ptr');
+    if(!p){ p = document.createElement('div'); p.id = 'ptr'; p.setAttribute('role','status'); p.setAttribute('aria-label','새로 고침'); p.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>'; document.body.appendChild(p); }
+    return p;
+  };
+  function ptrShow(off){
+    if(off <= 0){ ptrHide(); return; }
+    const p = ptrEl(), k = Math.min(1, off / PTR_AT);
+    p.style.transition = 'none';
+    p.style.opacity = String(k);
+    p.style.transform = `translateY(${-56 + off * 0.9}px) scale(${0.6 + 0.4 * k})`;
+    p.querySelector('svg').style.transform = `rotate(${off * 3}deg)`;
+    p.classList.toggle('ready', off >= PTR_AT);
+  }
+  function ptrHide(){
+    const p = document.getElementById('ptr'); if(!p) return;
+    p.style.transition = 'opacity .2s, transform .25s cubic-bezier(.2,0,0,1)';
+    p.style.opacity = '0'; p.style.transform = 'translateY(-56px) scale(.6)';
+    p.classList.remove('ready','spin');
+  }
+  async function ptrRun(s){
+    ptrBusy = true;
+    const el = s.el, p = ptrEl();
+    el.style.transition = 'translate .2s cubic-bezier(.2,0,0,1)'; el.style.translate = '0 56px';
+    p.style.transition = 'transform .2s cubic-bezier(.2,0,0,1)'; p.style.opacity = '1'; p.style.transform = 'translateY(0) scale(1)';
+    p.querySelector('svg').style.transform = ''; p.classList.remove('ready'); p.classList.add('spin');
+    const t0 = Date.now();
+    try{ await pullRefresh(); }catch(err){ console.warn('새로 고침 실패', err); }
+    await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0)))); // 너무 빨리 끝나면 돈 줄도 모르니 조금은 보여 줘요
+    springBack(s); ptrHide(); ptrBusy = false;
+  }
   document.addEventListener('touchend', end, {passive:true});
   document.addEventListener('touchcancel', end, {passive:true});
   // 끌고 난 손을 뗄 때 창 안 버튼이 눌리지 않게
@@ -2894,7 +2951,7 @@ function modalOpen(){return document.getElementById('modalBackdrop').classList.c
 // 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
-function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
+function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging','settled')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
 // now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
@@ -8465,6 +8522,13 @@ async function refreshFromCloud(){
   if (needSave) queueCloudSave();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkStillMember(); refreshFromCloud().catch(e => console.warn('최신 내용 받기 실패', e)); } });
+// 맨 위에서 당겨서 새로 고침 (2026-12-18): 지금 냉장고의 최신 내용·포인트·남은 횟수·구독을 다시 받아요. 8초가 넘으면 기다리지 않아요.
+async function pullRefresh(){
+  if (navigator.onLine === false) { showToast('인터넷이 연결되면 다시 당겨 주세요'); return; }
+  const jobs = [checkStillMember(), refreshFromCloud(), refreshPoints(), loadAiCredits(true), loadSubscription(true)].map(j => Promise.resolve(j).catch(e => console.warn('새로 고침 일부 실패', e)));
+  await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 8000))]);
+  renderAll();
+}
 
 // ── 휴대폰 앱(스토어 앱) 안에서 열렸는지 ─────────────
 // 앱 안에서는 주소가 localhost라서, 초대 링크·메일 링크는 웹 주소(WEB_URL)로 만들어요.
@@ -9183,6 +9247,62 @@ document.addEventListener('click', e => {
   if(b && !b.disabled) b.click();
 });
 document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
+// ── 좌우로 밀어 옆 칸으로 가기 (사용자 요청 2026-12-18) ─────────────
+// 위에 나눔 칸(재료|양념, 레시피 담기|레시피북|식단, 장보기 목록|가계부)이 있는 화면에서 옆으로 밀면 옆 칸으로 가요.
+// 너무 예민하지 않게(사용자 요청): 처음 움직임이 확실히 옆(세로의 1.7배 넘게)일 때만 보고, 화면 폭의 22%(최소 80px)는 밀어야 넘어가요.
+// 세로로 스크롤하다 살짝 비스듬해진 건 넘어가지 않아요. 화면 가장자리(휴대폰 뒤로 가기 몸짓)·옆으로 넘기는 줄·글자 칸에서 시작하면 안 봐요.
+// 나눔 칸 버튼은 그대로 있어요(미는 건 덤이에요).
+(function(){
+  let s = null;
+  const segBtns = () => { const pg = document.querySelector('.page.active'); const seg = pg && pg.querySelector(':scope > .seg'); return seg ? [...seg.querySelectorAll('button')] : []; };
+  const sideScroller = (t) => { for(let n = t; n && n !== document.body; n = n.parentElement){ if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+  const blocked = () => modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
+  const reset = () => { if(s && s.pg){ s.pg.style.transition = 'transform .2s cubic-bezier(.2,0,0,1), opacity .2s'; s.pg.style.transform = ''; s.pg.style.opacity = ''; const pg = s.pg; setTimeout(() => { pg.style.transition = ''; }, 220); } };
+  document.addEventListener('touchstart', e => {
+    s = null;
+    if(e.touches.length !== 1 || blocked()) return;
+    const p = e.touches[0], t = e.target;
+    if(p.clientX < 24 || p.clientX > innerWidth - 24) return;
+    if(t.closest && t.closest('input,textarea,select,.cam-view,.bottom-nav,header')) return;
+    if(sideScroller(t)) return;
+    const btns = segBtns(); if(btns.length < 2) return;
+    s = {x0:p.clientX, y0:p.clientY, dx:0, dy:0, lock:0, btns, i:btns.findIndex(b => b.classList.contains('on')), pg:document.querySelector('.page.active')};
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(!s || s.lock === 'v') return;
+    const p = e.touches[0]; s.dx = p.clientX - s.x0; s.dy = p.clientY - s.y0;
+    if(!s.lock){
+      if(Math.hypot(s.dx, s.dy) < 12) return;
+      s.lock = Math.abs(s.dx) > Math.abs(s.dy) * 1.7 ? 'h' : 'v';
+      if(s.lock === 'v') return;
+    }
+    if(reduceMotion()) return;
+    const has = s.dx < 0 ? s.i < s.btns.length - 1 : s.i > 0;
+    const off = has ? s.dx * 0.25 : rubber(s.dx, 16); // 더 갈 칸이 없으면 조금만 움직여요
+    s.pg.style.transition = 'none';
+    s.pg.style.transform = `translateX(${off.toFixed(1)}px)`;
+  }, {passive:true});
+  const end = () => {
+    if(!s) return;
+    const st = s;
+    if(st.lock !== 'h'){ s = null; return; }
+    reset(); s = null;
+    const far = Math.abs(st.dx) >= Math.max(80, innerWidth * 0.22) && Math.abs(st.dx) > Math.abs(st.dy) * 2;
+    if(!far || st.i < 0) return;
+    const j = st.i + (st.dx < 0 ? 1 : -1);
+    if(j < 0 || j >= st.btns.length) return;
+    st.pg.style.transition = ''; st.pg.style.transform = ''; st.pg.style.opacity = '';
+    st.btns[j].click();
+    const pg = document.querySelector('.page.active');
+    if(pg && pg !== st.pg){
+      pg.classList.remove('slide-l','slide-r'); void pg.offsetWidth;
+      pg.classList.add(st.dx < 0 ? 'slide-l' : 'slide-r');
+      pg.addEventListener('animationend', () => pg.classList.remove('slide-l','slide-r'), {once:true});
+    }
+  };
+  document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('touchcancel', () => { if(s && s.lock === 'h') reset(); s = null; }, {passive:true});
+})();
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
   let sx = null, sy = 0;
