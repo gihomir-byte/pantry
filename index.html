@@ -479,8 +479,7 @@ body:has(#page-home.active) footer{display:none}
 .dr-row,.food-info,.exp-sum,.tonight-row,.ms-points,.lic-row,.lg-item{transition:background-color .1s}
 .dr-row:active,.exp-sum:active,.tonight-row:active,.ms-points:active,.lic-row:active,.lg-item:active{background-color:var(--band)}
 /* 탭 바꾸기: 새 화면이 살짝 올라오며 나타나요 */
-.page.active{animation:pageIn .22s var(--ease-out)}
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 화면 바꿀 때 투명에서 나타나던 움직임(pageIn)은 뺐어요: 새로 고친 것처럼 하얗게 깜빡였어요(사용자 제보 2026-12-18). 앱처럼 바로 바뀌어요 */
 /* 창: 아래에서 올라오고, 닫힐 땐 복사본이 내려가요 */
 .modal-backdrop.show{animation:dimIn .2s var(--ease-out)}
 .modal-backdrop.show .modal{animation:sheetIn .25s var(--ease-out)}
@@ -529,12 +528,14 @@ html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:n
 @media (max-width:759px){
   .seg-ink{display:block;position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--text);pointer-events:none}
   .seg.has-ink button.on{border-bottom-color:transparent}
+  /* 칸 줄은 스크롤해도 위에 붙어 있어요. 옆으로 밀 때 밑줄이 늘 보이고, 넘어간 뒤에도 칸 줄이 툭 나타나지 않아요 */
+  .page>.seg{position:sticky;top:var(--hdr-h,64px);z-index:9;background:var(--bg)}
 }
 .page.active.seg-sib{animation:none}
 .page.seg-sib.seg-l>:not(.seg){animation:segInL .22s var(--ease-out)}
 .page.seg-sib.seg-r>:not(.seg){animation:segInR .22s var(--ease-out)}
-@keyframes segInL{from{opacity:.6;transform:translateX(24px)}}
-@keyframes segInR{from{opacity:.6;transform:translateX(-24px)}}
+@keyframes segInL{from{transform:translateX(24px)}}
+@keyframes segInR{from{transform:translateX(-24px)}}
 main{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.page.seg-sib.seg-l>:not(.seg),.page.seg-sib.seg-r>:not(.seg){animation:none}#ptr.spin svg{animation-duration:2s}}
 /* 누른 자리에서 열리는 창 (2026-12-17): 줄을 눌러 연 창은 그 줄 자리에서 커지고, 닫으면 그 줄로 돌아가요. 움직임은 JS(originOpen)가 맡아요 */
@@ -3321,7 +3322,7 @@ function foodIconName(name){
 function ingredientIcon(x) {
   const name = typeof x === 'string' ? x : (x && x.name) || '';
   const f = foodIconName(name);
-  if (f) return `<img class="ing-svg" src="/icons/food/${f}.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
+  if (f) return `<img class="ing-svg" src="/icons/food/${f}.svg" alt="" aria-hidden="true">`;
   const ch = (String(name).match(/[가-힣ㄱ-ㅎA-Za-z0-9]/) || ['?'])[0].toUpperCase();
   return `<span class="ing-letter" aria-hidden="true">${esc(ch)}</span>`;
 }
@@ -9306,6 +9307,10 @@ function segAfterNav(prev, next){
 }
 // 칸이 보이게 되거나 화면 폭이 바뀌면 밑줄 자리를 다시 맞춰요
 (function(){
+  // 위에 붙는 칸 줄이 위쪽 줄(header) 바로 아래에 붙도록 높이를 알려 줘요
+  const hdr = document.querySelector('.app > header');
+  const setH = () => { if(hdr) document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px'); };
+  setH(); if(hdr && window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
   const fit = () => document.querySelectorAll('.page.active > .seg').forEach(seg => { if(!seg.dataset.anim) segInk(seg, segIdx(seg), false); });
   if(window.ResizeObserver){ const ro = new ResizeObserver(fit); document.querySelectorAll('.page > .seg').forEach(seg => ro.observe(seg)); }
   window.addEventListener('resize', fit);
@@ -9326,10 +9331,11 @@ function segAfterNav(prev, next){
   const sideScroller = (t) => { for(let n = t; n && n !== document.body; n = n.parentElement){ if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
   const blocked = () => ovBack || (history.state && history.state.ov) || modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
   const parts = pg => [...pg.children].filter(c => !c.classList.contains('seg'));
-  function peekOff(st){ st = st || s; if(!st || !st.peek) return; const el = st.peek.el; ['position','top','left','width','bottom','zIndex','overflow','display','transform','transition','pointerEvents','paddingLeft','paddingRight','boxSizing'].forEach(k => el.style[k] = ''); if(!el.getAttribute('style')) el.removeAttribute('style'); const sg = el.querySelector(':scope > .seg'); if(sg) sg.style.visibility = ''; st.peek = null; }
-  function peekOn(dir){
-    const btn = s.btns[s.i + dir]; if(!btn) return null;
-    if(s.peek && s.peek.dir === dir) return s.peek;
+  function peekOff(st){ st = st || s; if(!st || !st.peek) return; const el = st.peek.el; ['position','top','left','width','bottom','zIndex','overflow','display','transform','transition','pointerEvents','paddingLeft','paddingRight','boxSizing','clipPath'].forEach(k => el.style[k] = ''); if(!el.getAttribute('style')) el.removeAttribute('style'); const sg = el.querySelector(':scope > .seg'); if(sg){ sg.style.visibility = ''; sg.style.position = ''; if(!sg.getAttribute('style')) sg.removeAttribute('style'); } st.peek = null; }
+  function peekOn(dir, k){
+    if(k == null) k = s.i + dir;
+    const btn = s.btns[k]; if(!btn) return null;
+    if(s.peek && s.peek.dir === dir && s.peek.k === k) return s.peek;
     peekOff();
     const id = segTarget(btn), el = id && document.getElementById('page-' + id); if(!el) return null;
     // 한 번 밀 때 한 번만 그려요. 지금 화면과 같은 함수로 그리는 칸(레시피 담기·레시피북)은 이미 그려져 있어요
@@ -9340,15 +9346,48 @@ function segAfterNav(prev, next){
     const r = s.pg.getBoundingClientRect(), mr = s.pg.parentElement.getBoundingClientRect();
     const bl = r.left - mr.left, br = mr.right - r.right;
     Object.assign(el.style, {display:'block', position:'fixed', top:(r.top + scrollY) + 'px', left:mr.left + 'px', width:mr.width + 'px', paddingLeft:bl + 'px', paddingRight:br + 'px', bottom:'0', zIndex:'5', overflow:'hidden', pointerEvents:'none', transition:'none', boxSizing:'border-box'});
-    const sg = el.querySelector(':scope > .seg'); if(sg) sg.style.visibility = 'hidden'; // 밑줄 칸은 지금 화면 것 하나만 보여요
-    s.peek = {dir, el, btn};
+    const sg = el.querySelector(':scope > .seg');
+    if(sg){
+      sg.style.visibility = 'hidden'; // 밑줄 칸은 지금 화면 것 하나만 보여요
+      sg.style.position = 'static'; // 옆 칸 상자 안에서는 위에 붙지 않게(붙으면 자리가 어긋나요)
+      // 칸 줄의 위쪽 음수 여백이 고정된 상자 안에서는 다르게 잡혀서 내용이 18px쯤 위로 붙었어요(끝날 때 툭 내려가며 끊겨 보임, 밑줄도 가림).
+      // 옆 칸의 칸 줄을 지금 칸 줄과 똑같은 높이에 맞추고, 칸 줄 아래부터만 보이게 잘라요.
+      // 칸 줄은 위에 붙어 있어서(sticky) 스크롤해도 지금 칸 줄 자리 그대로예요. 넘어간 뒤(맨 위)와 똑같은 자리예요
+      const cs = s.seg.getBoundingClientRect(), ps = sg.getBoundingClientRect();
+      const T = r.top + scrollY + (cs.top - ps.top);
+      el.style.top = T + 'px';
+      el.style.clipPath = `inset(${Math.max(0, cs.bottom - T)}px 0 0 0)`;
+    }
+    s.peek = {dir, el, btn, k};
     return s.peek;
   }
+  // 칸 이름 굵기도 반쯤 넘어가면 같이 바뀌어요(끝에 툭 바뀌지 않게)
+  function onAt(st, k){ st.btns.forEach((b, n) => b.classList.toggle('on', n === k)); }
   function place(st, off, anim){
     const tr = anim ? `transform .26s ${EASE}` : 'none';
     st.parts.forEach(c => { c.style.transition = tr; c.style.transform = off ? `translateX(${off.toFixed(1)}px)` : ''; });
     if(st.peek){ st.peek.el.style.transition = tr; st.peek.el.style.transform = `translateX(${(off + st.peek.dir * (st.W + GAP)).toFixed(1)}px)`; }
   }
+  // 칸 버튼을 눌러도 밀 때와 똑같이 옆으로 미끄러져 가요(한 화면처럼, 사용자 요청 2026-12-18)
+  document.addEventListener('click', e => {
+    if(segSwipe) return;
+    const btn = e.target.closest && e.target.closest('.page.active > .seg button'); if(!btn) return;
+    if(busy){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if(!matchMedia('(max-width:759px)').matches || reduceMotion() || blocked()) return;
+    const pg = btn.closest('.page'), seg = pg.querySelector(':scope > .seg'), btns = visBtns(seg);
+    const i = btns.findIndex(b => b.classList.contains('on')), k = btns.indexOf(btn);
+    if(i < 0 || k < 0 || i === k) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    segPeekRendered = null;
+    s = {btns, i, pg, seg, lock:'h', W: pg.getBoundingClientRect().width || innerWidth, parts: parts(pg), peek:null, dx:0, dy:0};
+    seg.dataset.anim = '1';
+    const pk = peekOn(k > i ? 1 : -1, k);
+    const st = s; s = null;
+    if(!pk){ delete seg.dataset.anim; segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } return; }
+    place(st, 0, false);
+    void st.pg.offsetWidth;
+    finish(st, true);
+  }, true);
   document.addEventListener('touchstart', e => {
     if(busy) return;
     if(s && s.lock === 'h'){ const st = s; s = null; finish(st, false); return; } // 밀던 중 손가락이 하나 더 닿으면 제자리로
@@ -9380,6 +9419,7 @@ function segAfterNav(prev, next){
     const off = pk ? s.dx : rubber(s.dx, 24); // 더 갈 칸이 없으면 조금만 움직여요
     place(s, off, false);
     segInk(s.seg, pk ? s.i + dir * Math.min(1, Math.abs(off) / (s.W + GAP)) : s.i, false);
+    onAt(s, pk && Math.abs(off) > (s.W + GAP) / 2 ? s.i + dir : s.i);
   }, {passive:true});
   const finish = (st, go) => {
     const target = go ? -st.peek.dir * (st.W + GAP) : 0;
@@ -9389,13 +9429,15 @@ function segAfterNav(prev, next){
         (st.parts || []).forEach(c => { c.style.transition = ''; c.style.transform = ''; });
         peekOff(st); // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
         if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
+        onAt(st, st.i); // 떠난 화면의 칸 줄은 원래대로(다음에 돌아올 때 맞게)
       } finally { delete st.seg.dataset.anim; busy = false; } // 무슨 일이 있어도 밀기가 멈춰 버리지 않게
     };
     busy = true;
     if(reduceMotion()){ fx(); return; }
     try{
       place(st, target, true); // s는 이미 비웠어요. 꼭 st로 움직여요
-      segInk(st.seg, go ? st.i + st.peek.dir : st.i, true);
+      segInk(st.seg, go ? st.peek.k : st.i, true);
+      onAt(st, go ? st.peek.k : st.i);
     }catch(err){ console.warn('옆으로 밀기 움직임 실패', err); }
     setTimeout(fx, 270);
   };

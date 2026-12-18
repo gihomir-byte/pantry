@@ -1,4 +1,4 @@
-import { test, expect, signUp, addIngredient, foodRow } from './helpers.mjs';
+import { test, expect, signUp, addIngredient, foodRow, tab } from './helpers.mjs';
 
 // 움직임 (2026-12-17): 누른 자리에서 열리는 창, 바뀐 양 반짝, 끌어내려 닫기, 창이 떠 있으면 뒤 화면 잠그기
 const modal = page => page.locator('#modalContent');
@@ -175,4 +175,42 @@ test('나눔 칸을 옮기면 밑줄이 새 칸으로 미끄러져 가고, 화�
   expect(b.x).toBe(b.onX);
   // 밀고 난 뒤 옆 칸 화면에 남은 자리 고정이 없어요
   expect(await page.evaluate(() => document.getElementById('page-pantry').getAttribute('style') || '')).toBe('');
+});
+
+test('아래 탭으로 화면을 바꿔도 하얗게 깜빡이지 않아요(투명에서 나타나는 움직임 없음)', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '장보기');
+  await expect(page.locator('#page-shopping')).toHaveClass(/active/);
+  const fades = await page.evaluate(() => document.getElementById('page-shopping').getAnimations().length);
+  expect(fades).toBe(0);
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('page-shopping')).opacity)).toBe('1');
+});
+
+test('옆으로 밀 때 옆 칸은 넘어간 뒤와 같은 높이에 있어요(끝에 툭 내려가지 않아요)', async ({ page }) => {
+  await signUp(page);
+  await page.evaluate(() => navigate('storage'));
+  const vw = page.viewportSize().width;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: vw - 40, y: 400 }] });
+  for (let i = 1; i <= 6; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: vw - 40 - i * 12, y: 400 }] });
+    await page.waitForTimeout(40); // 천천히 조금만: 손을 떼면 제자리로 돌아가요
+  }
+  const [cur, peek] = await page.evaluate(() => [
+    document.querySelector('#page-storage > .seg').getBoundingClientRect().top,
+    document.querySelector('#page-pantry > .seg').getBoundingClientRect().top,
+  ]);
+  expect(Math.round(peek)).toBe(Math.round(cur));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(400);
+  await expect(page.locator('#page-storage')).toHaveClass(/active/);
+});
+
+test('칸 버튼을 눌러도 옆으로 미끄러져 가고, 다 가면 그 칸이 열려 있어요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '장보기');
+  await page.locator('#page-shopping .seg button', { hasText: '가계부' }).click();
+  await expect(page.locator('#page-ledger')).toHaveClass(/active/);
+  await expect(page.locator('#page-ledger .seg button.on')).toHaveText('가계부');
+  await expect(page.locator('#page-shopping .seg button.on')).toHaveText('장보기 목록');
 });
