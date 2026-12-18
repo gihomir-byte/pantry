@@ -2186,7 +2186,7 @@ function listenBackButton(){
   const App = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if(App) App.addListener('backButton', handleBackButton);
 }
-function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}const prevPg=document.querySelector('.page.active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active','seg-sib','seg-l','seg-r'));document.getElementById('page-'+page).classList.add('active');segAfterNav(prevPg,document.getElementById('page-'+page));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo(0,0)}
+function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}const prevPg=document.querySelector('.page.active'),nextPg=document.getElementById('page-'+page);document.querySelectorAll('.page').forEach(x=>{if(x!==nextPg)x.classList.remove('active','seg-sib','seg-l','seg-r')});nextPg.classList.add('active');segAfterNav(prevPg,nextPg);const skipR=segSwipe&&segPeekRendered===page;document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(!skipR){if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();}if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo(0,0)}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null, undoSeq = 0;
 function showToast(msg, opt){
@@ -9261,7 +9261,7 @@ document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.match
 // 재료|양념처럼 위 나눔 칸이 있는 화면은 칸마다 따로 된 화면이라, 옮겨 갈 때 밑줄이 새 화면에서 툭 나타나 깜빡였어요(사용자 제보).
 // 이제 밑줄 하나(.seg-ink)가 앞 칸 자리에서 새 칸 자리로 미끄러져 가고, 화면도 깜빡이지 않고 옆에서 들어와요.
 // navigate가 처음 화면을 열 때 이 줄보다 먼저 불릴 수 있어서 var·function으로 둬요
-var segSwipe = false;
+var segSwipe = false, segPeekRendered = null; // 밀면서 옆 칸을 미리 그렸으면 옮길 때 또 그리지 않아요(그림이 깜빡여요)
 function segBtnsOf(seg){ return [...seg.querySelectorAll('button')]; }
 function segIdx(seg){ return segBtnsOf(seg).findIndex(b => b.classList.contains('on')); }
 function segTarget(b){ const m = /navigate\('([a-z]+)'\)/.exec(b.getAttribute('onclick') || ''); return m && m[1]; }
@@ -9285,6 +9285,8 @@ function segAfterNav(prev, next){
   next.classList.add('seg-sib'); // 같은 묶음 안에서 옮길 땐 화면 전체가 깜빡이는 움직임(pageIn)을 빼요
   if(segSwipe){ segInk(seg, ni, false); return; } // 밀어서 왔으면 이미 다 움직였어요
   next.classList.add(ni > pi ? 'seg-l' : 'seg-r');
+  // 들어오는 움직임이 끝나면 떼요. 붙어 있으면 숨었던 칸이 나중에 보일 때 또 옆에서 들어와요
+  clearTimeout(next._segT); next._segT = setTimeout(() => next.classList.remove('seg-l','seg-r'), 300);
   segHold(seg, 300);
   segInk(seg, pi, false); void seg.offsetWidth; segInk(seg, ni, true);
 }
@@ -9308,19 +9310,23 @@ function segAfterNav(prev, next){
   // 숨겨 둔 칸(레시피가 없을 때 레시피북·식단 칸 등)으로는 가지 않아요
   const visBtns = seg => seg && seg.offsetParent ? segBtnsOf(seg).filter(b => b.offsetParent) : [];
   const sideScroller = (t) => { for(let n = t; n && n !== document.body; n = n.parentElement){ if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
-  const blocked = () => modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
+  const blocked = () => ovBack || (history.state && history.state.ov) || modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
   const parts = pg => [...pg.children].filter(c => !c.classList.contains('seg'));
-  function peekOff(){ if(!s.peek) return; const el = s.peek.el; ['position','top','left','width','bottom','zIndex','overflow','display','transform','transition','pointerEvents'].forEach(k => el.style[k] = ''); const sg = el.querySelector(':scope > .seg'); if(sg){ sg.style.visibility = ''; sg.style.display = ''; } s.peek = null; }
+  function peekOff(st){ st = st || s; if(!st || !st.peek) return; const el = st.peek.el; ['position','top','left','width','bottom','zIndex','overflow','display','transform','transition','pointerEvents','paddingLeft','paddingRight','boxSizing'].forEach(k => el.style[k] = ''); if(!el.getAttribute('style')) el.removeAttribute('style'); const sg = el.querySelector(':scope > .seg'); if(sg) sg.style.visibility = ''; st.peek = null; }
   function peekOn(dir){
     const btn = s.btns[s.i + dir]; if(!btn) return null;
     if(s.peek && s.peek.dir === dir) return s.peek;
     peekOff();
     const id = segTarget(btn), el = id && document.getElementById('page-' + id); if(!el) return null;
-    try{ const f = window[RENDER[id]]; if(typeof f === 'function') f(); }catch(_){}
-    const r = s.pg.getBoundingClientRect(), hb = document.querySelector('.app > header');
-    const hbot = hb ? hb.getBoundingClientRect().bottom : 0, scrolled = r.top < hbot;
-    Object.assign(el.style, {display:'block', position:'fixed', top:Math.max(r.top, hbot) + 'px', left:r.left + 'px', width:r.width + 'px', bottom:'0', zIndex:'5', overflow:'hidden', pointerEvents:'none', transition:'none'});
-    const sg = el.querySelector(':scope > .seg'); if(sg){ if(scrolled) sg.style.display = 'none'; else sg.style.visibility = 'hidden'; } // 밑줄 칸은 지금 화면 것 하나만 보여요
+    // 한 번 밀 때 한 번만 그려요. 지금 화면과 같은 함수로 그리는 칸(레시피 담기·레시피북)은 이미 그려져 있어요
+    const curId = s.pg.id.slice(5);
+    if(segPeekRendered !== id && RENDER[id] !== RENDER[curId]){ try{ const f = window[RENDER[id]]; if(typeof f === 'function') f(); }catch(_){} }
+    segPeekRendered = id;
+    // 옮긴 뒤(맨 위로 올라간 모습)와 같은 자리·같은 폭으로 보여 줘요. 칸들이 본문 여백까지 넓게 깔려서 main 폭에 맞춰요
+    const r = s.pg.getBoundingClientRect(), mr = s.pg.parentElement.getBoundingClientRect();
+    const bl = r.left - mr.left, br = mr.right - r.right;
+    Object.assign(el.style, {display:'block', position:'fixed', top:(r.top + scrollY) + 'px', left:mr.left + 'px', width:mr.width + 'px', paddingLeft:bl + 'px', paddingRight:br + 'px', bottom:'0', zIndex:'5', overflow:'hidden', pointerEvents:'none', transition:'none', boxSizing:'border-box'});
+    const sg = el.querySelector(':scope > .seg'); if(sg) sg.style.visibility = 'hidden'; // 밑줄 칸은 지금 화면 것 하나만 보여요
     s.peek = {dir, el, btn};
     return s.peek;
   }
@@ -9331,7 +9337,8 @@ function segAfterNav(prev, next){
   }
   document.addEventListener('touchstart', e => {
     if(busy) return;
-    s = null;
+    if(s && s.lock === 'h'){ const st = s; s = null; finish(st, false); return; } // 밀던 중 손가락이 하나 더 닿으면 제자리로
+    s = null; segPeekRendered = null;
     if(e.touches.length !== 1 || blocked()) return;
     const p = e.touches[0], t = e.target;
     if(p.clientX < 24 || p.clientX > innerWidth - 24) return;
@@ -9365,7 +9372,7 @@ function segAfterNav(prev, next){
     const fx = () => {
       const btn = st.peek && st.peek.btn;
       st.parts.forEach(c => { c.style.transition = ''; c.style.transform = ''; });
-      s = st; peekOff(); s = null; // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
+      peekOff(st); // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
       if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
       delete st.seg.dataset.anim; busy = false;
     };
@@ -9386,10 +9393,11 @@ function segAfterNav(prev, next){
     const dir = st.dx < 0 ? 1 : -1;
     if(reduceMotion()){ if(side && far && st.btns[st.i + dir]){ segSwipe = true; try{ st.btns[st.i + dir].click(); } finally { segSwipe = false; } } delete st.seg.dataset.anim; s = null; return; }
     const go = side && far && st.peek && st.peek.dir === dir;
+    s = null;
     finish(st, !!go);
   };
   document.addEventListener('touchend', end, {passive:true});
-  document.addEventListener('touchcancel', () => { if(s && s.lock === 'h') finish(s, false); else s = null; }, {passive:true});
+  document.addEventListener('touchcancel', () => { const st = s; s = null; if(st && st.lock === 'h' && !busy) finish(st, false); }, {passive:true});
 })();
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
@@ -9688,8 +9696,8 @@ const PAGE_COACH = {
     ['#homeMission .ms-row:nth-child(3):not(.done):not(.locked) .ms-btns button', '', '실제 냉장고를 보고\n다른 것만 고쳐요', 'left']
   ]],
   storage: ['storage', [
-    ['#page-storage .seg button:first-child', '재료는 남은 양까지', '먹어야 할 순서대로\n보여 줘요', 'below', 168, 0],
-    ['#page-storage .seg button:last-child', '양념은 간단하게', '있다·없다만 골라 두면\n없는 양념만 알려 줘요', 'below', 168, 0],
+    ['#page-storage .seg button:first-of-type', '재료는 남은 양까지', '먹어야 할 순서대로\n보여 줘요', 'below', 168, 0],
+    ['#page-storage .seg button:last-of-type', '양념은 간단하게', '있다·없다만 골라 두면\n없는 양념만 알려 줘요', 'below', 168, 0],
         ['#page-storage .photo-cta', '하나하나 적지 마세요', '사진만 찍으면 AI가\n재료와 소비기한을 알아서 넣어요', 'below']
   ]],
   recipick: ['recipe', [
@@ -9699,8 +9707,8 @@ const PAGE_COACH = {
   ]],
   shopping: ['shopping', [
     // 냉장고 탭처럼 위 칸 두 버튼을 하나씩 따로 설명해요 (사용자 요청 2026-12-04)
-    ['#page-shopping .seg button:first-child', '살 재료가\n알아서 모여요', '만들 요리를 고르면\n모자란 재료가 들어와요', 'below', 168, 0],
-    ['#page-shopping .seg button:last-child', '영수증 찍으면 가계부도 끝', '장 보는 데 쓴 돈이\n알아서 입력돼요', 'below', 168, 0],
+    ['#page-shopping .seg button:first-of-type', '살 재료가\n알아서 모여요', '만들 요리를 고르면\n모자란 재료가 들어와요', 'below', 168, 0],
+    ['#page-shopping .seg button:last-of-type', '영수증 찍으면 가계부도 끝', '장 보는 데 쓴 돈이\n알아서 입력돼요', 'below', 168, 0],
     ['#page-shopping .panel-head .text-btn', '', '필요한 건\n직접 적어도 돼요', 'left'],
     ['#shoppingList .sh-bought', '누르면 냉장고로 쏙', '다시 적을 필요 없어요', 'left']
   ]],
