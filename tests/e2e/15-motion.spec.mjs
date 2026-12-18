@@ -76,3 +76,79 @@ test('우리 집 양념 창은 종류를 바꿔도 높이가 그대로이고, �
   });
   expect(Math.round(inkX)).toBe(tabX);
 });
+
+// ── 2026-12-18: 당겨서 새로 고침, 창 다시 튀어 오르기, 좌우로 밀어 옆 칸 ──
+const touchDrag = async (page, x, y, dx, dy, steps = 10) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / steps, y: y + (dy * i) / steps }] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
+
+test('창을 조금 끌었다 놓아도 아래에서 다시 튀어 오르지 않아요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '양파');
+  await foodRow(page, '양파').locator('.lv-btn').click();
+  await page.waitForTimeout(400);
+  const box = await page.locator('#modalContent').boundingBox();
+  await touchDrag(page, box.x + box.width / 2, box.y + 20, 0, 40);
+  await page.waitForTimeout(50);
+  const sheet = page.locator('#modalBackdrop .modal');
+  await expect(sheet).toHaveClass(/settled/);
+  // 여는 움직임(sheetUp)이 다시 돌지 않아요
+  expect(await sheet.evaluate(el => el.getAnimations().filter(a => a.animationName === 'sheetUp').length)).toBe(0);
+  // 창 안 목록 끝에서 더 밀어도 창이 늘어나지 않게 막혀 있어요
+  expect(await sheet.evaluate(el => getComputedStyle(el).overscrollBehaviorY)).toBe('none');
+  await page.evaluate(() => closeModal());
+  await expect(sheet).not.toHaveClass(/settled/);
+});
+
+test('재료 화면에서 옆으로 밀면 양념으로 가고, 비스듬한 세로 밀기로는 넘어가지 않아요', async ({ page }) => {
+  await signUp(page);
+  await page.evaluate(() => navigate('storage'));
+  const vw = page.viewportSize().width, mid = 400;
+  // 세로로 내리다 살짝 비스듬한 건 그대로
+  await touchDrag(page, vw / 2, mid, -50, 120);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#page-storage')).toHaveClass(/active/);
+  // 짧게 옆으로 민 것도 그대로
+  await touchDrag(page, vw / 2 + 30, mid, -50, 0);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#page-storage')).toHaveClass(/active/);
+  // 확실히 옆으로 밀면 옆 칸
+  await touchDrag(page, vw - 40, mid, -(vw * 0.6), 6);
+  await expect(page.locator('#page-pantry')).toHaveClass(/active/);
+  await touchDrag(page, 40, mid, vw * 0.6, 6);
+  await expect(page.locator('#page-storage')).toHaveClass(/active/);
+});
+
+test('레시피가 없어 레시피북·식단 칸이 숨어 있으면 옆으로 밀어도 넘어가지 않아요', async ({ page }) => {
+  await signUp(page);
+  await page.evaluate(() => navigate('recipick'));
+  await expect(page.locator('#page-recipick .seg3')).toBeHidden();
+  const vw = page.viewportSize().width;
+  await touchDrag(page, vw - 40, 400, -(vw * 0.6), 0);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#page-recipick')).toHaveClass(/active/);
+});
+
+test('앱에서 맨 위를 당기면 새로 고침해요', async ({ page }) => {
+  await signUp(page);
+  // 시험 브라우저는 크롬 탭이라 앱처럼 켜 줘요. 실제 새로 고침 대신 횟수만 세요.
+  await page.evaluate(() => {
+    document.documentElement.classList.add('nk-rubber'); setMoveBlocking(true);
+    window.__ptr = 0; window.pullRefresh = async () => { window.__ptr++; };
+    scrollTo(0, 0);
+  });
+  const vw = page.viewportSize().width;
+  await touchDrag(page, vw / 2, 200, 0, 40); // 조금만 당기면 안 해요
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__ptr)).toBe(0);
+  await touchDrag(page, vw / 2, 200, 0, 320);
+  await expect.poll(() => page.evaluate(() => window.__ptr)).toBe(1);
+  await expect(page.locator('#ptr')).toHaveClass(/spin/);
+  await expect(page.locator('#ptr')).not.toHaveClass(/spin/, { timeout: 3000 });
+});
