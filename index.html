@@ -8610,6 +8610,26 @@ async function refreshFromCloud(){
   if (needSave) queueCloudSave();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkStillMember(); refreshFromCloud().catch(e => console.warn('최신 내용 받기 실패', e)); } });
+// ── 새 버전이 나오면 알아서 바꾸기 (2026-12-18) ─────────────
+// 홈 화면에 둔 냉큼은 닫지 않으면 몇 시간이고 예전 화면을 그대로 써요(새로 배포한 고침이 안 보였어요).
+// 1분 넘게 다른 앱에 있다가 돌아왔을 때 새 버전이 있으면, 하던 일이 없을 때만 조용히 새로 불러와요(보던 탭·스크롤은 그대로).
+// 스토어 앱은 앱 안에 화면이 들어 있어서 해당 없어요.
+(function(){
+  if(isNativeApp()) return;
+  let tag = null, hiddenAt = 0;
+  const head = () => fetch('/index.html', {method:'HEAD', cache:'no-store'}).then(r => r.ok ? (r.headers.get('etag') || r.headers.get('last-modified')) : null).catch(() => null);
+  head().then(t => { tag = t; });
+  const busy = () => modalOpen() || !document.getElementById('nkMenu').hidden || saveTimer || cloudSaving ||
+    (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) ||
+    ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
+  document.addEventListener('visibilitychange', async () => {
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(!tag || !hiddenAt || Date.now() - hiddenAt < 60000 || navigator.onLine === false) return;
+    const t = await head();
+    if(!t || t === tag || document.hidden || busy()) return;
+    location.reload();
+  });
+})();
 // 맨 위에서 당겨서 새로 고침 (2026-12-18): 지금 냉장고의 최신 내용·포인트·남은 횟수·구독을 다시 받아요. 8초가 넘으면 기다리지 않아요.
 async function pullRefresh(){
   if (navigator.onLine === false) { showToast('인터넷이 연결되면 다시 당겨 주세요'); return; }
