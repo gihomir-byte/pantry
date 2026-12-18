@@ -152,3 +152,27 @@ test('앱에서 맨 위를 당기면 새로 고침해요', async ({ page }) => {
   await expect(page.locator('#ptr')).toHaveClass(/spin/);
   await expect(page.locator('#ptr')).not.toHaveClass(/spin/, { timeout: 3000 });
 });
+
+test('나눔 칸을 옮기면 밑줄이 새 칸으로 미끄러져 가고, 화면 전체가 깜빡이지 않아요', async ({ page }) => {
+  await signUp(page);
+  await page.evaluate(() => navigate('storage'));
+  const ink = (id) => page.evaluate((id) => {
+    const seg = document.querySelector(`#${id} > .seg`), ink = seg.querySelector('.seg-ink'), on = seg.querySelector('button.on');
+    return { x: Math.round(new DOMMatrix(getComputedStyle(ink).transform).m41), w: Math.round(parseFloat(ink.style.width)), onX: on.offsetLeft, onW: on.offsetWidth };
+  }, id);
+  await page.locator('#page-storage .seg button', { hasText: '양념' }).click();
+  await expect(page.locator('#page-pantry')).toHaveClass(/seg-sib/);
+  await page.waitForTimeout(400);
+  const a = await ink('page-pantry');
+  expect(a.x).toBe(a.onX);
+  expect(a.w).toBe(a.onW);
+  // 밀어서 돌아와도 밑줄이 제자리예요
+  const vw = page.viewportSize().width;
+  await touchDrag(page, 40, 400, vw * 0.6, 4);
+  await expect(page.locator('#page-storage')).toHaveClass(/active/);
+  await page.waitForTimeout(100);
+  const b = await ink('page-storage');
+  expect(b.x).toBe(b.onX);
+  // 밀고 난 뒤 옆 칸 화면에 남은 자리 고정이 없어요
+  expect(await page.evaluate(() => document.getElementById('page-pantry').getAttribute('style') || '')).toBe('');
+});

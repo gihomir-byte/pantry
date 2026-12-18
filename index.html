@@ -523,12 +523,20 @@ html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:n
 #ptr.ready svg{stroke:var(--primary-ink,#13785A)}
 #ptr.spin svg{stroke:var(--primary-ink,#13785A);animation:ptrSpin .8s linear infinite}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
-/* 좌우로 밀어 옆 칸으로 갈 때: 민 쪽에서 들어와요 */
-.page.active.slide-l{animation:slideL .24s var(--ease-out)}
-.page.active.slide-r{animation:slideR .24s var(--ease-out)}
-@keyframes slideL{from{opacity:.4;transform:translateX(40px)}}
-@keyframes slideR{from{opacity:.4;transform:translateX(-40px)}}
-@media (prefers-reduced-motion:reduce){.page.active.slide-l,.page.active.slide-r{animation:none}#ptr.spin svg{animation-duration:2s}}
+/* 나눔 칸(재료|양념 등) 밑줄은 미끄러지듯 옮겨 가고, 옆 칸으로 갈 때 화면이 깜빡이지 않아요 (2026-12-18 사용자 제보) */
+.seg{position:relative}
+.seg-ink{display:none}
+@media (max-width:759px){
+  .seg-ink{display:block;position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--text);pointer-events:none}
+  .seg.has-ink button.on{border-bottom-color:transparent}
+}
+.page.active.seg-sib{animation:none}
+.page.seg-sib.seg-l>:not(.seg){animation:segInL .22s var(--ease-out)}
+.page.seg-sib.seg-r>:not(.seg){animation:segInR .22s var(--ease-out)}
+@keyframes segInL{from{opacity:.6;transform:translateX(24px)}}
+@keyframes segInR{from{opacity:.6;transform:translateX(-24px)}}
+main{overflow-x:clip}
+@media (prefers-reduced-motion:reduce){.page.seg-sib.seg-l>:not(.seg),.page.seg-sib.seg-r>:not(.seg){animation:none}#ptr.spin svg{animation-duration:2s}}
 /* 누른 자리에서 열리는 창 (2026-12-17): 줄을 눌러 연 창은 그 줄 자리에서 커지고, 닫으면 그 줄로 돌아가요. 움직임은 JS(originOpen)가 맡아요 */
 .modal-backdrop.show.from-origin .modal{animation:none}
 .mo-origin{background:rgba(16,28,26,.42);animation:dimOut .22s var(--ease-in) forwards}
@@ -2178,7 +2186,7 @@ function listenBackButton(){
   const App = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if(App) App.addListener('backButton', handleBackButton);
 }
-function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo(0,0)}
+function navigate(page, opts){if(navHistory(page, opts))return;if(page==='baby'&&!hasBaby())page='home';if(page==='baby'&&hasBaby()&&!hasHealthConsent()){askHealthConsent(()=>navigate(page,opts));return;}const prevPg=document.querySelector('.page.active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active','seg-sib','seg-l','seg-r'));document.getElementById('page-'+page).classList.add('active');segAfterNav(prevPg,document.getElementById('page-'+page));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===(['meal','recipick'].includes(page)?'recipes':page==='ledger'?'shopping':page==='pantry'?'storage':page)));if(page==='home')renderHome();if(page==='storage')renderStorage();if(page==='recipes'||page==='recipick')renderRecipes();if(page==='pantry')renderPantry();if(page==='meal')renderMeal();if(page==='shopping')renderShopping();if(page==='ledger')renderLedger();if(page==='baby')renderBaby();if(page==='more'){renderFamily();renderNotifRow();}showPageTip(page);if(['home','storage','recipes','recipick','more'].includes(page)&&typeof loadAiCredits==='function')loadAiCredits();try{sessionStorage.setItem(PAGE_KEY,page);if(!(opts&&opts.keepScroll))sessionStorage.setItem(SCROLL_KEY,'0')}catch(_){}if(!(opts&&opts.keepScroll))window.scrollTo(0,0)}
 // 알림 한 줄. undo:true면 5초 동안 [되돌리기] 버튼이 붙어요. ms로 보여 줄 시간을 바꿀 수 있어요.
 let toastTimer = null, undoSnap = null, undoSeq = 0;
 function showToast(msg, opt){
@@ -9249,63 +9257,139 @@ document.addEventListener('click', e => {
   if(b && !b.disabled) b.click();
 });
 document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
+// ── 나눔 칸 밑줄 (2026-12-18) ─────────────
+// 재료|양념처럼 위 나눔 칸이 있는 화면은 칸마다 따로 된 화면이라, 옮겨 갈 때 밑줄이 새 화면에서 툭 나타나 깜빡였어요(사용자 제보).
+// 이제 밑줄 하나(.seg-ink)가 앞 칸 자리에서 새 칸 자리로 미끄러져 가고, 화면도 깜빡이지 않고 옆에서 들어와요.
+// navigate가 처음 화면을 열 때 이 줄보다 먼저 불릴 수 있어서 var·function으로 둬요
+var segSwipe = false;
+function segBtnsOf(seg){ return [...seg.querySelectorAll('button')]; }
+function segIdx(seg){ return segBtnsOf(seg).findIndex(b => b.classList.contains('on')); }
+function segTarget(b){ const m = /navigate\('([a-z]+)'\)/.exec(b.getAttribute('onclick') || ''); return m && m[1]; }
+function segInk(seg, f, anim){
+  if(!seg) return;
+  let ink = seg.querySelector('.seg-ink');
+  if(!ink){ ink = document.createElement('span'); ink.className = 'seg-ink'; ink.setAttribute('aria-hidden','true'); seg.appendChild(ink); seg.classList.add('has-ink'); }
+  const bs = segBtnsOf(seg); if(!bs.length || !seg.offsetParent) return;
+  f = Math.max(0, Math.min(bs.length - 1, f));
+  const a = Math.floor(f), b = Math.min(bs.length - 1, a + 1), t = f - a, A = bs[a], B = bs[b];
+  ink.style.transition = anim && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'transform .25s cubic-bezier(.2,0,0,1), width .25s cubic-bezier(.2,0,0,1)' : 'none';
+  ink.style.transform = `translateX(${(A.offsetLeft + (B.offsetLeft - A.offsetLeft) * t).toFixed(1)}px)`;
+  ink.style.width = (A.offsetWidth + (B.offsetWidth - A.offsetWidth) * t).toFixed(1) + 'px';
+}
+function segHold(seg, ms){ seg.dataset.anim = '1'; clearTimeout(seg._t); seg._t = setTimeout(() => { delete seg.dataset.anim; }, ms); }
+function segAfterNav(prev, next){
+  const seg = next && next.querySelector(':scope > .seg'); if(!seg) return;
+  const ni = segIdx(seg);
+  const pi = prev && prev !== next ? segBtnsOf(seg).findIndex(b => segTarget(b) === prev.id.slice(5)) : -1;
+  if(pi < 0){ segInk(seg, ni, false); return; }
+  next.classList.add('seg-sib'); // 같은 묶음 안에서 옮길 땐 화면 전체가 깜빡이는 움직임(pageIn)을 빼요
+  if(segSwipe){ segInk(seg, ni, false); return; } // 밀어서 왔으면 이미 다 움직였어요
+  next.classList.add(ni > pi ? 'seg-l' : 'seg-r');
+  segHold(seg, 300);
+  segInk(seg, pi, false); void seg.offsetWidth; segInk(seg, ni, true);
+}
+// 칸이 보이게 되거나 화면 폭이 바뀌면 밑줄 자리를 다시 맞춰요
+(function(){
+  const fit = () => document.querySelectorAll('.page.active > .seg').forEach(seg => { if(!seg.dataset.anim) segInk(seg, segIdx(seg), false); });
+  if(window.ResizeObserver){ const ro = new ResizeObserver(fit); document.querySelectorAll('.page > .seg').forEach(seg => ro.observe(seg)); }
+  window.addEventListener('resize', fit);
+  fit();
+})();
 // ── 좌우로 밀어 옆 칸으로 가기 (사용자 요청 2026-12-18) ─────────────
 // 위에 나눔 칸(재료|양념, 레시피 담기|레시피북|식단, 장보기 목록|가계부)이 있는 화면에서 옆으로 밀면 옆 칸으로 가요.
-// 너무 예민하지 않게(사용자 요청): 처음 움직임이 확실히 옆(세로의 1.7배 넘게)일 때만 보고, 화면 폭의 22%(최소 80px)는 밀어야 넘어가요.
+// 밀 때 옆 칸 화면이 손가락을 따라 같이 들어오고, 밑줄도 같이 움직여요(사용자 제보 2026-12-18: 부드럽지 않고 깜빡임).
+// 너무 예민하지 않게(사용자 요청): 처음 움직임이 확실히 옆(세로의 1.7배 넘게)일 때만 보고, 화면 폭의 22%(최소 80px)를 밀거나 빠르게 넘겨야 넘어가요.
 // 세로로 스크롤하다 살짝 비스듬해진 건 넘어가지 않아요. 화면 가장자리(휴대폰 뒤로 가기 몸짓)·옆으로 넘기는 줄·글자 칸에서 시작하면 안 봐요.
 // 나눔 칸 버튼은 그대로 있어요(미는 건 덤이에요).
 (function(){
-  let s = null;
+  let s = null, busy = false;
+  const GAP = 16, EASE = 'cubic-bezier(.2,0,0,1)';
+  const RENDER = {storage:'renderStorage', pantry:'renderPantry', recipes:'renderRecipes', recipick:'renderRecipes', meal:'renderMeal', shopping:'renderShopping', ledger:'renderLedger'};
   // 숨겨 둔 칸(레시피가 없을 때 레시피북·식단 칸 등)으로는 가지 않아요
-  const segBtns = () => { const pg = document.querySelector('.page.active'); const seg = pg && pg.querySelector(':scope > .seg'); return seg && seg.offsetParent ? [...seg.querySelectorAll('button')].filter(b => b.offsetParent) : []; };
+  const visBtns = seg => seg && seg.offsetParent ? segBtnsOf(seg).filter(b => b.offsetParent) : [];
   const sideScroller = (t) => { for(let n = t; n && n !== document.body; n = n.parentElement){ if(n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
   const blocked = () => modalOpen() || !document.getElementById('nkMenu').hidden || document.querySelector('.coach.on') || ['onboard','tut'].some(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; });
-  const reset = () => { if(s && s.pg){ s.pg.style.transition = 'transform .2s cubic-bezier(.2,0,0,1), opacity .2s'; s.pg.style.transform = ''; s.pg.style.opacity = ''; const pg = s.pg; setTimeout(() => { pg.style.transition = ''; }, 220); } };
+  const parts = pg => [...pg.children].filter(c => !c.classList.contains('seg'));
+  function peekOff(){ if(!s.peek) return; const el = s.peek.el; ['position','top','left','width','bottom','zIndex','overflow','display','transform','transition','pointerEvents'].forEach(k => el.style[k] = ''); const sg = el.querySelector(':scope > .seg'); if(sg){ sg.style.visibility = ''; sg.style.display = ''; } s.peek = null; }
+  function peekOn(dir){
+    const btn = s.btns[s.i + dir]; if(!btn) return null;
+    if(s.peek && s.peek.dir === dir) return s.peek;
+    peekOff();
+    const id = segTarget(btn), el = id && document.getElementById('page-' + id); if(!el) return null;
+    try{ const f = window[RENDER[id]]; if(typeof f === 'function') f(); }catch(_){}
+    const r = s.pg.getBoundingClientRect(), hb = document.querySelector('.app > header');
+    const hbot = hb ? hb.getBoundingClientRect().bottom : 0, scrolled = r.top < hbot;
+    Object.assign(el.style, {display:'block', position:'fixed', top:Math.max(r.top, hbot) + 'px', left:r.left + 'px', width:r.width + 'px', bottom:'0', zIndex:'5', overflow:'hidden', pointerEvents:'none', transition:'none'});
+    const sg = el.querySelector(':scope > .seg'); if(sg){ if(scrolled) sg.style.display = 'none'; else sg.style.visibility = 'hidden'; } // 밑줄 칸은 지금 화면 것 하나만 보여요
+    s.peek = {dir, el, btn};
+    return s.peek;
+  }
+  function place(off, anim){
+    const tr = anim ? `transform .26s ${EASE}` : 'none';
+    s.parts.forEach(c => { c.style.transition = tr; c.style.transform = off ? `translateX(${off.toFixed(1)}px)` : ''; });
+    if(s.peek){ s.peek.el.style.transition = tr; s.peek.el.style.transform = `translateX(${(off + s.peek.dir * (s.W + GAP)).toFixed(1)}px)`; }
+  }
   document.addEventListener('touchstart', e => {
+    if(busy) return;
     s = null;
     if(e.touches.length !== 1 || blocked()) return;
     const p = e.touches[0], t = e.target;
     if(p.clientX < 24 || p.clientX > innerWidth - 24) return;
     if(t.closest && t.closest('input,textarea,select,.cam-view,.bottom-nav,header')) return;
     if(sideScroller(t)) return;
-    const btns = segBtns(); if(btns.length < 2) return;
-    s = {x0:p.clientX, y0:p.clientY, dx:0, dy:0, lock:0, btns, i:btns.findIndex(b => b.classList.contains('on')), pg:document.querySelector('.page.active')};
+    const pg = document.querySelector('.page.active'), seg = pg && pg.querySelector(':scope > .seg');
+    const btns = visBtns(seg); if(btns.length < 2) return;
+    const on = btns.findIndex(b => b.classList.contains('on'));
+    s = {x0:p.clientX, y0:p.clientY, dx:0, dy:0, lock:0, btns, i:on, pg, seg, hist:[], peek:null};
   }, {passive:true});
   document.addEventListener('touchmove', e => {
-    if(!s || s.lock === 'v') return;
+    if(!s || s.lock === 'v' || busy) return;
     if(!s.lock && window.nkVDrag){ s.lock = 'v'; return; } // 당기기·스크롤로 이미 세로로 정해졌어요
     const p = e.touches[0]; s.dx = p.clientX - s.x0; s.dy = p.clientY - s.y0;
     if(!s.lock){
       if(Math.hypot(s.dx, s.dy) < 12) return;
-      s.lock = Math.abs(s.dx) > Math.abs(s.dy) * 1.7 ? 'h' : 'v';
+      s.lock = Math.abs(s.dx) > Math.abs(s.dy) * 1.7 && s.i >= 0 ? 'h' : 'v';
       if(s.lock === 'v') return;
+      s.W = s.pg.getBoundingClientRect().width || innerWidth; s.parts = parts(s.pg); s.seg.dataset.anim = '1';
     }
+    s.hist = s.hist.filter(h => e.timeStamp - h[1] < 100); s.hist.push([p.clientX, e.timeStamp]);
     if(reduceMotion()) return;
-    const has = s.dx < 0 ? s.i < s.btns.length - 1 : s.i > 0;
-    const off = has ? s.dx * 0.25 : rubber(s.dx, 16); // 더 갈 칸이 없으면 조금만 움직여요
-    s.pg.style.transition = 'none';
-    s.pg.style.transform = `translateX(${off.toFixed(1)}px)`;
+    const dir = s.dx < 0 ? 1 : -1;
+    const pk = s.dx ? peekOn(dir) : null;
+    const off = pk ? s.dx : rubber(s.dx, 24); // 더 갈 칸이 없으면 조금만 움직여요
+    place(off, false);
+    segInk(s.seg, pk ? s.i + dir * Math.min(1, Math.abs(off) / (s.W + GAP)) : s.i, false);
   }, {passive:true});
+  const finish = (st, go) => {
+    const target = go ? -st.peek.dir * (st.W + GAP) : 0;
+    const fx = () => {
+      const btn = st.peek && st.peek.btn;
+      st.parts.forEach(c => { c.style.transition = ''; c.style.transform = ''; });
+      s = st; peekOff(); s = null; // 옆 칸을 원래 자리로 돌려놓고 같은 순간에 옮겨요(그림이 한 번도 안 끊겨요)
+      if(go && btn){ segSwipe = true; try{ btn.click(); } finally { segSwipe = false; } }
+      delete st.seg.dataset.anim; busy = false;
+    };
+    if(reduceMotion()){ busy = true; fx(); return; }
+    busy = true;
+    place(target, true);
+    segInk(st.seg, go ? st.i + st.peek.dir : st.i, true);
+    setTimeout(fx, 270);
+  };
   const end = () => {
     if(!s) return;
     const st = s;
     if(st.lock !== 'h'){ s = null; return; }
-    reset(); s = null;
-    const far = Math.abs(st.dx) >= Math.max(80, innerWidth * 0.22) && Math.abs(st.dx) > Math.abs(st.dy) * 2;
-    if(!far || st.i < 0) return;
-    const j = st.i + (st.dx < 0 ? 1 : -1);
-    if(j < 0 || j >= st.btns.length) return;
-    st.pg.style.transition = ''; st.pg.style.transform = ''; st.pg.style.opacity = '';
-    st.btns[j].click();
-    const pg = document.querySelector('.page.active');
-    if(pg && pg !== st.pg){
-      pg.classList.remove('slide-l','slide-r'); void pg.offsetWidth;
-      pg.classList.add(st.dx < 0 ? 'slide-l' : 'slide-r');
-      pg.addEventListener('animationend', () => pg.classList.remove('slide-l','slide-r'), {once:true});
-    }
+    const h0 = st.hist[0], h1 = st.hist[st.hist.length - 1];
+    const v = h0 && h1 && h1[1] - h0[1] >= 20 ? (h1[0] - h0[0]) / (h1[1] - h0[1]) : 0;
+    const side = Math.abs(st.dx) > Math.abs(st.dy) * 2;
+    const far = Math.abs(st.dx) >= Math.max(80, (st.W || innerWidth) * 0.22) || (Math.abs(v) > 0.5 && Math.abs(st.dx) > 50 && Math.sign(v) === Math.sign(st.dx));
+    const dir = st.dx < 0 ? 1 : -1;
+    if(reduceMotion()){ if(side && far && st.btns[st.i + dir]){ segSwipe = true; try{ st.btns[st.i + dir].click(); } finally { segSwipe = false; } } delete st.seg.dataset.anim; s = null; return; }
+    const go = side && far && st.peek && st.peek.dir === dir;
+    finish(st, !!go);
   };
   document.addEventListener('touchend', end, {passive:true});
-  document.addEventListener('touchcancel', () => { if(s && s.lock === 'h') reset(); s = null; }, {passive:true});
+  document.addEventListener('touchcancel', () => { if(s && s.lock === 'h') finish(s, false); else s = null; }, {passive:true});
 })();
 // 메뉴를 오른쪽으로 밀어도 닫혀요 (덤 기능, 닫기 버튼·뒤로가기도 그대로)
 (function(){
