@@ -7,19 +7,17 @@ test('재료를 눌러 자세히 보고, 소비기한을 고치면 저장돼요'
   await addIngredient(page, '우유');
   await foodRow(page, '우유').locator('.food-info').click();
   await expect(modal(page)).toContainText('소비기한');
-  await expect(modal(page)).toContainText('날짜 없음');
+  await expect(modal(page).locator('#itemExpiry')).toHaveValue('');
 
-  await modal(page).getByRole('button', { name: '고치기' }).click();
-  await modal(page).locator('input[name=expiry]').fill('2030-01-15');
-  await modal(page).getByRole('button', { name: '저장하기' }).click();
+  // [고치기]를 따로 누르지 않고 바로 고쳐요. 바꾸면 바로 저장돼요
+  await modal(page).locator('#itemExpiry').fill('2030-01-15');
 
   // 다시 열어도 바뀐 날짜가 보여요 (새로 고침해도)
   await waitSaved(page);
   await page.reload();
   await tab(page, '냉장고');
   await foodRow(page, '우유').locator('.food-info').click();
-  await expect(modal(page)).not.toContainText('날짜 없음');
-  await expect(modal(page)).toContainText(/2030|1월 15일|1\.15/);
+  await expect(modal(page).locator('#itemExpiry')).toHaveValue('2030-01-15');
 });
 
 test('재료 그림이나 이름을 눌러도 자세히 보기가 열려요', async ({ page }) => {
@@ -36,7 +34,6 @@ test('재료를 지우면 목록에서 사라지고 되돌릴 수 있어요', as
   await signUp(page);
   await addIngredient(page, '양파', 3);
   await foodRow(page, '양파').locator('.food-info').click();
-  await modal(page).getByRole('button', { name: '고치기' }).click();
   await modal(page).getByRole('button', { name: '이 재료 지우기' }).click();
   await expect(foodRow(page, '양파')).toHaveCount(0);
   await page.getByRole('button', { name: '되돌리기' }).first().click();
@@ -68,7 +65,7 @@ test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르
   await page.reload();
   await tab(page, '냉장고');
   await foodRow(page, '쌀').locator('.food-info').click();
-  await expect(modal(page).locator('.mode-pick button.on')).toHaveText('요리 횟수');
+  await expect(modal(page).locator('.mode-pick:not(.cat-pick) button.on')).toHaveText('요리 횟수');
   await expect(modal(page)).toContainText('요리 3번');
 });
 
@@ -161,27 +158,29 @@ test('요리 횟수로 세는 재료는 횟수를 숫자로 직접 고칠 수 �
   await expect(foodRow(page, '냉면사리').locator('.lv-btn')).toContainText('요리 8번');
 });
 
-test('자세히 보기에서 소비기한·보관 장소 줄을 눌러 바로 고칠 수 있어요', async ({ page }) => {
+test('재료를 누르면 바로 고치는 화면이 열리고, 칸을 바꾸면 바로 저장돼요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '콜라');
   await foodRow(page, '콜라').locator('.food-info').click();
 
-  // 보관 장소: 줄의 [바꾸기 ›]를 누르고 냉동을 골라요
-  await modal(page).locator('.detail-row', { hasText: '어디에 있어요?' }).click();
+  // 보관 장소: 버튼 하나만 누르면 바로 바뀌어요
   await modal(page).locator('.loc-pick').getByRole('button', { name: '냉동', exact: true }).click();
-  await expect(modal(page).locator('.detail-row', { hasText: '어디에 있어요?' })).toContainText('냉동');
+  await expect(modal(page).locator('.loc-pick button.on')).toHaveText('냉동');
 
-  // 소비기한: 날짜를 적고 저장해요
-  await modal(page).locator('.detail-row', { hasText: '소비기한' }).click();
-  await modal(page).locator('#expiryInput').fill('2030-01-15');
-  await modal(page).getByRole('button', { name: '저장하기' }).click();
-  await expect(modal(page).locator('.detail-row', { hasText: '소비기한' })).toContainText('1월 15일');
+  // 소비기한·이름·메모도 같은 화면에서 바로 고쳐요
+  await modal(page).locator('#itemExpiry').fill('2030-01-15');
+  await modal(page).locator('#itemName').fill('제로콜라');
+  await modal(page).locator('#itemNote').fill('편의점');
+  await modal(page).locator('#itemNote').blur();
+  await modal(page).getByRole('button', { name: '다 했어요' }).click();
+  await expect(foodRow(page, '제로콜라')).toHaveCount(1);
 
   // 새로 고침해도 그대로예요
   await waitSaved(page);
   await page.reload();
   await tab(page, '냉장고');
-  await foodRow(page, '콜라').locator('.food-info').click();
-  await expect(modal(page)).toContainText('냉동');
-  await expect(modal(page)).toContainText('1월 15일');
+  await foodRow(page, '제로콜라').locator('.food-info').click();
+  await expect(modal(page).locator('.loc-pick button.on')).toHaveText('냉동');
+  await expect(modal(page).locator('#itemExpiry')).toHaveValue('2030-01-15');
+  await expect(modal(page).locator('#itemNote')).toHaveValue('편의점');
 });
