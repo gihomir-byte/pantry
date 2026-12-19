@@ -65,7 +65,7 @@ test('직접 넣기에서 어떻게 셀지(개수·인분·요리 횟수) 고르
   await page.reload();
   await tab(page, '냉장고');
   await foodRow(page, '쌀').locator('.food-info').click();
-  await expect(modal(page).locator('.mode-pick button.on')).toHaveText('요리 횟수');
+  await expect(modal(page).locator('.mode-pick:not(.cat-pick) button.on')).toHaveText('요리 횟수');
   await expect(modal(page)).toContainText('요리 3번');
 });
 

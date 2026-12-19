@@ -4126,7 +4126,7 @@ function openItemDetail(id){
   const st = expiryStatus(x);
   const quick = [['1주 뒤',7],['2주 뒤',14],['한 달 뒤',30]];
   openModal(`
-    <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
+    <h3>${ingredientEmoji(x)} <span id="itemTitle">${esc(x.name)}</span></h3>
     <p class="hint">바꾸면 바로 저장돼요.</p>
     <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
     <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
@@ -4143,11 +4143,11 @@ function openItemDetail(id){
       </div>
       <div class="field full">
         <label for="itemName">이름</label>
-        <input id="itemName" value="${esc(x.name)}" maxlength="30" autocomplete="off" onchange="setItemField('${x.id}','name',this.value)">
+        <input id="itemName" value="${esc(x.name)}" maxlength="30" autocomplete="off" oninput="setItemField('${x.id}','name',this.value,false,true)" onchange="setItemField('${x.id}','name',this.value)">
       </div>
       <div class="field full">
         <span class="lbl" id="itemCatLbl">종류</span>
-        <div class="mode-pick add-mode" role="group" aria-labelledby="itemCatLbl">${CATEGORIES.map(v=>`<button type="button" class="${x.category===v?'on':''}" onclick="setItemField('${x.id}','category','${v}',true)">${catLabel(v)}</button>`).join('')}</div>
+        <div class="mode-pick add-mode cat-pick" role="group" aria-labelledby="itemCatLbl">${CATEGORIES.map(v=>`<button type="button" class="${x.category===v?'on':''}" onclick="setItemField('${x.id}','category','${v}',true)">${catLabel(v)}</button>`).join('')}</div>
       </div>
       <div class="field">
         <label for="itemPurchase">산 날</label>
@@ -4155,11 +4155,11 @@ function openItemDetail(id){
       </div>
       <div class="field">
         <label for="itemPrice">산 가격 (원)</label>
-        <input id="itemPrice" type="number" min="0" step="10" inputmode="numeric" value="${Number(x.price)||''}" placeholder="모르면 비워 두세요" onchange="setItemField('${x.id}','price',this.value)">
+        <input id="itemPrice" type="number" min="0" step="10" inputmode="numeric" value="${Number(x.price)||''}" placeholder="모르면 비워 두세요" oninput="setItemField('${x.id}','price',this.value,false,true)" onchange="setItemField('${x.id}','price',this.value)">
       </div>
       <div class="field full">
         <label for="itemNote">메모</label>
-        <input id="itemNote" value="${esc(x.note||'')}" maxlength="80" autocomplete="off" onchange="setItemField('${x.id}','note',this.value)">
+        <input id="itemNote" value="${esc(x.note||'')}" maxlength="80" autocomplete="off" oninput="setItemField('${x.id}','note',this.value,false,true)" onchange="setItemField('${x.id}','note',this.value)">
       </div>
       <div class="field full">
         <span class="lbl">알림</span>
@@ -4174,19 +4174,30 @@ function openItemDetail(id){
   `);
 }
 // 재료 창의 칸 하나를 바로 저장해요. reopen: 고른 버튼이 바로 보이게 창을 다시 그려요 (글자 칸은 쓰는 중이라 다시 그리지 않아요)
-function setItemField(id, key, val, reopen){
+// quiet: 글자를 쓰는 동안(oninput) 조용히 저장해요. 뒤로가기·끌어내려 닫아도 쓴 글이 남게 (알림은 칸을 벗어날 때 한 번)
+let itemEditLogged = '';
+function setItemField(id, key, val, reopen, quiet){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
   val = String(val ?? '').trim();
-  if(key==='name' && !val){ showToast('재료 이름을 적어 주세요'); const el = document.getElementById('itemName'); if(el) el.value = x.name; return; }
+  if(key==='name' && !val){ if(quiet) return; showToast('재료 이름을 적어 주세요'); const el = document.getElementById('itemName'); if(el) el.value = x.name; return; }
   if(key==='price') val = val==='' ? 0 : Math.max(0, Math.round(Number(val)||0));
   if(key==='location' && !LOCATIONS.includes(val)) return;
   if(key==='category' && !CATEGORIES.includes(val)) return;
-  if((x[key] ?? '') === val || (key==='price' && (Number(x.price)||0) === val)){ if(reopen) openItemDetail(id); return; }
-  x[key] = val;
-  if(key==='name' || key==='category') x.emoji = getIngredientEmoji(x.name, x.category);
+  const same = (x[key] ?? '') === val || (key==='price' && (Number(x.price)||0) === val);
+  if(same && !(!quiet && itemEditLogged===id+key)){ if(reopen) openItemDetail(id); return; }
+  if(!same){
+    x[key] = val;
+    x.lastTouched = datePlus(0);
+    if(key==='name' || key==='category') x.emoji = getIngredientEmoji(x.name, x.category);
+    // 가계부에 같은 재료로 적힌 산 기록이 있으면 가격도 같이 맞춰요 (가계부 합계가 어긋나지 않게)
+    if(key==='price') (ledger.purchases||[]).filter(p=>p.itemId===x.id).forEach(p=>{ p.price = val; });
+    if(key==='name'){ const t = document.getElementById('itemTitle'); if(t) t.textContent = val; }
+    save(); renderAll();
+  }
+  if(quiet){ itemEditLogged = id+key; return; }
+  itemEditLogged = '';
   logActivity('edit_item', {item:x.name, field:key});
-  save(); renderAll();
   const msg = {
     expiry: val ? `소비기한을 ${expiryText(x).replace(/까지$/,'')}로 바꿨어요` : '소비기한을 지웠어요',
     location: `${josa(val,'으로/로')} 옮겼어요`,
