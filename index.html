@@ -67,7 +67,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .nav-inner{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:var(--r-m);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}.nav-btn .svg-ico{width:22px;height:22px}.nav-btn.active{color:var(--text);font-weight:800}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
 .modal-backdrop{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(16,28,26,.42);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.show{display:flex}.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) var(--r-l) var(--r-l);width:min(100%,520px);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h3{margin:0 0 5px;font-size:19px}.modal .hint{font-size:13px;color:var(--muted);margin:0 0 17px}
-.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}.ing-qty-word[hidden]{display:none}.ing-qty-word{flex:0 0 96px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--text);padding-left:4px}
+.mode-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}.mode-pick span{margin-right:2px}.mode-pick button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}.mode-pick button.on{background:var(--soft);border-color:var(--primary);color:var(--primary-ink)}.mode-pick.add-mode{margin:4px 0 2px}.unit-row{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:13px;color:var(--muted)}.unit-pick{appearance:none;-webkit-appearance:none;border:1px solid var(--border);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center/16px;color:var(--text);border-radius:999px;padding:7px 30px 7px 14px;font-size:14px;font-weight:600;min-height:36px;font-family:inherit}.stepper>div{display:flex;align-items:center;justify-content:center}.stepper:has(.unit-pick){gap:12px}.stepper .unit-pick{margin-left:4px;font-size:16px;padding-left:12px;padding-right:28px}.stepper:has(.unit-pick) .count-input{width:84px}.ing-qty-word[hidden]{display:none}.ing-qty-word{flex:0 0 96px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--text);padding-left:4px}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field .lbl{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-m);padding:12px;background:var(--surface);outline:none;color:var(--text);font-size:16px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--soft)}.field textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.modal-actions .btn,.panel-head .btn,.cam-head .btn,.cam-bar .btn{white-space:nowrap}.modal-actions>*{flex:1}
 .toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:var(--r-m);padding:12px 16px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1}
 .toast-sub{display:block;font-size:12px;font-weight:500;opacity:.82;margin-top:2px}.cl-ms{margin:-4px 0 12px;font-size:13px;font-weight:600;color:var(--primary-ink)}.sh-ms-hint{margin:0 0 8px;font-size:13px;color:var(--muted)}.toast.has-action{width:max-content;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 10px 10px 16px}.toast.has-action.show{pointer-events:auto}.toast-undo{border:0;background:rgba(255,255,255,.14);color:#8ED9BB;font-weight:800;font-size:13px;padding:8px 12px;border-radius:var(--r-s);white-space:nowrap;min-height:36px}
@@ -2311,6 +2311,12 @@ function levelChip(x){
 //  - 나머지는 단위가 무엇이든(개·송이·봉·g·L …) 실제 남은 양: "2개", "1송이", "0.5L"
 const COUNT_UNITS = ['개','모','병','캔','팩','대','봉','g','kg','ml','L'];
 const UNIT_OPTIONS = ['개','모','팩','봉','병','캔','대','g','kg','ml','L'];
+// 단위 고르기 칸: 지금 단위가 목록에 없으면(송이·묶음 등) 맨 앞에 넣어 둬요
+function unitOptionsHtml(cur, orig){
+  const extra = [orig, cur].filter(v=>v && !UNIT_OPTIONS.includes(v));   // 고르기 전 단위(송이 등)로 돌아갈 수 있게
+  const list = [...new Set([...extra, ...UNIT_OPTIONS])];
+  return list.map(v=>`<option ${cur===v?'selected':''}>${esc(v)}</option>`).join('');
+}
 const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|케첩|마요|양념|드레싱/;
 const BUNCH_UNITS = ['송이','손','묶음','다발'];
 const BANANAS_PER_BUNCH = 5;
@@ -2367,7 +2373,8 @@ function fullUnits(x, mode){
   return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
 }
 const SERVING_OPTIONS = [['3인분 이상 남았어요',3,'good'],['1~2인분 남았어요',2,'warn'],['거의 없어요 (1인분도 안 돼요)',0.5,'danger'],['다 썼어요',0,'gray']];
-function amountOptions(x){ return showMode(x)==='servings' ? SERVING_OPTIONS : COOK_OPTIONS; }
+// 인분은 대충 구간으로 골라요 (요리 횟수는 숫자로 맞춰요: openLevelSheet·saveCooks)
+function amountOptions(x){ return SERVING_OPTIONS; }
 const MEAT_NAME = /고기|삼겹|목살|앞다리|등심|안심|닭|갈비|불고기|다짐육|베이컨|오리/;
 // 덜어 먹는 재료의 "요리 1번" 양 [이름, 1번에 쓰는 g(ml), 설명]
 const COOK_BASIS = [
@@ -2472,43 +2479,78 @@ function amountLabel(x, level, qty){
   const n = Math.max(1, Math.round(c));
   return [`요리 ${n}번쯤`, n>=3 ? 'good' : 'warn', `요리 ${n}번쯤 할 수 있어요`];
 }
-const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 할 수 있어요',2,'warn'],['거의 없어요 (1번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
 const LEVEL_OPTIONS = [['넉넉해요',80,'good'],['조금 남았어요',40,'warn'],['거의 없어요',10,'danger'],['다 썼어요',0,'gray']];
-function openLevelSheet(id){
+// unit: 자세히 보기에서 단위를 바꾸면 그 단위로 바로 "몇 개 있어요?"를 물어요
+function openLevelSheet(id, unit){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
   ensureRough(x);
   const foot = `<div class="sheet-foot"><button class="text-btn" style="color:var(--muted)" onclick="pickLevel('${x.id}',0,'discarded')">상해서 버렸어요</button><button class="text-btn" onclick="openItemDetail('${x.id}')">자세히 보기 ›</button></div>`;
   if(isCountable(x)){
-    const sp = startStepper(x);
-    openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sp.title}</h3>
-      <p class="hint">${sp.hint}</p>
-      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div>${countInputHtml()}<span>${esc(sp.unit)}</span></div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
+    const sp = startStepper(x, unit);
+    const unitHtml = countUnit ? `<select class="unit-pick" aria-label="단위 바꾸기" onchange="pickCountUnit(this.value)">${unitOptionsHtml(countUnit, x.unit)}</select>` : `<span>${esc(sp.unit)}</span>`;
+    openModal(`<h3>${ingredientEmoji(x)} <span id="countTitle">${esc(x.name)}, ${sp.title}</span></h3>
+      <p class="hint" id="countHint">${sp.hint}</p>
+      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div>${countInputHtml()}${unitHtml}</div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
       <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCount('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
     return;
   }
+  // 요리 횟수는 숫자로 직접 맞춰요 (사용자 요청 2026-12-19: "3번 넘게"만 고를 수 있어서 6번·5번을 못 고쳤음)
+  if(showMode(x)==='cooks'){
+    countUnit = null; countId = x.id; countPer = 1; countStep = 1;
+    countDraft = Math.max(0, Math.round(cooksLeft(x)*10)/10);
+    openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇&nbsp;번 더 할 수 있어요?</h3>
+      <p class="hint">요리 1번은 ${esc(cookBasis(x).text)}이에요.<br>대충 맞춰도 괜찮아요.</p>
+      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="한 번 빼기">−</button><div>${countInputHtml()}<span>번</span></div><button type="button" onclick="stepCount(1)" aria-label="한 번 더하기">+</button></div>
+      <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCooks('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
+    return;
+  }
   const cur = amountLabel(x)[1];
-  const sv = showMode(x)==='servings';
-  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}</h3>
-    <p class="hint">${sv ? `1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.` : `${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.`}</p>
+  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 몇 인분쯤 남았어요?</h3>
+    <p class="hint">1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.</p>
     <div class="lv-options">${amountOptions(x).map(([t,c,k])=>{
       const on = x.level>0 && k===cur;
       const w = c>=3 ? 100 : c>=2 ? 55 : c>0 ? 15 : 0;
       return `<button class="lv-opt ${on?'on':''}" onclick="pickCooks('${x.id}',${c})"><span class="lv-meter ${k}"><i style="width:${w}%"></i></span>${t}${on?'<em>지금</em>':''}</button>`;
     }).join('')}</div>${foot}`);
 }
-let countDraft = 0, countStep = 1, countPer = 1;
+let countDraft = 0, countStep = 1, countPer = 1, countUnit = null, countId = null;
 // 개수·컵·인분 맞추기 화면 준비: countDraft는 화면 단위, 저장할 땐 × countPer
-function startStepper(x){
+// countUnit: 개수로 셀 때 고른 단위 (팩 → 개처럼 바꿀 수 있어요, 사용자 요청 2026-12-19). 컵으로 셀 땐 null
+function startStepper(x, unit){
   const mode = showMode(x);
+  countUnit = null; countId = x.id;
   if(mode==='cups'){
     countPer = modePer(x, mode); countStep = 1;
     const cur = (x.initialQty>0 ? x.initialQty * x.level / 100 : x.qty) / countPer;
     countDraft = Math.max(0, Math.round(cur));
     return {unit:'잔', title:'컵 몇 잔쯤 남았어요?', hint:`1잔 = 컵 하나(${CUP_ML}ml)예요. 대충 맞춰도 괜찮아요.`};
   }
-  countPer = 1; countDraft = Math.max(0, Math.round(x.qty*100)/100); countStep = unitStep(x.unit);
-  return {unit:x.unit||'개', title:`지금 ${COUNT_UNITS.indexOf(x.unit)>6 ? '얼마나' : '몇 '+esc(x.unit||'개')} 있어요?`, hint:`${countStep===1 ? '세어 보고' : '대충 보고'} 맞춰 주세요. 잘못 눌러도 되돌릴 수 있어요.`};
+  countPer = 1; countDraft = Math.max(0, Math.round(x.qty*100)/100);
+  countUnit = unit || x.unit || '개';
+  countStep = unitStep(countUnit);
+  return {unit:countUnit, ...stepperWords(countUnit, countUnit !== (x.unit||'개'))};
+}
+// "팩으로", "개로", "L로" (받침 있으면 으로, 없거나 ㄹ이면 로)
+function unitTo(w){
+  w = String(w); const c = w.charCodeAt(w.length-1);
+  if(/g$/.test(w)) return w + '으로';   // 그램으로, 킬로그램으로
+  const jong = c>=0xAC00 && c<=0xD7A3 ? (c-0xAC00)%28 : 0;
+  return w + (jong>0 && jong!==8 ? '으로' : '로');
+}
+function stepperWords(u, changed){
+  const step = unitStep(u);
+  return {title:`지금 ${COUNT_UNITS.indexOf(u)>6 ? '얼마나' : '몇 '+esc(u)} 있어요?`,
+    hint: changed ? `단위를 ${esc(unitTo(u))} 바꿔요.<br>${esc(u)} 기준으로 숫자를 맞춰 주세요.` : `${step===1 ? '세어 보고' : '대충 보고'} 맞춰 주세요. 잘못 눌러도 되돌릴 수 있어요.`};
+}
+// 숫자 옆 단위를 바꾸면 제목·안내·+/− 크기도 같이 바뀌어요. 숫자는 사용자가 다시 맞춰요.
+function pickCountUnit(u){
+  const x = inventory.find(a=>a.id===countId);
+  if(!x) return;
+  countUnit = u; countStep = unitStep(u);
+  const w = stepperWords(u, u !== (x.unit||'개'));
+  const t = document.getElementById('countTitle'); if(t) t.innerHTML = `${esc(x.name)}, ${w.title}`;
+  const h = document.getElementById('countHint'); if(h) h.innerHTML = w.hint;
 }
 function stepCount(d){
   const st = countStep || 1, k = countDraft / st;
@@ -2551,6 +2593,7 @@ function saveCount(id){
   if(!x) return;
   const shown = countDraft, per = countPer || 1, n = Math.round(shown * per * 1000) / 1000;
   closeModal();
+  if(countUnit && countUnit !== (x.unit||'개') && n>0){ changeUnit(x, countUnit, n); return; }
   if(per===1 ? n===x.qty : Math.abs(n - x.qty) < per/2) return;
   if(n<=0){ pickLevel(id, 0); return; }
   const name = x.name;
@@ -2560,7 +2603,36 @@ function saveCount(id){
     logActivity('manual_adjust', {item:name, qty:n, less});
   }, `${name}: ${amountLabel(x)[0]}`, {undo:false}); // 양은 바로 다시 고칠 수 있어서 되돌리기는 안 보여요
 }
-// 요리 횟수로 고르기 → level로 바꿔 저장
+// 단위를 바꾸면 (팩 1 → 개 5) 바꾼 숫자를 새 "처음 양"으로 봐요 (고치기 화면과 같은 규칙)
+function changeUnit(x, unit, n){
+  const name = x.name, from = x.unit||'개';
+  withUndo(()=>{
+    if(!x.show) x.show = 'count';   // 주스를 L로 바꿔도 컵으로 저절로 넘어가지 않게, 고른 개수 보기 그대로
+    x.unit = unit; x.qty = n; x.initialQty = n; x.level = 100;
+    x.lastTouched = datePlus(0);
+    logActivity('unit_change', {item:name, from, to:unit, qty:n});
+  }, `${name}: ${unitTo(fmtNum(n)+unit)} 바꿨어요`, {undo:false});
+}
+// 요리 횟수를 숫자로 맞추기: 처음 횟수(x.uses)보다 많으면 처음 횟수를 늘려요
+function saveCooks(id){
+  const x = inventory.find(a=>a.id===id);
+  if(!x) return;
+  const n = Math.round(countDraft * 10) / 10, now = Math.round(cooksLeft(x)*10)/10;
+  closeModal();
+  if(n===now) return;   // 숫자를 안 바꾸고 눌렀으면 그대로 (거의 없는 재료가 지워지지 않게)
+  if(n<=0){ pickLevel(id, 0); return; }
+  const name = x.name, less = n < now;
+  withUndo(()=>{
+    const old = x.uses||4;
+    if(n > old){
+      x.uses = Math.ceil(n);
+      if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * x.uses / old * 100) / 100;   // 레시피 비교·요리 줄이기도 늘어난 양으로
+    }
+    setLevel(x, Math.max(1, n / (x.uses||4) * 100), 'used');
+    logActivity('manual_adjust', {item:name, cooks:n, less});
+  }, ()=>`${name}: ${amountLabel(x)[2]}`, {undo:false});
+}
+// 인분 구간 고르기 → level로 바꿔 저장
 function pickCooks(id, cooks){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
@@ -4053,6 +4125,7 @@ function openItemDetail(id){
     <h3>${ingredientEmoji(x)} ${esc(x.name)}</h3>
     <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
     <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
+    ${showMode(x)==='count' ? `<div class="unit-row"><span>단위</span><select class="unit-pick" aria-label="단위 바꾸기" onchange="openLevelSheet('${x.id}', this.value)">${unitOptionsHtml(x.unit||'개')}</select></div>` : ''}
       <div style="display:grid;gap:12px;font-size:13px">
         <div><span class="sub">소비기한</span><br><b>${x.expiry ? expiryText(x) : '날짜 없음'}</b>${st ? ` <span class="pill ${st.k}">${st.t}</span>` : ''}</div>
         <div><span class="sub">어디에 있어요?</span><br><b>${esc(x.location)} · ${esc(catLabel(x.category))}</b></div>
@@ -4098,7 +4171,7 @@ function editItem(id){
 
         <div class="field">
           <label>단위</label>
-          <select name="unit">${(UNIT_OPTIONS.includes(x.unit) ? UNIT_OPTIONS : [x.unit, ...UNIT_OPTIONS]).map(v=>`<option ${x.unit===v?'selected':''}>${esc(v)}</option>`).join('')}</select>
+          <select name="unit">${unitOptionsHtml(x.unit||'개')}</select>
         </div>
 
         <div class="field">
