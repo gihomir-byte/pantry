@@ -2498,7 +2498,7 @@ function openLevelSheet(id, unit){
   // 요리 횟수는 숫자로 직접 맞춰요 (사용자 요청 2026-12-19: "3번 넘게"만 고를 수 있어서 6번·5번을 못 고쳤음)
   if(showMode(x)==='cooks'){
     countUnit = null; countId = x.id; countPer = 1; countStep = 1;
-    countDraft = Math.max(0, Math.round(cooksLeft(x)));
+    countDraft = Math.max(0, Math.round(cooksLeft(x)*10)/10);
     openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇&nbsp;번 더 할 수 있어요?</h3>
       <p class="hint">요리 1번은 ${esc(cookBasis(x).text)}이에요.<br>대충 맞춰도 괜찮아요.</p>
       <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="한 번 빼기">−</button><div>${countInputHtml()}<span>번</span></div><button type="button" onclick="stepCount(1)" aria-label="한 번 더하기">+</button></div>
@@ -2617,13 +2617,17 @@ function changeUnit(x, unit, n){
 function saveCooks(id){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
-  const n = Math.round(countDraft * 10) / 10;
+  const n = Math.round(countDraft * 10) / 10, now = Math.round(cooksLeft(x)*10)/10;
   closeModal();
+  if(n===now) return;   // 숫자를 안 바꾸고 눌렀으면 그대로 (거의 없는 재료가 지워지지 않게)
   if(n<=0){ pickLevel(id, 0); return; }
-  if(Math.abs(cooksLeft(x) - n) < 0.05) return;
-  const name = x.name, less = n < cooksLeft(x);
+  const name = x.name, less = n < now;
   withUndo(()=>{
-    if(n > (x.uses||4)) x.uses = Math.ceil(n);
+    const old = x.uses||4;
+    if(n > old){
+      x.uses = Math.ceil(n);
+      if(x.initialQty>0) x.initialQty = Math.round(x.initialQty * x.uses / old * 100) / 100;   // 레시피 비교·요리 줄이기도 늘어난 양으로
+    }
     setLevel(x, Math.max(1, n / (x.uses||4) * 100), 'used');
     logActivity('manual_adjust', {item:name, cooks:n, less});
   }, ()=>`${name}: ${amountLabel(x)[2]}`, {undo:false});
