@@ -135,3 +135,28 @@ test('자세히 보기에서 단위를 팩에서 개로 바꾸고 개수를 맞�
   await foodRow(page, '짜파게티').locator('.lv-btn').click();
   await expect(modal(page).locator('.stepper .unit-pick')).toHaveValue('개');
 });
+
+test('요리 횟수로 세는 재료는 횟수를 숫자로 직접 고칠 수 있어요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '냉장고');
+  await page.getByRole('button', { name: /직접 넣기/ }).first().click();
+  await page.locator('#ingName').fill('냉면사리');
+  await page.locator('#ingModePick').getByRole('button', { name: '요리 횟수' }).click();
+  await page.locator('#ingQty').fill('5');
+  await page.getByRole('button', { name: '냉장고에 넣기' }).click();
+  await expect(page.locator('#ingName')).toBeHidden();
+  await closeFirstTimePopup(page);
+  await expect(foodRow(page, '냉면사리').locator('.lv-btn')).toContainText('요리 5번');
+
+  // "3번 넘게"처럼 대충 고르는 대신 숫자를 맞춰요 (처음 횟수보다 많아도 돼요)
+  await foodRow(page, '냉면사리').locator('.lv-btn').click();
+  await expect(modal(page)).toContainText('요리 1번은');
+  await modal(page).locator('#countValue').fill('8');
+  await modal(page).getByRole('button', { name: '이렇게 바꾸기' }).click();
+  await expect(foodRow(page, '냉면사리').locator('.lv-btn')).toContainText('요리 8번');
+
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '냉면사리').locator('.lv-btn')).toContainText('요리 8번');
+});

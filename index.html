@@ -2312,8 +2312,9 @@ function levelChip(x){
 const COUNT_UNITS = ['개','모','병','캔','팩','대','봉','g','kg','ml','L'];
 const UNIT_OPTIONS = ['개','모','팩','봉','병','캔','대','g','kg','ml','L'];
 // 단위 고르기 칸: 지금 단위가 목록에 없으면(송이·묶음 등) 맨 앞에 넣어 둬요
-function unitOptionsHtml(cur){
-  const list = UNIT_OPTIONS.includes(cur) ? UNIT_OPTIONS : [cur, ...UNIT_OPTIONS];
+function unitOptionsHtml(cur, orig){
+  const extra = [orig, cur].filter(v=>v && !UNIT_OPTIONS.includes(v));   // 고르기 전 단위(송이 등)로 돌아갈 수 있게
+  const list = [...new Set([...extra, ...UNIT_OPTIONS])];
   return list.map(v=>`<option ${cur===v?'selected':''}>${esc(v)}</option>`).join('');
 }
 const HARD_TO_MEASURE = /김치|깍두기|섞박지|젓갈|장아찌|소스|장$|간장|된장|고추장|쌈장|기름|가루|케첩|마요|양념|드레싱/;
@@ -2372,7 +2373,8 @@ function fullUnits(x, mode){
   return {'육류':2,'채소':4,'과일':4,'유제품':5,'기타':5}[x.category] || 4;
 }
 const SERVING_OPTIONS = [['3인분 이상 남았어요',3,'good'],['1~2인분 남았어요',2,'warn'],['거의 없어요 (1인분도 안 돼요)',0.5,'danger'],['다 썼어요',0,'gray']];
-function amountOptions(x){ return showMode(x)==='servings' ? SERVING_OPTIONS : COOK_OPTIONS; }
+// 인분은 대충 구간으로 골라요 (요리 횟수는 숫자로 맞춰요: openLevelSheet·saveCooks)
+function amountOptions(x){ return SERVING_OPTIONS; }
 const MEAT_NAME = /고기|삼겹|목살|앞다리|등심|안심|닭|갈비|불고기|다짐육|베이컨|오리/;
 // 덜어 먹는 재료의 "요리 1번" 양 [이름, 1번에 쓰는 g(ml), 설명]
 const COOK_BASIS = [
@@ -2477,7 +2479,6 @@ function amountLabel(x, level, qty){
   const n = Math.max(1, Math.round(c));
   return [`요리 ${n}번쯤`, n>=3 ? 'good' : 'warn', `요리 ${n}번쯤 할 수 있어요`];
 }
-const COOK_OPTIONS = [['요리 3번 넘게 할 수 있어요',3,'good'],['요리 1~2번 할 수 있어요',2,'warn'],['거의 없어요 (1번도 모자라요)',0.5,'danger'],['다 썼어요',0,'gray']];
 const LEVEL_OPTIONS = [['넉넉해요',80,'good'],['조금 남았어요',40,'warn'],['거의 없어요',10,'danger'],['다 썼어요',0,'gray']];
 // unit: 자세히 보기에서 단위를 바꾸면 그 단위로 바로 "몇 개 있어요?"를 물어요
 function openLevelSheet(id, unit){
@@ -2487,17 +2488,26 @@ function openLevelSheet(id, unit){
   const foot = `<div class="sheet-foot"><button class="text-btn" style="color:var(--muted)" onclick="pickLevel('${x.id}',0,'discarded')">상해서 버렸어요</button><button class="text-btn" onclick="openItemDetail('${x.id}')">자세히 보기 ›</button></div>`;
   if(isCountable(x)){
     const sp = startStepper(x, unit);
-    const unitHtml = countUnit ? `<select class="unit-pick" aria-label="단위 바꾸기" onchange="pickCountUnit(this.value)">${unitOptionsHtml(countUnit)}</select>` : `<span>${esc(sp.unit)}</span>`;
+    const unitHtml = countUnit ? `<select class="unit-pick" aria-label="단위 바꾸기" onchange="pickCountUnit(this.value)">${unitOptionsHtml(countUnit, x.unit)}</select>` : `<span>${esc(sp.unit)}</span>`;
     openModal(`<h3>${ingredientEmoji(x)} <span id="countTitle">${esc(x.name)}, ${sp.title}</span></h3>
       <p class="hint" id="countHint">${sp.hint}</p>
       <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="하나 빼기">−</button><div>${countInputHtml()}${unitHtml}</div><button type="button" onclick="stepCount(1)" aria-label="하나 더하기">+</button></div>
       <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCount('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
     return;
   }
+  // 요리 횟수는 숫자로 직접 맞춰요 (사용자 요청 2026-12-19: "3번 넘게"만 고를 수 있어서 6번·5번을 못 고쳤음)
+  if(showMode(x)==='cooks'){
+    countUnit = null; countId = x.id; countPer = 1; countStep = 1;
+    countDraft = Math.max(0, Math.round(cooksLeft(x)));
+    openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 요리 몇&nbsp;번 더 할 수 있어요?</h3>
+      <p class="hint">요리 1번은 ${esc(cookBasis(x).text)}이에요.<br>대충 맞춰도 괜찮아요.</p>
+      <div class="stepper"><button type="button" onclick="stepCount(-1)" aria-label="한 번 빼기">−</button><div>${countInputHtml()}<span>번</span></div><button type="button" onclick="stepCount(1)" aria-label="한 번 더하기">+</button></div>
+      <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="pickLevel('${x.id}',0)">다 썼어요</button><button class="btn" style="flex:2" onclick="saveCooks('${x.id}')">이렇게 바꾸기</button></div>${foot}`);
+    return;
+  }
   const cur = amountLabel(x)[1];
-  const sv = showMode(x)==='servings';
-  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, ${sv ? '몇 인분쯤 남았어요?' : '요리 몇 번 더 할 수 있어요?'}</h3>
-    <p class="hint">${sv ? `1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.` : `${esc(x.name)}처럼 덜어 먹는 재료는 요리 횟수로 적어요.<br>요리 1번은 ${esc(cookBasis(x).text)}이에요.`}</p>
+  openModal(`<h3>${ingredientEmoji(x)} ${esc(x.name)}, 몇 인분쯤 남았어요?</h3>
+    <p class="hint">1인분은 ${esc(servingBasis(x).text)}예요.<br>대충 골라도 괜찮아요.</p>
     <div class="lv-options">${amountOptions(x).map(([t,c,k])=>{
       const on = x.level>0 && k===cur;
       const w = c>=3 ? 100 : c>=2 ? 55 : c>0 ? 15 : 0;
@@ -2524,6 +2534,7 @@ function startStepper(x, unit){
 // "팩으로", "개로", "L로" (받침 있으면 으로, 없거나 ㄹ이면 로)
 function unitTo(w){
   w = String(w); const c = w.charCodeAt(w.length-1);
+  if(/g$/.test(w)) return w + '으로';   // 그램으로, 킬로그램으로
   const jong = c>=0xAC00 && c<=0xD7A3 ? (c-0xAC00)%28 : 0;
   return w + (jong>0 && jong!==8 ? '으로' : '로');
 }
@@ -2596,12 +2607,28 @@ function saveCount(id){
 function changeUnit(x, unit, n){
   const name = x.name, from = x.unit||'개';
   withUndo(()=>{
+    if(!x.show) x.show = 'count';   // 주스를 L로 바꿔도 컵으로 저절로 넘어가지 않게, 고른 개수 보기 그대로
     x.unit = unit; x.qty = n; x.initialQty = n; x.level = 100;
     x.lastTouched = datePlus(0);
     logActivity('unit_change', {item:name, from, to:unit, qty:n});
   }, `${name}: ${unitTo(fmtNum(n)+unit)} 바꿨어요`, {undo:false});
 }
-// 요리 횟수로 고르기 → level로 바꿔 저장
+// 요리 횟수를 숫자로 맞추기: 처음 횟수(x.uses)보다 많으면 처음 횟수를 늘려요
+function saveCooks(id){
+  const x = inventory.find(a=>a.id===id);
+  if(!x) return;
+  const n = Math.round(countDraft * 10) / 10;
+  closeModal();
+  if(n<=0){ pickLevel(id, 0); return; }
+  if(Math.abs(cooksLeft(x) - n) < 0.05) return;
+  const name = x.name, less = n < cooksLeft(x);
+  withUndo(()=>{
+    if(n > (x.uses||4)) x.uses = Math.ceil(n);
+    setLevel(x, Math.max(1, n / (x.uses||4) * 100), 'used');
+    logActivity('manual_adjust', {item:name, cooks:n, less});
+  }, ()=>`${name}: ${amountLabel(x)[2]}`, {undo:false});
+}
+// 인분 구간 고르기 → level로 바꿔 저장
 function pickCooks(id, cooks){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
@@ -4140,7 +4167,7 @@ function editItem(id){
 
         <div class="field">
           <label>단위</label>
-          <select name="unit">${(UNIT_OPTIONS.includes(x.unit) ? UNIT_OPTIONS : [x.unit, ...UNIT_OPTIONS]).map(v=>`<option ${x.unit===v?'selected':''}>${esc(v)}</option>`).join('')}</select>
+          <select name="unit">${unitOptionsHtml(x.unit||'개')}</select>
         </div>
 
         <div class="field">
