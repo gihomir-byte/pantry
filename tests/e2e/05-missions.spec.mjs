@@ -61,12 +61,12 @@ test('미션 3번은 냉장고 탭에서 이름·소비기한까지 제대로 �
   const bar = page.locator('#fridgeCheckBar');
   await expect(bar).toBeVisible();
 
-  // 냉장고 탭의 고치기 화면 그대로: 이름과 소비기한을 바꿔요
+  // 냉장고 탭의 재료 창 그대로: 이름과 소비기한을 바로 바꿔요
   await page.locator('#storageList .food-info').filter({ hasText: '두부' }).click();
-  await modal(page).getByRole('button', { name: '고치기', exact: true }).click();
-  await page.locator('#editName').fill('연두부');
-  await modal(page).locator('input[name=expiry]').fill('2030-01-01');
-  await modal(page).getByRole('button', { name: '저장하기' }).click();
+  await modal(page).locator('#itemExpiry').fill('2030-01-01');
+  await modal(page).locator('#itemName').fill('연두부');
+  await modal(page).locator('#itemName').blur();
+  await modal(page).getByRole('button', { name: '다 했어요' }).click();
   await expect(page.locator('#storageList')).toContainText('연두부');
 
   // 고쳐도 미션은 [다 맞아요]를 눌러야 끝나요
