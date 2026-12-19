@@ -160,3 +160,28 @@ test('요리 횟수로 세는 재료는 횟수를 숫자로 직접 고칠 수 �
   await tab(page, '냉장고');
   await expect(foodRow(page, '냉면사리').locator('.lv-btn')).toContainText('요리 8번');
 });
+
+test('자세히 보기에서 소비기한·보관 장소 줄을 눌러 바로 고칠 수 있어요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '콜라');
+  await foodRow(page, '콜라').locator('.food-info').click();
+
+  // 보관 장소: 줄의 [바꾸기 ›]를 누르고 냉동을 골라요
+  await modal(page).locator('.detail-row', { hasText: '어디에 있어요?' }).click();
+  await modal(page).locator('.loc-pick').getByRole('button', { name: '냉동', exact: true }).click();
+  await expect(modal(page).locator('.detail-row', { hasText: '어디에 있어요?' })).toContainText('냉동');
+
+  // 소비기한: 날짜를 적고 저장해요
+  await modal(page).locator('.detail-row', { hasText: '소비기한' }).click();
+  await modal(page).locator('#expiryInput').fill('2030-01-15');
+  await modal(page).getByRole('button', { name: '저장하기' }).click();
+  await expect(modal(page).locator('.detail-row', { hasText: '소비기한' })).toContainText('1월 15일');
+
+  // 새로 고침해도 그대로예요
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await foodRow(page, '콜라').locator('.food-info').click();
+  await expect(modal(page)).toContainText('냉동');
+  await expect(modal(page)).toContainText('1월 15일');
+});
