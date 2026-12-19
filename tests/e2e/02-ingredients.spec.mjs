@@ -105,3 +105,33 @@ test('창이 떠 있으면 끌어도 새로 고침되지 않게 막아요', asyn
   await page.evaluate(() => closeModal());
   await expect.poll(pull).toBe('auto');
 });
+
+test('자세히 보기에서 단위를 팩에서 개로 바꾸고 개수를 맞추면 그대로 저장돼요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '냉장고');
+  await page.getByRole('button', { name: /직접 넣기/ }).first().click();
+  await page.locator('#ingName').fill('짜파게티');
+  await page.locator('select[name=unit]').selectOption('팩');
+  await page.getByRole('button', { name: '냉장고에 넣기' }).click();
+  await expect(page.locator('#ingName')).toBeHidden();
+  await closeFirstTimePopup(page);
+
+  await foodRow(page, '짜파게티').locator('.food-info').click();
+  await expect(modal(page).locator('.unit-pick')).toHaveValue('팩');
+  // 단위를 개로 고르면 바로 "몇 개 있어요?"를 물어요
+  await modal(page).locator('.unit-pick').selectOption('개');
+  await expect(modal(page)).toContainText('몇 개 있어요?');
+  await expect(modal(page).locator('.stepper .unit-pick')).toHaveValue('개');
+  await modal(page).locator('#countValue').fill('5');
+  await modal(page).getByRole('button', { name: '이렇게 바꾸기' }).click();
+  await expect(foodRow(page, '짜파게티').locator('.lv-btn')).toContainText('5개');
+
+  // 새로 고침해도 개로 남아 있어요
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '짜파게티').locator('.lv-btn')).toContainText('5개');
+  // 목록에서 양 버튼을 눌러도 단위를 바꿀 수 있어요
+  await foodRow(page, '짜파게티').locator('.lv-btn').click();
+  await expect(modal(page).locator('.stepper .unit-pick')).toHaveValue('개');
+});
