@@ -127,3 +127,42 @@ test('링크로 넣은 레시피는 사진을 눌러 원본을 볼 수 있어요
   await expect(modal(page).locator('a.rd-hero')).toHaveCount(0);
   await expect(modal(page).getByRole('link', { name: '인스타그램에서 원본 보기' })).toHaveAttribute('href', url);
 });
+
+// 유튜브 사진 서버를 흉내 내요. ok(주소)가 참이면 사진을, 아니면 실패를 줘요.
+async function fakeYoutubePhotos(page, ok) {
+  const photo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#c0502a"/></svg>');
+  await page.route(/^https:\/\/(i\.ytimg|img\.youtube)\.com\//, route =>
+    ok(route.request().url()) ? route.fulfill({ contentType: 'image/svg+xml', body: photo }) : route.abort());
+}
+const showThumb = (page, r) => page.evaluate(r => {
+  document.getElementById('thumbTest')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="thumbTest" class="rb-thumb">${recipeThumb(r)}</div>`);
+}, r);
+const YT = 'https://www.youtube.com/watch?v=abcdefghijk';
+
+test('저장된 사진이 없어도 유튜브 링크가 있으면 영상 사진이 나와요', async ({ page }) => {
+  await fakeYoutubePhotos(page, url => url.includes('img.youtube.com')); // 앞 주소들이 다 막혀도 마지막 주소로 받아요
+  await page.goto('/');
+  await showThumb(page, { id: 'a', name: '계란볶음밥', image: '', url: YT });
+  await expect(page.locator('#thumbTest img')).toHaveAttribute('src', 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg');
+  await expect(page.locator('#thumbTest img.dish-art')).toHaveCount(0);
+});
+
+test('사진을 못 받으면 요리 그림이 나오고, 인터넷이 돌아오면 사진으로 바뀌어요', async ({ page }) => {
+  let online = false;
+  await fakeYoutubePhotos(page, () => online);
+  await page.goto('/');
+  await showThumb(page, { id: 'a', name: '계란볶음밥', image: '', url: YT });
+  await expect(page.locator('#thumbTest img.dish-art')).toHaveAttribute('src', '/icons/food/fried_rice.svg');
+  online = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('#thumbTest img')).toHaveAttribute('src', /ytimg\.com\/vi\/abcdefghijk/);
+});
+
+test('사진도 링크도 없는 레시피는 요리에 맞는 그림이 나와요', async ({ page }) => {
+  await page.goto('/');
+  const icons = await page.evaluate(() => ['된장찌개', '토마토 파스타', '감자채볶음', '김치전', '이름 모를 요리']
+    .map((name, i) => recipeThumb({ id: 't' + i, name }).match(/food\/(\w+)\.svg/)[1]));
+  expect(icons).toEqual(['miso_soup', 'fettuccine_pasta', 'frying_pan', 'okonomiyaki', 'frying_pan']);
+  for (const i of new Set(icons)) expect((await page.request.get(`/icons/food/${i}.svg`)).ok()).toBeTruthy();
+});

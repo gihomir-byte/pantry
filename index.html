@@ -47,7 +47,8 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.quick{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:13px 8px;text-align:center;color:var(--text)}.quick:hover{background:var(--surface-2)}.quick b{display:block;font-size:22px;margin-bottom:6px}.quick span{font-size:12px;font-weight:700}
 .item-list{display:grid;gap:0}.item-list>.food-row:last-child{border-bottom:0}.food-row{display:flex;align-items:center;gap:12px;padding:12px 2px;background:var(--surface);border-bottom:1px solid var(--border)}.food-icon{width:42px;height:42px;border-radius:var(--r-m);background:var(--surface);display:grid;place-items:center;font-size:23px;flex-shrink:0}.food-info{min-width:0;flex:1}.food-info b{font-size:14px;display:block}.food-info small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.food-right{text-align:right;white-space:nowrap}.food-right b{font-size:12px;display:block}.food-right small{font-size:10px;color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:3px;border-radius:var(--r-xs);padding:3px 7px;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted);vertical-align:1px}.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}.pill.danger{background:var(--danger-bg);color:var(--danger-ink)}.pill.gray{background:var(--surface-3);color:var(--muted)}
-.recipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recipe-card{border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden;background:var(--surface)}.recipe-art{height:112px;background:var(--surface-2);display:grid;place-items:center;font-size:46px;overflow:hidden;position:relative}.recipe-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img.thumb-v{object-fit:contain!important;background:var(--surface-2)}.thumb-blur{position:relative;isolation:isolate}.thumb-blur::before{content:'';position:absolute;inset:-24px;z-index:-1;background:var(--thumb-bg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(.85);transform:scale(1.15)}.thumb-blur>img.thumb-v{background:transparent}#homeRecipe .recipe-art{height:170px}#homeRecipe .recipe-body{background:var(--surface);padding:13px 14px 14px}#homeRecipe .recipe-body h4{font-size:16px}.recipe-body{padding:12px}.recipe-body h4{margin:0 0 6px;font-size:14px}.recipe-body p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.recipe-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.recipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recipe-card{border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden;background:var(--surface)}.recipe-art{height:112px;background:var(--surface-2);display:grid;place-items:center;font-size:46px;overflow:hidden;position:relative}.recipe-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img.dish-art{position:static!important;width:60%!important;height:60%!important;object-fit:contain!important;opacity:.8}
+img.thumb-v{object-fit:contain!important;background:var(--surface-2)}.thumb-blur{position:relative;isolation:isolate}.thumb-blur::before{content:'';position:absolute;inset:-24px;z-index:-1;background:var(--thumb-bg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(.85);transform:scale(1.15)}.thumb-blur>img.thumb-v{background:transparent}#homeRecipe .recipe-art{height:170px}#homeRecipe .recipe-body{background:var(--surface);padding:13px 14px 14px}#homeRecipe .recipe-body h4{font-size:16px}.recipe-body{padding:12px}.recipe-body h4{margin:0 0 6px;font-size:14px}.recipe-body p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.recipe-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.search{flex:1;min-width:150px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:11px 13px;outline:none;color:var(--text)}.search:focus,.select:focus{border-color:var(--primary)}.select{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:10px;color:var(--text)}
 .tabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}.tab.active{background:var(--text);border-color:var(--text);color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.day{border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);padding:10px 5px;text-align:center;min-height:120px}.day .dow{font-size:11px;color:var(--muted)}.day .date{font-size:14px;font-weight:800;margin:5px 0}.day .meal{font-size:11px;line-height:1.35;margin:8px 0;color:var(--soft-ink);font-weight:700}.day button{border:0;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-xs);font-size:11px;padding:5px 7px;font-weight:600}
@@ -4662,36 +4663,86 @@ function changeServings(id, d){
   showRecipe(id);
 }
 function isSeasoningName(n){ return !!seasonKey(n) || SEASONING_SET.has(normIngredientName(n)); }
-// 레시피 사진: 유튜브는 큰 사진(maxres) → 보통 사진(hq) → 이모지 순서로 바꿔 끼워요.
-// 큰 사진이 없는 영상은 유튜브가 120px짜리 회색 '없음' 그림을 주기 때문에 크기로도 확인해요.
+// 레시피 사진: 저장된 사진 → 영상 링크로 만든 사진 → 요리 그림 순서로 채워요. 빈 칸은 없어요.
+// 유튜브는 큰 사진(maxres)이 없는 영상이면 120px짜리 회색 '없음' 그림을 주기 때문에 크기로도 확인해요.
 // 쇼츠(세로 영상)는 세로 사진(oardefault)을 쓰고, 칸에 잘리지 않게 통째로 보여 줘요.
 const isShorts = r => /youtube\.com\/shorts\//.test(String(r && r.url || ''));
-function thumbSrcs(url, shorts){
-  const m = String(url||'').match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,20})\//);
-  if(!m) return [url];
-  const b = `https://i.ytimg.com/vi/${m[1]}/`;
-  return shorts ? [b+'oardefault.jpg', b+'hqdefault.jpg'] : [b+'maxresdefault.jpg', b+'hqdefault.jpg'];
+const isYtThumb = u => /^https:\/\/(i\.ytimg|img\.youtube)\.com\/vi\//.test(String(u||''));
+function ytThumbs(id, shorts){
+  if(!/^[\w-]{6,20}$/.test(id||'')) return [];
+  const b = `https://i.ytimg.com/vi/${id}/`;
+  return [b+(shorts ? 'oardefault.jpg' : 'maxresdefault.jpg'), b+'hqdefault.jpg', b+'mqdefault.jpg', `https://img.youtube.com/vi/${id}/hqdefault.jpg`];
 }
+function thumbSrcs(r){
+  const image = safeImage(r && r.image).replace(/\s/g,'%20'), sh = isShorts(r), own = image.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,20})\//);
+  return [...new Set([...(own ? ytThumbs(own[1], sh) : image ? [image] : []), ...ytThumbs(youtubeIdOf(r && r.url), sh)])];
+}
+function thumbImg(srcs, shorts, attrs){
+  return `<img${shorts?' class="thumb-v"':''} src="${esc(srcs[0])}" referrerpolicy="no-referrer" ${attrs} data-srcs="${esc(srcs.filter(u=>!/^data:/.test(u)).join(' '))}" data-alt="${esc(srcs.slice(1).join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
+}
+// 사진이 없는 요리는 이름과 종류에 맞는 그림을 보여 줘요. 애매하면 프라이팬 그림이에요.
+const DISH_ICON_RULES = [
+  [/피자/, 'pizza'], [/버거/, 'hamburger'], [/팬케이크|핫케이크/, 'pancakes'], [/김밥|초밥|유부/, 'sushi'], [/카레/, 'curry'],
+  [/파스타|스파게티|리가토니|펜네/, 'fettuccine_pasta'], [/라떼|주스|스무디|쉐이크|셰이크|에이드|식혜|수정과/, 'cup'],
+  [/치킨|강정/, 'fried_chicken'], [/튀김|까스|가스|커틀릿|크로켓/, 'tempura'], [/죽$/, 'bowl']
+];
+const DISH_KIND_ICON = {'국·찌개':'miso_soup','조림·찜':'casserole_dish','무침·나물':'bowl','전·튀김':'okonomiyaki','밥·덮밥':'fried_rice','면':'ramen','샐러드':'caesar_salad','간식·음료':'bowl'};
+function dishIconName(r){
+  const n = String(r && r.name || '').replace(/\s/g,'');
+  if(!n) return 'frying_pan';
+  if(/샌드위치|토스트/.test(n)) return 'frying_pan';
+  return (DISH_ICON_RULES.find(([re])=>re.test(n)) || [])[1] || DISH_KIND_ICON[recipeKind({id:r.id||'', name:r.name})] || 'frying_pan';
+}
+const dishArt = icon => `<img class="dish-art" src="/icons/food/${icon}.svg" alt="">`;
 function thumbFail(img){
   const next = (img.dataset.alt||'').split(' ').filter(Boolean);
   if(next.length){ img.dataset.alt = next.slice(1).join(' '); img.src = next[0]; return; }
   if(img.dataset.rm){ const box = img.closest('#modalContent'); img.parentNode && img.parentNode.remove(); box?.querySelector('[data-noimg]')?.removeAttribute('hidden'); return; }
-  if(img.parentNode) img.parentNode.classList.remove('thumb-blur');
-  img.replaceWith(document.createTextNode(img.dataset.e));
+  const box = img.parentNode; if(!box) return;
+  box.classList.remove('thumb-blur');
+  const t = document.createElement('template'); t.innerHTML = dishArt(img.dataset.dish || 'frying_pan');
+  const art = t.content.firstChild;
+  // 인터넷이 잠깐 끊겨 못 받았을 수 있어요. 진짜 사진을 나중에 다시 받아 봐요.
+  art.dataset.srcs = img.dataset.srcs || ''; art.dataset.dish = img.dataset.dish || ''; art.dataset.v = img.classList.contains('thumb-v') ? '1' : '';
+  img.replaceWith(art);
+  if(thumbRetries < 3){ clearTimeout(thumbTimer); thumbTimer = setTimeout(()=>{ thumbRetries++; retryThumbs(); }, 4000 * (thumbRetries + 1)); }
 }
+let thumbRetries = 0, thumbTimer = 0;
+// 그림으로 바뀐 칸의 사진을 다시 받아요. 받는 동안은 그림을 그대로 두고, 받으면 사진으로 바꿔요.
+function retryThumbs(){
+  document.querySelectorAll('img.dish-art[data-srcs]:not([data-srcs=""]):not([data-busy])').forEach(art=>{
+    const srcs = art.dataset.srcs.split(' '); art.dataset.busy = '1';
+    const tryNext = i => {
+      if(i >= srcs.length){ delete art.dataset.busy; return; }
+      const probe = new Image(); probe.referrerPolicy = 'no-referrer';
+      probe.onerror = () => tryNext(i + 1);
+      probe.onload = () => {
+        if(thumbIsBlank(probe)) return tryNext(i + 1);
+        if(!art.isConnected) return;
+        const t = document.createElement('template');
+        t.innerHTML = thumbImg(srcs.slice(i), art.dataset.v === '1', `alt="" data-dish="${esc(art.dataset.dish)}"`);
+        art.replaceWith(t.content.firstChild);
+      };
+      probe.src = srcs[i];
+    };
+    tryNext(0);
+  });
+}
+window.addEventListener('online', () => { thumbRetries = 0; retryThumbs(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ thumbRetries = 0; retryThumbs(); } });
 function resetThumbBox(id){ const b = document.getElementById(id); b.classList.remove('thumb-blur'); b.style.removeProperty('--thumb-bg'); return b; }
+// 유튜브의 회색 '없음' 그림이거나 점처럼 작은 그림이면 사진이 없는 거예요 (직접 넣은 길쭉한 사진은 폭이 좁아도 괜찮아요)
+function thumbIsBlank(img){ const w = img.naturalWidth; return !!w && w <= (isYtThumb(img.currentSrc||img.src) ? 120 : 2); }
 function thumbLoad(img){
-  if(img.naturalWidth && img.naturalWidth <= 120) return thumbFail(img);
+  if(thumbIsBlank(img)) return thumbFail(img);
   // 세로 사진(쇼츠)은 양옆 빈칸을 회색 대신 같은 사진을 크게 키워 흐리게 깔아 채워요 (사용자 요청 2026-12-17)
   const box = img.parentNode; if(!box) return;
   if(!img.classList.contains('thumb-v') || /^data:/.test(img.currentSrc||img.src)){ box.classList.remove('thumb-blur'); box.style.removeProperty('--thumb-bg'); return; }
   { box.style.setProperty('--thumb-bg', `url("${String(img.currentSrc||img.src).replace(/["\\\n]/g, encodeURIComponent)}")`); box.classList.add('thumb-blur'); }
 }
 function recipeThumb(r){
-  const e = esc(safeEmoji(r.emoji));
-  if(!r.image) return e;
-  const sh = isShorts(r), [first, ...rest] = thumbSrcs(r.image, sh);
-  return `<img${sh?' class="thumb-v"':''} src="${esc(first)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-e="${e}" data-alt="${esc(rest.join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
+  const dish = dishIconName(r), srcs = thumbSrcs(r);
+  return srcs.length ? thumbImg(srcs, isShorts(r), `alt="" loading="lazy" data-dish="${dish}"`) : dishArt(dish);
 }
 
 // --- 레시피 탭 그리기 ---
@@ -5066,6 +5117,15 @@ async function showImportResult(res, payload){
     steps: d.steps || []
   };
   openRecipeEditor(draft, {fresh:true});
+  keepExpiringPhoto(recipeDraft);
+}
+// 인스타그램·틱톡 사진 주소는 며칠 뒤 막혀요. 가져온 날 작게 줄여서 저장해 둬요. (못 받으면 주소 그대로)
+function keepExpiringPhoto(d){
+  const src = d && d.image;
+  if(!src || !['instagram','tiktok'].includes(d.source) || !/^https:/.test(src)) return;
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+  img.onload = () => { try{ const data = shrinkPhoto(img); if(d.image === src) d.image = data; }catch(_){} };
+  img.src = src;
 }
 let lastImport = null;
 // 인스타그램처럼 글을 못 읽은 링크: 게시물 글을 붙여 달라고 해요
@@ -5101,8 +5161,8 @@ function openRecipeEditor(draft, opts){
     <p class="hint">${opts.fresh ? '틀린 곳은 고친 다음 저장해 주세요. ' : ''}한 줄에 하나씩 적어 주세요.</p>
     ${d.url ? `<a class="rd-source" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"><span class="grow"><b>${esc(sourceLabel(d))}</b><small>${esc(d.url)}</small></span><span class="go">원본 보기</span></a>` : ''}
     <div class="re-photo"><span class="rb-thumb" id="reThumb">${recipeThumb(d)}</span><span class="btns">
-      <label class="btn small secondary" style="cursor:pointer">${d.image ? '사진 바꾸기' : '사진 넣기'}<input type="file" accept="image/*" hidden onchange="setRecipePhoto(event)"></label>
-      <button type="button" class="text-btn" id="reNoPhoto" ${d.image?'':'hidden'} onclick="clearRecipePhoto()">사진 빼기</button></span></div>
+      <label class="btn small secondary" style="cursor:pointer">${thumbSrcs(d).length ? '사진 바꾸기' : '사진 넣기'}<input type="file" accept="image/*" hidden onchange="setRecipePhoto(event)"></label>
+      <button type="button" class="text-btn" id="reNoPhoto" ${canDropPhoto(d)?'':'hidden'} onclick="clearRecipePhoto()">사진 빼기</button></span></div>
     <div class="field"><label for="reName">요리 이름</label><input id="reName" maxlength="30" value="${esc(d.name)}" placeholder="예: 김치볶음밥"></div>
     ${(()=>{ const cur = d.cat || (d.name ? autoRecipeCat(Object.assign({id:'draft'}, d)) : ''); const list = [...new Set(DEFAULT_RECIPE_CATS.concat(recipeCatList()).concat(cur?[cur]:[]))];
       return `<div class="field" style="margin-top:12px"><label for="reCat">종류</label><select id="reCat" onchange="document.getElementById('reCatNew').hidden=this.value!=='__new';if(this.value==='__new')document.getElementById('reCatNew').focus()">
@@ -5117,6 +5177,12 @@ function openRecipeEditor(draft, opts){
   if(!opts.fresh && !editing) focusLater('reName', 80);
 }
 // 사진은 작게 줄여서 저장해요 (가족 냉장고 데이터가 너무 무거워지지 않게)
+function shrinkPhoto(img){
+  const k = Math.min(1, 360 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.7);
+}
 function setRecipePhoto(e){
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -5124,18 +5190,17 @@ function setRecipePhoto(e){
   const url = URL.createObjectURL(f);
   const img = new Image();
   img.onload = () => {
-    const max = 360, k = Math.min(1, max / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
-    recipeDraft.image = c.toDataURL('image/jpeg', 0.7);
+    if(!recipeDraft) return;
+    recipeDraft.image = shrinkPhoto(img);
     resetThumbBox('reThumb').innerHTML = recipeThumb(recipeDraft);
     document.getElementById('reNoPhoto').hidden = false;
   };
   img.onerror = () => { URL.revokeObjectURL(url); showToast('사진을 열지 못했어요'); };
   img.src = url;
 }
+// 유튜브 링크가 있으면 영상 사진이 늘 나오니, 직접 넣은 사진일 때만 뺄 수 있어요
+function canDropPhoto(d){ return !!d.image && !(isYtThumb(d.image) && youtubeIdOf(d.url)); }
 function clearRecipePhoto(){
   if(!recipeDraft) return;
   recipeDraft.image = '';
@@ -5341,13 +5406,14 @@ function showRecipe(id, fallbackName){
   const sub = [r.time ? `${r.time}분` : '', `재료 ${r.ingredients.length}가지`].filter(Boolean).join(' · ');
 
   const ago = lastCooked(r) ? sinceText(Math.max(0, Math.round((new Date(datePlus(0)) - new Date(lastCooked(r)))/86400000))) : '';
+  const hero = thumbSrcs(r);
   openModal(`
-    ${r.image?(()=>{ const sh = isShorts(r), [a, ...b] = thumbSrcs(r.image, sh), img = `<img${sh?' class="thumb-v"':''} src="${esc(a)}" alt="${esc(r.name)} 사진" referrerpolicy="no-referrer" data-rm="1" data-alt="${esc(b.join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
+    ${hero.length?(()=>{ const img = thumbImg(hero, isShorts(r), `alt="${esc(r.name)} 사진" data-rm="1"`);
       // 링크가 있으면 사진을 눌러 원본을 봐요 (사진 위 표시로 누를 수 있다는 걸 보여 줘요)
       return r.url ? `<a class="rd-hero" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(srcName(r))}에서 원본 보기">${img}<span class="rd-hero-go">${esc(srcName(r))}에서 보기${OUT_ICO}</span></a>` : `<div class="rd-hero">${img}</div>`; })():''}
     <div class="modal-top"><h3>${esc(r.name)}</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rd-meta">${favorites.includes(r.name)?'<b>단골</b>':''}<span>${esc([recipeCat(r), sub].filter(Boolean).join(' · '))}</span>${recipeStars(r)?`<span class="rb-stars" aria-label="별 ${recipeStars(r)}개">${starText(recipeStars(r))}</span>`:''}</p>
-    ${r.url ? `<a class="rd-src-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-noimg ${r.image?'hidden':''}>${esc(srcName(r))}에서 원본 보기${OUT_ICO}</a>` : ''}
+    ${r.url ? `<a class="rd-src-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-noimg ${hero.length?'hidden':''}>${esc(srcName(r))}에서 원본 보기${OUT_ICO}</a>` : ''}
     ${r.memo ? `<div class="rd-memo"><b>내 메모</b>${esc(r.memo)}</div>` : ''}
     ${timesCooked(r) ? `<div class="cook-hist"><b>${timesCooked(r)}번 해 먹었어요</b>${lastCooked(r)?`<small>마지막 ${fmtMD(lastCooked(r))} · ${esc(ago)}</small>`:''}
       ${(r.log||[]).filter(x=>x.stars||x.memo).slice(-5).reverse().map(x=>`<div class="cl-row"><span>${fmtMD(x.d)}</span>${x.stars?`<span class="rb-stars">${starText(x.stars)}</span>`:''}${x.memo?`<em>${esc(x.memo)}</em>`:''}</div>`).join('')}</div>` : ''}
