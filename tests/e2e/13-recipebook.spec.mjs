@@ -166,3 +166,30 @@ test('사진도 링크도 없는 레시피는 요리에 맞는 그림이 나와�
   expect(icons).toEqual(['miso_soup', 'fettuccine_pasta', 'frying_pan', 'okonomiyaki', 'frying_pan']);
   for (const i of new Set(icons)) expect((await page.request.get(`/icons/food/${i}.svg`)).ok()).toBeTruthy();
 });
+
+test('인터넷 신호가 없어도 몇 초 뒤 스스로 사진을 다시 받아요', async ({ page }) => {
+  let round = 0;
+  // 처음과 첫 번째 다시 받기는 실패하고, 두 번째 다시 받기에서 돼요
+  await fakeYoutubePhotos(page, url => { if (url.includes('maxres')) round++; return round >= 3; });
+  await page.goto('/');
+  await showThumb(page, { id: 'a', name: '계란볶음밥', image: '', url: YT });
+  await expect(page.locator('#thumbTest img.dish-art')).toHaveCount(1);
+  await expect(page.locator('#thumbTest img.dish-art')).toHaveCount(0, { timeout: 20_000 });
+});
+
+test('인스타그램 사진은 가져온 날 작게 저장하고, 먼저 저장해도 바뀌어요', async ({ page }) => {
+  await signUp(page);
+  await tab(page, '레시피');
+  const src = 'https://scontent.cdninstagram.com/photo.jpg';
+  let release; const wait = new Promise(r => { release = r; });
+  await page.route(src, async route => {
+    await wait;
+    await route.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#c0502a"/></svg>' });
+  });
+  await page.evaluate(src => openRecipeEditor({ url: 'https://www.instagram.com/p/x/', source: 'instagram', name: '닭갈비', image: src }), src);
+  await page.locator('#reIng').fill('닭다리살 500g');
+  await page.getByRole('button', { name: '레시피북에 넣기' }).click();
+  release();
+  await expect.poll(() => page.evaluate(() => recipes.find(r => r.name === '닭갈비')?.image.slice(0, 15))).toBe('data:image/jpeg');
+});

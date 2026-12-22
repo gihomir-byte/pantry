@@ -4682,7 +4682,7 @@ function thumbImg(srcs, shorts, attrs){
 }
 // 사진이 없는 요리는 이름과 종류에 맞는 그림을 보여 줘요. 애매하면 프라이팬 그림이에요.
 const DISH_ICON_RULES = [
-  [/피자/, 'pizza'], [/버거/, 'hamburger'], [/팬케이크|핫케이크/, 'pancakes'], [/김밥|초밥|유부/, 'sushi'], [/카레/, 'curry'],
+  [/피자/, 'pizza'], [/버거/, 'hamburger'], [/팬케이크|핫케이크/, 'pancakes'], [/김밥|초밥/, 'sushi'], [/카레/, 'curry'],
   [/파스타|스파게티|리가토니|펜네/, 'fettuccine_pasta'], [/라떼|주스|스무디|쉐이크|셰이크|에이드|식혜|수정과/, 'cup'],
   [/치킨|강정/, 'fried_chicken'], [/튀김|까스|가스|커틀릿|크로켓/, 'tempura'], [/죽$/, 'bowl']
 ];
@@ -4705,15 +4705,21 @@ function thumbFail(img){
   // 인터넷이 잠깐 끊겨 못 받았을 수 있어요. 진짜 사진을 나중에 다시 받아 봐요.
   art.dataset.srcs = img.dataset.srcs || ''; art.dataset.dish = img.dataset.dish || ''; art.dataset.v = img.classList.contains('thumb-v') ? '1' : '';
   img.replaceWith(art);
-  if(thumbRetries < 3){ clearTimeout(thumbTimer); thumbTimer = setTimeout(()=>{ thumbRetries++; retryThumbs(); }, 4000 * (thumbRetries + 1)); }
+  scheduleThumbRetry();
 }
 let thumbRetries = 0, thumbTimer = 0;
+// 4초, 8초, 12초 뒤에 세 번까지만 다시 받아 봐요. 그 뒤로는 인터넷이 돌아오거나 앱을 다시 볼 때 받아요.
+function scheduleThumbRetry(){
+  if(thumbRetries >= 3) return;
+  clearTimeout(thumbTimer);
+  thumbTimer = setTimeout(()=>{ thumbRetries++; retryThumbs(); }, 4000 * (thumbRetries + 1));
+}
 // 그림으로 바뀐 칸의 사진을 다시 받아요. 받는 동안은 그림을 그대로 두고, 받으면 사진으로 바꿔요.
 function retryThumbs(){
   document.querySelectorAll('img.dish-art[data-srcs]:not([data-srcs=""]):not([data-busy])').forEach(art=>{
     const srcs = art.dataset.srcs.split(' '); art.dataset.busy = '1';
     const tryNext = i => {
-      if(i >= srcs.length){ delete art.dataset.busy; return; }
+      if(i >= srcs.length){ delete art.dataset.busy; if(art.isConnected) scheduleThumbRetry(); return; }
       const probe = new Image(); probe.referrerPolicy = 'no-referrer';
       probe.onerror = () => tryNext(i + 1);
       probe.onload = () => {
@@ -5117,14 +5123,19 @@ async function showImportResult(res, payload){
     steps: d.steps || []
   };
   openRecipeEditor(draft, {fresh:true});
-  keepExpiringPhoto(recipeDraft);
 }
 // 인스타그램·틱톡 사진 주소는 며칠 뒤 막혀요. 가져온 날 작게 줄여서 저장해 둬요. (못 받으면 주소 그대로)
 function keepExpiringPhoto(d){
   const src = d && d.image;
   if(!src || !['instagram','tiktok'].includes(d.source) || !/^https:/.test(src)) return;
-  const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
-  img.onload = () => { try{ const data = shrinkPhoto(img); if(d.image === src) d.image = data; }catch(_){} };
+  const hid = currentHouseholdId, img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+  img.onload = () => {
+    let data = ''; try{ data = shrinkPhoto(img); }catch(_){ return; }
+    if(d.image === src) d.image = data;
+    // 사진을 받기 전에 벌써 저장했으면 저장된 레시피도 바꿔요 (냉장고를 바꿨으면 건드리지 않아요)
+    const saved = hid === currentHouseholdId && recipes.find(r=>r.image === src);
+    if(saved && recipeDraft !== d){ saved.image = data; save(); }
+  };
   img.src = src;
 }
 let lastImport = null;
@@ -5155,6 +5166,7 @@ function openRecipeEditor(draft, opts){
   opts = opts || {};
   recipeDraft = Object.assign({id:'', name:'', emoji:'🍽️', image:'', url:'', source:'text', sourceName:'', time:null, servings:null, ingredients:[], seasonings:[], steps:[]}, draft||{});
   const d = recipeDraft, editing = !!d.id;
+  keepExpiringPhoto(d);
   const lines = arr => esc((arr||[]).map(x=>Array.isArray(x) ? amountLine(x) : x).join('\n'));
   const rows = n => Math.min(12, Math.max(4, n + 1));
   openModal(`<h3>${opts.fresh ? '이렇게 정리했어요' : editing ? '레시피 고치기' : '레시피 직접 쓰기'}</h3>
