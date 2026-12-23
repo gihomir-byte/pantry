@@ -102,7 +102,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}.chips::-webkit-scrollbar{display:none}.chip{position:relative;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:8px 12px;min-height:36px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.chip::after{content:"";position:absolute;inset:-4px 0}.chip.on{background:var(--soft);border-color:var(--primary);color:var(--soft-ink)}
 .rc-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
 .note.block{display:block;font-weight:500}.note.block b{font-weight:800}.note{display:flex;gap:8px;align-items:center;background:var(--soft);color:var(--soft-ink);border-radius:var(--r-m);padding:11px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
-.add-way{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--brand);background:var(--soft);border-radius:var(--r-l);padding:14px;text-align:left;color:var(--text);margin:6px 0 4px}.add-way b{display:block;font-size:15px}.add-way small{font-size:12px;color:var(--soft-ink)}.add-way-ico{font-size:26px}.add-way-go{margin-left:auto;font-size:20px;color:var(--primary-ink);font-weight:800}
+.add-way{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--brand);background:var(--soft);border-radius:var(--r-l);padding:14px;text-align:left;color:var(--text);margin:6px 0 4px}.add-way b{display:block;font-size:15px}.add-way small{font-size:12px;color:var(--soft-ink)}.add-way-ico{color:var(--primary-ink);flex:none}.add-way-ico .svg-ico{width:26px;height:26px}.add-way-go{margin-left:auto;font-size:20px;color:var(--primary-ink);font-weight:800}
 .or-line{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;font-weight:700;margin:14px 0 10px}.or-line:before,.or-line:after{content:"";flex:1;height:1px;background:var(--border)}
 footer{text-align:center;color:var(--faint);font-size:11px;padding:15px 20px 25px}
 .panel.svc{padding:0;overflow:hidden}.svc .panel-head{padding:16px 18px 0;margin-bottom:12px}.svc-app{display:flex;align-items:center;gap:12px;padding:0 18px 16px}.svc-app img{width:48px;height:48px;border-radius:12px;border:1px solid var(--border);flex:none}.svc-app b{display:block;font-size:16px;letter-spacing:-.3px}.svc-app small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}.svc-list{border-top:1px solid var(--border)}.svc-list .dr-row{padding:0 18px;min-height:52px;border-bottom:1px solid var(--border)}.svc-list .go{color:var(--faint);font-size:20px}.svc-mail{margin:0;padding:12px 18px 14px;font-size:12px;color:var(--muted)}
@@ -466,8 +466,24 @@ body:has(#page-home.active) footer{display:none}
 .ms-day.miss span{background:var(--band)}
 
 /* 재료 그림: Food Icon Pack 선 그림 */
-.ing-svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}
-.ing-letter{background:var(--band);color:var(--t2)}
+.ing-pic{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.5em;background:var(--band);vertical-align:middle;flex:none}
+.ing-svg{display:block;width:1.25em;height:1.25em}
+.ing-letter{color:var(--t2)}.ing-pic.ing-letter{width:2.1em;height:2.1em}
+.tone-veg{background:#E8F3DF}.tone-fruit{background:#FFECDD}.tone-meat{background:#FFE8E5}.tone-sea{background:#E4F0FA}.tone-dairy{background:#FFF3D2}.tone-grain{background:#F5EDDF}
+/* 줄 앞 그림은 44px 한 가지 크기 */
+.food-icon,.sh-emo,.sh-emo.box,.todo-ico,.pick-row .pick-emoji,.tut-row .em,.tut-phone .tut-row .em{background:none}
+#page-home .food-icon,.food-icon,.sh-emo,.sh-emo.box,.pick-row .pick-emoji{width:44px;height:44px;display:grid;place-items:center;font-size:24px;flex:none;background:none}
+.food-icon .ing-pic,.sh-emo .ing-pic,.pick-emoji .ing-pic{width:44px;height:44px;border-radius:12px}
+.food-icon .ing-svg,.sh-emo .ing-svg,.pick-emoji .ing-svg{width:32px;height:32px}
+.tut-order .th{background:none}
+
+/* ===== 고르는 칸은 앱 어디서나 한 모양 (사용자 결정 2026-12-23) =====
+   알약 모양, 고르면 연초록 바탕 + 초록 선 + 초록 글자. 화면마다 따로 색·모양을 주지 않아요. */
+.tab,.chip,.mode-pick button,.loc-pick button,.item-edit .loc-pick button,.ob-chip,.tut-chip,.tut-tab,.seg2 button{border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--t2);font-size:14px;font-weight:600;min-height:40px;padding:0 14px}
+.tab.active,.chip.on,.mode-pick button.on,.loc-pick button.on,.item-edit .loc-pick button.on,.ob-chip.on,.tut-chip.on,.tut-tab.on,.seg2 button.on{background:var(--soft);border-color:var(--brand);color:var(--primary-ink)}
+.lv-opt.on,.tut-way.on{background:var(--soft);border-color:var(--brand)}
+.loc-pick{display:flex;flex-wrap:wrap;gap:6px}.cat-pick button{padding:0 11px;font-size:13px}
+.pick-row .pick-emoji .dish-art{width:30px!important;height:30px!important}.pick-row .pick-emoji{overflow:hidden;border-radius:12px}.pick-row .pick-emoji>img{width:100%;height:100%;object-fit:cover}.pick-row .pick-emoji:has(>.dish-art){background:var(--band)}
 /* 오픈소스·출처 */
 .lic-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);color:var(--text);text-decoration:none}
 .lic-row .grow{flex:1;min-width:0}.lic-row small{display:block;font-size:12px;color:var(--t3)}.lic-row b{display:block;font-size:15px;margin:2px 0}.lic-row .go{color:var(--t3)}
@@ -1412,19 +1428,19 @@ function recipeLineNeed(rid, [n, q, u], sources){
 function shopInfo(s, sources){
   const sk = seasonKey(s.name), manual = s.qty || '';
   const live = (s.from||[]).filter(k=>sourceState(k)!=='gone');
-  if(!live.length) return {qty: manual || (sk ? '양념' : '수량 미정'), why:'', buy: parseShopQty(manual)};
+  if(!live.length) return {qty: manual || (sk ? '양념' : '양은 안 적었어요'), why:'', buy: parseShopQty(manual)};
   const parts = demandFor(s.name, sources);
   if(!parts.length){
     // 양념이나 레시피에 양이 없는 재료: 어느 요리에 쓰는지만
     const names = [...new Set(sources.filter(x=>live.includes(x.key) || (sk && recipeSeasonKeys(x.sc).includes(sk))).map(x=>x.name))];
-    return {qty: manual || (sk ? '양념' : '수량 미정'), why: shortList(names), buy: parseShopQty(manual)};
+    return {qty: manual || (sk ? '양념' : '양은 안 적었어요'), why: shortList(names), buy: parseShopQty(manual)};
   }
   const sum = sumParts(s.name, parts);
   const nd = sum.total==null ? stockNeed(s.name, null, null) : stockNeed(s.name, sum.total, sum.unit);
   let qty, buy = null;
   if(!nd) qty = '집에 있는 양으로 될 것 같아요';
   else if(nd.short!=null){ qty = shopNeedText(s.name, nd.short, sum.unit); buy = shopNeedQty(s.name, nd.short, sum.unit); }
-  else qty = '수량 미정';
+  else qty = '양은 안 적었어요';
   // 직접 적어 둔 양이 있으면 더해요
   const mq = parseShopQty(manual);
   if(manual){
@@ -3069,7 +3085,7 @@ function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen){const m
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
  openModal(`<h3>${now ? '지금 있는 재료 넣기' : '직접 넣기'}</h3>
- ${now ? (nowTipOnce() ? `<p class="su-tipline"><b>빨리 먹어야 할 것 3개만 먼저 넣어 보세요.</b><br>나머지는 생각날 때 넣어도 돼요.</p>` : '') : `<button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico">📷</span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
+ ${now ? (nowTipOnce() ? `<p class="su-tipline"><b>빨리 먹어야 할 것 3개만 먼저 넣어 보세요.</b><br>나머지는 생각날 때 넣어도 돼요.</p>` : '') : `<button type="button" class="add-way" onclick="closeModal();openReceiptPicker()"><span class="add-way-ico"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span><b>사진으로 한 번에 넣기</b><small>영수증이나 주문 화면을 찍어 주세요.<br>여러 장도 돼요</small></span><span class="add-way-go">›</span></button>
  <div class="or-line"><span>또는 직접 적기</span></div>`}
  <form id="ingredientForm" data-now="${now?1:''}" onsubmit="saveIngredient(event)"><div class="form-grid">
  <div class="field full"><label for="ingName">재료 이름</label><input id="ingName" name="name" required placeholder="예: 두부" autocomplete="off" oninput="autoFillIngredient(this.form)"><span class="sub" id="autoFillHint" style="min-height:16px"></span></div>
@@ -3083,7 +3099,7 @@ function openIngredientModal(opts){
  <div class="field"><label>산 날</label><input name="purchase" type="date" value="${datePlus(0)}"></div>
  <div class="field"><label>가격</label><input name="price" type="number" min="0" step="10" inputmode="numeric" placeholder="예: 3500"></div>
  <div class="field"><label>메모</label><input name="note" placeholder="예: 개봉함"></div>
- </div></details><div class="modal-actions"><button type="submit" class="btn ghost" data-more="1">넣고 하나 더</button><button type="submit" class="btn" style="flex:1">냉장고에 넣기</button></div>${now ? `<button type="button" class="text-btn" style="display:block;width:100%;min-height:40px;color:var(--muted);font-size:13px" onclick="closeModal();openReceiptPicker()">📷 사진으로 한 번에 넣기</button>` : ''}<button type="button" class="text-btn" style="display:block;width:100%;min-height:44px;color:var(--muted)" onclick="closeModal()">닫기</button></form>`);
+ </div></details><div class="modal-actions"><button type="submit" class="btn ghost" data-more="1">넣고 하나 더</button><button type="submit" class="btn" style="flex:1">냉장고에 넣기</button></div>${now ? `<button type="button" class="text-btn" style="display:block;width:100%;min-height:40px;color:var(--muted);font-size:13px" onclick="closeModal();openReceiptPicker()">사진으로 한 번에 넣기</button>` : ''}<button type="button" class="text-btn" style="display:block;width:100%;min-height:44px;color:var(--muted)" onclick="closeModal()">닫기</button></form>`);
  renderAddMode(document.getElementById('ingredientForm'));
 }
 // 직접 넣기에서도 "어떻게 셀까요?"(개수·컵·인분·요리 횟수)를 고를 수 있어요 (사용자 요청 2026-12-17).
@@ -3261,7 +3277,7 @@ const FOOD_ICON_RULES = [
   [/빵가루/, 'panko'],
   [/전분|녹말/, 'cornstarch'],
   [/밀가루|부침가루|튀김가루|가루$/, 'flour'],
-  [/고사리/, null],
+  [/고사리|고비나물/, 'bracken'],
   [/라자냐/, 'lasagna_sheet'],
   [/파스타|스파게티|펜네|마카로니|링귀니|푸실리/, 'pasta'],
   [/우동/, 'udon'],
@@ -3269,11 +3285,12 @@ const FOOD_ICON_RULES = [
   [/당면|쌀국수/, 'rice_noodles'],
   [/면$|면사리|사리$|국수|라면|라멘|짜파게티|짬뽕/, 'ramen_noodles'],
   [/떡갈비|동그랑땡|돈까스|돈가스|너겟|함박/, 'ground_beef'],
-  [/만두|어묵|오뎅/, null],
+  [/만두|교자/, 'dumpling'],
+  [/어묵|오뎅/, 'fish_cake'],
   [/피자/, 'pizza'],
   [/햄버거|버거/, 'hamburger'],
   [/게맛살|맛살|크래미/, 'crab'],
-  [/떡/, null],
+  [/떡/, 'rice_cake'],
   [/초콜릿|초콜렛|초코/, 'chocolate_chips'],
   [/아이스크림|시리얼|그래놀라|오트밀|과자|스낵|쿠키|비스킷|크래커|칩$|젤리|사탕|캔디|새우깡/, null],
   [/김치|깍두기|섞박지|겉절이/, 'kimchi'],
@@ -3289,7 +3306,10 @@ const FOOD_ICON_RULES = [
   [/돼지.*다짐|다짐.*돼지/, 'ground_pork'],
   [/소.*다짐|다짐육|간고기/, 'ground_beef'],
   [/돼지갈비|등갈비/, 'pork_ribs'],
-  [/돼지|한돈|삼겹|목살|앞다리|뒷다리|항정/, 'pork'],
+  [/돼지감자/, 'potato'],
+  [/삼겹|오겹/, 'pork_belly'],
+  [/목살|앞다리|뒷다리|항정/, 'steak_beef'],
+  [/돼지|한돈/, 'pork'],
   [/소갈비|LA갈비/, 'beef_ribs'],
   [/스테이크/, 'steak_beef'],
   [/고기|한우|소고기|등심|안심|갈비|차돌|불고기|사태|양지|부채살|척아이롤|육$/, 'beef'],
@@ -3320,8 +3340,9 @@ const FOOD_ICON_RULES = [
   [/현미/, 'brown_rice'],
   [/쌀|잡곡|^밥$|햇반|즉석밥/, 'rice'],
   [/보리/, 'barley'],
-  [/빵|베이글|크루아상|크로와상|바게트|토르티야|또띠아/, null],
-  [/콩나물|숙주/, null],
+  [/빵|토스트|베이글|크루아상|크로와상|바게트/, 'bread'],
+  [/토르티야|또띠아/, null],
+  [/콩나물|숙주/, 'bean_sprout'],
   [/땅콩/, 'peanuts'],
   [/아몬드/, 'almonds'],
   [/호두/, 'walnuts'],
@@ -3409,12 +3430,27 @@ function foodIconName(name){
   for (const [pattern, file] of FOOD_ICON_RULES) { if (pattern.test(n)) return file; }
   return null;
 }
+// 재료 그림 뒤에 까는 연한 바탕색 (사용자 결정 2026-12-23). 그림 이름으로 정해서 홈·냉장고·장보기에서 늘 같은 색이에요.
+// 여기에 없는 양념·음료는 회색 바탕이에요.
+const FOOD_TONES = {
+  veg: 'arugula asparagus basil bean_sprout beet bell_pepper bok_choy bracken broccoli cabbage carrot cauliflower celery chili_pepper chives cilantro corn cucumber daikon eggplant enoki garlic ginger kale kimchi lettuce mint mushroom napa_cabbage onion oyster_mushroom parsley potato pumpkin radish red_cabbage red_onion rosemary scallion shiitake shiso snow_peas spinach sweet_potato zucchini',
+  fruit: 'apple avocado banana blueberry cantaloupe cherry cherry_tomato coconut fig grape grapefruit honeydew kiwi lemon lime mango orange peach pear persimmon pineapple plum pomegranate strawberry tomato watermelon yuzu',
+  meat: 'bacon beef beef_ribs chicken duck ground_beef ground_pork ham lamb pork pork_belly pork_ribs sausage steak_beef',
+  sea: 'anchovy clams cod crab eel fish_cake flounder kombu mackerel mussels nori octopus oysters pollock salmon sardine scallops shrimp squid tuna wakame whitefish',
+  dairy: 'butter cheddar cream_cheese eggs heavy_cream milk mozzarella parmesan yogurt',
+  grain: 'almonds barley bread brown_rice cashews chickpeas dumpling flour hamburger kidney_beans lasagna_sheet lentils pasta peanuts pistachios pizza ramen_noodles rice rice_cake rice_noodles soba tofu udon walnuts',
+};
+const FOOD_TONE_OF = Object.fromEntries(Object.entries(FOOD_TONES).flatMap(([t, l]) => l.split(' ').map(f => [f, 'tone-' + t])));
+function foodTone(file) { return FOOD_TONE_OF[file] || ''; }
+// 그림이 없는 처음 보는 재료는 첫 글자를 보여 주고, 재료 종류에 맞는 바탕색을 깔아요. 종류도 모르면 회색이에요.
+const CATEGORY_TONE = { '채소':'tone-veg', '과일':'tone-fruit', '육류':'tone-meat', '유제품':'tone-dairy' };
+function letterTone(x, name) { return CATEGORY_TONE[(x && x.category) || guessCategory(name)] || ''; }
 function ingredientIcon(x) {
   const name = typeof x === 'string' ? x : (x && x.name) || '';
   const f = foodIconName(name);
-  if (f) return `<img class="ing-svg" src="/icons/food/${f}.svg" alt="" aria-hidden="true">`;
+  if (f) return `<span class="ing-pic ${foodTone(f)}" aria-hidden="true"><img class="ing-svg" src="/icons/food/${f}.svg" alt=""></span>`;
   const ch = (String(name).match(/[가-힣ㄱ-ㅎA-Za-z0-9]/) || ['?'])[0].toUpperCase();
-  return `<span class="ing-letter" aria-hidden="true">${esc(ch)}</span>`;
+  return `<span class="ing-pic ing-letter ${letterTone(x, name)}" aria-hidden="true">${esc(ch)}</span>`;
 }
 function ingredientEmoji(item) { return ingredientIcon(item); }
 
@@ -5499,7 +5535,7 @@ function renderMeal(){
       ? `<button class="meal-name" onclick="showRecipe('${m.recipeId}','${esc(m.name).replace(/'/g,'')}')">${esc(m.name)}${m.done?' <span class="pill">먹었어요</span>':''}</button>`
       : `<span class="meal-name none">아직 안 정했어요</span>`;
     const acts = !m ? `<button class="btn small secondary" onclick="chooseMeal('${d}')">＋ 메뉴</button>`
-      : m.done ? '' : `<button class="btn small" onclick="completeMeal('${d}')">했어요</button><button class="btn small ghost" onclick="chooseMeal('${d}')">바꾸기</button>`;
+      : m.done ? '' : `${daysLeft(d)<=0 ? `<button class="btn small" onclick="completeMeal('${d}')">했어요</button>` : ''}<button class="btn small ghost" onclick="chooseMeal('${d}')">바꾸기</button>`;
     const k = m && !m.done ? mealMissingCount(d, ranked) : 0;
     const miss = k ? `<div class="meal-miss">살 재료 ${k}개 <button class="text-btn" onclick="mealToShopping('${d}')">장보기에 넣기</button></div>` : '';
     return `<div class="meal-row${m?' has':''}${daysLeft(d)===0?' today':''}${m&&m.done?' done':''}" data-tap="${m ? '.meal-name' : '.meal-acts .btn'}"><div class="meal-day"><b>${L.main}</b><small>${L.date}</small></div><div class="meal-mid">${name}${miss}</div><div class="meal-acts">${acts}</div></div>`;
@@ -5594,7 +5630,7 @@ function renderMealPicks(d){
     .sort((a,b)=>(b.course==='식사')-(a.course==='식사'));
   else { const meals = arr.filter(r=>r.course==='식사'); arr = meals.length >= 3 ? meals : arr.filter(r=>r.course!=='간식'); }
   arr = arr.slice(0,12);
-  document.getElementById('mealPicks').innerHTML = arr.length ? arr.map(r=>`<button class="pick-row" onclick="setMeal('${d}','${r.id}')"><span class="pick-emoji">${r.emoji}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}</b><small>${r.missing.length?`재료 ${r.missing.length}개는 사야 해요`:'냉장고 재료로 만들 수 있어요'}${r.time?' · '+r.time+'분':''}</small></span></button>`).join('')
+  document.getElementById('mealPicks').innerHTML = arr.length ? arr.map(r=>`<button class="pick-row" onclick="setMeal('${d}','${r.id}')"><span class="pick-emoji">${recipeThumb(r)}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}</b><small>${r.missing.length?`재료 ${r.missing.length}개는 사야 해요`:'냉장고 재료로 만들 수 있어요'}${r.time?' · '+r.time+'분':''}</small></span></button>`).join('')
     : '<div class="empty"><b>레시피북에 없는 요리예요</b>다른 이름으로 찾아 주세요.</div>';
 }
 function mealAction(d){ chooseMeal(d); }
@@ -6275,7 +6311,7 @@ function openCookPicker(){
   const arr = top.concat(rest).slice(0, Math.max(12, top.length));
   openModal(`<h3>오늘 뭐 만들었어요?</h3>
     <p class="hint">${arr.length ? '고르면 쓴 재료만큼 냉장고에서 줄여요.' : '레시피북에 넣은 요리가 아직 없어요.'}</p>
-    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${esc(safeEmoji(r.emoji))}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}${tag[r.id] ? ` <span class="ask">${tag[r.id]}</span>` : ''}</b><small>${r.matches.length+r.partial.length ? `냉장고 재료 ${r.matches.length+r.partial.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
+    ${arr.length ? `<div class="pick-list">${arr.map(r=>`<button class="pick-row" onclick="openCookConfirm('${r.id}')"><span class="pick-emoji">${recipeThumb(r)}</span><span style="flex:1;min-width:0"><b>${esc(r.name)}${tag[r.id] ? ` <span class="ask">${tag[r.id]}</span>` : ''}</b><small>${r.matches.length+r.partial.length ? `냉장고 재료 ${r.matches.length+r.partial.length}개를 써요` : '냉장고 재료는 안 써요'}</small></span></button>`).join('')}</div>` : ''}
     <button class="btn secondary" style="width:100%;margin-top:12px" onclick="cookWithoutRecipe()">레시피 없이 기록하기</button>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button></div>`);
 }
@@ -8769,7 +8805,7 @@ function appOrigin(){
 }
 // 오픈소스·출처: 앱에 쓴 그림·글꼴·코드의 이름과 라이선스 (Food Icon Pack은 CC BY 4.0이라 출처를 꼭 적어요)
 const LICENSES = [
-  ['재료 그림', 'Food Icon Pack', 'Michael Bollin · CC BY 4.0 · 색을 바꿔 썼어요', 'https://foodiconpack.com'],
+  ['재료 그림', 'Food Icon Pack', 'Michael Bollin · CC BY 4.0 · 색과 선 굵기를 바꿨어요', 'https://foodiconpack.com'],
   ['글꼴', 'Pretendard', 'Kil Hyung-jin · SIL Open Font License 1.1', 'https://github.com/orioncactus/pretendard'],
   ['서버 연결', 'Supabase JS', 'Supabase · MIT', 'https://github.com/supabase/supabase-js'],
   ['앱 만들기', 'Capacitor', 'Ionic · MIT', 'https://capacitorjs.com'],
