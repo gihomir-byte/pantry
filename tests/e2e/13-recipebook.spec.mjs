@@ -233,3 +233,8 @@ test('저장해 둔 레시피 사진은 다른 냉장고에서 못 봐요', asyn
   expect(seen).toEqual({ rows: 0, blocked: true });
   await other.context().close();
 });
+
+test('쇼츠 레시피에 직접 넣은 사진은 잘리지 않고 통째로 보여요', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => /class="thumb-v"/.test(recipeThumb({ id: 'a', name: '닭갈비', url: 'https://www.youtube.com/shorts/abcdefghijk', image: 'data:image/png;base64,AAAA' })))).toBe(true);
+});

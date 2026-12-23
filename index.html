@@ -4750,7 +4750,6 @@ async function grabYtPhoto(vid, shorts){
   return '';
 }
 function thumbImg(srcs, shorts, attrs){
-  shorts = shorts && !/^data:/.test(srcs[0]);
   return `<img${shorts?' class="thumb-v"':''} src="${esc(srcs[0])}" referrerpolicy="no-referrer" ${attrs} data-srcs="${esc(srcs.filter(u=>!/^data:/.test(u)).join(' '))}" data-alt="${esc(srcs.slice(1).join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
 }
 // 사진이 없는 요리는 이름과 종류에 맞는 그림을 보여 줘요. 애매하면 프라이팬 그림이에요.
@@ -4778,7 +4777,7 @@ function thumbFail(img){
       if(!img.isConnected) return;
       img.style.visibility = '';
       if(!photo) return thumbFail(img);
-      img.classList.remove('thumb-v'); img.src = photo;
+      img.src = photo;
     });
     return;
   }
@@ -4809,7 +4808,7 @@ function retryThumbs(){
           delete art.dataset.busy;
           if(!art.isConnected) return;
           if(!photo) return scheduleThumbRetry();
-          const t = document.createElement('template'); t.innerHTML = thumbImg([photo], false, 'alt=""');
+          const t = document.createElement('template'); t.innerHTML = thumbImg([photo], art.dataset.v === '1', `alt="" data-dish="${esc(art.dataset.dish)}"`);
           art.replaceWith(t.content.firstChild);
         });
         return;
@@ -4837,7 +4836,8 @@ function thumbLoad(img){
   if(thumbIsBlank(img)) return thumbFail(img);
   // 세로 사진(쇼츠)은 양옆 빈칸을 회색 대신 같은 사진을 크게 키워 흐리게 깔아 채워요 (사용자 요청 2026-12-17)
   const box = img.parentNode; if(!box) return;
-  if(!img.classList.contains('thumb-v') || /^data:/.test(img.currentSrc||img.src)){ box.classList.remove('thumb-blur'); box.style.removeProperty('--thumb-bg'); return; }
+  const own = /^data:/.test(img.src) && ![...keptPhotos.values()].includes(img.src); // 직접 넣은 사진
+  if(!img.classList.contains('thumb-v') || own){ box.classList.remove('thumb-blur'); box.style.removeProperty('--thumb-bg'); return; }
   { box.style.setProperty('--thumb-bg', `url("${String(img.currentSrc||img.src).replace(/["\\\n]/g, encodeURIComponent)}")`); box.classList.add('thumb-blur'); }
 }
 function recipeThumb(r){
