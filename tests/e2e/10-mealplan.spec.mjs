@@ -22,7 +22,7 @@ async function openMealPlan(page) {
   await expect(active(page)).toContainText('앞으로 7일 저녁');
 }
 
-// n번째 날(0 = 오늘)에 메뉴 넣기
+// 아직 메뉴가 없는 날 중 n번째(0 = 가장 빠른 날)에 메뉴 넣기
 async function planMeal(page, dayIndex, recipe) {
   await active(page).getByRole('button', { name: '＋ 메뉴' }).nth(dayIndex).click();
   await modal(page).getByText(recipe).first().click();

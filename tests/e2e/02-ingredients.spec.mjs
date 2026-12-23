@@ -194,5 +194,5 @@ test('재료 그림은 재료에 맞고 종류마다 연한 바탕색이 있어�
     ['rice_cake', 'tone-grain'], ['bread', 'tone-grain'], ['글자', 'tone-veg'], ['글자', '']]);
   // 규칙에 적힌 그림 파일이 모두 있어야 해요
   const files = await page.evaluate(() => [...new Set(FOOD_ICON_RULES.map(r => r[1]).filter(Boolean))]);
-  for (const f of files) expect((await page.request.get(`/icons/food/${f}.svg`)).ok(), f).toBeTruthy();
+  for (const f of files) expect((await page.request.get(`/icons/food/${f}.svg`)).headers()['content-type'], f).toContain('svg');
 });
