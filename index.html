@@ -3215,7 +3215,7 @@ const DEFAULT_FOOD_EMOJI = '🍽️';
 
 // 화면에 보여 줄 재료 그림(HTML). 재료 그림이 나오는 곳은 모두 이것을 써요: 홈·냉장고·장보기·요리·확인 화면.
 // 모르는 재료는 이름 첫 글자를 브랜드 색 동그라미에 넣어요.
-// 재료 그림은 직접 그린 색 그림이에요 (사용자 결정 2026-12-25). 고치거나 더할 때는 scripts/food-icons/ 를 고치고 build.py 를 실행해요.
+// 재료 그림은 직접 그린 색 그림이에요 (사용자 결정 2026-12-25). 고치거나 더할 때는 scripts/food-icons/ 를 고치고 build.py 를 실행하고 service-worker.js 의 CACHE_NAME 을 올려요.
 // 그림 파일은 icons/food/. 위 이모지 규칙과 같은 순서로 보고, null이면 그림 없이 첫 글자 동그라미로 가요.
 const FOOD_ICON_RULES = [
   [/주스/, 'orange_juice'],

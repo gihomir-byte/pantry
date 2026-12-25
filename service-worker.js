@@ -13,7 +13,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // 글꼴·재료 그림은 바뀌지 않아요: 한 번 받은 건 저장해 둔 걸 바로 써요
+  // 글꼴·재료 그림은 한 번 받은 걸 저장해 두고 바로 써요. 그림을 고치면 맨 위 CACHE_NAME 숫자를 꼭 올려요
   const path = new URL(req.url).pathname;
   if (path.startsWith('/vendor/pretendard/') || path.startsWith('/icons/food/')) {
     event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
