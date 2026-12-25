@@ -187,11 +187,11 @@ test('재료를 누르면 바로 고치는 화면이 열리고, 칸을 바꾸면
 
 test('재료 그림은 재료에 맞고, 그림이 없으면 첫 글자가 나와요', async ({ page }) => {
   await page.goto('/');
-  const got = await page.evaluate(() => ['콩나물', '삼겹살', '목살', '돼지고기', '만두', '떡갈비', '우유', '소금', '고사리', '떡국떡', '모닝빵', { name: '두릅', category: '채소' }, { name: '처음보는것', category: '기타' }]
+  const got = await page.evaluate(() => ['콩나물', '삼겹살', '목살', '돼지고기', '만두', '떡갈비', '우유', '소금', '고사리', '떡국떡', '모닝빵', '크래미', '꽃게', { name: '두릅', category: '채소' }, { name: '처음보는것', category: '기타' }]
     .map(n => { const h = ingredientIcon(n); return [(h.match(/food\/(\w+)\.svg/) || [])[1] || '글자', (h.match(/tone-\w+/) || [''])[0]]; }));
   // 바탕색은 그림이 없는 첫 글자에만 있어요 (사용자 결정 2026-12-25)
   expect(got).toEqual([['bean_sprout', ''], ['pork_belly', ''], ['steak_beef', ''], ['pork', ''], ['dumpling', ''], ['ground_beef', ''],
-    ['milk', ''], ['salt', ''], ['bracken', ''], ['rice_cake', ''], ['bread', ''], ['글자', 'tone-veg'], ['글자', '']]);
+    ['milk', ''], ['salt', ''], ['bracken', ''], ['rice_cake', ''], ['bread', ''], ['crab_stick', ''], ['crab', ''], ['글자', 'tone-veg'], ['글자', '']]);
   // 규칙에 적힌 그림 파일이 모두 있고, 옛 선 그림이 섞여 있지 않아야 해요
   const files = await page.evaluate(() => [...new Set([...FOOD_ICON_RULES, ...DISH_ICON_RULES].map(r => r[1]).concat(Object.values(DISH_KIND_ICON), 'frying_pan').filter(Boolean))]);
   for (const f of files) {
