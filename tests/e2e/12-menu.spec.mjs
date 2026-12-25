@@ -137,3 +137,19 @@ test('있던 양념을 없다고 표시하면 장보기 [미리 사 두면 좋�
   await tab(page, '냉장고');
   await expect(foodRow(page, '간장')).toHaveCount(0);
 });
+
+test('앱 아이콘 바탕은 앱 안 버튼과 같은 색 하나예요', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(async () => {
+    const list = (await (await fetch('/manifest.json')).json()).icons.filter(i => i.purpose === 'maskable');
+    const colors = [];
+    for (const { src } of list) {
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      for (const y of [0, img.height - 1]) colors.push('#' + [...g.getImageData(0, y, 1, 1).data.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase());
+    }
+    return { brand: getComputedStyle(document.documentElement).getPropertyValue('--brand').trim().toUpperCase(), colors };
+  });
+  expect(r.colors).toEqual(Array(4).fill(r.brand));
+});

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="버리기 전에, 냉큼 확인하는 우리 집 냉장고.">
-<link rel="manifest" href="/manifest.json?v=5">
-<link rel="icon" href="/icons/favicon-48.png?v=5" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=5">
+<link rel="manifest" href="/manifest.json?v=6">
+<link rel="icon" href="/icons/favicon-48.png?v=6" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="냉큼">
@@ -1057,7 +1057,7 @@ button.yn{padding:4px 8px;border-radius:8px}
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)"><button class="text-btn" style="color:var(--muted)" onclick="askDeleteAccount()">계정 지우기</button></div>
   </div>
   <div class="panel"><div class="panel-head"><h3>알림</h3></div><div id="notifRow"></div></div>
-  <div class="panel svc"><div class="panel-head"><h3>서비스 정보</h3></div><div class="svc-app"><img src="/icons/icon-192.png?v=5" alt="" width="48" height="48"><div><b>냉큼</b><small>버리기 전에, 냉큼 확인하는 우리 집 냉장고</small></div></div><div class="svc-list"><button class="dr-row" onclick="openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button></div><p class="svc-mail">문의 메일 fridzip.help@gmail.com</p></div>
+  <div class="panel svc"><div class="panel-head"><h3>서비스 정보</h3></div><div class="svc-app"><img src="/icons/icon-192.png?v=6" alt="" width="48" height="48"><div><b>냉큼</b><small>버리기 전에, 냉큼 확인하는 우리 집 냉장고</small></div></div><div class="svc-list"><button class="dr-row" onclick="openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button><button class="dr-row" onclick="openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button></div><p class="svc-mail">문의 메일 fridzip.help@gmail.com</p></div>
 </section>
 <footer>버리기 전에, 냉큼</footer>
 </main>
@@ -6012,7 +6012,7 @@ function maybeNotifyStreak(){
   try{ if(localStorage.getItem(key)===wk) return; }catch(e){}
   if(!('Notification' in window) || Notification.permission!=='granted') return;
   const body = `이번 주 영수증이 아직이에요. ${r.last?'오늘':'내일'}까지 한 장만 찍으면 이어져요.`;
-  navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>reg.showNotification(streakRiskText(r), {body, icon:'icons/icon-192.png', tag:'streak'})).catch(()=>{});
+  navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>reg.showNotification(streakRiskText(r), {body, icon:'/icons/icon-192.png?v=6', tag:'streak'})).catch(()=>{});
   try{ localStorage.setItem(key, wk); }catch(e){}
 }
 function stampCardHtml(monthKey){
@@ -6106,7 +6106,7 @@ function maybeNotifyPointsExpiring(){
   const key = 'nk_pt_exp_notified', wk = weekKey(datePlus(0)) + '|' + currentHouseholdId;
   try{ if(localStorage.getItem(key)===wk) return; }catch(e){}
   if(!('Notification' in window) || Notification.permission!=='granted') return;
-  navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>reg.showNotification(expiringText(x), {body:'포인트는 모은 날부터 1년 동안 쓸 수 있어요', icon:'icons/icon-192.png', tag:'points-expire'})).catch(()=>{});
+  navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>reg.showNotification(expiringText(x), {body:'포인트는 모은 날부터 1년 동안 쓸 수 있어요', icon:'/icons/icon-192.png?v=6', tag:'points-expire'})).catch(()=>{});
   try{ localStorage.setItem(key, wk); }catch(e){}
 }
 function pointsLeftText(p){ return `${(pointsGoal()-p).toLocaleString()}P 더 모으면 한 달 무료 쿠폰을 받을 수 있어요`; }

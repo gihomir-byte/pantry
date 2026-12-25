@@ -1,5 +1,5 @@
-const CACHE_NAME = 'naengkeum-shell-v53';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5',
+const CACHE_NAME = 'naengkeum-shell-v54';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=6', '/icons/icon-512.png?v=6',
   // 사진 없는 요리에 보여 줄 그림: 인터넷이 끊겨도 보이게 미리 받아 둬요
   ...['pizza','hamburger','pancakes','sushi','curry','fettuccine_pasta','cup','fried_chicken','tempura','bowl','miso_soup','casserole_dish','okonomiyaki','fried_rice','ramen','caesar_salad','frying_pan'].map(n => `/icons/food/${n}.svg`)];
 self.addEventListener('install', event => {
@@ -38,8 +38,8 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(d.title || '냉큼', {
     body: d.body || '',
     tag: d.tag || 'nk',
-    icon: '/icons/icon-192.png?v=5',
-    badge: '/icons/badge-96.png?v=5',
+    icon: '/icons/icon-192.png?v=6',
+    badge: '/icons/badge-96.png?v=6',
     data: { url: d.url || '/' }
   }));
 });
