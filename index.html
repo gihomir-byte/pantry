@@ -691,30 +691,27 @@ button.yn{padding:4px 8px;border-radius:8px}
    색은 여기 두 값만 바꾸면 돼요. 과일·야채 자리는 #splash 안의 --x --y(문 크기의 %)예요. */
 #splash{--sp-door:var(--brand);--sp-gap:#155F40;position:fixed;inset:0;z-index:1000;overflow:hidden;background:var(--sp-gap);perspective:max(1100px,250vw);-webkit-user-select:none;user-select:none}
 html[data-splash=off] #splash{display:none}
-.sp-door,.sp-in{position:absolute;left:8px;right:8px}
-.sp-door{background:var(--sp-door);transform-origin:100% 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.sp-up{top:8px;height:calc(33.5% - 12px);border-radius:32px 32px 12px 12px}
-.sp-down{top:calc(33.5% + 4px);bottom:8px;border-radius:12px 12px 32px 32px}
-.sp-door>i{position:absolute;left:22px;width:12px;border-radius:6px;background:#fff}
-.sp-up>i{bottom:24px;height:36%}.sp-down>i{top:24px;height:32%}
+/* 문 한 짝 = 진한 틀(.sp-door) + 그 위의 밝은 문짝(::before). 틀까지 같이 돌아야 문 뒤로 앱이 바로 보여요 */
+.sp-door{position:absolute;left:0;right:0;background:var(--sp-gap);transform-origin:100% 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.sp-door::before{content:'';position:absolute;background:var(--sp-door)}
+.sp-up{top:0;height:33.5%}.sp-up::before{inset:8px 8px 4px;border-radius:32px 32px 12px 12px}
+.sp-down{top:33.5%;bottom:0}.sp-down::before{inset:4px 8px 8px;border-radius:12px 12px 32px 32px}
+.sp-door>i{position:absolute;left:30px;width:12px;border-radius:6px;background:#fff}
+.sp-up>i{bottom:28px;height:35%}.sp-down>i{top:28px;height:31%}
 .sp-name{position:absolute;left:0;right:0;top:20%;display:grid;justify-items:center;gap:20px}
 .sp-name svg:first-child{height:clamp(80px,22.5vw,128px)}.sp-name svg:last-child{height:clamp(18px,5.1vw,28px)}
 .sp-food{position:absolute;left:var(--x);top:var(--y);width:clamp(60px,19vw,104px);aspect-ratio:1;margin:calc(clamp(60px,19vw,104px) / -2);rotate:var(--r)}
-.sp-in{top:8px;bottom:8px;border-radius:32px;background:#F4F8F7;visibility:hidden}
-.sp-in>div{position:absolute;left:0;right:0;height:22%;display:flex;justify-content:center;align-items:flex-end;gap:7%;border-bottom:8px solid #D9E3E0}
-.sp-in>i{position:absolute;left:0;right:0;top:calc(33.5% - 8px);height:8px;background:var(--sp-gap)}
-.sp-in img{width:clamp(64px,22vw,112px);aspect-ratio:1;margin-bottom:-6px}
-html[data-splash=full] .sp-food{animation:sp-stick .22s cubic-bezier(.2,0,0,1) both;animation-delay:calc(.15s + var(--i) * .06s)}
-@keyframes sp-stick{from{opacity:0;scale:1.35}}
+/* 로고 → 문구 → 과일·야채가 조금씩 겹치면서 아래에서 부드럽게 떠올라요 */
+html[data-splash=full] .sp-name svg,html[data-splash=full] .sp-food{animation:sp-rise .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.22s + var(--i) * .06s)}
+html[data-splash=full] .sp-name svg:first-child{animation-delay:.05s}
+html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
+@keyframes sp-rise{from{opacity:0;translate:0 22px;scale:.9}}
 #splash.open{background:none}
-html[data-splash=quick] #splash.open{pointer-events:none}
-#splash.open .sp-door{animation:sp-swing .5s cubic-bezier(.6,0,.3,1) both}
-#splash.open .sp-up{animation-delay:.07s}
+#splash.open .sp-door{animation:sp-swing .8s cubic-bezier(.6,0,.15,1) both}
+#splash.open .sp-up{animation-delay:.06s}
+html[data-splash=quick] #splash.open .sp-door{animation-duration:.6s}
 @keyframes sp-swing{to{transform:rotateY(100deg)}}
-html[data-splash=full] #splash.open{background:var(--sp-gap);animation:sp-gone .3s .55s ease-out both}
-html[data-splash=full] #splash.open .sp-in{visibility:visible}
-@keyframes sp-gone{to{opacity:0;transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){html[data-splash] .sp-food,html[data-splash] #splash.open .sp-door{animation:none}html[data-splash] #splash.open{background:var(--sp-gap);animation:sp-gone-calm .2s both}html[data-splash] #splash.open .sp-in{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){html[data-splash] .sp-name svg,html[data-splash] .sp-food,html[data-splash] #splash.open .sp-door{animation:none}#splash.open{animation:sp-gone-calm .25s both}}
 @keyframes sp-gone-calm{to{opacity:0}}
 </style>
 </head>
@@ -743,8 +740,8 @@ html[data-splash=full] #splash.open .sp-in{visibility:visible}
       bar.content = barColor;
       if (!el) return;
       el.classList.add('open');
-      setTimeout(function () { el.remove(); window.splashOn = false; }, mode === 'full' ? 900 : 620);
-    }, Math.max(0, (mode === 'full' ? 1200 : 350) - (Date.now() - start)));
+      setTimeout(function () { el.remove(); window.splashOn = false; }, mode === 'full' ? 900 : 700);
+    }, Math.max(0, (mode === 'full' ? 1600 : 350) - (Date.now() - start)));
   }
   window.openSplash = open;
   window.splashOn = !asked; // 문이 화면을 덮고 있는 동안 true
@@ -752,11 +749,6 @@ html[data-splash=full] #splash.open .sp-in{visibility:visible}
 })();
 </script>
 <div id="splash" aria-hidden="true">
-  <div class="sp-in"><i></i>
-    <div style="top:9%"><img src="/icons/food/milk.svg" alt=""><img src="/icons/food/eggs.svg" alt=""><img src="/icons/food/cheddar.svg" alt=""></div>
-    <div style="top:36%"><img src="/icons/food/tomato.svg" alt=""><img src="/icons/food/broccoli.svg" alt=""><img src="/icons/food/bread.svg" alt=""></div>
-    <div style="top:63%"><img src="/icons/food/strawberry.svg" alt=""><img src="/icons/food/kimchi.svg" alt=""><img src="/icons/food/carrot.svg" alt=""></div>
-  </div>
   <div class="sp-door sp-up"><i></i>
       <img class="sp-food" src="/icons/food/lemon.svg" alt="" style="--x:26%;--y:37%;--r:-10deg;--i:0">
       <img class="sp-food" src="/icons/food/carrot.svg" alt="" style="--x:55%;--y:62%;--r:10deg;--i:1">
@@ -2316,7 +2308,7 @@ function showToast(msg, opt){
     el.classList.remove('has-action'); undoSnap = null;
   }
   el.classList.add('show');
-  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, window.splashOn ? 4000 : 2000); // 모든 알림은 2초 (사용자 결정 2026-12-01). 냉장고 문에 가려진 동안 뜬 알림은 문이 열린 뒤에도 보이게 더 길게
+  toastTimer = setTimeout(()=>{ el.classList.remove('show'); el.classList.remove('has-action'); undoSnap = null; }, window.splashOn ? 4500 : 2000); // 모든 알림은 2초 (사용자 결정 2026-12-01). 냉장고 문에 가려진 동안 뜬 알림은 문이 열린 뒤에도 보이게 더 길게
 }
 // 바꾸기 전 상태를 기억해 두고, 바꾼 뒤 [되돌리기]를 보여줍니다.
 // 되돌리기는 "내가 방금 바꾼 것"만 되돌려요. 그 몇 초 사이 가족이 바꾼 것은 그대로 둬요 (점검 20번, 2026-12-16).
