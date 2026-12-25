@@ -646,7 +646,8 @@ export default {
             console.info(`[${model}] 분석 완료: ${result.items.length}개 상품`);
             // 재료를 하나도 못 찾았으면 횟수를 빼지 않아요 (finally 에서 멈춤으로 적어요).
             if (result.items.length > 0) {
-              await finishCredit(ctx, requestId, credit);
+              // 결과도 서버에 적어 둬요. 앱을 나갔다 와서 연결이 끊겨도 앱이 다시 가져가요(2026-12-25).
+              await finishCredit(ctx, requestId, credit, result);
               done = true;
             }
             return Response.json({ ...result, model, credit: !credit || credit.skipped ? null : { left: credit.left, limit: credit.limit } });
