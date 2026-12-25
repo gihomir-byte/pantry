@@ -184,3 +184,15 @@ test('재료를 누르면 바로 고치는 화면이 열리고, 칸을 바꾸면
   await expect(modal(page).locator('#itemExpiry')).toHaveValue('2030-01-15');
   await expect(modal(page).locator('#itemNote')).toHaveValue('편의점');
 });
+
+test('재료 그림은 재료에 맞고 종류마다 연한 바탕색이 있어요', async ({ page }) => {
+  await page.goto('/');
+  const got = await page.evaluate(() => ['콩나물', '삼겹살', '목살', '돼지고기', '만두', '떡갈비', '우유', '소금', '고사리', '떡국떡', '모닝빵', { name: '두릅', category: '채소' }, { name: '처음보는것', category: '기타' }]
+    .map(n => { const h = ingredientIcon(n); return [(h.match(/food\/(\w+)\.svg/) || [])[1] || '글자', (h.match(/tone-\w+/) || [''])[0]]; }));
+  expect(got).toEqual([['bean_sprout', 'tone-veg'], ['pork_belly', 'tone-meat'], ['steak_beef', 'tone-meat'], ['pork', 'tone-meat'],
+    ['dumpling', 'tone-grain'], ['ground_beef', 'tone-meat'], ['milk', 'tone-dairy'], ['salt', ''], ['bracken', 'tone-veg'],
+    ['rice_cake', 'tone-grain'], ['bread', 'tone-grain'], ['글자', 'tone-veg'], ['글자', '']]);
+  // 규칙에 적힌 그림 파일이 모두 있어야 해요
+  const files = await page.evaluate(() => [...new Set(FOOD_ICON_RULES.map(r => r[1]).filter(Boolean))]);
+  for (const f of files) expect((await page.request.get(`/icons/food/${f}.svg`)).headers()['content-type'], f).toContain('svg');
+});
