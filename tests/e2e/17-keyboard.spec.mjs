@@ -64,6 +64,6 @@ test('자판이 떠도 내 정보 화면과 첫 화면을 끝까지 볼 수 있�
   await page.evaluate(() => navigate('more'));
   await setKeyboard(page, 400);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const foot = await page.locator('main footer').boundingBox();
-  expect(foot.y + foot.height).toBeLessThanOrEqual(H - 400);
+  const last = await page.locator('#page-more > .panel').last().boundingBox();
+  expect(last.y + last.height).toBeLessThanOrEqual(H - 400);
 });
