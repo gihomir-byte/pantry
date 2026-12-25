@@ -4675,7 +4675,79 @@ function ytThumbs(id, shorts){
 }
 function thumbSrcs(r){
   const image = safeImage(r && r.image).replace(/\s/g,'%20'), sh = isShorts(r), own = image.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,20})\//);
+  const vid = own ? own[1] : youtubeIdOf(r && r.url), kept = keptPhotos.get(keptKey(vid));
+  if(kept && (own || !image)) return [kept]; // 유튜브가 사진을 안 줘서 저장해 둔 사진을 이미 꺼냈어요
   return [...new Set([...(own ? ytThumbs(own[1], sh) : image ? [image] : []), ...ytThumbs(youtubeIdOf(r && r.url), sh)])];
+}
+// ===== 유튜브 사진 저장해 두기 (2026-12-23) =====
+// 영상이 비공개되거나 지워지면 유튜브가 사진도 안 줘요. 사진이 나올 때 작게 줄여 서버(recipe_photos)에 냉장고마다 저장해 두고,
+// 유튜브에서 못 받을 때만 꺼내 써요. 서버에 표가 아직 없으면 조용히 넘어가요.
+const keptPhotos = new Map(); // '냉장고|영상' → 꺼낸 사진 ('' = 저장해 둔 게 없음)
+const keptKey = vid => `${currentHouseholdId}|${vid}`;
+const ytIdOfThumb = u => (String(u||'').match(/^https:\/\/(?:i\.ytimg|img\.youtube)\.com\/vi\/([\w-]{6,20})\//) || [])[1] || '';
+async function keptPhoto(vid){
+  if(!vid || !sb || !currentUser || !currentHouseholdId) return '';
+  const key = keptKey(vid);
+  if(keptPhotos.has(key)) return keptPhotos.get(key);
+  try{
+    const { data, error } = await sb.from('recipe_photos').select('photo').eq('household_id', currentHouseholdId).eq('video_id', vid).maybeSingle();
+    if(error) return '';
+    const photo = data && /^data:image\/jpeg;base64,[\w+/=]+$/.test(data.photo) ? data.photo : '';
+    keptPhotos.set(key, photo);
+    return photo;
+  }catch(_){ return ''; }
+}
+let keepingPhotos = false, keepPhotosAgain = false;
+const keepTried = new Set(); // 이번에 열고 나서 이미 해 본 사진 (비공개 영상을 계속 두드리지 않게)
+// 아직 저장 안 한 유튜브 레시피 사진을 하나씩 저장해요. 예전에 담은 레시피도 여기서 같이 지켜요.
+async function keepRecipePhotos(){
+  if(keepingPhotos){ keepPhotosAgain = true; return; }
+  if(!sb || !currentUser || !currentHouseholdId || !cloudReady || navigator.onLine === false) return;
+  const hid = currentHouseholdId, same = () => hid === currentHouseholdId && currentUser;
+  const want = new Map();
+  recipes.forEach(r=>{
+    const vid = ytIdOfThumb(r.image) || (r.image ? '' : youtubeIdOf(r.url));
+    if(/^[\w-]{6,20}$/.test(vid) && !keepTried.has(`${hid}|${vid}`)) want.set(vid, isShorts(r));
+  });
+  if(!want.size) return;
+  keepingPhotos = true;
+  try{
+    const ids = [...want.keys()];
+    for(let i = 0; i < ids.length && same(); i += 100){
+      const part = ids.slice(i, i + 100);
+      const { data, error } = await sb.from('recipe_photos').select('video_id').eq('household_id', hid).in('video_id', part);
+      if(error) return;
+      const have = new Set((data||[]).map(x=>x.video_id));
+      for(const vid of part){
+        if(!same()) return;
+        const key = `${hid}|${vid}`;
+        if(have.has(vid)){ keepTried.add(key); continue; }
+        const photo = await grabYtPhoto(vid, want.get(vid));
+        if(navigator.onLine === false) return;
+        if(!photo){ keepTried.add(key); continue; }
+        const res = await sb.from('recipe_photos').upsert({household_id: hid, video_id: vid, photo}, {onConflict: 'household_id,video_id', ignoreDuplicates: true});
+        if(res.error) return;
+        keepTried.add(key);
+        if(keptPhotos.get(key) === '') keptPhotos.delete(key);
+      }
+    }
+  }catch(e){ console.warn('레시피 사진 저장 실패', e); }
+  finally{
+    keepingPhotos = false;
+    if(keepPhotosAgain){ keepPhotosAgain = false; setTimeout(keepRecipePhotos, 0); }
+  }
+}
+async function grabYtPhoto(vid, shorts){
+  for(const src of ytThumbs(vid, shorts).filter(u=>u.startsWith('https://i.ytimg.com/'))){
+    const photo = await new Promise(done=>{
+      const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => done('');
+      img.onload = () => { try{ done(img.naturalWidth <= 120 ? '' : shrinkPhoto(img, 400)); }catch(_){ done(''); } };
+      img.src = src;
+    });
+    if(photo && photo.length <= 120000) return photo;
+  }
+  return '';
 }
 function thumbImg(srcs, shorts, attrs){
   return `<img${shorts?' class="thumb-v"':''} src="${esc(srcs[0])}" referrerpolicy="no-referrer" ${attrs} data-srcs="${esc(srcs.filter(u=>!/^data:/.test(u)).join(' '))}" data-alt="${esc(srcs.slice(1).join(' '))}" onload="thumbLoad(this)" onerror="thumbFail(this)">`;
@@ -4697,6 +4769,18 @@ const dishArt = icon => `<img class="dish-art" src="/icons/food/${icon}.svg" alt
 function thumbFail(img){
   const next = (img.dataset.alt||'').split(' ').filter(Boolean);
   if(next.length){ img.dataset.alt = next.slice(1).join(' '); img.src = next[0]; return; }
+  // 유튜브가 사진을 안 주면 저장해 둔 사진을 꺼내 봐요
+  const vid = ytIdOfThumb(img.currentSrc || img.src);
+  if(vid && !img.dataset.kept){
+    img.dataset.kept = '1'; img.style.visibility = 'hidden';
+    keptPhoto(vid).then(photo=>{
+      if(!img.isConnected) return;
+      img.style.visibility = '';
+      if(!photo) return thumbFail(img);
+      img.src = photo;
+    });
+    return;
+  }
   if(img.dataset.rm){ const box = img.closest('#modalContent'); img.parentNode && img.parentNode.remove(); box?.querySelector('[data-noimg]')?.removeAttribute('hidden'); return; }
   const box = img.parentNode; if(!box) return;
   box.classList.remove('thumb-blur');
@@ -4719,7 +4803,16 @@ function retryThumbs(){
   document.querySelectorAll('img.dish-art[data-srcs]:not([data-srcs=""]):not([data-busy])').forEach(art=>{
     const srcs = art.dataset.srcs.split(' '); art.dataset.busy = '1';
     const tryNext = i => {
-      if(i >= srcs.length){ delete art.dataset.busy; if(art.isConnected) scheduleThumbRetry(); return; }
+      if(i >= srcs.length){
+        keptPhoto(ytIdOfThumb(srcs[srcs.length - 1])).then(photo=>{
+          delete art.dataset.busy;
+          if(!art.isConnected) return;
+          if(!photo) return scheduleThumbRetry();
+          const t = document.createElement('template'); t.innerHTML = thumbImg([photo], art.dataset.v === '1', `alt="" data-dish="${esc(art.dataset.dish)}"`);
+          art.replaceWith(t.content.firstChild);
+        });
+        return;
+      }
       const probe = new Image(); probe.referrerPolicy = 'no-referrer';
       probe.onerror = () => tryNext(i + 1);
       probe.onload = () => {
@@ -4743,7 +4836,8 @@ function thumbLoad(img){
   if(thumbIsBlank(img)) return thumbFail(img);
   // 세로 사진(쇼츠)은 양옆 빈칸을 회색 대신 같은 사진을 크게 키워 흐리게 깔아 채워요 (사용자 요청 2026-12-17)
   const box = img.parentNode; if(!box) return;
-  if(!img.classList.contains('thumb-v') || /^data:/.test(img.currentSrc||img.src)){ box.classList.remove('thumb-blur'); box.style.removeProperty('--thumb-bg'); return; }
+  const own = /^data:/.test(img.src) && ![...keptPhotos.values()].includes(img.src); // 직접 넣은 사진
+  if(!img.classList.contains('thumb-v') || own){ box.classList.remove('thumb-blur'); box.style.removeProperty('--thumb-bg'); return; }
   { box.style.setProperty('--thumb-bg', `url("${String(img.currentSrc||img.src).replace(/["\\\n]/g, encodeURIComponent)}")`); box.classList.add('thumb-blur'); }
 }
 function recipeThumb(r){
@@ -5189,8 +5283,8 @@ function openRecipeEditor(draft, opts){
   if(!opts.fresh && !editing) focusLater('reName', 80);
 }
 // 사진은 작게 줄여서 저장해요 (가족 냉장고 데이터가 너무 무거워지지 않게)
-function shrinkPhoto(img){
-  const k = Math.min(1, 360 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+function shrinkPhoto(img, max = 360){
+  const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.7);
@@ -5251,6 +5345,7 @@ function saveRecipeDraft(){
     }
     Object.values(mealPlan).forEach(m=>{ if(m && m.recipeId===rec.id){ m.name = rec.name; m.emoji = rec.emoji; } });
   }, old ? '레시피를 고쳤어요' : '레시피북에 넣었어요');
+  keepRecipePhotos();
   if(!old){ const input = document.getElementById('recipeLinkInput'); if(input) input.value = ''; }
   showRecipe(rec.id);
   if(!old) setTimeout(()=>askRecipeSeasonings(rec.id), 300);
@@ -7964,6 +8059,7 @@ async function afterLogin(opts = {}) {
     loadHhMembers().then(loadFridgeMembers, loadFridgeMembers);
     loadMyFridges().catch(() => {});
     refreshPoints(); flushMissionSteps();
+    setTimeout(keepRecipePhotos, 3000); // 첫 화면이 다 뜬 뒤에 천천히
 
     // 재방문 측정: 하루에 한 번 "앱 열기" 기록
     const me = currentUser.id.slice(0,8);
