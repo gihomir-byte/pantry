@@ -91,7 +91,7 @@ button.food-info{border:0;background:transparent;text-align:left;padding:2px 0;f
 .rb-src{display:inline-flex;align-items:center;font-size:12px;line-height:1.45;font-weight:600;color:var(--muted);background:var(--surface-2);border-radius:var(--r-s);padding:2px 8px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rb-src.fav{background:var(--soft);color:var(--soft-ink)}
 .rd-source{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--r-l);text-decoration:none;color:var(--text);margin:8px 0 16px;background:var(--surface);min-height:44px}.rd-source:active{background:var(--surface-2)}.rd-source .grow{flex:1;min-width:0}.rd-source b{display:block;font-size:15px;line-height:1.4;font-weight:700}.rd-source small{display:block;font-size:13px;line-height:1.5;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-source .go{flex:none;font-weight:700;color:var(--primary-ink);font-size:13px}
 .re-photo{display:flex;gap:12px;align-items:center;margin:4px 0 16px}.re-photo .rb-thumb{width:88px;height:88px}.re-photo .btns{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.re-help{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
-.rb-loading{text-align:center;padding:24px 8px}.import-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:var(--r-m);box-shadow:0 6px 20px rgba(0,0,0,.08);padding:8px 8px 8px 14px;font-size:14px;font-weight:700}.import-bar[hidden]{display:none}.import-bar .grow{flex:1;min-width:0}.import-bar .ib-ico{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;color:#fff;background:var(--grad)}.import-bar .ib-ico.err{background:var(--danger-ink)}.import-why{margin-top:12px;font-size:11px;line-height:1.5;color:var(--muted);word-break:break-all}.import-bar .btn{min-height:38px;padding:0 14px;font-size:13px}.import-bar .ib-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-height:38px;font:inherit;color:inherit;text-align:left;cursor:pointer}.import-bar .ib-go{color:var(--muted);font-size:18px;padding:0 4px}.rb-loading h3{font-size:17px;line-height:1.4}.nk-prog{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin:0 0 20px}.nk-prog>i{display:block;height:100%;width:0;border-radius:inherit;background:var(--brand);transition:width .4s linear}.rb-loading .nk-prog{margin:8px 4px 20px}.import-bar .ib-prog{width:44px;height:6px;margin:0;flex:none}@media (prefers-reduced-motion:reduce){.nk-prog>i{transition:none}}.rb-err-ico{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;background:var(--danger-bg);color:var(--danger-ink);display:grid;place-items:center;font-size:22px;font-weight:700}
+.rb-loading{text-align:center;padding:24px 8px}.import-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:min(440px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px}.import-dock[hidden]{display:none}.import-bar.ib-in{animation:ibIn .35s cubic-bezier(.2,0,0,1)}@keyframes ibIn{from{transform:translateY(28px) scale(.96);opacity:0}}@media (prefers-reduced-motion:reduce){.import-bar.ib-in{animation:none}}.import-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:var(--r-m);box-shadow:0 6px 20px rgba(0,0,0,.08);padding:8px 8px 8px 14px;font-size:14px;font-weight:700}.import-bar[hidden]{display:none}.import-bar .grow{flex:1;min-width:0}.import-bar .ib-ico{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;color:#fff;background:var(--grad)}.import-bar .ib-ico.err{background:var(--danger-ink)}.import-why{margin-top:12px;font-size:11px;line-height:1.5;color:var(--muted);word-break:break-all}.import-bar .btn{min-height:38px;padding:0 14px;font-size:13px}.import-bar .ib-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-height:38px;font:inherit;color:inherit;text-align:left;cursor:pointer}.import-bar .ib-go{color:var(--muted);font-size:18px;padding:0 4px}.rb-loading h3{font-size:17px;line-height:1.4}.nk-prog{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin:0 0 20px}.nk-prog>i{display:block;height:100%;width:0;border-radius:inherit;background:var(--brand);transition:width .4s linear}.rb-loading .nk-prog{margin:8px 4px 20px}.import-bar .ib-prog{width:44px;height:6px;margin:0;flex:none}@media (prefers-reduced-motion:reduce){.nk-prog>i{transition:none}}.rb-err-ico{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;background:var(--danger-bg);color:var(--danger-ink);display:grid;place-items:center;font-size:22px;font-weight:700}
 .rd-serv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0 0 16px;border-radius:var(--r-l);background:var(--soft)}.rd-serv .grow{flex:1 1 9.5em;min-width:0}.rd-serv b{display:block;font-size:15px;line-height:1.4;font-weight:700}.rd-serv small{display:block;font-size:13px;line-height:1.5;color:var(--soft-ink);margin-top:2px}.rd-step{display:flex;align-items:center;gap:4px;flex:none}.rd-step b{min-width:52px;text-align:center}.rd-step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:20px;color:var(--text);cursor:pointer;display:grid;place-items:center;padding:0}.rd-step button:active{background:var(--surface-2)}.rd-step button:disabled{color:var(--faint);cursor:default}
 .rb-sort{margin:4px 0 8px}.rb-sort .select{width:100%;min-height:44px}.rb-stars{color:var(--warning);letter-spacing:1px}.cl-stars{display:flex;gap:4px;justify-content:center;margin:8px 0}.cl-stars button{width:52px;height:52px;font-size:36px;line-height:1;border:0;background:none;color:var(--border);padding:0;cursor:pointer}.cl-stars button.on{color:var(--warning)}.cl-row{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px;align-items:baseline}.cl-row em{font-style:normal;color:var(--text);flex-basis:100%}
 .modal-top{display:flex;align-items:flex-start;gap:8px}.modal-top h3{flex:1;min-width:0}.modal-x{flex:none;width:44px;height:44px;margin:-8px -12px 0 0;border:0;background:none;border-radius:var(--r-m);display:grid;place-items:center;color:var(--muted);padding:0}.modal-x:active{background:var(--surface-2)}.rd-more{display:flex;justify-content:space-around;gap:4px;margin-top:8px}.rd-more .text-btn{min-height:44px;padding:8px;white-space:nowrap}.text-btn.danger{color:var(--danger-ink)}.rd-memo{background:var(--surface-2);border-radius:var(--r-m);padding:12px;margin:0 0 12px;font-size:13px;line-height:1.5}.rd-memo b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
@@ -1064,7 +1064,7 @@ button.yn{padding:4px 8px;border-radius:8px}
 <button class="nav-btn" data-page="shopping" onclick="navigate('shopping')"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>장보기</button>
 </div></nav>
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this){ if(modalLocked()) lockedNudge(); else closeModal(); }"><div class="modal" id="modalContent"></div></div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this){ if(modalLocked()) lockedNudge(); else if(modalWaiting()) sendWaitDown(); else closeModal(); }"><div class="modal" id="modalContent"></div></div>
 <div class="toast" id="toast"></div>
 <div class="offline-bar" id="offlineBar" role="status" hidden>인터넷이 끊겼어요. 연결되면 다시 저장할게요.</div>
 <div class="offline-screen" id="offlineScreen" hidden>
@@ -2183,7 +2183,7 @@ window.addEventListener('popstate', e => {
   if(!selfBack){
     const menuOpen = !document.getElementById('nkMenu').hidden;
     if(modalLocked()){ overlayOpened(); lockedNudge(); return; }
-    if(modalOpen() || menuOpen){ inPop = true; try{ if(modalOpen()) closeModal(); closeMenu(); }finally{ inPop = false; } return; }
+    if(modalOpen() || menuOpen){ inPop = true; try{ if(modalWaiting()) sendWaitDown(); else if(modalOpen()) closeModal(); closeMenu(); }finally{ inPop = false; } return; }
   }
   selfBack = false;
   navigate((e.state && e.state.nk) || 'home', {fromPop:true});
@@ -2192,7 +2192,7 @@ let backExitAt = 0;
 function handleBackButton(){
   if(coach){ finishCoach(); return; }
   if(modalLocked()){ lockedNudge(); return; }
-  if(modalOpen()){ closeModal(); return; }
+  if(modalOpen()){ if(modalWaiting()) sendWaitDown(); else closeModal(); return; }
   const m = document.getElementById('nkMenu'); if(m && !m.hidden){ closeMenu(); return; }
   const tut = document.getElementById('tut'); if(tut && tut.classList.contains('show')){ if(typeof closeTutorial==='function') closeTutorial('back'); return; }
   const ob = document.getElementById('onboard'); if(ob && ob.classList.contains('show')){ exitApp(); return; }
@@ -2894,7 +2894,7 @@ function syncBgLock(){
 }
 // ── 끌어내려 닫기 + 목록 끝 늘어나기 (2026-12-17) ─────────────
 // 창 맨 위에서 아래로 끌면 창이 손가락을 따라 내려가고, 많이 내리거나 빠르게 내리면 닫혀요. 조금만 내리면 제자리로 돌아가요.
-// 기다리는 창(레시피 정리 중)은 닫히지 않고 살짝만 늘어났다 돌아와요.
+// 기다리는 창(레시피 정리·사진 읽기)은 끌어내리면 닫히지 않고 아래 띠로 내려가요. 정리는 계속돼요(2026-12-25).
 const sheetDrag = { closing:false, y:0 };
 function dragGhost(mo){
   const c = motionGhost(mo, 'drag'); if(!c) return;
@@ -3014,7 +3014,7 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
     if(s.mode === 'modal' && s.off > 0){
       const h = s.el.getBoundingClientRect().height || 1;
       if(modalLocked()){ springBack(s); if(s.off > 30) lockedNudge(); return; }
-      if(s.off > Math.min(140, h * 0.3) || (s.v > 0.8 && s.off > 60)){ sheetDrag.closing = true; closeModal(); return; }
+      if(s.off > Math.min(140, h * 0.3) || (s.v > 0.8 && s.off > 60)){ sheetDrag.closing = true; if(modalWaiting()) sendWaitDown(); else closeModal(); return; }
     }
     if(s.mode === 'page' && s.off >= PTR_AT){ ptrRun(s); return; }
     springBack(s); ptrHide();
@@ -3059,12 +3059,17 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
   // 끌고 난 손을 뗄 때 창 안 버튼이 눌리지 않게
   document.addEventListener('click', e => { if(skipClick && Date.now() - skipClick < 350){ skipClick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
-function openModal(content){document.querySelectorAll('.mo-sheet,.mo-origin,.mo-drag').forEach(g=>g.remove());stopCamera();const wasOpen=modalOpen();if(!wasOpen)modalOrigin=lastTap&&Date.now()-lastTap.at<600?lastTap.el:null;lastTap=null;const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;delete mc.dataset.view;document.getElementById('modalBackdrop').classList.add('show');if(!wasOpen)originOpen(mc);document.body.classList.add('no-scroll');syncBgLock();overlayOpened()}
+// 기다리는 창이 다른 창으로 바뀌거나 닫히면, 정리는 계속되니까 아래 띠로 보여 줘요
+function waitToDock(){const k=modalWaiting();const j=k==='recipe'?importJob:k==='photo'?photoJob:null;if(j&&!j.bg&&j.state==='working'){j.bg=true;renderImportBar()}}
+function openModal(content){waitToDock();document.querySelectorAll('.mo-sheet,.mo-origin,.mo-drag').forEach(g=>g.remove());stopCamera();const wasOpen=modalOpen();if(!wasOpen)modalOrigin=lastTap&&Date.now()-lastTap.at<600?lastTap.el:null;lastTap=null;const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;delete mc.dataset.view;document.getElementById('modalBackdrop').classList.add('show');if(!wasOpen)originOpen(mc);document.body.classList.add('no-scroll');syncBgLock();overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
-// 레시피 정리처럼 기다려야 하는 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
+// data-lock 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
+// 기다리는 창(레시피 정리·사진 읽기)은 끌어내리기·바깥 누르기·뒤로가기로 아래 띠로 내려가요. 정리는 계속돼요 (사용자 요청 2026-12-25).
+function modalWaiting(){ if(!modalOpen()) return ''; const w = document.querySelector('#modalContent [data-wait]'); return w ? w.dataset.wait : ''; }
+function sendWaitDown(){ const k = modalWaiting(); if(k === 'recipe') importInBackground(); else if(k === 'photo') photoInBackground(); else closeModal(); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
-function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging','settled')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
+function closeModal(){waitToDock();stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging','settled')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
 // now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
@@ -3495,7 +3500,13 @@ let receiptDraft = [];
 let receiptMeta = {store:'', total:0, others:[]}; // 영수증 가게 이름과 맨 아래 합계
 
 // [사진으로 넣기]는 앱 안 카메라를 바로 열어요. 앨범은 카메라 화면 위 버튼으로.
-function openReceiptPicker(){ withAiConsent('photo', openCamera); }
+function openReceiptPicker(){ if(photoBusy()) return; withAiConsent('photo', openCamera); }
+// 읽는 중이면 찍기 전에 알려 주고, 다 읽었는데 아직 안 본 결과가 있으면 그것부터 보여 줘요(찍은 사진·쓴 횟수가 사라지지 않게)
+function photoBusy(){
+  if(!photoJob) return false;
+  if(photoJob.state === 'working'){ showToast('읽던 사진이 끝나면 다시 해 주세요'); return true; }
+  openPhotoResult(); return true;
+}
 function openAlbumPicker(){
   const input = document.getElementById('receiptInput');
   if(input){ input.value = ''; input.click(); }
@@ -3727,14 +3738,27 @@ async function handleReceiptFile(event){
   const files = [...(event.target.files||[])].slice(0,5);
   try{ await handleReceiptFiles(files); }finally{ event.target.value=''; }
 }
+// 사진 읽기 하나 = photoJob {token, hid, n, startedAt, bg, busy, state:'working'|'done', ok, reqIds, show}
+// 창을 내려도(다른 일 하기·끌어내리기) 읽기는 계속돼요. 끝나면 아래 띠에 [보기]가 떠요 (사용자 요청 2026-12-25).
+let photoToken = 0;
+let photoJob = null;
 // 한 장 보내기: AI 서버가 붐비면(503·429·504) 잠깐 쉬었다가 한 번 더
-async function invokeReceipt(imageData){
+async function invokeReceipt(imageData, j){
   for(let attempt=0; attempt<2; attempt++){
+    if(j && j !== photoJob) return { error: { message: 'stopped' } }; // 그만하기를 눌렀으면 보내지 않아요
     // 시도마다 새 번호를 붙여요. 서버는 재료를 찾았을 때만 이 번호로 무료 횟수를 1번 빼요.
-    const res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: currentHouseholdId, request_id: newReqId() } });
+    const reqId = newReqId();
+    if(j) j.reqIds.push(reqId);
+    let res;
+    try{ res = await sb.functions.invoke('receipt-ocr', { body:{ imageData, household_id: j ? j.hid : currentHouseholdId, request_id: reqId } }); }
+    catch(e){ res = { error: e }; }
+    // 앱을 잠깐 나갔다 와서 연결이 끊겼으면, 서버에 적어 둔 결과가 있는지 물어봐요
+    if(res.error && !res.error.context?.status) res = await recoverReceipt(reqId, j) || res;
     loadAiCredits(true);
+    if(j && j !== photoJob) return res; // 그만하기를 눌렀어요
     const st = res.error?.context?.status;
     if(res.error && attempt===0 && [429,502,503,504].includes(st)){
+      if(j) j.busy = true;
       const prog = document.getElementById('photoProgress');
       if(prog) prog.textContent = 'AI가 붐벼서 다시 해 보고 있어요';
       await new Promise(r=>setTimeout(r, 2500));
@@ -3742,6 +3766,78 @@ async function invokeReceipt(imageData){
     }
     return res;
   }
+}
+// 서버가 결과를 적어 두었으면 가져와요(2분까지). 없으면 null → 원래 오류를 보여 줘요.
+async function recoverReceipt(reqId, j){
+  const until = Date.now() + 120000;
+  while(Date.now() < until && (!j || j === photoJob)){
+    if(!document.hidden){
+      let data = null, error = null;
+      try{ ({ data, error } = await sb.rpc('ai_request_result', { p_request_id: reqId })); }catch(e){ error = e; }
+      if(error || !data) return null;
+      if(data.status === 'done') return data.result && Array.isArray(data.result.items) ? { data: data.result } : null;
+      if(data.status !== 'working') return null;
+    }
+    await new Promise(r=>setTimeout(r, 2500));
+  }
+  return null;
+}
+function photoLoadingHtml(){
+  const j = photoJob || {n:1, startedAt:Date.now()};
+  return `<div class="rb-loading" role="status" data-wait="photo"><h3>사진 속 재료를 찾고 있어요</h3>
+    <p class="hint" style="margin-top:8px">재료 이름과 개수를 찾고 있어요.<br>${j.n>1?`사진 ${j.n}장, `:''}20~30초쯤 걸려요.</p>
+    ${progressBarHtml(j.startedAt, RECEIPT_WAIT_MS, '사진 읽기 진행')}
+    <p class="hint" id="photoProgress" style="margin-top:-8px;min-height:20px">${j.busy ? 'AI가 붐벼서 다시 해 보고 있어요' : ''}</p>
+    <div class="modal-actions" style="margin-top:8px"><button class="btn ghost" style="flex:1" onclick="cancelPhoto()">그만하기</button><button class="btn" style="flex:1" onclick="photoInBackground()">다른 일 하기</button></div></div>`;
+}
+// [그만하기]: 서버에 "그만"이라고 알려서 무료 횟수가 빠지지 않게 해요.
+function cancelPhoto(){
+  const j = photoJob; photoToken++; photoJob = null;
+  if(j && !j.bg && modalWaiting() === 'photo') closeModal();
+  renderImportBar();
+  if(!j || !sb || !currentUser) return;
+  j.reqIds.forEach(id => sb.rpc('ai_credit_stop', { p_request_id: id, p_household_id: j.hid, p_kind: 'receipt' }).then(()=>loadAiCredits(true), ()=>{}));
+}
+// [다른 일 하기]·끌어내리기: 창을 내리고 아래 띠로 보여 줘요.
+function photoInBackground(){
+  if(!photoJob){ closeModal(); return; }
+  photoJob.bg = true; noteWaitDown(); closeModal(); renderImportBar();
+}
+function reopenPhotoLoading(){
+  if(!photoJob || photoJob.state !== 'working') return;
+  photoJob.bg = false; renderImportBar();
+  openWaitModal(photoLoadingHtml());
+}
+function openPhotoResult(){
+  const j = photoJob;
+  if(!j || j.state !== 'done') return;
+  photoJob = null; renderImportBar();
+  if(j.hid !== currentHouseholdId) return;
+  j.show();
+}
+// 다 읽었어요. 창이 떠 있으면 막대를 채우고 바로 보여 주고, 내려 두었으면 띠에 [보기]를 띄워요.
+async function finishPhoto(j, ok, show){
+  if(j !== photoJob) return;
+  // 그사이 다른 냉장고로 바꿨으면 여기에 넣지 않아요
+  if(j.hid !== currentHouseholdId){ photoJob = null; renderImportBar(); return; }
+  j.state = 'done'; j.ok = ok; j.show = show;
+  if(!j.bg && modalWaiting() === 'photo'){
+    photoJob = null; renderImportBar();
+    if(ok) await fillProgress(document.getElementById('modalContent'));
+    if(j.hid !== currentHouseholdId){ closeModal(); return; }
+    if(modalWaiting() === 'photo' && !photoJob){ show(); return; }
+    if(photoJob) return; // 그사이 새 사진을 시작했어요
+    photoJob = j; j.bg = true; renderImportBar(); // 그사이 창을 내렸어요: 띠에 [보기]
+    return;
+  }
+  j.bg = true; renderImportBar();
+  // 다른 창을 보고 있지 않으면 바로 보여 줘요
+  if(ok && !modalOpen() && !document.hidden) openPhotoResult();
+}
+function openPhotoError(msg){
+  openModal(`<div class="rb-loading" role="alert"><div class="rb-err-ico" aria-hidden="true">!</div><h3>사진을 읽지 못했어요</h3>
+    <p class="hint" style="margin-top:8px">${esc(msg)}</p></div>
+    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button><button class="btn" style="flex:1" onclick="closeModal();openReceiptPicker()">다시 찍기</button></div>`);
 }
 async function handleReceiptFiles(files){
   if(files && files.length && !hasAiConsent()){ withAiConsent('photo', ()=>handleReceiptFiles(files)); return; }
@@ -3763,16 +3859,12 @@ async function handleReceiptFiles(files){
     return;
   }
 
+  if(photoBusy()) return;
+
   // 기다리는 막대 (2026-12-17): 25초쯤에 맞춰 차오르고, 결과가 오면 끝까지 채워요
-  openModal(`
-    <div class="rb-loading" role="status" data-lock>
-      <h3>사진 속 재료를 찾고 있어요</h3>
-      <p class="hint" style="margin-top:8px">재료 이름과 개수를 찾고 있어요.<br>${files.length>1?`사진 ${files.length}장, `:''}20~30초쯤 걸려요.</p>
-      ${progressBarHtml(Date.now(), RECEIPT_WAIT_MS, '사진 읽기 진행')}
-      <p class="hint" id="photoProgress" style="margin-top:-8px;min-height:20px"></p>
-    </div>
-  `);
-  startProgress();
+  const j = photoJob = { token: ++photoToken, hid: currentHouseholdId, n: files.length, startedAt: Date.now(), bg: false, busy: false, state: 'working', reqIds: [] };
+  renderImportBar();
+  openWaitModal(photoLoadingHtml());
 
   try{
     const allItems = [];
@@ -3781,8 +3873,9 @@ async function handleReceiptFiles(files){
     // 여러 장은 동시에 보내서 기다리는 시간을 줄여요.
     const results = await Promise.all(files.map(async f=>{
       const imageData = await compressReceiptImage(f);
-      return invokeReceipt(imageData);
+      return invokeReceipt(imageData, j);
     }));
+    if(j !== photoJob) return; // 그만하기를 눌렀어요
     let failed = 0, firstError = '';
     for(const {data,error} of results){
       if(error || !data || !Array.isArray(data.items)){
@@ -3801,11 +3894,10 @@ async function handleReceiptFiles(files){
       (Array.isArray(data.others)?data.others:[]).forEach(o=>{ if(o && !others.includes(String(o))) others.push(String(o)); });
     }
     if(failed === results.length) throw new Error(firstError);
-    if(failed) setTimeout(()=>showToast(`사진 ${failed}장은 읽지 못했어요. 그 사진만 다시 찍어 주세요.`), 400);
     const data = {items: mergePhotoItems(allItems), purchaseDate: purchaseDateFound};
-    receiptMeta = {store: stores.slice(0,2).join(' · '), total: [...totals].reduce((a,b)=>a+b,0), others};
+    const meta = {store: stores.slice(0,2).join(' · '), total: [...totals].reduce((a,b)=>a+b,0), others};
 
-    receiptDraft = data.items.map(item=>Object.assign({
+    const draft = data.items.map(item=>Object.assign({
       name:String(item.name||''),
       original:String(item.original||''),
       category:item.category||'기타',
@@ -3817,24 +3909,22 @@ async function handleReceiptFiles(files){
       price:Number(item.price)||0
     }, liquidAmount(item.name, Number(item.qty)||1, String(item.unit||'개'), item.original))).filter(item=>item.name.trim());
 
-    if(!receiptDraft.length){
+    if(!draft.length){
       throw new Error('사진에서 재료를 찾지 못했어요. 재료나 글씨가 잘 보이게 다시 찍어 주세요.');
     }
 
     const purchaseDate = data.purchaseDate || datePlus(0);
 
-    await fillProgress(document.getElementById('modalContent'));
-    renderReceiptReview(purchaseDate);
+    await finishPhoto(j, true, ()=>{
+      receiptMeta = meta; receiptDraft = draft;
+      renderReceiptReview(purchaseDate);
+      if(failed) setTimeout(()=>showToast(`사진 ${failed}장은 읽지 못했어요. 그 사진만 다시 찍어 주세요.`), 400);
+    });
 
   }catch(error){
     console.error('영수증 AI 인식 오류:',error);
-
-    closeModal();
-
-    showToast(
-      error.message || '사진 인식에 실패했어요. 다시 시도해 주세요.'
-    );
-
+    const msg = error.message || '사진 인식에 실패했어요. 다시 시도해 주세요.';
+    await finishPhoto(j, false, ()=>openPhotoError(msg));
   }
 }
 
@@ -5045,13 +5135,31 @@ function fillProgress(scope){
   return new Promise(r=>setTimeout(r, 450));
 }
 const RECIPE_WAIT_MS = 30000, RECEIPT_WAIT_MS = 25000;
+// 기다리는 창 열기. 글로 설명하지 않고, 창이 살짝 내려갔다 올라오는 움직임으로 "내려도 돼요"를 보여 줘요 (사용자 요청 2026-12-25).
+// 사용자가 두 번 내려 본 뒤로는 움직이지 않아요(이미 알아요).
+const WAIT_DOWN_KEY = 'nk_wait_down';
+function waitDownCount(){ try{ return Number(localStorage.getItem(WAIT_DOWN_KEY)) || 0; }catch(_){ return 0; } }
+function noteWaitDown(){ try{ localStorage.setItem(WAIT_DOWN_KEY, String(waitDownCount() + 1)); }catch(_){} }
+function openWaitModal(html){
+  openModal(html); startProgress();
+  if(waitDownCount() >= 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.querySelector('#modalContent [data-wait]');
+  [1400, 7000].forEach(t => setTimeout(() => waitNudge(box), t));
+}
+function waitNudge(box){
+  if(!box || !box.isConnected || !modalOpen()) return;
+  const mo = document.querySelector('#modalBackdrop.show .modal');
+  if(!mo || !mo.animate || mo.classList.contains('dragging')) return;
+  mo.animate([{transform:'translateY(0)'},{transform:'translateY(26px)',offset:.3},{transform:'translateY(0)',offset:.55},{transform:'translateY(9px)',offset:.72},{transform:'translateY(0)'}],
+    {duration:1000, easing:'ease-in-out'});
+}
 // 레시피 정리 하나 = importJob {token, reqId, hid, payload, isVideo, bg, state:'working'|'done', res, ok}
 // 정리는 서버에서 따로 끝까지 해요(앱을 나가도 안 멈춰요). 앱은 끝났는지 물어봐서 결과를 가져와요.
 let importToken = 0;
 let importJob = null;
 function importLoadingHtml(){
   const start = importJob?.startedAt || Date.now();
-  return `<div class="rb-loading" role="status" data-lock><h3>레시피를 정리하는 중이에요</h3>
+  return `<div class="rb-loading" role="status" data-wait="recipe"><h3>레시피를 정리하는 중이에요</h3>
     <p class="hint" style="margin-top:8px">AI가 레시피를 꼼꼼히 정리하고 있어요.<br>30초쯤 걸려요.</p>
     ${progressBarHtml(start, RECIPE_WAIT_MS, '레시피 정리 진행')}
     <div class="modal-actions" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="cancelImport()">그만하기</button><button class="btn" style="flex:1" onclick="importInBackground()">다른 일 하기</button></div></div>`;
@@ -5059,7 +5167,7 @@ function importLoadingHtml(){
 // [그만하기]: 서버에 "그만"이라고 알려서 무료 횟수가 빠지지 않게 해요.
 function cancelImport(){
   const j = importJob; importToken++; importJob = null;
-  if(j && !j.bg) closeModal();
+  if(j && !j.bg && modalWaiting() === 'recipe') closeModal();
   renderImportBar();
   if(!j) return;
   clearPendingImport(j.reqId);
@@ -5068,26 +5176,35 @@ function cancelImport(){
 // [다른 일 하기]: 창을 닫고 아래쪽 띠로 보여 줘요.
 function importInBackground(){
   if(!importJob) { closeModal(); return; }
-  importJob.bg = true; closeModal(); renderImportBar();
+  importJob.bg = true; noteWaitDown(); closeModal(); renderImportBar();
 }
 // 띠를 누르면 정리하던 창으로 다시 돌아가요.
 function reopenImportLoading(){
   if(!importJob || importJob.state !== 'working') return;
   importJob.bg = false; renderImportBar();
-  openModal(importLoadingHtml()); startProgress();
+  openWaitModal(importLoadingHtml());
 }
+// 아래 띠: 내려 둔 레시피 정리·사진 읽기를 한 줄씩 보여 줘요. 새로 생긴 줄은 아래에서 올라와요.
 function renderImportBar(){
   let el = document.getElementById('importBar');
-  if(!el){ el = document.createElement('div'); el.id = 'importBar'; el.className = 'import-bar'; document.body.appendChild(el); }
-  const j = importJob;
-  if(!j || !j.bg){ el.hidden = true; el.innerHTML = ''; return; }
-  el.hidden = false;
-  el.innerHTML = j.state === 'working'
+  if(!el){ el = document.createElement('div'); el.id = 'importBar'; el.className = 'import-dock'; document.body.appendChild(el); }
+  const rows = [];
+  const j = importJob, p = typeof photoJob === 'undefined' ? null : photoJob;
+  if(j && j.bg) rows.push(['recipe', j.state === 'working'
     ? `<button type="button" class="ib-open" onclick="reopenImportLoading()" aria-label="정리하는 창 다시 보기"><span class="grow">레시피를 정리하고 있어요</span>${progressBarHtml(j.startedAt || Date.now(), RECIPE_WAIT_MS, '레시피 정리 진행', 'ib-prog')}<span class="ib-go" aria-hidden="true">›</span></button><button class="btn ghost" onclick="cancelImport()">그만하기</button>`
     : j.ok
       ? `<span class="ib-ico" aria-hidden="true">✓</span><span class="grow">레시피 정리가 끝났어요</span><button class="btn" onclick="openImportResult()">보기</button>`
-      : `<span class="ib-ico err" aria-hidden="true">!</span><span class="grow">레시피를 읽지 못했어요</span><button class="btn ghost" onclick="openImportResult()">보기</button>`;
-  if(j.state === 'working') startProgress();
+      : `<span class="ib-ico err" aria-hidden="true">!</span><span class="grow">레시피를 읽지 못했어요</span><button class="btn ghost" onclick="openImportResult()">보기</button>`]);
+  if(p && p.bg) rows.push(['photo', p.state === 'working'
+    ? `<button type="button" class="ib-open" onclick="reopenPhotoLoading()" aria-label="사진 읽는 창 다시 보기"><span class="grow">사진을 읽고 있어요</span>${progressBarHtml(p.startedAt, RECEIPT_WAIT_MS, '사진 읽기 진행', 'ib-prog')}<span class="ib-go" aria-hidden="true">›</span></button><button class="btn ghost" onclick="cancelPhoto()">그만하기</button>`
+    : p.ok
+      ? `<span class="ib-ico" aria-hidden="true">✓</span><span class="grow">사진 속 재료를 찾았어요</span><button class="btn" onclick="openPhotoResult()">보기</button>`
+      : `<span class="ib-ico err" aria-hidden="true">!</span><span class="grow">사진을 읽지 못했어요</span><button class="btn ghost" onclick="openPhotoResult()">보기</button>`]);
+  if(!rows.length){ el.hidden = true; el.innerHTML = ''; return; }
+  const had = new Set([...el.children].map(c => c.dataset.k));
+  el.hidden = false;
+  el.innerHTML = rows.map(([k, h]) => `<div class="import-bar${had.has(k) ? '' : ' ib-in'}" data-k="${k}">${h}</div>`).join('');
+  startProgress();
 }
 function openImportResult(){
   const j = importJob;
@@ -5155,6 +5272,7 @@ function finishImport(j, res){
   // 그사이 다른 냉장고로 바꿨으면 여기에 넣지 않아요. 그 냉장고로 돌아가면 다시 알려 줘요.
   if(j.hid !== currentHouseholdId){ importJob = null; renderImportBar(); return; }
   j.state = 'done'; j.res = res; j.ok = !(res.error || !res.data || res.data.error);
+  if(!j.bg && modalWaiting() !== 'recipe'){ j.bg = true; } // 기다리는 창이 화면에 없으면 띠로 알려 줘요
   if(j.bg){
     renderImportBar();
     // 다른 창을 보고 있지 않으면 바로 보여 줘요
@@ -5164,7 +5282,11 @@ function finishImport(j, res){
   importJob = null; renderImportBar();
   clearPendingImport(j.reqId);
   // 막대를 끝까지 채운 걸 잠깐 보여 주고 결과로 넘어가요
-  fillProgress(document.getElementById('modalContent')).then(()=>{ if(j.hid === currentHouseholdId) showImportResult(res, j.payload); else closeModal(); });
+  fillProgress(document.getElementById('modalContent')).then(()=>{
+    if(j.hid !== currentHouseholdId){ closeModal(); return; }
+    if(modalWaiting() === 'recipe' || importJob){ if(!importJob) showImportResult(res, j.payload); return; }
+    importJob = j; j.bg = true; renderImportBar(); // 그사이 창을 내렸어요: 띠에 [보기]
+  });
 }
 async function importRecipe(payload){
   if(!hasAiConsent()){ withAiConsent('link', ()=>importRecipe(payload)); return; }
@@ -5181,7 +5303,7 @@ async function importRecipe(payload){
   const j = importJob = { token: ++importToken, reqId: newReqId(), hid: currentHouseholdId, payload,
     isVideo: !!(payload.url && ['youtube','tiktok'].includes(sourceOfUrl(payload.url))), bg: false, state: 'working', startedAt: Date.now() };
   renderImportBar();
-  openModal(importLoadingHtml()); startProgress();
+  openWaitModal(importLoadingHtml());
   savePendingImport(j);
   let res;
   try{ res = await sb.functions.invoke('recipe-from-link', { body: Object.assign({}, payload, { household_id: j.hid, request_id: j.reqId, async: true }) }); }
@@ -8688,6 +8810,7 @@ async function flushCloudSave(){
 // 냉장고를 바꿀 때 화면에 남은 것들을 비워요 (다른 냉장고 데이터가 섞이지 않게)
 function resetFridgeView(){
   fridgeCheck = null; // 미션 ③ 맞추기는 그 냉장고에서만
+  if(photoJob) cancelPhoto(); // 읽던 사진은 그 냉장고 것이라 멈춰요(무료 횟수도 안 빠져요)
   closeModal(); closeMenu();
   undoSnap = null;                                   // 되돌리기가 다른 냉장고 재료로 덮어쓰지 않게
   receiptDraft = []; receiptMeta = {store:'', total:0, others:[]};
@@ -8796,6 +8919,7 @@ async function leaveFridge(){
     const left = household;
     // 정리하던 레시피가 이 냉장고 것이면 같이 멈춰요
     if (importJob && importJob.hid === hid) { importToken++; importJob = null; renderImportBar(); clearPendingImport(); }
+    if (photoJob && photoJob.hid === hid) cancelPhoto();
     let rest = [];
     try { rest = (await loadMyFridges()).filter(f => f.id !== hid); } catch (_) {}
     let to = rest.length ? rest[0].id : null;
@@ -8949,6 +9073,7 @@ async function deleteAccount(){
   await dropLocalNotices();
   if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+  photoToken++; photoJob = null;
   currentUser = null; currentHouseholdId = null; obInviteCache = null;
   importToken++; importJob = null; renderImportBar(); clearPendingImport();
   clearLocalData();
@@ -9594,7 +9719,7 @@ document.addEventListener('click', e => {
   const b = row.querySelector(t) || document.querySelector(t);
   if(b && !b.disabled) b.click();
 });
-document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalOpen()) closeModal(); else closeMenu(); });
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('[data-tap][role=button]')){ e.target.click(); return; } if(e.key !== 'Escape') return; if(modalLocked()) return; if(modalWaiting()) sendWaitDown(); else if(modalOpen()) closeModal(); else closeMenu(); });
 // ── 나눔 칸 밑줄 (2026-12-18) ─────────────
 // 재료|양념처럼 위 나눔 칸이 있는 화면은 칸마다 따로 된 화면이라, 옮겨 갈 때 밑줄이 새 화면에서 툭 나타나 깜빡였어요(사용자 제보).
 // 이제 밑줄 하나(.seg-ink)가 앞 칸 자리에서 새 칸 자리로 미끄러져 가고, 화면도 깜빡이지 않고 옆에서 들어와요.
