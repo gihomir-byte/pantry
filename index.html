@@ -3935,7 +3935,7 @@ function findSameReceipt(purchaseDate, store, names){
   if(!purchaseDate || !names.length) return null;
   const old = (ledger.purchases||[]).filter(p=>p.source==='photo' && p.date===purchaseDate && (!store || !p.store || p.store===store));
   if(!old.length) return null;
-  const hit = names.filter(n=>old.some(p=>sameIngredient(p.name, n) || p.name===n)).length;
+  const hit = names.filter(n=>old.some(p=>sameIngredient(p.name, n) || p.name===n || p.readName===n)).length;
   const need = names.length===1 ? 1 : Math.max(2, Math.ceil(names.length*0.6));
   return hit >= need ? {hit, total:names.length} : null;
 }
@@ -3950,15 +3950,15 @@ function renderReceiptReview(purchaseDate){
     <div class="panel" style="box-shadow:none;padding:13px;margin-bottom:10px">
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <b style="font-size:14px">${index+1}. ${esc(item.name)}</b>
+        <b style="font-size:14px">${index+1}. <span id="receipt_title_${index}">${esc(item.name)}</span></b>
         <button type="button" class="text-btn" onclick="removeReceiptItem(${index})">지우기</button>
       </div>
 
       <div class="form-grid">
 
         <div class="field full">
-          <label>재료 이름</label>
-          <input id="receipt_name_${index}" value="${esc(item.name)}" required>
+          <label for="receipt_name_${index}">재료 이름</label>
+          <input id="receipt_name_${index}" value="${esc(item.name)}" required autocomplete="off" oninput="document.getElementById('receipt_title_${index}').textContent=this.value">
           ${item.original && item.original!==item.name ? `<span class="sub">영수증에 적힌 이름: ${esc(item.original)}</span>` : ''}
         </div>
 
@@ -4058,8 +4058,21 @@ function updateReceiptOther(){
     : '재료 값을 더한 것과 합계가 같아요.';
 }
 
+// 확인 화면을 다시 그리기 전에, 사용자가 고쳐 쓴 칸을 receiptDraft에 옮겨 둬요.
+// 안 옮기면 AI가 읽은 처음 값으로 돌아가요 (사용자 제보 2026-12-25: 휘핑크림 → 생크림으로 못 고침)
+function keepReceiptEdits(){
+  receiptDraft.forEach((it,i)=>{
+    ['name','category','location','qty','unit','expiry','price'].forEach(k=>{
+      const el = document.getElementById(`receipt_${k}_${i}`);
+      if(el) it[k] = el.value;
+    });
+  });
+  const t = document.getElementById('receiptTotal');
+  if(t) receiptMeta.total = Number(t.value)||0;
+}
 // 인식 결과에서 상품 제거
 function removeReceiptItem(index){
+  keepReceiptEdits();
   receiptDraft.splice(index,1);
 
   if(!receiptDraft.length){
@@ -4086,7 +4099,7 @@ function saveReceiptItems(btn){
   if(ago < OLD_RECEIPT_DAYS){ finishReceipt(data, true); return; }
   // 오래된 영수증: 그때 산 재료는 벌써 먹었을 수 있어서 사용자에게 물어봐요
   pendingReceipt = data;
-  data.items.forEach((it,i)=>Object.assign(receiptDraft[i], {name:it.name, category:it.category, location:it.location, qty:it.qty, unit:it.unit, expiry:it.expiry, price:it.price}));
+  keepReceiptEdits();
   openModal(`<div class="old-rc">
     <div class="cele-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></div>
     <h3>${ago}일 전 영수증이에요</h3>
@@ -4300,6 +4313,7 @@ function setItemField(id, key, val, reopen, quiet){
     if(key==='name' || key==='category') x.emoji = getIngredientEmoji(x.name, x.category);
     // 가계부에 같은 재료로 적힌 산 기록이 있으면 가격도 같이 맞춰요 (가계부 합계가 어긋나지 않게)
     if(key==='price') (ledger.purchases||[]).filter(p=>p.itemId===x.id).forEach(p=>{ p.price = val; });
+    if(key==='name') (ledger.purchases||[]).filter(p=>p.itemId===x.id).forEach(p=>{ if(!p.readName) p.readName = p.name; p.name = val; }); // 가계부 이름도 같이. readName: 처음 읽은 이름(같은 영수증인지 볼 때 써요)
     if(key==='name'){ const t = document.getElementById('itemTitle'); if(t) t.textContent = val; }
     save(); renderAll();
   }
