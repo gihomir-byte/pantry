@@ -194,5 +194,11 @@ test('재료 그림은 재료에 맞고 종류마다 연한 바탕색이 있어�
     ['rice_cake', 'tone-grain'], ['bread', 'tone-grain'], ['글자', 'tone-veg'], ['글자', '']]);
   // 규칙에 적힌 그림 파일이 모두 있어야 해요
   const files = await page.evaluate(() => [...new Set(FOOD_ICON_RULES.map(r => r[1]).filter(Boolean))]);
-  for (const f of files) expect((await page.request.get(`/icons/food/${f}.svg`)).headers()['content-type'], f).toContain('svg');
+  for (const f of files) {
+    const res = await page.request.get(`/icons/food/${f}.svg`);
+    expect(res.headers()['content-type'], f).toContain('svg');
+    // 직접 그린 그림(선으로만 그린 것)도 모음 그림과 선 굵기가 같아야 해요 (2026-12-25: 어묵만 굵었어요)
+    const svg = await res.text();
+    if (svg.includes('fill="none" stroke=')) expect(svg, f).toContain('stroke-width="2"');
+  }
 });
