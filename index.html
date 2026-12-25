@@ -4223,6 +4223,7 @@ function openItemDetail(id){
     return;
   }
   ensureRough(x);
+  itemNameKept = {id, name:x.name};
   const st = expiryStatus(x);
   const quick = [['1주 뒤',7],['2주 뒤',14],['한 달 뒤',30]];
   openModal(`
@@ -4276,11 +4277,18 @@ function openItemDetail(id){
 // 재료 창의 칸 하나를 바로 저장해요. reopen: 고른 버튼이 바로 보이게 창을 다시 그려요 (글자 칸은 쓰는 중이라 다시 그리지 않아요)
 // quiet: 글자를 쓰는 동안(oninput) 조용히 저장해요. 뒤로가기·끌어내려 닫아도 쓴 글이 남게 (알림은 칸을 벗어날 때 한 번)
 let itemEditLogged = '';
+// 이름을 다 지운 채로 창을 닫으면 돌아갈 이름. 지우는 중간의 이름("휘")이 남지 않게 해요 (2026-12-25)
+let itemNameKept = {id:'', name:''};
 function setItemField(id, key, val, reopen, quiet){
   const x = inventory.find(a=>a.id===id);
   if(!x) return;
   val = String(val ?? '').trim();
-  if(key==='name' && !val){ if(quiet) return; showToast('재료 이름을 적어 주세요'); const el = document.getElementById('itemName'); if(el) el.value = x.name; return; }
+  if(key==='name' && !val && quiet){
+    if(itemNameKept.id!==id || x.name===itemNameKept.name) return;
+    val = itemNameKept.name;
+  }
+  if(key==='name' && !quiet && val) itemNameKept = {id, name:val};
+  if(key==='name' && !val){ itemEditLogged = ''; showToast('재료 이름을 적어 주세요'); const el = document.getElementById('itemName'); if(el) el.value = x.name; return; }
   if(key==='price') val = val==='' ? 0 : Math.max(0, Math.round(Number(val)||0));
   if(key==='location' && !LOCATIONS.includes(val)) return;
   if(key==='category' && !CATEGORIES.includes(val)) return;
@@ -8442,17 +8450,19 @@ async function persistCloudState() {
 
   try {
     for (let attempt = 0; attempt < 5; attempt++) {
-      const state = buildCloudState();
+      // 보내는 순간의 모습을 따로 떠 둬요. 그대로 쓰면 저장이 가는 동안 고친 것(재료 이름 등)까지
+      // '이미 저장됨'으로 적혀서 서버에 안 가고, 앱을 다시 열면 옛것으로 돌아갔어요 (사용자 제보 2026-12-25)
+      const state = nkClone(buildCloudState()), sentName = household;
 
       if (cloudVersion === null) {
         // 예전 방식: 통째로 저장 (출시 준비 SQL을 넣기 전)
         const { error } = await sb
           .from('households')
-          .update({ name: household, state })
+          .update({ name: sentName, state })
           .eq('id', hid);
         if (error) throw error;
         if (hid !== currentHouseholdId) return;
-        cloudBase = nkClone(state); cloudBaseName = household;
+        cloudBase = state; cloudBaseName = sentName;
         break;
       }
 
@@ -8462,7 +8472,7 @@ async function persistCloudState() {
         ({ data, error } = await sb.rpc('save_household_patch', {
           p_household_id: hid,
           p_base_version: cloudVersion,
-          p_name: household,
+          p_name: sentName,
           p_patch: statePatch(state)
         }));
         if (error && (error.code === 'PGRST202' || /Could not find the function|function .* does not exist/i.test(error.message || ''))) { patchSaveOk = false; error = null; data = undefined; }
@@ -8471,7 +8481,7 @@ async function persistCloudState() {
         ({ data, error } = await sb.rpc('save_household_state', {
           p_household_id: hid,
           p_base_version: cloudVersion,
-          p_name: household,
+          p_name: sentName,
           p_state: state
         }));
       }
@@ -8485,7 +8495,7 @@ async function persistCloudState() {
       if (hid !== currentHouseholdId) return; // 그 사이 다른 냉장고로 바꿨어요
       if (data && data.ok) {
         cloudVersion = Number(data.version);
-        cloudBase = nkClone(state); cloudBaseName = household;
+        cloudBase = state; cloudBaseName = sentName;
         break;
       }
       // 가족이 먼저 저장했어요 → 합쳐서 다시 저장
@@ -8510,6 +8520,13 @@ async function persistCloudState() {
     if (cloudSaveAgain) { cloudSaveAgain = false; queueCloudSave(); }
   }
 }
+
+// 고치자마자 다른 앱으로 가거나 냉큼을 닫으면 저장을 기다리지 않고 바로 보내요 (2026-12-25)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  persistCloudState();
+});
 
 // 실시간 가족 데이터 동기화
 function subscribeFamily() {
