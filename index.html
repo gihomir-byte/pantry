@@ -3059,7 +3059,9 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
   // 끌고 난 손을 뗄 때 창 안 버튼이 눌리지 않게
   document.addEventListener('click', e => { if(skipClick && Date.now() - skipClick < 350){ skipClick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
-function openModal(content){document.querySelectorAll('.mo-sheet,.mo-origin,.mo-drag').forEach(g=>g.remove());stopCamera();const wasOpen=modalOpen();if(!wasOpen)modalOrigin=lastTap&&Date.now()-lastTap.at<600?lastTap.el:null;lastTap=null;const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;delete mc.dataset.view;document.getElementById('modalBackdrop').classList.add('show');if(!wasOpen)originOpen(mc);document.body.classList.add('no-scroll');syncBgLock();overlayOpened()}
+// 기다리는 창이 다른 창으로 바뀌거나 닫히면, 정리는 계속되니까 아래 띠로 보여 줘요
+function waitToDock(){const k=modalWaiting();const j=k==='recipe'?importJob:k==='photo'?photoJob:null;if(j&&!j.bg&&j.state==='working'){j.bg=true;renderImportBar()}}
+function openModal(content){waitToDock();document.querySelectorAll('.mo-sheet,.mo-origin,.mo-drag').forEach(g=>g.remove());stopCamera();const wasOpen=modalOpen();if(!wasOpen)modalOrigin=lastTap&&Date.now()-lastTap.at<600?lastTap.el:null;lastTap=null;const mc=document.getElementById('modalContent');mc.innerHTML=content;delete mc.dataset.rid;delete mc.dataset.view;document.getElementById('modalBackdrop').classList.add('show');if(!wasOpen)originOpen(mc);document.body.classList.add('no-scroll');syncBgLock();overlayOpened()}
 function modalOpen(){return document.getElementById('modalBackdrop').classList.contains('show')}
 // data-lock 창은 바깥 누르기·뒤로가기·ESC로 닫히지 않아요(사용자 요청 2026-12-02). [그만하기]로만 멈춰요.
 function modalLocked(){ return modalOpen() && !!document.querySelector('#modalContent [data-lock]'); }
@@ -3067,7 +3069,7 @@ function modalLocked(){ return modalOpen() && !!document.querySelector('#modalCo
 function modalWaiting(){ if(!modalOpen()) return ''; const w = document.querySelector('#modalContent [data-wait]'); return w ? w.dataset.wait : ''; }
 function sendWaitDown(){ const k = modalWaiting(); if(k === 'recipe') importInBackground(); else if(k === 'photo') photoInBackground(); else closeModal(); }
 function lockedNudge(){ showToast('끝날 때까지 조금만 기다려 주세요'); }
-function closeModal(){stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging','settled')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
+function closeModal(){waitToDock();stopCamera();const wasOpen=modalOpen();if(wasOpen){const mo=document.querySelector('#modalBackdrop .modal');if(sheetDrag.closing)dragGhost(mo);else if(!originClose(mo))motionGhost(mo,'sheet');sheetDrag.closing=false;modalOrigin=null;mo.style.transform='';mo.classList.remove('dragging','settled')}const bdp=document.getElementById('modalBackdrop');bdp.style.backgroundColor='';bdp.classList.remove('show','from-origin');syncBgLock();if(document.getElementById('nkMenu').hidden)document.body.classList.remove('no-scroll');if(wasOpen)overlayClosed();if(typeof missionCelePending!=='undefined'&&missionCelePending)setTimeout(()=>{if(!modalOpen())showMissionCele()},250);if(wasOpen&&typeof maybeMissionTip==='function')setTimeout(maybeMissionTip,400)}
 // now: 빈 냉장고에서 '지금 있는 재료'를 넣을 때. 사진 버튼을 빼고, 이름만 쓰면 된다고 알려 줘요 (사용자 결정 2026-12-03).
 function openIngredientModal(opts){
  const now = !!(opts && opts.now);
@@ -3498,7 +3500,13 @@ let receiptDraft = [];
 let receiptMeta = {store:'', total:0, others:[]}; // 영수증 가게 이름과 맨 아래 합계
 
 // [사진으로 넣기]는 앱 안 카메라를 바로 열어요. 앨범은 카메라 화면 위 버튼으로.
-function openReceiptPicker(){ withAiConsent('photo', openCamera); }
+function openReceiptPicker(){ if(photoBusy()) return; withAiConsent('photo', openCamera); }
+// 읽는 중이면 찍기 전에 알려 주고, 다 읽었는데 아직 안 본 결과가 있으면 그것부터 보여 줘요(찍은 사진·쓴 횟수가 사라지지 않게)
+function photoBusy(){
+  if(!photoJob) return false;
+  if(photoJob.state === 'working'){ showToast('읽던 사진이 끝나면 다시 해 주세요'); return true; }
+  openPhotoResult(); return true;
+}
 function openAlbumPicker(){
   const input = document.getElementById('receiptInput');
   if(input){ input.value = ''; input.click(); }
@@ -3816,7 +3824,10 @@ async function finishPhoto(j, ok, show){
   if(!j.bg && modalWaiting() === 'photo'){
     photoJob = null; renderImportBar();
     if(ok) await fillProgress(document.getElementById('modalContent'));
-    if(j.hid === currentHouseholdId) show(); else closeModal();
+    if(j.hid !== currentHouseholdId){ closeModal(); return; }
+    if(modalWaiting() === 'photo' && !photoJob){ show(); return; }
+    if(photoJob) return; // 그사이 새 사진을 시작했어요
+    photoJob = j; j.bg = true; renderImportBar(); // 그사이 창을 내렸어요: 띠에 [보기]
     return;
   }
   j.bg = true; renderImportBar();
@@ -3848,7 +3859,7 @@ async function handleReceiptFiles(files){
     return;
   }
 
-  if(photoJob && photoJob.state === 'working'){ showToast('읽던 사진이 끝나면 다시 해 주세요'); return; }
+  if(photoBusy()) return;
 
   // 기다리는 막대 (2026-12-17): 25초쯤에 맞춰 차오르고, 결과가 오면 끝까지 채워요
   const j = photoJob = { token: ++photoToken, hid: currentHouseholdId, n: files.length, startedAt: Date.now(), bg: false, busy: false, state: 'working', reqIds: [] };
@@ -5271,7 +5282,11 @@ function finishImport(j, res){
   importJob = null; renderImportBar();
   clearPendingImport(j.reqId);
   // 막대를 끝까지 채운 걸 잠깐 보여 주고 결과로 넘어가요
-  fillProgress(document.getElementById('modalContent')).then(()=>{ if(j.hid === currentHouseholdId) showImportResult(res, j.payload); else closeModal(); });
+  fillProgress(document.getElementById('modalContent')).then(()=>{
+    if(j.hid !== currentHouseholdId){ closeModal(); return; }
+    if(modalWaiting() === 'recipe' || importJob){ if(!importJob) showImportResult(res, j.payload); return; }
+    importJob = j; j.bg = true; renderImportBar(); // 그사이 창을 내렸어요: 띠에 [보기]
+  });
 }
 async function importRecipe(payload){
   if(!hasAiConsent()){ withAiConsent('link', ()=>importRecipe(payload)); return; }
@@ -8795,6 +8810,7 @@ async function flushCloudSave(){
 // 냉장고를 바꿀 때 화면에 남은 것들을 비워요 (다른 냉장고 데이터가 섞이지 않게)
 function resetFridgeView(){
   fridgeCheck = null; // 미션 ③ 맞추기는 그 냉장고에서만
+  if(photoJob) cancelPhoto(); // 읽던 사진은 그 냉장고 것이라 멈춰요(무료 횟수도 안 빠져요)
   closeModal(); closeMenu();
   undoSnap = null;                                   // 되돌리기가 다른 냉장고 재료로 덮어쓰지 않게
   receiptDraft = []; receiptMeta = {store:'', total:0, others:[]};
@@ -8903,6 +8919,7 @@ async function leaveFridge(){
     const left = household;
     // 정리하던 레시피가 이 냉장고 것이면 같이 멈춰요
     if (importJob && importJob.hid === hid) { importToken++; importJob = null; renderImportBar(); clearPendingImport(); }
+    if (photoJob && photoJob.hid === hid) cancelPhoto();
     let rest = [];
     try { rest = (await loadMyFridges()).filter(f => f.id !== hid); } catch (_) {}
     let to = rest.length ? rest[0].id : null;
@@ -9056,6 +9073,7 @@ async function deleteAccount(){
   await dropLocalNotices();
   if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+  photoToken++; photoJob = null;
   currentUser = null; currentHouseholdId = null; obInviteCache = null;
   importToken++; importJob = null; renderImportBar(); clearPendingImport();
   clearLocalData();
