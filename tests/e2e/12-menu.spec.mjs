@@ -66,8 +66,8 @@ test('궁금한 점 물어보기와 오픈소스·출처가 열려요', async ({
   await expect(modal(page)).toContainText('fridzip.help@gmail.com');
   await page.evaluate(() => closeModal());
   await menu(page, /오픈소스/);
-  await expect(modal(page)).toContainText('Food Icon Pack');
-  await expect(modal(page)).toContainText('CC BY 4.0');
+  await expect(modal(page)).toContainText('Pretendard');
+  await expect(modal(page)).toContainText('SIL Open Font License');
 });
 
 test('로그아웃하면 첫 화면으로 가고, 다시 로그인하면 내 재료가 그대로예요', async ({ page }) => {

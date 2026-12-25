@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v51';
+const CACHE_NAME = 'naengkeum-shell-v52';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5',
   // 사진 없는 요리에 보여 줄 그림: 인터넷이 끊겨도 보이게 미리 받아 둬요
   ...['pizza','hamburger','pancakes','sushi','curry','fettuccine_pasta','cup','fried_chicken','tempura','bowl','miso_soup','casserole_dish','okonomiyaki','fried_rice','ramen','caesar_salad','frying_pan'].map(n => `/icons/food/${n}.svg`)];
@@ -13,7 +13,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // 글꼴·재료 그림은 바뀌지 않아요: 한 번 받은 건 저장해 둔 걸 바로 써요
+  // 글꼴·재료 그림은 한 번 받은 걸 저장해 두고 바로 써요. 그림을 고치면 맨 위 CACHE_NAME 숫자를 꼭 올려요
   const path = new URL(req.url).pathname;
   if (path.startsWith('/vendor/pretendard/') || path.startsWith('/icons/food/')) {
     event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
