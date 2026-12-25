@@ -47,7 +47,7 @@ main{padding:22px}.page{display:none}.page.active{display:block}.welcome{margin-
 .quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.quick{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-l);padding:13px 8px;text-align:center;color:var(--text)}.quick:hover{background:var(--surface-2)}.quick b{display:block;font-size:22px;margin-bottom:6px}.quick span{font-size:12px;font-weight:700}
 .item-list{display:grid;gap:0}.item-list>.food-row:last-child{border-bottom:0}.food-row{display:flex;align-items:center;gap:12px;padding:12px 2px;background:var(--surface);border-bottom:1px solid var(--border)}.food-icon{width:42px;height:42px;border-radius:var(--r-m);background:var(--surface);display:grid;place-items:center;font-size:23px;flex-shrink:0}.food-info{min-width:0;flex:1}.food-info b{font-size:14px;display:block}.food-info small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.food-right{text-align:right;white-space:nowrap}.food-right b{font-size:12px;display:block}.food-right small{font-size:10px;color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:3px;border-radius:var(--r-xs);padding:3px 7px;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted);vertical-align:1px}.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}.pill.danger{background:var(--danger-bg);color:var(--danger-ink)}.pill.gray{background:var(--surface-3);color:var(--muted)}
-.recipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recipe-card{border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden;background:var(--surface)}.recipe-art{height:112px;background:var(--surface-2);display:grid;place-items:center;font-size:46px;overflow:hidden;position:relative}.recipe-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img.dish-art{position:static!important;width:60%!important;height:60%!important;object-fit:contain!important;opacity:.8}
+.recipe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recipe-card{border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden;background:var(--surface)}.recipe-art{height:112px;background:var(--surface-2);display:grid;place-items:center;font-size:46px;overflow:hidden;position:relative}.recipe-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}img.dish-art{position:static!important;width:60%!important;height:60%!important;object-fit:contain!important}
 img.thumb-v{object-fit:contain!important;background:var(--surface-2)}.thumb-blur{position:relative;isolation:isolate}.thumb-blur::before{content:'';position:absolute;inset:-24px;z-index:-1;background:var(--thumb-bg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(.85);transform:scale(1.15)}.thumb-blur>img.thumb-v{background:transparent}#homeRecipe .recipe-art{height:170px}#homeRecipe .recipe-body{background:var(--surface);padding:13px 14px 14px}#homeRecipe .recipe-body h4{font-size:16px}.recipe-body{padding:12px}.recipe-body h4{margin:0 0 6px;font-size:14px}.recipe-body p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.recipe-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.search{flex:1;min-width:150px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:11px 13px;outline:none;color:var(--text)}.search:focus,.select:focus{border-color:var(--primary)}.select{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-m);padding:10px;color:var(--text)}
 .tabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-s);padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -450,16 +450,16 @@ body:has(#page-home.active) footer{display:none}
 .ms-day.today small{color:var(--primary-ink);font-weight:700}
 .ms-day.miss span{background:var(--band)}
 
-/* 재료 그림: Food Icon Pack 선 그림 */
-.ing-pic{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.5em;background:var(--band);vertical-align:middle;flex:none}
-.ing-svg{display:block;width:1.25em;height:1.25em}
-.ing-letter{color:var(--t2)}.ing-pic.ing-letter{width:2.1em;height:2.1em}
-.tone-veg{background:#E8F3DF}.tone-fruit{background:#FFECDD}.tone-meat{background:#FFE8E5}.tone-sea{background:#E4F0FA}.tone-dairy{background:#FFF3D2}.tone-grain{background:#F5EDDF}
+/* 재료 그림: 직접 그린 색 그림. 그림 뒤에는 바탕색이 없고, 그림이 없는 재료의 첫 글자에만 바탕색을 깔아요 */
+.ing-pic{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.5em;vertical-align:middle;flex:none}
+.ing-svg{display:block;width:1.6em;height:1.6em}
+.ing-pic.ing-letter{color:var(--t2);background:var(--band)}.ing-pic.ing-letter{width:2.1em;height:2.1em}
+.ing-pic.tone-veg{background:#E8F3DF}.ing-pic.tone-fruit{background:#FFECDD}.ing-pic.tone-meat{background:#FFE8E5}.ing-pic.tone-dairy{background:#FFF3D2}
 /* 줄 앞 그림은 44px 한 가지 크기 */
 .food-icon,.sh-emo,.sh-emo.box,.todo-ico,.pick-row .pick-emoji,.tut-row .em,.tut-phone .tut-row .em{background:none}
 #page-home .food-icon,.food-icon,.sh-emo,.sh-emo.box,.pick-row .pick-emoji{width:44px;height:44px;display:grid;place-items:center;font-size:24px;flex:none;background:none}
 .food-icon .ing-pic,.sh-emo .ing-pic,.pick-emoji .ing-pic{width:44px;height:44px;border-radius:12px}
-.food-icon .ing-svg,.sh-emo .ing-svg,.pick-emoji .ing-svg{width:32px;height:32px}
+.food-icon .ing-svg,.sh-emo .ing-svg,.pick-emoji .ing-svg{width:40px;height:40px}
 .tut-order .th{background:none}.tut-row .em{width:38px}.tut-recipe-top .em .dish-art{width:44px!important;height:44px!important;display:block}
 
 /* ===== 고르는 칸은 앱 어디서나 한 모양 (사용자 결정 2026-12-23) =====
@@ -468,7 +468,7 @@ body:has(#page-home.active) footer{display:none}
 .tab.active,.chip.on,.mode-pick button.on,.loc-pick button.on,.item-edit .loc-pick button.on,.tut-tab.on,.seg2 button.on{background:var(--soft);border-color:var(--brand);color:var(--primary-ink)}
 .lv-opt.on{background:var(--soft);border-color:var(--brand)}
 .loc-pick{display:flex;flex-wrap:wrap;gap:6px}.cat-pick button{padding:0 11px;font-size:13px}
-.pick-row .pick-emoji .dish-art{width:30px!important;height:30px!important}.pick-row .pick-emoji{overflow:hidden;border-radius:12px}.pick-row .pick-emoji>img{width:100%;height:100%;object-fit:cover}.pick-row .pick-emoji:has(>.dish-art){background:var(--band)}
+.pick-row .pick-emoji .dish-art{width:36px!important;height:36px!important}.pick-row .pick-emoji{overflow:hidden;border-radius:12px}.pick-row .pick-emoji>img{width:100%;height:100%;object-fit:cover}.pick-row .pick-emoji:has(>.dish-art){background:var(--band)}
 /* 오픈소스·출처 */
 .lic-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);color:var(--text);text-decoration:none}
 .lic-row .grow{flex:1;min-width:0}.lic-row small{display:block;font-size:12px;color:var(--t3)}.lic-row b{display:block;font-size:15px;margin:2px 0}.lic-row .go{color:var(--t3)}
@@ -3215,7 +3215,7 @@ const DEFAULT_FOOD_EMOJI = '🍽️';
 
 // 화면에 보여 줄 재료 그림(HTML). 재료 그림이 나오는 곳은 모두 이것을 써요: 홈·냉장고·장보기·요리·확인 화면.
 // 모르는 재료는 이름 첫 글자를 브랜드 색 동그라미에 넣어요.
-// 재료 선 그림 (Food Icon Pack, CC BY 4.0 · 출처는 三 메뉴 > 오픈소스·출처, 사용자 결정 2026-12-16)
+// 재료 그림은 직접 그린 색 그림이에요 (사용자 결정 2026-12-25). 고치거나 더할 때는 scripts/food-icons/ 를 고치고 build.py 를 실행해요.
 // 그림 파일은 icons/food/. 위 이모지 규칙과 같은 순서로 보고, null이면 그림 없이 첫 글자 동그라미로 가요.
 const FOOD_ICON_RULES = [
   [/주스/, 'orange_juice'],
@@ -3415,25 +3415,13 @@ function foodIconName(name){
   for (const [pattern, file] of FOOD_ICON_RULES) { if (pattern.test(n)) return file; }
   return null;
 }
-// 재료 그림 뒤에 까는 연한 바탕색 (사용자 결정 2026-12-23). 그림 이름으로 정해서 홈·냉장고·장보기에서 늘 같은 색이에요.
-// 여기에 없는 양념·음료는 회색 바탕이에요.
-const FOOD_TONES = {
-  veg: 'arugula asparagus basil bean_sprout beet bell_pepper bok_choy bracken broccoli cabbage carrot cauliflower celery chili_pepper chives cilantro corn cucumber daikon eggplant enoki garlic ginger kale kimchi lettuce mint mushroom napa_cabbage onion oyster_mushroom parsley potato pumpkin radish red_cabbage red_onion rosemary scallion shiitake shiso snow_peas spinach sweet_potato zucchini',
-  fruit: 'apple avocado banana blueberry cantaloupe cherry cherry_tomato coconut fig grape grapefruit honeydew kiwi lemon lime mango orange peach pear persimmon pineapple plum pomegranate strawberry tomato watermelon yuzu',
-  meat: 'bacon beef beef_ribs chicken duck ground_beef ground_pork ham lamb pork pork_belly pork_ribs sausage steak_beef',
-  sea: 'anchovy clams cod crab eel fish_cake flounder kombu mackerel mussels nori octopus oysters pollock salmon sardine scallops shrimp squid tuna wakame whitefish',
-  dairy: 'butter cheddar cream_cheese eggs heavy_cream milk mozzarella parmesan yogurt',
-  grain: 'almonds barley bread brown_rice cashews chickpeas dumpling flour hamburger kidney_beans lasagna_sheet lentils pasta peanuts pistachios pizza ramen_noodles rice rice_cake rice_noodles soba tofu udon walnuts',
-};
-const FOOD_TONE_OF = Object.fromEntries(Object.entries(FOOD_TONES).flatMap(([t, l]) => l.split(' ').map(f => [f, 'tone-' + t])));
-function foodTone(file) { return FOOD_TONE_OF[file] || ''; }
 // 그림이 없는 처음 보는 재료는 첫 글자를 보여 주고, 재료 종류에 맞는 바탕색을 깔아요. 종류도 모르면 회색이에요.
 const CATEGORY_TONE = { '채소':'tone-veg', '과일':'tone-fruit', '육류':'tone-meat', '유제품':'tone-dairy' };
 function letterTone(x, name) { return CATEGORY_TONE[(x && x.category) || guessCategory(name)] || ''; }
 function ingredientIcon(x) {
   const name = typeof x === 'string' ? x : (x && x.name) || '';
   const f = foodIconName(name);
-  if (f) return `<span class="ing-pic ${foodTone(f)}" aria-hidden="true"><img class="ing-svg" src="/icons/food/${f}.svg" alt=""></span>`;
+  if (f) return `<span class="ing-pic" aria-hidden="true"><img class="ing-svg" src="/icons/food/${f}.svg" alt=""></span>`;
   const ch = (String(name).match(/[가-힣ㄱ-ㅎA-Za-z0-9]/) || ['?'])[0].toUpperCase();
   return `<span class="ing-pic ing-letter ${letterTone(x, name)}" aria-hidden="true">${esc(ch)}</span>`;
 }
@@ -8885,9 +8873,8 @@ function appOrigin(){
   const web = (window.APP_CONFIG && APP_CONFIG.WEB_URL || '').replace(/\/+$/,'');
   return (isNativeApp() && web) ? web : location.origin;
 }
-// 오픈소스·출처: 앱에 쓴 그림·글꼴·코드의 이름과 라이선스 (Food Icon Pack은 CC BY 4.0이라 출처를 꼭 적어요)
+// 오픈소스·출처: 앱에 쓴 그림·글꼴·코드의 이름과 라이선스
 const LICENSES = [
-  ['재료 그림', 'Food Icon Pack', 'Michael Bollin · CC BY 4.0 · 색과 선 굵기를 바꿨어요', 'https://foodiconpack.com'],
   ['글꼴', 'Pretendard', 'Kil Hyung-jin · SIL Open Font License 1.1', 'https://github.com/orioncactus/pretendard'],
   ['서버 연결', 'Supabase JS', 'Supabase · MIT', 'https://github.com/supabase/supabase-js'],
   ['앱 만들기', 'Capacitor', 'Ionic · MIT', 'https://capacitorjs.com'],

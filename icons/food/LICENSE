@@ -1,15 +1,2 @@
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-
-Copyright (c) Michael Bollin
-
-SVG and PNG files in the `icons/` directory are licensed under the Creative
-Commons Attribution 4.0 International License.
-
-https://creativecommons.org/licenses/by/4.0/
-
-Attribution and FAQ: https://foodiconpack.com/license
-
-Suggested attribution:
-  Icons by Food Icon Pack (https://foodiconpack.com), CC BY 4.0
-
-Scripts in `scripts/` are MIT licensed (see file headers).
+이 폴더의 그림은 냉큼에서 직접 그렸어요. 그리는 코드는 scripts/food-icons/ 에 있어요.
+(2026-12-25 이전에는 Food Icon Pack 선 그림을 썼고, 지금은 하나도 쓰지 않아요.)
