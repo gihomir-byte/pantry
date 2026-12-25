@@ -518,6 +518,13 @@ html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:n
 /* 창·메뉴 안 목록 끝에서 더 밀어도 창이 늘어나거나 튀어 오르지 않아요(사용자 제보 2026-12-18: 양념·장보기에 넣기 창을 위로 끌면 다시 팝업) */
 .modal,.dr-sheet{overscroll-behavior-y:none}
 .modal.settled{animation:none!important}
+/* 자판이 떠 있는 동안(2026-12-25 사용자 제보: 재료 창 아래쪽이 자판에 가려 안 올라옴): 창을 자판 위에 남은 자리에 맞춰요.
+   창 안에서 맨 아래 버튼까지 밀어 볼 수 있어요. --vv-top·--vv-bottom은 JS(fitKeyboard)가 재서 넣어요 */
+html.nk-kb .modal-backdrop{padding-top:calc(var(--vv-top) + 8px);padding-bottom:calc(var(--vv-bottom) + 8px)}
+html.nk-kb .modal{max-height:100%}
+html.nk-kb .app{padding-bottom:calc(92px + var(--vv-bottom))}
+html.nk-kb #onboard{top:var(--vv-top);bottom:var(--vv-bottom)}
+html.nk-kb .toast{bottom:calc(var(--vv-bottom) + 16px)}
 /* 맨 위에서 당겨서 새로 고침 (2026-12-18, 스토어 앱·홈 화면 냉큼). 크롬 탭은 크롬이 원래 해 줘요 */
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.14);display:grid;place-items:center;opacity:0;transform:translateY(-56px) scale(.6);pointer-events:none}
 #ptr svg{width:22px;height:22px;fill:none;stroke:var(--t3,#8B95A1);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -2892,6 +2899,32 @@ function syncBgLock(){
   document.querySelectorAll('.app > header, main, .bottom-nav').forEach(el => { el.inert = on; });
   if(window.setMoveBlocking) setMoveBlocking(on);
 }
+// ── 자판이 뜨면 창을 자판 위로 올리기 (사용자 제보 2026-12-25) ─────────────
+// 자판은 화면을 줄이지 않고 그냥 덮어요. 그래서 덮인 만큼 재서 창을 줄이고, 쓰던 칸이 가려졌으면 보이게 올려요.
+function keyboardUp(){ return document.documentElement.classList.contains('nk-kb'); }
+function fitKeyboard(){
+  const vv = window.visualViewport, root = document.documentElement; if(!vv) return;
+  const full = document.getElementById('modalBackdrop').getBoundingClientRect().height || Math.max(innerHeight, root.clientHeight);
+  // 주소 줄이 접히는 정도(100px 아래)와 화면 확대는 자판으로 안 봐요
+  const up = Math.abs(vv.scale - 1) < .01 && full - vv.height > 100;
+  root.classList.toggle('nk-kb', up);
+  if(!up){ root.style.removeProperty('--vv-top'); root.style.removeProperty('--vv-bottom'); return; }
+  const top = Math.max(0, vv.offsetTop);
+  root.style.setProperty('--vv-top', top + 'px');
+  root.style.setProperty('--vv-bottom', Math.max(0, full - top - vv.height) + 'px');
+}
+function showFocusedField(){
+  const el = document.activeElement, box = el && el.closest && el.closest('.modal,#onboard');
+  if(!keyboardUp() || !box || !el.matches('input,textarea,select')) return;
+  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), gap = 16;
+  if(r.height > b.height - gap * 2) return; // 칸이 남은 자리보다 크면 커서 자리는 휴대폰이 맞춰요
+  if(r.bottom > b.bottom - gap) box.scrollTop += r.bottom - b.bottom + gap;
+  else if(r.top < b.top + gap) box.scrollTop -= b.top + gap - r.top;
+}
+if(window.visualViewport){
+  visualViewport.addEventListener('resize', () => { fitKeyboard(); showFocusedField(); });
+  visualViewport.addEventListener('scroll', fitKeyboard);
+}
 // ── 끌어내려 닫기 + 목록 끝 늘어나기 (2026-12-17) ─────────────
 // 창 맨 위에서 아래로 끌면 창이 손가락을 따라 내려가고, 많이 내리거나 빠르게 내리면 닫혀요. 조금만 내리면 제자리로 돌아가요.
 // 기다리는 창(레시피 정리·사진 읽기)은 끌어내리면 닫히지 않고 아래 띠로 내려가요. 정리는 계속돼요(2026-12-25).
@@ -2926,15 +2959,14 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
     let mode = null, el = null;
     if(modal){ mode = modal.contains(t) && matchMedia('(max-width:759px)').matches ? 'modal' : modal.contains(t) ? null : 'block'; el = modal; }
     else if(!document.getElementById('nkMenu').hidden){ mode = t.closest && t.closest('.dr-sheet') ? null : 'block'; }
-    else if(RUB()){ mode = 'page'; el = document.querySelector('.page.active'); }
+    else if(RUB() && !keyboardUp()){ /* 자판이 떠 있으면 화면을 그냥 밀 수 있게 둬요 */ mode = 'page'; el = document.querySelector('.page.active'); }
     if(!mode || (mode === 'page' && ptrBusy)) return; // 새로 고치는 동안엔 화면 당기기만 쉬어요(창·메뉴 처리는 그대로)
     if(mode !== 'block' && t.closest && (t.closest('textarea,input[type=range],.cam-view') || innerScroller(t, mode === 'modal' ? el : null))) return;
     g = {mode, el, x0:p.clientX, y0:p.clientY, dir:0, anchor:null, off:0, ly:p.clientY, lt:e.timeStamp, v:0};
   }, {passive:true});
   const onMove = e => {
     if(!g) return;
-    const kb = window.visualViewport && visualViewport.height < innerHeight - 100; // 키보드가 떠 있으면 손으로 밀어 버튼을 찾을 수 있게 막지 않아요
-    if(g.mode === 'block'){ if(e.cancelable && !kb) e.preventDefault(); return; }
+    if(g.mode === 'block'){ if(e.cancelable) e.preventDefault(); return; }
     const p = e.touches[0], y = p.clientY;
     if(!g.dir){
       const dx = p.clientX - g.x0, dy = y - g.y0;
@@ -2952,7 +2984,7 @@ const rubber = (d, lim) => Math.sign(d) * lim * (1 - 1 / (Math.abs(d) * 0.55 / l
     let top, bottom;
     if(g.mode === 'modal'){
       top = el.scrollTop <= 0; bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
-      if(top && bottom && e.cancelable && !kb) e.preventDefault(); // 스크롤할 게 없는 창: 뒤 화면이 따라 움직이지 않게
+      if(top && bottom && e.cancelable) e.preventDefault(); // 스크롤할 게 없는 창: 뒤 화면이 따라 움직이지 않게
     }
     else { const se = document.scrollingElement; top = se.scrollTop <= 0; bottom = se.scrollTop + innerHeight >= se.scrollHeight - 1; }
     if(g.anchor === null){
