@@ -522,6 +522,7 @@ html.nk-rubber,html.nk-rubber body,html.nk-rubber .modal{overscroll-behavior-y:n
    창 안에서 맨 아래 버튼까지 밀어 볼 수 있어요. --vv-top·--vv-bottom은 JS(fitKeyboard)가 재서 넣어요 */
 html.nk-kb .modal-backdrop{padding-top:calc(var(--vv-top) + 8px);padding-bottom:calc(var(--vv-bottom) + 8px)}
 html.nk-kb .modal{max-height:100%}
+html.nk-kb .app{padding-bottom:calc(92px + var(--vv-bottom))}
 html.nk-kb #onboard{top:var(--vv-top);bottom:var(--vv-bottom)}
 html.nk-kb .toast{bottom:calc(var(--vv-bottom) + 16px)}
 /* 맨 위에서 당겨서 새로 고침 (2026-12-18, 스토어 앱·홈 화면 냉큼). 크롬 탭은 크롬이 원래 해 줘요 */
@@ -2903,7 +2904,7 @@ function syncBgLock(){
 function keyboardUp(){ return document.documentElement.classList.contains('nk-kb'); }
 function fitKeyboard(){
   const vv = window.visualViewport, root = document.documentElement; if(!vv) return;
-  const full = document.getElementById('modalBackdrop').getBoundingClientRect().height || innerHeight;
+  const full = document.getElementById('modalBackdrop').getBoundingClientRect().height || Math.max(innerHeight, root.clientHeight);
   // 주소 줄이 접히는 정도(100px 아래)와 화면 확대는 자판으로 안 봐요
   const up = Math.abs(vv.scale - 1) < .01 && full - vv.height > 100;
   root.classList.toggle('nk-kb', up);

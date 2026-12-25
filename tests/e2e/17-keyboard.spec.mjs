@@ -50,3 +50,20 @@ test('자판이 떠 있을 때 알림은 자판 위에 보여요', async ({ page
   const t = await page.locator('#toast').boundingBox();
   expect(t.y + t.height).toBeLessThanOrEqual(H - 400);
 });
+
+test('자판이 떠도 내 정보 화면과 첫 화면을 끝까지 볼 수 있어요', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#obEmailStart').click();
+  await expect(page.locator('#authEmail')).toBeFocused();
+  await setKeyboard(page, 400);
+  const H = await page.evaluate(() => innerHeight);
+  const ob = await page.locator('#onboard').boundingBox();
+  expect(ob.y + ob.height).toBeLessThanOrEqual(H - 400);
+  await setKeyboard(page, 0);
+  await signUp(page);
+  await page.evaluate(() => navigate('more'));
+  await setKeyboard(page, 400);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const foot = await page.locator('main footer').boundingBox();
+  expect(foot.y + foot.height).toBeLessThanOrEqual(H - 400);
+});
