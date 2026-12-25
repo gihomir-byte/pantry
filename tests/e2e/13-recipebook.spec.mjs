@@ -193,3 +193,48 @@ test('인스타그램 사진은 가져온 날 작게 저장하고, 먼저 저장
   release();
   await expect.poll(() => page.evaluate(() => recipes.find(r => r.name === '닭갈비')?.image.slice(0, 15))).toBe('data:image/jpeg');
 });
+
+test('유튜브 영상이 비공개돼도 저장해 둔 사진이 나와요', async ({ page }) => {
+  let open = true;
+  const photo = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#c0502a"/></svg>';
+  await page.route(/^https:\/\/(i\.ytimg|img\.youtube)\.com\//, route => open
+    ? route.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: photo }) : route.abort());
+  await signUp(page);
+  await tab(page, '레시피');
+  await page.evaluate(url => openRecipeEditor({ url, source: 'youtube', name: '계란볶음밥' }), YT);
+  await page.locator('#reIng').fill('계란 2개');
+  await page.getByRole('button', { name: '레시피북에 넣기' }).click();
+  const kept = () => page.evaluate(async () => (await sb.from('recipe_photos').select('photo').eq('household_id', currentHouseholdId)).data?.[0]?.photo.slice(0, 15));
+  await expect.poll(kept).toBe('data:image/jpeg');
+  await waitSaved(page);
+
+  open = false; // 영상 주인이 비공개로 바꿨어요
+  await page.reload();
+  await openBook(page);
+  await expect(active(page).locator('.rb-thumb img').first()).toHaveAttribute('src', /^data:image\/jpeg/);
+  await active(page).getByText('계란볶음밥').first().click();
+  await expect(modal(page).locator('a.rd-hero img')).toHaveAttribute('src', /^data:image\/jpeg/);
+});
+
+test('저장해 둔 레시피 사진은 다른 냉장고에서 못 봐요', async ({ page, browser }) => {
+  await signUp(page);
+  const hid = await page.evaluate(async () => {
+    const { error } = await sb.from('recipe_photos').insert({ household_id: currentHouseholdId, video_id: 'abcdefghijk', photo: 'data:image/jpeg;base64,AAAA' });
+    if (error) throw new Error(error.message);
+    return currentHouseholdId;
+  });
+  const other = await (await browser.newContext()).newPage();
+  await signUp(other);
+  const seen = await other.evaluate(async hid => {
+    const read = await sb.from('recipe_photos').select('video_id').eq('household_id', hid);
+    const write = await sb.from('recipe_photos').insert({ household_id: hid, video_id: 'zzzzzzzzzzz', photo: 'data:image/jpeg;base64,AAAA' });
+    return { rows: read.data.length, blocked: !!write.error };
+  }, hid);
+  expect(seen).toEqual({ rows: 0, blocked: true });
+  await other.context().close();
+});
+
+test('쇼츠 레시피에 직접 넣은 사진은 잘리지 않고 통째로 보여요', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => /class="thumb-v"/.test(recipeThumb({ id: 'a', name: '닭갈비', url: 'https://www.youtube.com/shorts/abcdefghijk', image: 'data:image/png;base64,AAAA' })))).toBe(true);
+});
