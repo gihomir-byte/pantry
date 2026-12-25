@@ -1,4 +1,4 @@
-import { test, expect, signUp, addIngredient, waitSaved, tab, foodRow, closeFirstTimePopup } from './helpers.mjs';
+import { test, expect, signUp, addIngredient, waitSaved, tab, foodRow, closeFirstTimePopup, allowConsoleError } from './helpers.mjs';
 
 const modal = page => page.locator('#modalContent');
 
@@ -183,6 +183,69 @@ test('재료를 누르면 바로 고치는 화면이 열리고, 칸을 바꾸면
   await expect(modal(page).locator('.loc-pick button.on')).toHaveText('냉동');
   await expect(modal(page).locator('#itemExpiry')).toHaveValue('2030-01-15');
   await expect(modal(page).locator('#itemNote')).toHaveValue('편의점');
+});
+
+test('저장이 서버로 가는 동안 이름을 고쳐도 새로 고침하면 그대로예요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '휘핑크림');
+  await waitSaved(page);
+  // 첫 저장을 붙잡아 두고, 그 사이에 이름을 고쳐요 (사용자 제보 2026-12-25)
+  let release, started;
+  const held = new Promise(r => { release = r; });
+  const onWay = new Promise(r => { started = r; });
+  let first = true;
+  await page.route('**/rpc/save_household_patch', async route => {
+    if (first) { first = false; started(); await held; }
+    await route.continue();
+  });
+  await foodRow(page, '휘핑크림').locator('.food-info').click();
+  await modal(page).locator('.loc-pick').getByRole('button', { name: '냉동', exact: true }).click();
+  await onWay;
+  await modal(page).locator('#itemName').fill('생크림');
+  await modal(page).locator('#itemName').blur();
+  release();
+  await modal(page).getByRole('button', { name: '다 했어요' }).click();
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '생크림')).toHaveCount(1);
+  await expect(foodRow(page, '휘핑크림')).toHaveCount(0);
+});
+
+test('고치자마자 다른 앱으로 가서 저장이 끊겨도, 돌아오면 다시 저장돼요', async ({ page }) => {
+  allowConsoleError(page, /가족 데이터 저장 오류/);
+  await signUp(page);
+  await addIngredient(page, '휘핑크림');
+  await waitSaved(page);
+  const hide = on => page.evaluate(v => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => v });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, on);
+  let cut = 0;
+  await page.route('**/rpc/save_household_patch', route => { cut++; return route.abort(); });
+  await foodRow(page, '휘핑크림').locator('.food-info').click();
+  await modal(page).locator('#itemName').fill('생크림');
+  await hide(true);
+  await expect.poll(() => cut).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => nkSaveFailed)).toBe(true);
+  await page.unroute('**/rpc/save_household_patch');
+  await hide(false);
+  await expect.poll(() => page.evaluate(() => nkSaveFailed)).toBe(false);
+  await page.reload();
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '생크림')).toHaveCount(1);
+});
+
+test('재료 이름을 다 지우고 닫으면 원래 이름으로 남아요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '휘핑크림');
+  await foodRow(page, '휘핑크림').locator('.food-info').click();
+  const name = modal(page).locator('#itemName');
+  await name.press('End');
+  for (let i = 0; i < 4; i++) await name.press('Backspace');
+  await expect(name).toHaveValue('');
+  await modal(page).getByRole('button', { name: '다 했어요' }).click();
+  await expect(foodRow(page, '휘핑크림')).toHaveCount(1);
 });
 
 test('재료 그림은 재료에 맞고, 그림이 없으면 첫 글자가 나와요', async ({ page }) => {
