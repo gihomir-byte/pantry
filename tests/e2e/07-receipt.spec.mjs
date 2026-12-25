@@ -1,4 +1,4 @@
-import { test, expect, signUp, tab, foodRow, allowConsoleError } from './helpers.mjs';
+import { test, expect, signUp, tab, foodRow, allowConsoleError, kstDate } from './helpers.mjs';
 
 const modal = page => page.locator('#modalContent');
 
@@ -8,7 +8,8 @@ const FAKE_RECEIPT = {
     { name: '우유', original: '서울우유 1L', qty: 1, unit: 'L', category: '유제품', location: '냉장', expiry: '2030-01-02', price: 2500 },
     { name: '대파', original: '대파 1단', qty: 1, unit: '대', category: '채소', location: '냉장', expiry: '2030-01-05', price: 1500 },
   ],
-  purchaseDate: '2026-12-17', total: 4000, store: '동네마트',
+  // 7일이 지난 영수증은 앱이 냉장고에도 넣을지 따로 물어봐서, 늘 오늘 산 것으로 해요.
+  purchaseDate: kstDate(), total: 4000, store: '동네마트',
 };
 
 test('영수증 사진을 넣으면 확인 화면을 거쳐 냉장고와 가계부에 들어가요', async ({ page }) => {

@@ -1,13 +1,8 @@
-import { test, expect, signUp, waitSaved, tab } from './helpers.mjs';
+import { test, expect, signUp, waitSaved, tab, kstDate } from './helpers.mjs';
 
 const modal = page => page.locator('#modalContent');
 const ledgerPage = page => page.locator('[id^=page-].active');
 
-// 서울 날짜로 YYYY-MM-DD
-function kstDate(offsetDays = 0) {
-  const d = new Date(Date.now() + 9 * 3600e3 + offsetDays * 864e5);
-  return d.toISOString().slice(0, 10);
-}
 function lastMonthDate() {
   const [y, m] = kstDate().split('-').map(Number);
   const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;

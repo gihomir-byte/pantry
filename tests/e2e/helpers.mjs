@@ -125,3 +125,9 @@ export function foodRow(page, name) {
 export async function waitSaved(page) {
   await page.evaluate(async () => { await window.flushCloudSave(); });
 }
+
+// 한국 날짜(YYYY-MM-DD). 시험에 날짜를 박아 두면 며칠 뒤 저절로 실패해서, 오늘 기준으로 만들어요.
+export function kstDate(offsetDays = 0) {
+  const d = new Date(Date.now() + 9 * 3600e3 + offsetDays * 864e5);
+  return d.toISOString().slice(0, 10);
+}
