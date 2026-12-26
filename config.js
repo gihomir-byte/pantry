@@ -11,6 +11,11 @@ window.APP_CONFIG = {
   // 비어 있으면 앱 구독 화면에 "곧 열려요"로 보여요. 비밀 키(sk_)는 절대 여기 넣지 않아요.
   REVENUECAT_IOS_KEY: "",
   REVENUECAT_ANDROID_KEY: "",
+  // 스토어 후기 쓰기 주소. 앱이 스토어에 올라간 뒤 넣으면 그 앱의 三 메뉴에 [스토어에 후기 쓰기]가 나타나요. 비어 있으면 안 보여요.
+  // 아이폰: https://apps.apple.com/app/id앱번호?action=write-review
+  // 안드로이드: https://play.google.com/store/apps/details?id=kr.naengkeum.app
+  STORE_REVIEW_URL_IOS: "",
+  STORE_REVIEW_URL_ANDROID: "",
   // 웹 알림(웹 푸시) 공개 키. 짝이 되는 비밀 키는 Supabase Secrets(VAPID_PRIVATE_KEY)에만 있어요.
   VAPID_PUBLIC_KEY: "BL4CoE29lydtIXGtj77K1F_Cc5P3VyKNErVTFroUzGPmNUY9RIwpzw8s85vNhvA0cewrbu450gWIYXAJY1uWk3w"
 };

@@ -102,6 +102,12 @@ Certificates, Identifiers & Profiles → Identifiers → `kr.naengkeum.app`
 4. 몇 초 뒤 "이 냉장고는 구독 중이에요"가 보이면 성공. 같은 냉장고 가족 폰에서도 구독 중으로 보여요.
 5. 샌드박스에서는 한 달이 5분이라 5분마다 갱신돼요. 해지하면 몇 분 뒤 "무료"로 돌아오는지 봐요.
 
+## 6. 스토어에 올라간 뒤: 후기 쓰기 줄 켜기
+
+- `config.js`의 `STORE_REVIEW_URL_IOS`에 `https://apps.apple.com/app/id앱번호?action=write-review`를 넣고 새로 빌드해요.
+  앱번호는 App Store Connect → 앱 정보 → Apple ID(숫자)예요. 안드로이드는 `STORE_REVIEW_URL_ANDROID`예요.
+- 그러면 스토어 앱의 三 메뉴 맨 아래에 [스토어에 후기 쓰기]가 나타나요. 후기에는 포인트를 주지 않아요(스토어 규칙).
+
 ## 앱이 어떻게 동작하나요
 
 - 구독은 **냉장고에 붙어요**. RevenueCat 사용자 번호 = 냉장고 번호. 가족 누구나 결제할 수 있고, 가족 모두 혜택을 받아요.
