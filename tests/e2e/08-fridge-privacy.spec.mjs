@@ -30,10 +30,12 @@ test('가족이 아닌 사람은 남의 냉장고를 서버에서 직접 읽거�
     out.pointsError = !!pts.error;
     const mission = await sb.rpc('record_mission_step', { p_household_id: hid, p_step: 'new', p_day: null });
     out.missionError = !!mission.error;
+    const fix = await sb.rpc('report_receipt_fix', { p_household_id: hid, p_fixes: [] });
+    out.fixError = !!fix.error;
     return out;
   }, hidA);
 
-  expect(result).toEqual({ households: 0, members: 0, saveError: true, pointsError: true, missionError: true });
+  expect(result).toEqual({ households: 0, members: 0, saveError: true, pointsError: true, missionError: true, fixError: true });
 
   // A의 냉장고는 그대로예요
   await a.reload();
