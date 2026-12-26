@@ -1,4 +1,4 @@
-// 냉장고 구독(월 5,900원)과 포인트 쿠폰 → 스토어 결제 잇기 (2026-12-17)
+// 냉장고 구독(월 4,900원)과 포인트 쿠폰 → 스토어 결제 잇기 (2026-12-17)
 // 구독은 사람이 아니라 냉장고에 붙어요. 가족 모두 혜택, 다른 냉장고에는 안 넘어가요.
 // 진짜 애플 결제는 시험할 수 없어서, 결제 알림(store-webhook)이 하는 일은 서버 함수를 직접 불러서 흉내 내요.
 import { execFileSync } from 'node:child_process';
@@ -30,7 +30,7 @@ async function openSub(page) {
 test('웹에서는 구독 안내와 약관·개인정보 링크가 보이고, 결제 버튼은 없어요', async ({ page }) => {
   await signUp(page);
   await openSub(page);
-  await expect(modal(page)).toContainText('냉장고 하나에 월 5,900원');
+  await expect(modal(page)).toContainText('냉장고 하나에 월 4,900원');
   await expect(modal(page)).toContainText('가족 모두 함께');
   await expect(modal(page)).toContainText('구독은 냉큼 앱(아이폰)에서 할 수 있어요');
   await expect(modal(page)).toContainText('저절로 결제돼요');
@@ -111,7 +111,7 @@ test('포인트 쿠폰: 구독 전이면 1회용 코드를 받고, 그 코드로
   const hid = await page.evaluate(() => currentHouseholdId);
   const code = `NKTEST${Date.now()}`;
   sql(`insert into public.store_offer_codes(code, created_at) values (${lit(code)}, now() - interval '10 years')`);
-  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 4900, '구독 시험')`);
 
   const got = await page.evaluate(async hid => {
     const claim = await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() });
@@ -138,11 +138,11 @@ test('포인트 쿠폰: 구독 전이면 1회용 코드를 받고, 그 코드로
   expect(sql(`select status from public.free_month_coupons where id = ${lit(got.couponId)}::uuid`)).toBe('used');
 });
 
-test('포인트 쿠폰: 구독 중에 건 다음 달 0원이 안 되고 돈이 나가면 5,900P를 돌려줘요', async ({ page }) => {
+test('포인트 쿠폰: 구독 중에 건 다음 달 0원이 안 되고 돈이 나가면 4,900P를 돌려줘요', async ({ page }) => {
   await signUp(page);
   const hid = await page.evaluate(() => currentHouseholdId);
   setSub(hid);
-  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 4900, '구독 시험')`);
   const r = await page.evaluate(async hid => {
     await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() });
     const c = (await sb.rpc('get_points', { p_household_id: hid })).data.coupon;
@@ -155,11 +155,11 @@ test('포인트 쿠폰: 구독 중에 건 다음 달 0원이 안 되고 돈이 �
   // 쿠폰을 건 바로 다음 날 결제(애플이 하루 전에 미리 결제)는 그대로 두고, 그다음 갱신에 0원이 돼야 해요
   settle(hid, 'RENEWAL', 'NORMAL', null, "now() + interval '1 day'");
   expect(sql(`select status from public.free_month_coupons where id = ${lit(r.couponId)}::uuid`)).toBe('sent');
-  // 그다음 갱신도 돈이 나가면 → 5,900P를 돌려줘요
+  // 그다음 갱신도 돈이 나가면 → 4,900P를 돌려줘요
   settle(hid, 'RENEWAL', 'NORMAL', null, "now() + interval '31 days'");
   expect(sql(`select status from public.free_month_coupons where id = ${lit(r.couponId)}::uuid`)).toBe('returned');
   const bal = await page.evaluate(async hid => (await sb.rpc('get_points', { p_household_id: hid })).data.balance, hid);
-  expect(bal).toBe(5900);
+  expect(bal).toBe(4900);
   // 같은 알림이 또 와도 두 번 정리하지 않아요
   const evId = `dup-${Date.now()}`;
   const once = sql(`select public.store_settle_coupons(${lit(evId)}, ${lit(hid)}::uuid, 'EXPIRATION', null, null, null, now())`);
@@ -172,7 +172,7 @@ test('포인트 쿠폰: 다음 달 0원이 되면 쓴 것으로 정리돼요', a
   await signUp(page);
   const hid = await page.evaluate(() => currentHouseholdId);
   setSub(hid);
-  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 4900, '구독 시험')`);
   const id = await page.evaluate(async hid => {
     await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() });
     const c = (await sb.rpc('get_points', { p_household_id: hid })).data.coupon;
@@ -195,7 +195,7 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
       set(v) { cfg = Object.assign({}, v, { REVENUECAT_IOS_KEY: 'appl_test' }); },
     });
     const ok = v => Promise.resolve(v);
-    const pkg = { identifier: '$rc_monthly', product: { identifier: 'naengkeum_monthly', priceString: '₩5,900',
+    const pkg = { identifier: '$rc_monthly', product: { identifier: 'naengkeum_monthly', priceString: '₩4,900',
       discounts: [{ identifier: 'free_month', price: 0, priceString: '₩0', periodUnit: 'MONTH', periodNumberOfUnits: 1 }] } };
     window.Capacitor = {
       isNativePlatform: () => true,
@@ -222,7 +222,7 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
   const hid = await page.evaluate(() => currentHouseholdId);
   const uid = await page.evaluate(() => currentUser.id);
   await openSub(page);
-  const buy = modal(page).getByRole('button', { name: '월 ₩5,900로 구독하기' });
+  const buy = modal(page).getByRole('button', { name: '월 ₩4,900로 구독하기' });
   await expect(buy).toBeVisible();
   await expect(modal(page).getByRole('button', { name: '구독 다시 불러오기' })).toBeVisible();
   // 창을 열기만 해서는 "누가 결제했는지"를 적지 않아요
@@ -238,7 +238,7 @@ test('아이폰 앱: [구독하기]로 결제하면 그 냉장고 번호로 결�
   expect(calls).toContainEqual(['purchasePackage', '$rc_monthly']);
 
   // 포인트 쿠폰: 결제 창을 닫으면 쿠폰이 그대로 남고, 끝까지 하면 걸어 둔 쿠폰이 돼요
-  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 5900, '구독 시험')`);
+  sql(`select public.admin_adjust_points(${lit(hid)}::uuid, 4900, '구독 시험')`);
   await page.evaluate(async hid => { await sb.rpc('claim_free_month', { p_household_id: hid, p_request_id: crypto.randomUUID() }); await refreshPoints(); }, hid);
   await page.locator('#modalContent .modal-x').click();
   await openSub(page);
@@ -268,7 +268,7 @@ test('구독 창이 늦게 불러와져도 다른 창을 덮어쓰지 않아요'
 test('앱 소개 페이지와 이용약관 페이지가 열려요', async ({ page }) => {
   await page.goto('/about.html');
   await expect(page.locator('h1')).toHaveText('냉큼');
-  await expect(page.locator('body')).toContainText('냉장고 구독 월 5,900원');
+  await expect(page.locator('body')).toContainText('냉장고 구독 월 4,900원');
   await expect(page.locator('body')).toContainText('fridzip.help@gmail.com');
   await page.getByRole('link', { name: '이용약관' }).click();
   await expect(page.locator('h1')).toContainText('이용약관');

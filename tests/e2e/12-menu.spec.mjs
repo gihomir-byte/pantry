@@ -12,7 +12,7 @@ test('三 메뉴의 내 포인트 창과 포인트 내역이 열려요', async (
   await signUp(page);
   await menu(page, /내 포인트/);
   await expect(modal(page)).toContainText('모은 포인트');
-  await expect(modal(page)).toContainText('5,900P');
+  await expect(modal(page)).toContainText('4,900P');
   await modal(page).getByRole('button', { name: '포인트 내역 보기' }).click();
   await expect(modal(page)).toContainText(/내역|아직/);
 });
