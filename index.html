@@ -6083,7 +6083,7 @@ async function sendReceiptFix(btn){
     if(receiptFix === mine) receiptFix = null;
     const el = document.getElementById('celeFix');
     if(el && el.contains(btn)) el.innerHTML = `<div class="cele-ms" role="status"><span>✓</span><div><b>알려 줘서 고마워요</b><small>${data.earned > 0 ? `${data.earned}P를 받았어요` : data.today_earned ? '포인트는 하루에 한 번 받아요' : '더 잘 읽게 고칠게요'}</small></div></div>`;
-    if(data.earned > 0) refreshPoints();
+    if(data.earned > 0 || data.today_earned) refreshPoints(); // 답을 못 받고 다시 눌렀을 때도 숫자를 맞춰요
   }catch(e){ console.warn('[receipt-fix] send', e); showToast('보내지 못했어요. 다시 눌러 주세요'); btn.disabled = false; }
 }
 // ===== 오늘의 냉장고 미션 (매일 1분) =====
