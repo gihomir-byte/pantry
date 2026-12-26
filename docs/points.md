@@ -11,6 +11,10 @@
 - 앱 안에서 의견을 보내면 냉장고마다 처음 한 번 1,000P (사용자 결정 2026-12-26, `20261226_bonus_points.sql`). 의견이 앱에 반영되면 1,000P 더: 운영자가 Table Editor → `app_feedback`에서 `adopted`를 TRUE로 바꾸면 들어가요.
   스토어 후기·별점과 절대 엮지 않아요. 애플·구글이 보상 받은 후기를 금지해요. 후기를 썼는지 묻거나 의견 뒤에 후기를 부탁하지 않아요.
   들어온 의견은 Supabase Table Editor → `app_feedback`에서 봐요.
+- 영수증에서 잘못 읽은 이름을 고친 뒤 [알려주기]를 누르면 냉장고마다 하루 한 번 50P (사용자 결정 2026-12-26, `20261226_receipt_fix.sql`).
+  진짜 사진 읽기 결과에 있던 이름인지 서버가 확인해요. 알려 준 이름은 Supabase Table Editor → `receipt_name_fixes`에서 봐요.
+  자주 틀리는 이름: `select read_name, printed_name, fixed_name, count(*) from public.receipt_name_fixes group by 1, 2, 3 order by 4 desc;`
+  → 많이 나온 것은 `supabase/functions/receipt-ocr/index.ts`의 이름 정리 예시에 넣어요.
 - 미션이 아닌 보너스는 모두 `nk_give_bonus(냉장고, 종류, 열쇠, 포인트, 누가)`로만 줘요. 같은 냉장고에 같은 종류·열쇠는 한 번만이고, 이미 줬으면 0을 돌려줘요. 내역 이름은 `index.html`의 `PT_BONUS`에 있어요.
 - 포인트는 구독료로만. 현금·다른 냉장고로 옮기기 없음.
 - 유효기간 1년(사용자 결정 2026-12-02): 들어온 포인트마다 묶음(point_lots)으로 남기고, 모은 날 + 1년이 되는 날(한국 시간) 사라져요.

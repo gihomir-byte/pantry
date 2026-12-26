@@ -22,6 +22,8 @@ if [ -f tests/db/schema.sql ]; then
       psql_run -f "$f" > /dev/null
     fi
   done
+  # schema.sql 은 구조만 있어서, 진짜 서버에 있는 무료 횟수(20261202_free_limits.sql)를 넣어요
+  psql_run -c "insert into public.ai_limits(kind, monthly_limit) values ('receipt', 5), ('recipe', 10) on conflict (kind) do nothing;"
 else
   echo "tests/db/schema.sql 이 없어요. tests/README.md 의 '서버 구조 새로 뽑기'를 해 주세요."
   exit 1
