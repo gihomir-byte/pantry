@@ -6494,9 +6494,11 @@ async function doClaimFreeMonth(){
     if(btn){ btn.disabled = false; btn.textContent = '다시 받기'; }
   } finally { claimBusy = false; }
 }
+// 쿠폰을 받을 때 뺀 포인트만큼 돌려줘요 (예전 5,900P 쿠폰은 5,900P)
+function couponPts(){ const d = ptsData(); return (d && d.coupon && d.coupon.points) || pointsGoal(); }
 function askReturnFreeMonth(id){
   openModal(`<div class="modal-top"><h3>쿠폰을 취소할까요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">쿠폰이 없어지고 ${pointsGoal().toLocaleString()}P가 다시 들어와요. 나중에 언제든 다시 받을 수 있어요</p>
+    <p class="hint">쿠폰이 없어지고 ${couponPts().toLocaleString()}P가 다시 들어와요. 나중에 언제든 다시 받을 수 있어요</p>
     <div class="modal-actions" style="margin-top:14px"><button class="btn ghost" style="flex:1" onclick="openPointsSheet()">그대로 두기</button><button class="btn" style="flex:1" id="returnBtn" onclick="doReturnFreeMonth('${esc(id)}')">취소하기</button></div>`);
 }
 let returnBusy = false;
@@ -6507,7 +6509,7 @@ async function doReturnFreeMonth(id){
   try{
     const {data, error} = await sb.rpc('return_free_month', {p_household_id: currentHouseholdId, p_coupon_id: id});
     if(error) throw error;
-    if(data && data.ok) showToast(`쿠폰을 취소하고 ${pointsGoal().toLocaleString()}P를 돌려받았어요`);
+    if(data && data.ok) showToast(`쿠폰을 취소하고 ${couponPts().toLocaleString()}P를 돌려받았어요`);
     else if(data && data.reason === 'ALREADY_SENT') showToast('이미 결제에 걸어 둔 쿠폰이라 취소할 수 없어요');
     else if(data && data.reason === 'ALREADY_USED') showToast('이미 쓴 쿠폰이에요');
     else showToast('쿠폰을 찾지 못했어요');
