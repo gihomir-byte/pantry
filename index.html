@@ -373,7 +373,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .dr-h{font-size:13px;color:var(--muted);font-weight:600;padding:4px 20px 4px}
 .dr-row{display:flex;align-items:center;gap:12px;padding:0 20px;min-height:48px;font-size:15px;color:var(--text);width:100%;border:0;background:none;text-align:left;text-decoration:none;font-family:inherit}
 .dr-row:active{background:var(--surface-2)}
-.dr-row .dr-note{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.dr-row .dr-note:empty{display:none}
+.dr-row[hidden]{display:none}.dr-row .dr-note{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.dr-row .dr-note:empty{display:none}
 .sub-legal{margin:16px 0 6px;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}.sub-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px}.sub-links .text-btn{font-size:12.5px}
 .dr-row .svg-ico{color:var(--muted)}
 .dr-row .grow{flex:1}
@@ -936,12 +936,14 @@ button.yn{padding:4px 8px;border-radius:8px}
 <div class="dr-sec"><div class="dr-h">도움</div>
 <button class="dr-row" onclick="closeMenu();openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" id="menuFeedbackRow" hidden onclick="closeMenu();openFeedback()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span class="grow">의견 보내기<small id="menuFeedbackText" class="dr-note"></small></span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec"><div class="dr-h">설정</div>
 <button class="dr-row" onclick="closeMenu();navigate('more')"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span class="grow">내 정보</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();setTimeout(openLicenses,250)"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span class="grow">오픈소스·출처</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" id="menuReviewRow" hidden onclick="closeMenu();openStoreReview()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/></svg><span class="grow">스토어에 후기 쓰기<small class="dr-note">써 주시면 큰 힘이 돼요</small></span><span class="go" aria-hidden="true">›</span></button>
 </div>
 </div>
 </div>
@@ -6517,6 +6519,15 @@ async function doReturnFreeMonth(id){
 }
 // 포인트 내역 (가족 것까지, 최근 것부터)
 const PT_KIND = { mission_day: '오늘의 미션 3개 완료', coupon_claim: '한 달 무료 쿠폰 받기', coupon_return: '쿠폰을 쓰지 않아 돌려받음', adjust: '냉큼에서 조정', expire: '1년이 지나 사라짐' };
+// 보너스 종류별 이름. 서버 nk_give_bonus의 p_type과 같아요 (20261226_bonus_points.sql)
+const PT_BONUS = {
+  feedback: '의견 보내기',
+  feedback_adopted: '보낸 의견이 앱에 반영됐어요',
+  friend_join: '친구 초대로 시작했어요',
+  friend_invite: '친구 초대 성공',
+  waste_challenge: '7일 냉장고 파먹기 성공',
+  receipt_fix: '잘못 읽은 이름 알려주기',
+};
 let ptHist = [];
 async function openPointHistory(more){
   if(!currentHouseholdId) return;
@@ -6530,7 +6541,7 @@ async function openPointHistory(more){
   }catch(e){ console.warn('[points] history', e); showToast('내역을 불러오지 못했어요'); if(!more) return; page = []; }
   ptHist = ptHist.concat(page);
   const md = s => { const [y,m,dd] = String(s).split('-'); return `${+m}월 ${+dd}일`; };
-  const rows = ptHist.map(h=>`<div class="pt-hrow"><div class="grow"><b>${PT_KIND[h.kind]||'포인트'}</b><small>${md(h.day || h.kst_date)}${h.kind==='mission_day' && h.mine ? ' · 내가 완료' : h.kind==='mission_day' ? ' · 가족이 완료' : ''}</small></div><span class="${h.delta>0?'up':'down'}">${h.delta>0?'+':'−'}${Math.abs(h.delta).toLocaleString()}P</span></div>`).join('');
+  const rows = ptHist.map(h=>`<div class="pt-hrow"><div class="grow"><b>${h.kind==='bonus' ? PT_BONUS[h.bonus]||'보너스 포인트' : PT_KIND[h.kind]||'포인트'}</b><small>${md(h.day || h.kst_date)}${h.kind==='mission_day' && h.mine ? ' · 내가 완료' : h.kind==='mission_day' ? ' · 가족이 완료' : ''}</small></div><span class="${h.delta>0?'up':'down'}">${h.delta>0?'+':'−'}${Math.abs(h.delta).toLocaleString()}P</span></div>`).join('');
   openModal(`<div class="modal-top"><h3>포인트 내역</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">지금 ${pointsTotal().toLocaleString()}P</p>
     ${rows ? `<div class="pt-hist">${rows}</div>` : '<p class="hint" style="margin:16px 0">아직 내역이 없어요. 오늘의 미션 3개를 다 하면 첫 포인트가 들어와요</p>'}
@@ -9464,8 +9475,93 @@ async function copyHelpMail(){
   catch(e){ showToast('주소를 길게 눌러 복사해 주세요'); }
 }
 
+// ── 의견 보내기 (사용자 결정 2026-12-26) ─────────────
+// 냉장고마다 처음 한 번 1,000P, 앱에 반영되면 1,000P 더(운영자가 서버 표에서 표시). 얼마를 줄지, 이미 받았는지는 서버(send_feedback, get_points의 feedback 칸)가 정해요.
+// 스토어 후기·별점과 엮지 않아요: 후기를 썼는지 묻지 않고, 의견을 보낸 뒤에도 후기를 부탁하지 않아요(애플·구글 규칙).
+// 서버 SQL(20261226_bonus_points.sql)을 실행하기 전에는 feedback 칸이 없어서 메뉴 줄이 안 보여요.
+const FB_MIN = 10, FB_MAX = 1000;
+let fbDraft = null;   // 쓰다 닫아도 남겨 둬요 {uid, text}
+let fbReq = null;     // 같은 글을 다시 보낼 때 쓰는 요청 번호 (두 번 들어가지 않게)
+let fbHid = null, fbBusy = false;
+function feedbackInfo(){ const d = ptsData(); return d && d.feedback ? d.feedback : null; }
+function renderMenuFeedback(){
+  const f = feedbackInfo();
+  const row = document.getElementById('menuFeedbackRow'); if(row) row.hidden = !f;
+  const t = document.getElementById('menuFeedbackText'); if(t) t.textContent = f && !f.earned ? `처음 한 번 ${(+f.points).toLocaleString()}P를 드려요` : '';
+}
+function fbLen(s){ return [...String(s).replace(/\s/g, '')].length; }
+function feedbackSheetOpen(){ const mc = document.getElementById('modalContent'); return !!(mc && mc.dataset.view === 'feedback' && modalOpen()); }
+function openFeedback(){
+  const f = feedbackInfo(); if(!f || !currentUser || !currentHouseholdId) return;
+  if(fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
+  const text = fbDraft && fbDraft.uid === currentUser.id ? fbDraft.text : '';
+  const gift = f.earned ? '처음 한 번 드리는 포인트는 이미 받았어요.'
+    : `냉장고마다 처음 한 번 <b>${(+f.points).toLocaleString()}P</b>를 드려요.`;
+  const more = f.adopt_points ? ` 앱에 반영되면 <b>${(+f.adopt_points).toLocaleString()}P</b>를 더 드려요.` : '';
+  openModal(`<div class="modal-top"><h3>의견 보내기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:8px 0 16px">${gift}${more}</p>
+    <div class="field"><label for="fbText">불편한 점이나 바라는 점</label><textarea id="fbText" rows="5" maxlength="${FB_MAX}" placeholder="예: 장보기 글씨가 더 크면 좋겠어요" oninput="feedbackInput(this)">${esc(text)}</textarea></div>
+    <p class="hint" id="fbMsg" role="status" style="margin-top:8px;min-height:20px"></p>
+    <div class="modal-actions"><button class="btn" id="fbSend" onclick="sendFeedback()">의견 보내기</button></div>`);
+  document.getElementById('modalContent').dataset.view = 'feedback';
+  feedbackCheck();
+}
+function feedbackInput(el){ fbDraft = {uid: currentUser && currentUser.id, text: el.value}; fbReq = null; feedbackCheck(); }
+function feedbackCheck(){
+  const el = document.getElementById('fbText'), btn = document.getElementById('fbSend'), msg = document.getElementById('fbMsg');
+  if(!el || !btn || !msg) return;
+  const n = fbLen(el.value);
+  el.readOnly = fbBusy;
+  btn.disabled = fbBusy || n < FB_MIN;
+  btn.textContent = fbBusy ? '보내는 중…' : '의견 보내기';
+  msg.textContent = n < FB_MIN ? `${FB_MIN - n}글자만 더 적어 주세요` : '';
+}
+async function sendFeedback(){
+  const el = document.getElementById('fbText');
+  if(fbBusy || !el || !sb || !currentUser || !fbHid || fbLen(el.value) < FB_MIN) return;
+  const hid = fbHid, uid = currentUser.id, text = el.value, req = fbReq || (fbReq = newReqId());
+  fbBusy = true; feedbackCheck();
+  let data = null;
+  try{
+    const r = await sb.rpc('send_feedback', {p_household_id: hid, p_request_id: req, p_body: text});
+    if(r.error) throw r.error;
+    data = r.data;
+  }catch(e){ console.warn('[feedback] send', e); if(/NOT_A_MEMBER/.test(e && e.message || '')) data = {reason:'NOT_A_MEMBER'}; }
+  fbBusy = false;
+  const open = feedbackSheetOpen() && fbHid === hid;   // 보내는 동안 다른 냉장고로 바꿨으면 그 창은 건드리지 않아요
+  if(data && data.ok){
+    if(fbDraft && fbDraft.uid === uid && fbDraft.text === text) fbDraft = null;
+    if(fbReq === req) fbReq = null;
+    if(open){
+      openModal(`<div class="modal-top"><h3>의견 고마워요</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <p class="hint" style="margin-top:8px">${data.earned > 0 ? `냉장고에 <b>${(+data.earned).toLocaleString()}P</b>가 들어갔어요. ` : ''}꼼꼼히 읽고 냉큼을 고칠게요.</p>
+        <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
+    } else { feedbackCheck(); showToast('의견을 보냈어요. 고마워요'); }
+    refreshPoints();
+    return;
+  }
+  const why = data && data.reason === 'TOO_MANY' ? '오늘은 다 보냈어요. 내일 또 보내 주세요'
+    : data && data.reason === 'TOO_SHORT' ? '조금만 더 길게 적어 주세요'
+    : data && data.reason === 'TOO_LONG' ? '글이 너무 길어요. 조금만 줄여 주세요'
+    : data && data.reason === 'NOT_A_MEMBER' ? '이제 이 냉장고에서는 보낼 수 없어요'
+    : '못 보냈어요. 인터넷을 확인해 주세요';
+  feedbackCheck();
+  if(!open){ showToast(why); return; }
+  document.getElementById('fbMsg').textContent = why;
+}
+// ── 스토어에 후기 쓰기 ─────────────
+// 보상 없이 부탁만 해요. 스토어에 올라간 뒤 config.js에 주소를 넣으면 그 스토어 앱에서만 보여요(웹에서는 안 보여요).
+function storeReviewUrl(){
+  if(!isNativeApp()) return '';
+  const c = window.APP_CONFIG || {}, p = rcPlatform();
+  return p === 'ios' ? (c.STORE_REVIEW_URL_IOS || '') : p === 'android' ? (c.STORE_REVIEW_URL_ANDROID || '') : '';
+}
+function renderMenuReview(){ const row = document.getElementById('menuReviewRow'); if(row) row.hidden = !storeReviewUrl(); }
+function openStoreReview(){ const url = storeReviewUrl(); if(url) window.open(url, '_blank'); }
+
 // 三 메뉴 열기·닫기
 function renderMenuPoints(){
+  renderMenuFeedback();
   const el = document.getElementById('menuPoints'); if(!el) return;
   const d = ptsData(), p = pointsTotal(), goal = pointsGoal(), pct = Math.min(100, Math.round(p / goal * 100));
   const sub = !d ? (ptsLoadFailed ? '포인트를 불러오지 못했어요' : '포인트를 불러오고 있어요')
@@ -9743,7 +9839,7 @@ async function returnCodeCoupon(couponId){
   finally{ subBusy = false; await refreshPoints(); loadSubCoupon(); }
 }
 function openMenu(){
-  renderMenuPoints(); refreshPoints(); renderMenuSub(); loadSubscription();
+  renderMenuPoints(); refreshPoints(); renderMenuSub(); loadSubscription(); renderMenuReview();
   const m = document.getElementById('nkMenu'); m.hidden = false;
   document.body.classList.add('no-scroll'); syncBgLock(); overlayOpened();
   document.getElementById('menuBtn').setAttribute('aria-expanded','true');
