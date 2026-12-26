@@ -34,7 +34,7 @@ test('의견을 보내면 처음 한 번 1,000P가 들어오고, 두 번째부�
   await expect(modal(page)).toContainText('의견 고마워요');
   await expect(modal(page)).toContainText('1,000P');
   await expect(modal(page)).not.toContainText(/후기|별점/);
-  await modal(page).getByRole('button', { name: '좋아요' }).click();
+  await modal(page).locator('.modal-actions .btn').click();
 
   await page.locator('#menuBtn').click();
   await expect(page.locator('#menuPoints')).toContainText('1,000P');
@@ -45,7 +45,7 @@ test('의견을 보내면 처음 한 번 1,000P가 들어오고, 두 번째부�
   await btn.click();
   await expect(modal(page)).toContainText('의견 고마워요');
   await expect(modal(page)).not.toContainText('1,000P');
-  await modal(page).getByRole('button', { name: '좋아요' }).click();
+  await modal(page).locator('.modal-actions .btn').click();
 
   // 내역에는 한 줄, 서버에는 의견 두 개
   await page.locator('#menuBtn').click();
@@ -86,11 +86,41 @@ test('인터넷이 끊겨 못 보내면 글이 남고, 다시 누르면 보내�
   await page.route('**/rpc/send_feedback', r => r.abort());
   const btn = modal(page).getByRole('button', { name: '의견 보내기' });
   await btn.click();
-  await expect(page.locator('#fbMsg')).toContainText('보내지 못했어요');
+  await expect(page.locator('#fbMsg')).toContainText('못 보냈어요');
   await expect(page.locator('#fbText')).toHaveValue('장보기 글씨가 더 크면 좋겠어요');
   await page.unroute('**/rpc/send_feedback');
   await btn.click();
+  await expect(modal(page)).toContainText('의견 고마워요');
   await expect(modal(page)).toContainText('1,000P');
+});
+
+test('보내는 동안 냉장고를 바꿔도 새 냉장고의 의견 창은 그대로예요', async ({ page }) => {
+  await signUp(page);
+  const hidA = await hidOf(page);
+  await page.locator('#menuBtn').click();
+  await row(page).click();
+  await page.locator('#fbText').fill('장보기 글씨가 더 크면 좋겠어요');
+  let go; const wait = new Promise(r => { go = r; });
+  await page.route('**/rpc/send_feedback', async r => { await wait; await r.continue(); });
+  await modal(page).getByRole('button', { name: '의견 보내기' }).click();
+  await page.locator('#modalContent .modal-x').click();
+  await page.locator('#menuBtn').click();
+  await page.locator('.dr-fridge').click();
+  await modal(page).getByRole('button', { name: /새 냉장고 만들기/ }).click();
+  await page.locator('#newFridgeName').fill('회사 냉장고');
+  await page.locator('#newFridgeBtn').click();
+  await expect(page.locator('header')).toContainText('회사 냉장고', { timeout: 15_000 });
+  await expect.poll(() => hidOf(page), { timeout: 15_000 }).not.toBe(hidA);
+  const hidB = await hidOf(page);
+  await expect.poll(() => page.evaluate(() => !!feedbackInfo())).toBe(true);
+  await page.evaluate(() => openFeedback());
+  go();
+  await expect(modal(page).getByRole('button', { name: '의견 보내기' })).toBeEnabled();
+  await expect(modal(page)).not.toContainText('의견 고마워요');
+  await modal(page).getByRole('button', { name: '의견 보내기' }).click();
+  await expect(modal(page)).toContainText('의견 고마워요');
+  const bal = h => sql(`select balance from public.point_wallets where household_id = '${h}'`);
+  expect([bal(hidA), bal(hidB)]).toEqual(['1000', '1000']);
 });
 
 test('같은 요청이 두 번 오거나 여러 개가 한꺼번에 와도 1,000P는 한 번, 하루 5개까지예요', async ({ page }) => {
