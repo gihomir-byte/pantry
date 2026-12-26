@@ -1,11 +1,11 @@
--- 냉큼: 냉장고 구독(월 5,900원)과 포인트 한 달 무료 쿠폰을 스토어 결제에 잇기 (2026-12-17)
+-- 냉큼: 냉장고 구독(월 4,900원)과 포인트 한 달 무료 쿠폰을 스토어 결제에 잇기 (2026-12-17)
 --
 -- 무엇을 하나요?
 -- · 구독은 사람이 아니라 냉장고에 붙어요. 냉장고를 같이 쓰는 가족 모두 혜택을 받아요.
 --   결제는 RevenueCat이 애플(나중에 구글)과 주고받고, 바뀔 때마다 서버 함수(store-webhook)가 이 표를 고쳐요.
 -- · 구독 중인 냉장고는 사진으로 넣기·레시피 담기 무료 횟수 대신 넉넉하게 써요 (nk_household_unlimited).
 -- · 구독이 끝나거나 결제가 실패하면 expires_at 이 지나서 바로 유료 기능이 멈춰요. (애플 "결제 유예 기간"은 꺼 둬요)
--- · 포인트 쿠폰(5,900P = 한 달 무료)을 애플 혜택에 거는 자리도 만들어요.
+-- · 포인트 쿠폰(4,900P = 한 달 무료)을 애플 혜택에 거는 자리도 만들어요.
 --
 -- Supabase 대시보드 > SQL Editor 에 이 파일 전체를 붙여 넣고 Run 해요. 여러 번 실행해도 괜찮아요.
 -- 기존 재료·포인트·쿠폰은 그대로예요.
@@ -148,7 +148,7 @@ end; $$;
 revoke all on function public.unsend_promo_coupon(uuid, uuid) from public, anon;
 grant execute on function public.unsend_promo_coupon(uuid, uuid) to authenticated;
 
--- 코드를 받았지만 60일이 지나도록 쓰지 못한 쿠폰은 5,900P로 돌려받아요.
+-- 코드를 받았지만 60일이 지나도록 쓰지 못한 쿠폰은 받을 때 뺀 포인트만큼 돌려받아요.
 -- (애플 오퍼 코드 묶음은 만든 날부터 60일 안에 끝나게 만들어요. 그래서 60일 뒤엔 그 코드로 무료를 받을 수 없어요)
 create or replace function public.return_code_coupon(p_household_id uuid, p_coupon_id uuid)
 returns json
