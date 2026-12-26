@@ -9688,11 +9688,11 @@ function fbLen(s){ return [...String(s).replace(/\s/g, '')].length; }
 function feedbackSheetOpen(){ const mc = document.getElementById('modalContent'); return !!(mc && mc.dataset.view === 'feedback' && modalOpen()); }
 function openFeedback(){
   const f = feedbackInfo(); if(!f || !currentUser || !currentHouseholdId) return;
-  if(!fbBusy && fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
+  if(fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
   const text = fbDraft && fbDraft.uid === currentUser.id ? fbDraft.text : '';
   const gift = f.earned ? '처음 한 번 드리는 포인트는 이미 받았어요.'
-    : `냉장고마다 처음 한 번 <b>${(+f.points).toLocaleString()}P</b>를 드려요. 아쉬운 점을 적어도 똑같이 드려요.`;
-  const more = f.adopt_points ? ` 의견이 앱에 반영되면 <b>${(+f.adopt_points).toLocaleString()}P</b>를 더 드려요.` : '';
+    : `냉장고마다 처음 한 번 <b>${(+f.points).toLocaleString()}P</b>를 드려요.`;
+  const more = f.adopt_points ? ` 앱에 반영되면 <b>${(+f.adopt_points).toLocaleString()}P</b>를 더 드려요.` : '';
   openModal(`<div class="modal-top"><h3>의견 보내기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:8px 0 16px">${gift}${more}</p>
     <div class="field"><label for="fbText">불편한 점이나 바라는 점</label><textarea id="fbText" rows="5" maxlength="${FB_MAX}" placeholder="예: 장보기 글씨가 더 크면 좋겠어요" oninput="feedbackInput(this)">${esc(text)}</textarea></div>
@@ -9721,26 +9721,27 @@ async function sendFeedback(){
     const r = await sb.rpc('send_feedback', {p_household_id: hid, p_request_id: req, p_body: text});
     if(r.error) throw r.error;
     data = r.data;
-  }catch(e){ console.warn('[feedback] send', e); }
+  }catch(e){ console.warn('[feedback] send', e); if(/NOT_A_MEMBER/.test(e && e.message || '')) data = {reason:'NOT_A_MEMBER'}; }
   fbBusy = false;
-  const open = feedbackSheetOpen();
+  const open = feedbackSheetOpen() && fbHid === hid;   // 보내는 동안 다른 냉장고로 바꿨으면 그 창은 건드리지 않아요
   if(data && data.ok){
     if(fbDraft && fbDraft.uid === uid && fbDraft.text === text) fbDraft = null;
     if(fbReq === req) fbReq = null;
     if(open){
       openModal(`<div class="modal-top"><h3>의견 고마워요</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <p class="hint" style="margin-top:8px">${data.earned > 0 ? `냉장고에 <b>${(+data.earned).toLocaleString()}P</b>가 들어갔어요. ` : ''}꼼꼼히 읽고 냉큼을 고칠게요.</p>
-        <div class="modal-actions"><button class="btn" onclick="closeModal()">좋아요</button></div>`);
-    } else showToast('의견을 보냈어요. 고마워요');
+        <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
+    } else { feedbackCheck(); showToast('의견을 보냈어요. 고마워요'); }
     refreshPoints();
     return;
   }
-  const why = data && data.reason === 'TOO_MANY' ? '오늘은 많이 보내 주셨어요. 내일 또 보내 주세요'
+  const why = data && data.reason === 'TOO_MANY' ? '오늘은 다 보냈어요. 내일 또 보내 주세요'
     : data && data.reason === 'TOO_SHORT' ? '조금만 더 길게 적어 주세요'
     : data && data.reason === 'TOO_LONG' ? '글이 너무 길어요. 조금만 줄여 주세요'
-    : '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요';
-  if(!open){ showToast(why); return; }
+    : data && data.reason === 'NOT_A_MEMBER' ? '이제 이 냉장고에서는 보낼 수 없어요'
+    : '못 보냈어요. 인터넷을 확인해 주세요';
   feedbackCheck();
+  if(!open){ showToast(why); return; }
   document.getElementById('fbMsg').textContent = why;
 }
 // ── 스토어에 후기 쓰기 ─────────────
