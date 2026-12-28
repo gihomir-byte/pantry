@@ -397,17 +397,17 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 /* 위쪽 줄·아래 탭 줄: 흐림 효과 없이 흰 바탕 (스크롤 버벅임 줄이기) */
 header{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
 .bottom-nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
-/* 친구에게 추천하기 창: 받는 포인트가 제목, 할 일은 버튼 하나 */
+/* 친구에게 추천하기 창: 받는 포인트가 제목, 링크가 먼저, 번호는 맨 아래 작게 (2026-12-28 사용자가 고른 시안 B) */
 .fr-top h3{font-size:22px;line-height:1.35}
-.fr-gift{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
-.fr-who{background:var(--band);border-radius:var(--r-l);padding:16px 8px;text-align:center;font-size:14px;color:var(--t2)}
-.fr-who .svg-ico{margin:0 auto 4px;width:28px;height:28px;color:var(--t3)}
-.fr-who b{display:block;font-size:20px;color:var(--primary-ink);font-variant-numeric:tabular-nums}
+.fr-link{display:flex;align-items:center;gap:12px;background:var(--band);border-radius:var(--r-l);padding:14px 12px 14px 18px;margin:20px 0 0}
+.fr-link div{flex:1;min-width:0}.fr-link small{display:block;font-size:13px;color:var(--t2)}
+.fr-link b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-link button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;font-weight:700;color:var(--text)}
 .fr-month{display:flex;align-items:center;justify-content:space-between;margin:16px 0 20px;font-size:14px;color:var(--t2)}
 .fr-slots{display:flex;gap:6px}.fr-slots i{width:28px;height:28px;border-radius:50%;background:var(--band);color:var(--t3);font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center}
 .fr-slots i.on{background:var(--grad);color:#fff}.fr-slots .svg-ico{width:16px;height:16px;stroke-width:3}
-.fr-copy{display:flex;margin-top:4px}.fr-copy button{flex:1;border:0;background:none;min-height:48px;font-size:14px;font-weight:600;color:var(--t2);white-space:nowrap}
-.fr-family{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;min-height:48px;font-size:13px;color:var(--t3)}
+.fr-code{text-align:center;font-size:13px;line-height:1.5;color:var(--t3)}.fr-code button{border:0;background:none;min-height:44px;padding:0 12px;font-size:13px;color:var(--t2)}.fr-code b{letter-spacing:.04em}
+.fr-family{display:block;width:100%;margin-top:8px;border:0;background:none;min-height:48px;font-size:13px;color:var(--t3)}
 /* 재료 줄: 상태는 작은 줄 맨 앞 색 글자 */
 .food-info small .st{font-weight:700}.st.danger{color:var(--danger-ink)}.st.warn{color:var(--warn-ink)}
 /* ---- 홈 ---- */
@@ -7913,15 +7913,14 @@ function drawFriendSheet(failed) {
   const d = friendInfo && friendInfo.data;
   const pts = Number(d ? d.points : 1000).toLocaleString(), cap = d ? d.month_cap : 3;
   const got = d ? Math.min(d.month_paid, cap) : 0, off = d ? '' : ' disabled', full = got >= cap;
-  const who = (name, gift) => `<div class="fr-who"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span>${name}</span><b>${gift}</b></div>`;
   const slots = Array.from({ length: cap }, (_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i>`).join('');
   openModal(`<div class="modal-top fr-top"><h3>${full ? `이번 달은 친구만<br>${pts}P를 받아요` : `친구가 가입하면<br>둘 다 ${pts}P를 받아요`}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="fr-gift">${who('나', full ? '다음 달에 또' : `+${pts}P`)}${who('친구', `+${pts}P`)}</div>
+    <div class="fr-link"><div><small>내 초대 링크</small><b>${d ? esc(friendLink(d.code).replace(/^https?:\/\//, '')) : '········'}</b></div><button onclick="copyFriend('link')"${off}>복사하기</button></div>
     <div class="fr-month"><span>${full ? `이번 달은 ${cap}명 다 받았어요` : `한 달에 ${cap}명까지 받아요`}</span><span class="fr-slots" role="img" aria-label="이번 달 ${cap}명 중 ${got}명">${slots}</span></div>
     ${failed && !d ? `<p class="hint">${failed}</p>` : ''}
     <button class="btn big" onclick="shareFriend()"${off}>친구에게 보내기</button>
-    <div class="fr-copy"><button onclick="copyFriend('link')"${off}>링크 복사</button><button onclick="copyFriend('code')"${off}>번호 <span id="friendCode">${d ? formatInviteCode(d.code) : '········'}</span> 복사</button></div>
-    <button class="fr-family" onclick="closeModal();openInviteFromMenu()">같이 사는 가족은 <u>가족 초대하기</u></button>`);
+    <button class="fr-family" onclick="closeModal();openInviteFromMenu()">같이 사는 가족은 <u>가족 초대하기</u></button>
+    <div class="fr-code">링크가 안 열리면 이 번호를 알려 주세요<br><button onclick="copyFriend('code')"${off}><b id="friendCode">${d ? formatInviteCode(d.code) : '········'}</b> <u>복사</u></button></div>`);
   document.getElementById('modalContent').dataset.view = 'friend';
 }
 
