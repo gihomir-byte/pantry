@@ -708,6 +708,8 @@ html[data-splash=full] .sp-name svg:first-child{animation-delay:.05s}
 html[data-splash=full] .sp-name svg:last-child{animation-delay:.18s}
 html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(.3s + var(--i) * .07s)}
 @keyframes sp-rise{from{opacity:0;translate:0 var(--from)}}
+/* 폰을 눕혀서 높이가 낮으면 과일이 글자를 가려서 빼요 */
+@media (max-height:480px){.sp-foods{display:none}.sp-name{top:28%}}
 /* 준비가 끝나면 화면이 부드럽게 사라지며 앱이 보여요. 문이 열리는 움직임은 뺐어요 (사용자 결정 2026-12-28) */
 #splash.open{animation:sp-gone .35s ease-out both}
 @keyframes sp-gone{to{opacity:0}}
