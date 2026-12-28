@@ -83,7 +83,7 @@
   --nk-body-size: 15px;      --nk-body-line: 1.55;      --nk-body-weight: 400;      --nk-body-track: -0.2px;
   --nk-secondary-size: 13px; --nk-secondary-line: 1.5;  --nk-secondary-weight: 400; --nk-secondary-track: -0.1px;
   --nk-caption-size: 12px;   --nk-caption-line: 1.45;   --nk-caption-weight: 600;   --nk-caption-track: 0;
-  /* 예외 1: 금액·초대 번호·개수처럼 '숫자만' 크게 보여 줄 때 */
+  /* 예외 1: 금액·초대 코드·개수처럼 '숫자만' 크게 보여 줄 때 */
   --nk-display-size: 28px;   --nk-display-line: 1.2;    --nk-display-weight: 700;   --nk-display-track: -0.6px;
   /* 예외 2: 입력칸 글자. 16px보다 작으면 아이폰이 화면을 확대해요 */
   --nk-input-size: 16px;

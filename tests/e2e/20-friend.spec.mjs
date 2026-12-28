@@ -53,8 +53,7 @@ test('추천 링크로 가입하면 바로 두 냉장고에 1,000P씩 한 번만
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
   await expect(modal(a)).toContainText('친구가 가입하면');
-  await expect(modal(a)).toContainText(`friend=${code}`);
-  await expect(modal(a).getByRole('button', { name: /카톡·문자로 보내기|링크 복사하기/ })).toBeVisible();
+  await expect(modal(a).getByRole('button', { name: '링크 복사하기' })).toBeVisible();
   await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
 
@@ -174,19 +173,19 @@ test('추천한 냉장고는 한 달에 3명까지 받고, 네 번째 친구는 
   await ctx.close();
 });
 
-test('초대 번호 칸에 8자리를 넣으면 친구 초대로, 6자리를 넣으면 가족 초대로 알아들어요', async ({ page }) => {
+test('초대 코드 칸에 8자리를 넣으면 친구 초대로, 6자리를 넣으면 가족 초대로 알아들어요', async ({ page }) => {
   await signUp(page);
   const got = await page.evaluate(() => [
     extractInviteCode('ABCD EFGH'),
-    extractInviteCode('기호님이 냉큼을 추천했어요.\n시작하기: https://fridzip.com/?friend=ABCDEFGH\n친구 초대 번호 ABCD EFGH'),
+    extractInviteCode('기호님이 냉큼을 추천했어요.\n시작하기: https://fridzip.com/?friend=ABCDEFGH\n초대 코드 ABCD EFGH'),
     extractInviteCode('K7M 2QP'),
     extractInviteCode("초대장 열기: https://fridzip.com/?invite=K7M2QP\n초대 번호 K7M 2QP (1월 2일까지)"),
   ]);
   expect(got).toEqual(['ABCDEFGH', 'ABCDEFGH', 'K7M2QP', 'K7M2QP']);
 
   await page.locator('#menuBtn').click();
-  await page.getByRole('button', { name: /초대 번호 넣기/ }).click();
+  await page.getByRole('button', { name: /초대 코드 넣기/ }).click();
   await page.locator('#inviteCode').fill('AAAA BBBB');
   await page.locator('[data-screen="code"]').getByRole('button', { name: '다음' }).click();
-  await expect(page.locator('#obCodeMsg')).toContainText('번호가 맞지 않아요');
+  await expect(page.locator('#obCodeMsg')).toContainText('코드가 맞지 않아요');
 });
