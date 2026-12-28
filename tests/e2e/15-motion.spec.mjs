@@ -106,10 +106,13 @@ test('창을 조금 끌었다 놓아도 아래에서 다시 튀어 오르지 않
   await expect(sheet).not.toHaveClass(/settled/);
 });
 
+// 재료 목록이 있는 높이. 종류 버튼 줄(채소·과일…)은 옆으로 넘기는 줄이라 거기서 밀면 칸이 안 바뀌는 게 맞아서, 그 아래를 짚어요.
+const listY = page => page.evaluate(() => Math.round(document.getElementById('storageList').getBoundingClientRect().top + 40));
+
 test('재료 화면에서 옆으로 밀면 양념으로 가고, 비스듬한 세로 밀기로는 넘어가지 않아요', async ({ page }) => {
   await signUp(page);
   await page.evaluate(() => navigate('storage'));
-  const vw = page.viewportSize().width, mid = 400;
+  const vw = page.viewportSize().width, mid = await listY(page);
   // 세로로 내리다 살짝 비스듬한 건 그대로
   await touchDrag(page, vw / 2, mid, -50, 120);
   await page.waitForTimeout(300);
@@ -189,11 +192,11 @@ test('아래 탭으로 화면을 바꿔도 하얗게 깜빡이지 않아요(투�
 test('옆으로 밀 때 옆 칸은 넘어간 뒤와 같은 높이에 있어요(끝에 툭 내려가지 않아요)', async ({ page }) => {
   await signUp(page);
   await page.evaluate(() => navigate('storage'));
-  const vw = page.viewportSize().width;
+  const vw = page.viewportSize().width, y = await listY(page);
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: vw - 40, y: 400 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: vw - 40, y }] });
   for (let i = 1; i <= 6; i++) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: vw - 40 - i * 12, y: 400 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: vw - 40 - i * 12, y }] });
     await page.waitForTimeout(40); // 천천히 조금만: 손을 떼면 제자리로 돌아가요
   }
   const [cur, peek] = await page.evaluate(() => [

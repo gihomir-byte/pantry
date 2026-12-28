@@ -1,7 +1,9 @@
-const CACHE_NAME = 'naengkeum-shell-v56';
+const CACHE_NAME = 'naengkeum-shell-v57';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5',
   // 앱을 켤 때 나오는 첫 화면의 그림: 켜자마자 보이게 미리 받아 둬요
   ...['carrot','tomato','orange','corn'].map(n => `/icons/food/${n}.svg`),
+  // 검은 칸과 빈 화면의 3D 그림
+  ...['fridge','pot','bag','receipt','wallet'].map(n => `/icons/3d/${n}.webp`),
   // 사진 없는 요리에 보여 줄 그림: 인터넷이 끊겨도 보이게 미리 받아 둬요
   ...['pizza','hamburger','pancakes','sushi','curry','fettuccine_pasta','cup','fried_chicken','tempura','bowl','miso_soup','casserole_dish','okonomiyaki','fried_rice','ramen','caesar_salad','frying_pan'].map(n => `/icons/food/${n}.svg`)];
 self.addEventListener('install', event => {
@@ -17,7 +19,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // 글꼴·재료 그림은 한 번 받은 걸 저장해 두고 바로 써요. 그림을 고치면 맨 위 CACHE_NAME 숫자를 꼭 올려요
   const path = new URL(req.url).pathname;
-  if (path.startsWith('/vendor/pretendard/') || path.startsWith('/icons/food/')) {
+  if (path.startsWith('/vendor/pretendard/') || path.startsWith('/icons/food/') || path.startsWith('/icons/3d/')) {
     event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(cache => cache.put(req, copy)); }
       return res;
