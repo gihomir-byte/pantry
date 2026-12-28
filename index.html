@@ -7796,7 +7796,8 @@ function loadKakao() {
   if (kakaoLoading) return kakaoLoading;
   kakaoLoading = new Promise((ok, fail) => {
     const el = document.createElement('script');
-    el.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.4/kakao.min.js';
+    el.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+    el.integrity = 'sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';   // 버전을 올리면 이 값도 새로 만들어요
     el.crossOrigin = 'anonymous';
     el.onload = () => {
       try { if (!Kakao.isInitialized()) Kakao.init(APP_CONFIG.KAKAO_JS_KEY); ok(); } catch (e) { fail(e); }
