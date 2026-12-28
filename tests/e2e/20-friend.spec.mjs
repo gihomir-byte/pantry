@@ -53,6 +53,9 @@ test('추천 링크로 가입하면 바로 두 냉장고에 1,000P씩 한 번만
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
   await expect(modal(a)).toContainText('친구가 가입하면');
+  await expect(modal(a)).toContainText(`friend=${code}`);
+  await expect(modal(a).getByRole('button', { name: /카톡·문자로 보내기|링크 복사하기/ })).toBeVisible();
+  await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
 
   await signUpWithLink(b, code);
