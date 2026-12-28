@@ -1,11 +1,11 @@
 import { test, expect, signUp, newEmail } from './helpers.mjs';
 
 // 앱을 켤 때 나오는 냉장고 문 (2026-12-25)
-// 하루에 처음 켤 때는 다 보여 주고, 그다음부터는 문만 빨리 열고, 새로고침 때는 안 보여 줘요.
+// 하루에 처음 켤 때는 다 보여 주고, 그다음부터는 멈춘 화면만 잠깐 보여 주고, 새로고침 때는 안 보여 줘요.
 const splash = page => page.locator('#splash');
 const mode = page => page.evaluate(() => document.documentElement.dataset.splash);
 
-test('처음 켜면 냉장고 문이 보였다가 열리고 첫 화면이 나와요', async ({ page }) => {
+test('처음 켜면 냉장고 문 화면이 보였다가 사라지고 첫 화면이 나와요', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' });
   await expect(splash(page)).toBeVisible();
   expect(await mode(page)).toBe('full');
@@ -15,7 +15,7 @@ test('처음 켜면 냉장고 문이 보였다가 열리고 첫 화면이 나와
   expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#FFFFFF');
 });
 
-test('새로고침하면 문이 다시 나오지 않고, 같은 날 새로 켜면 문만 빨리 열려요', async ({ page, context }) => {
+test('새로고침하면 문이 다시 나오지 않고, 같은 날 새로 켜면 잠깐만 보여요', async ({ page, context }) => {
   await page.goto('/');
   await expect(splash(page)).toHaveCount(0, { timeout: 10_000 });
   await page.reload();
