@@ -158,3 +158,29 @@ test('스토어 후기 줄은 웹에서는 안 보이고, 주소를 넣은 스�
   });
   expect(states).toEqual([true, false, true]);
 });
+
+// 운영자 메일(20261228_feedback_mail.sql). 진짜로 보내지 않게 모두 되돌려요(rollback). 메일은 commit 뒤에만 나가요.
+const inTx = (uid, hid, before, check) => execFileSync('psql', [DB_URL, '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1'], { encoding: 'utf8', input: `begin; ${before}
+  select set_config('request.jwt.claims', '{"sub":"${uid}"}', true) \\g /dev/null
+  select public.send_feedback('${hid}', gen_random_uuid(), '장보기 글씨가 더 크면 좋겠어요') \\g /dev/null
+  ${check};
+  rollback;\n` }).trim();
+
+test('의견이 오면 운영자에게 메일을 보내고, 메일이 실패해도 의견과 포인트는 남아요', async ({ page }) => {
+  await signUp(page);
+  const hid = await hidOf(page);
+  const uid = await page.evaluate(() => currentUser.id);
+  const key = `select vault.create_secret('re_test', 'nk_resend_key') \\g /dev/null\n`;
+  const saved = `select (select count(*) from public.app_feedback where household_id = '${hid}') || '/' || (select balance from public.point_wallets where household_id = '${hid}')`;
+
+  const mail = JSON.parse(inTx(uid, hid, key, `select convert_from(body, 'utf8') from net.http_request_queue where url like '%resend%' order by id desc limit 1`));
+  expect(mail.to).toEqual(['fridzip.help@gmail.com']);
+  expect(mail.text).toContain('장보기 글씨가 더 크면 좋겠어요');
+  expect(mail.text).not.toContain(uid);
+
+  // 열쇠가 없을 때
+  expect(inTx(uid, hid, '', saved)).toBe('1/1000');
+  // 메일 보내기가 오류일 때
+  const broken = `create or replace function public.nk_mail_operator(p_subject text, p_text text) returns bigint language plpgsql as $f$ begin raise exception 'boom'; end $f$;`;
+  expect(inTx(uid, hid, broken, saved)).toBe('1/1000');
+});
