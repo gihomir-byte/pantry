@@ -373,7 +373,7 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 .dr-h{font-size:13px;color:var(--muted);font-weight:600;padding:4px 20px 4px}
 .dr-row{display:flex;align-items:center;gap:12px;padding:0 20px;min-height:48px;font-size:15px;color:var(--text);width:100%;border:0;background:none;text-align:left;text-decoration:none;font-family:inherit}
 .dr-row:active{background:var(--surface-2)}
-.dr-row .dr-note{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.dr-row .dr-note:empty{display:none}
+.dr-row[hidden]{display:none}.dr-row .dr-note{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.dr-row .dr-note:empty{display:none}
 .sub-legal{margin:16px 0 6px;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}.sub-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px}.sub-links .text-btn{font-size:12.5px}
 .dr-row .svg-ico{color:var(--muted)}
 .dr-row .grow{flex:1}
@@ -397,6 +397,13 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 /* 위쪽 줄·아래 탭 줄: 흐림 효과 없이 흰 바탕 (스크롤 버벅임 줄이기) */
 header{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
 .bottom-nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 친구에게 추천하기 창: 받는 포인트는 제목 한 번, 공유 버튼이 먼저, 초대 코드는 맨 아래 작게 (2026-12-28 사용자 결정) */
+.fr-top h3{font-size:22px;line-height:1.35}
+.fr-month{display:flex;align-items:center;justify-content:space-between;margin:16px 0 20px;font-size:14px;color:var(--t2)}
+.fr-slots{display:flex;gap:6px}.fr-slots i{width:28px;height:28px;border-radius:50%;background:var(--band);color:var(--t3);font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center}
+.fr-slots i.on{background:var(--grad);color:#fff}.fr-slots .svg-ico{width:16px;height:16px;stroke-width:3}
+.fr-btns{display:grid;gap:8px}
+.fr-code{margin-top:16px;text-align:center;font-size:13px;line-height:1.5;color:var(--t3)}.fr-code button{border:0;background:none;min-height:44px;padding:0 12px;font-size:13px;color:var(--t2)}.fr-code b{letter-spacing:.04em}
 /* 재료 줄: 상태는 작은 줄 맨 앞 색 글자 */
 .food-info small .st{font-weight:700}.st.danger{color:var(--danger-ink)}.st.warn{color:var(--warn-ink)}
 /* ---- 홈 ---- */
@@ -841,7 +848,7 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
 </script>
 
 <!-- 냉큼 첫 화면: ① 시작(카카오·애플·구글·이메일) → 로그인되면 "우리 집 냉장고"를 바로 만들고 홈으로
-     초대받은 가족: ① 시작(초대 띠) → 로그인 → ⑥ 초대 확인 → 홈 / 링크가 안 될 때 ⑦ 초대 번호 넣기
+     초대받은 가족: ① 시작(초대 띠) → 로그인 → ⑥ 초대 확인 → 홈 / 링크가 안 될 때 ⑦ 초대 코드 넣기
      양념 고르기·가족 부르기는 홈의 "시작하려면" 카드와 메뉴에서 해요. -->
 <div id="onboard" aria-live="polite">
 <div class="ob-wrap">
@@ -870,7 +877,7 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
       <button class="btn big" id="obEmailStart" onclick="obGo('email',{mode:'signup'})">이메일로 시작하기</button>
       <p class="ob-msg" id="obStartMsg" style="margin:0;min-height:0"></p>
       <button class="ob-link" onclick="obGo('email',{mode:'signin'})">이미 계정이 있어요 · <b>로그인</b></button>
-      <button class="ob-link" style="padding-top:0" onclick="obGo('code')">가족에게 초대 번호를 받았어요</button>
+      <button class="ob-link" style="padding-top:0" onclick="obGo('code')">초대 코드를 받았어요</button>
       <p class="ob-legal">시작하면 만 14세 이상이고 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
     </div>
   </section>
@@ -934,25 +941,25 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
     <h2 class="ob-title" id="obInviteTitle">냉장고가 생겼어요.<br>가족도 불러 볼까요?</h2>
     <p class="ob-desc">초대받은 가족은 같은 냉장고를 함께 보고 고칠 수 있어요.</p>
     <div class="ob-code" id="obCodeBox">
-      <small>초대 번호</small>
+      <small>초대 코드</small>
       <strong id="obCode">······</strong>
       <small id="obCodeExpiry"></small>
     </div>
-    <p class="ob-howto"><b>받은 사람은 이렇게 해요</b>카톡 초대장을 누르면 바로 들어와요. 링크가 안 열리면 냉큼 첫 화면의 [가족에게 초대 번호를 받았어요]를 눌러 이 번호를 넣으면 돼요.</p>
+    <p class="ob-howto"><b>받은 사람은 이렇게 해요</b>카톡 초대장을 누르면 바로 들어와요. 링크가 안 열리면 냉큼 첫 화면의 [초대 코드를 받았어요]를 눌러 이 코드를 넣으면 돼요.</p>
     <p class="ob-msg" id="obInviteMsg"></p>
     <div class="ob-spacer"></div>
     <div class="ob-actions">
-      <button class="btn big" onclick="shareInvite()">카카오톡으로 초대장 보내기</button>
+      <button class="btn big" id="obShareBtn" onclick="shareInvite()">초대장 보내기</button>
       <button class="btn big ghost" onclick="copyInviteLink()">초대 링크 복사하기</button>
       <button class="ob-link" id="obInviteLater" onclick="obInviteLaterClick()">나중에 할게요</button>
     </div>
   </section>
 
-  <!-- ⑦ 초대 번호 넣기 -->
+  <!-- ⑦ 초대 코드 넣기 -->
   <section class="ob-screen" data-screen="code">
     <div class="ob-top"><button class="ob-back" aria-label="뒤로" onclick="obBackFromCode()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-    <h2 class="ob-title">가족이 보낸<br>초대 번호를 넣어 주세요</h2>
-    <p class="ob-desc">초대 번호는 가족이 보낸 카톡 메시지에 있어요. 메시지를 통째로 붙여 넣어도 돼요.</p>
+    <h2 class="ob-title">받은 초대 코드를<br>넣어 주세요</h2>
+    <p class="ob-desc">코드는 받은 카톡 메시지에 있어요. 메시지를 통째로 붙여 넣어도 돼요.</p>
     <input id="inviteCode" class="ob-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QP" oninput="obCodeInput(this)">
     <p class="ob-msg" id="obCodeMsg"></p>
     <div class="ob-spacer"></div>
@@ -996,8 +1003,9 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
 <div class="dr-points" id="menuPoints"></div>
 <div class="dr-sec">
 <button class="dr-row" id="menuSubRow" onclick="closeMenu();openSubscription()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="grow">냉장고 구독<small id="menuSubText" class="dr-note"></small></span><span class="go" aria-hidden="true">›</span></button>
-<button class="dr-row" onclick="closeMenu();openInviteFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M19 8v6M16 11h6"/></svg><span class="grow">가족 초대하기</span><span class="go" aria-hidden="true">›</span></button>
-<button class="dr-row" onclick="closeMenu();openCodeFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg><span class="grow">초대 번호 넣기</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();openInviteFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M19 8v6M16 11h6"/></svg><span class="grow">가족 초대하기<small class="dr-note">같은 냉장고를 함께 봐요</small></span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();openFriendSheet()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.5-3.5-5.5-3.5-5-1 .2 1 2 1 5 1zM12 7c1.5-3.5 5.5-3.5 5-1-.2 1-2 1-5 1z"/></svg><span class="grow">친구에게 추천하기<small class="dr-note">친구도 나도 1,000P를 받아요</small></span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();openCodeFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg><span class="grow">초대 코드 넣기</span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec" id="menuCreditsSec" hidden><div id="menuCredits" class="dr-credit"></div></div>
 <div class="dr-sec"><div class="dr-h">더 보기</div>
@@ -1007,12 +1015,14 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
 <div class="dr-sec"><div class="dr-h">도움</div>
 <button class="dr-row" onclick="closeMenu();openTutorial()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg><span class="grow">사용법 다시 보기</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openHelp()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="grow">궁금한 점 물어보기</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" id="menuFeedbackRow" hidden onclick="closeMenu();openFeedback()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span class="grow">의견 보내기<small id="menuFeedbackText" class="dr-note"></small></span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec"><div class="dr-h">설정</div>
 <button class="dr-row" onclick="closeMenu();navigate('more')"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span class="grow">내 정보</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openPrivacy()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="grow">개인정보 처리방침</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openTerms()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span class="grow">이용약관</span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();setTimeout(openLicenses,250)"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span class="grow">오픈소스·출처</span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" id="menuReviewRow" hidden onclick="closeMenu();openStoreReview()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/></svg><span class="grow">스토어에 후기 쓰기<small class="dr-note">써 주시면 큰 힘이 돼요</small></span><span class="go" aria-hidden="true">›</span></button>
 </div>
 </div>
 </div>
@@ -1109,7 +1119,7 @@ html[data-splash=full] .sp-name svg:last-child{animation-delay:.15s}
   <div class="panel">
     <div class="panel-head"><h3>함께 쓰기</h3><span class="pill" id="syncStatus">연결 확인 중</span></div>
     <div class="field"><label for="householdName">냉장고 이름</label><input id="householdName" value="우리 집 냉장고" maxlength="20" onchange="saveHouseholdName()"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn" onclick="openInviteFromMenu()">가족 초대하기</button><button class="btn ghost" onclick="openCodeFromMenu()">초대 번호 넣기</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn" onclick="openInviteFromMenu()">가족 초대하기</button><button class="btn ghost" onclick="openCodeFromMenu()">초대 코드 넣기</button></div>
     <p class="sub" id="familyMessage" style="line-height:1.6;margin:12px 0 0"></p>
     <div id="fridgeMembers"></div>
   </div>
@@ -6121,7 +6131,7 @@ function showStampCelebration(before, r){
 // 포인트(사용자 결정 2026-12-02): 질문마다 주지 않고, 하루 미션 3개를 모두 끝내면 한 번에 100P(1P=1원).
 // 미션은 딱 3개. 영수증은 '새로 들어온 재료' [확인하기] 안의 넣는 방법 중 하나예요(따로 미션·보너스 없음, 사용자 결정 2026-12-02).
 const MISSION_CHECK = 1;
-const DAY_POINTS = 100, FREE_MONTH_P = 5900;
+const DAY_POINTS = 100, FREE_MONTH_P = 4900;   // 하루 100P × 49일 = 4,900P = 한 달 무료 (2026-12-26 사용자 결정)
 // 미션은 냉장고 기준이에요(사용자 결정 2026-12-18: "가족 중 한 명이 하면 다 같이 끝난 거로").
 // 그날 기록은 ledger.missions[날짜][MS_FRIDGE] 한 칸에 모아요. 예전처럼 사람 이름 칸에 남은 기록은 합쳐서 봐요.
 const MS_FRIDGE = '_fridge';
@@ -6154,7 +6164,7 @@ function missionCount(e){ const g = missionCheckGoal(); return (g > 0 && (e.chec
 // 돈과 이어진 부분이라 포인트는 서버(Supabase)만 더하고 빼요. 규칙은 supabase/migrations/20261202_points.sql
 // 앱은 "미션 하나 했어요"만 서버에 알리고, 잔액·쿠폰·내역은 서버에서 받아 보여 줘요(앱에서 숫자를 바꿀 수 없어요).
 // - 냉장고 가족이 나눠서라도 그날 미션 3가지를 다 하면 냉장고에 100P (2026-12-18부터 냉장고 기준, 20261218_mission_fridge.sql). 냉장고마다 하루 한 번(가족이 여럿 해도 100P). 날짜는 한국 시간.
-// - 5,900P가 모이면 [한 달 무료 받기] → 쿠폰 1장(5,900P 빠짐). 두 번 눌러도, 가족이 같이 눌러도 한 장만.
+// - 4,900P가 모이면 [한 달 무료 받기] → 쿠폰 1장(4,900P 빠짐). 두 번 눌러도, 가족이 같이 눌러도 한 장만.
 let pts = null;          // {hid, data: get_points 결과}
 let ptsLoadFailed = false;
 let ptsLastEarn = null;  // 미션 3개를 끝낸 날의 서버 답 {hid, day, earned, dayEarned}
@@ -6503,7 +6513,7 @@ function missionCheckReady(e){ e = e || missionDay(); return !!e.meal && !!(e.in
 // 포인트 창: 어떻게 쌓이고, 어디에 쓰고, 어떻게 받는지 (사용자 요청 2026-12-02: 겉핥기 말고 제대로)
 function couponBoxHtml(c){
   if(!c) return '';
-  if(c.status === 'sent') return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰을 쓰고 있어요</b><small>쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 5,900P를 그대로 돌려드려요</small>${storeReady() ? `<button class="btn ghost" style="width:100%;margin-top:8px" onclick="openSubscription()">구독 화면에서 보기</button>` : ''}</div></div>`;
+  if(c.status === 'sent') return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰을 쓰고 있어요</b><small>쿠폰을 결제에 걸어 두었어요. 혹시 무료가 안 되면 ${(c.points || pointsGoal()).toLocaleString()}P를 그대로 돌려드려요</small>${storeReady() ? `<button class="btn ghost" style="width:100%;margin-top:8px" onclick="openSubscription()">구독 화면에서 보기</button>` : ''}</div></div>`;
   return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small>${storeReady() ? `<button class="btn" style="width:100%;margin-top:8px" onclick="openSubscription()">쿠폰 쓰러 가기</button>` : ''}<button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
 }
 function openPointsSheet(rerender){
@@ -6512,7 +6522,7 @@ function openPointsSheet(rerender){
   const c = d && d.coupon;
   const top = !d ? `<p class="hint" style="margin-top:8px">${ptsLoadFailed ? '포인트를 불러오지 못했어요. 인터넷을 확인해 주세요' : '포인트를 불러오고 있어요'}</p>`
     : c ? couponBoxHtml(c)
-    : d.can_claim ? `<p class="hint" style="margin-top:8px"><b>5,900P가 모였어요!</b> 버튼을 누르면 한 달 무료 쿠폰을 받아요</p><button class="btn" style="width:100%;margin-top:8px" onclick="openClaimFreeMonth()">한 달 무료 받기</button>`
+    : d.can_claim ? `<p class="hint" style="margin-top:8px"><b>${pointsGoal().toLocaleString()}P가 모였어요!</b> 버튼을 누르면 한 달 무료 쿠폰을 받아요</p><button class="btn" style="width:100%;margin-top:8px" onclick="openClaimFreeMonth()">한 달 무료 받기</button>`
     : `<p class="hint" style="margin-top:8px"><b>${(goal-p).toLocaleString()}P</b> 더 모으면 한 달 무료 쿠폰을 받을 수 있어요</p>`;
   const it = (ico, title, sub) => `<div class="nt-item"><div class="grow"><b>${title}</b><small>${sub}</small></div></div>`;
   openModal(`<div class="modal-top"><h3>모은 포인트 ${d ? p.toLocaleString() + 'P' : ''}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -6565,9 +6575,11 @@ async function doClaimFreeMonth(){
     if(btn){ btn.disabled = false; btn.textContent = '다시 받기'; }
   } finally { claimBusy = false; }
 }
+// 쿠폰을 받을 때 뺀 포인트만큼 돌려줘요 (예전 5,900P 쿠폰은 5,900P)
+function couponPts(){ const d = ptsData(); return (d && d.coupon && d.coupon.points) || pointsGoal(); }
 function askReturnFreeMonth(id){
   openModal(`<div class="modal-top"><h3>쿠폰을 취소할까요?</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">쿠폰이 없어지고 ${pointsGoal().toLocaleString()}P가 다시 들어와요. 나중에 언제든 다시 받을 수 있어요</p>
+    <p class="hint">쿠폰이 없어지고 ${couponPts().toLocaleString()}P가 다시 들어와요. 나중에 언제든 다시 받을 수 있어요</p>
     <div class="modal-actions" style="margin-top:14px"><button class="btn ghost" style="flex:1" onclick="openPointsSheet()">그대로 두기</button><button class="btn" style="flex:1" id="returnBtn" onclick="doReturnFreeMonth('${esc(id)}')">취소하기</button></div>`);
 }
 let returnBusy = false;
@@ -6578,7 +6590,7 @@ async function doReturnFreeMonth(id){
   try{
     const {data, error} = await sb.rpc('return_free_month', {p_household_id: currentHouseholdId, p_coupon_id: id});
     if(error) throw error;
-    if(data && data.ok) showToast(`쿠폰을 취소하고 ${pointsGoal().toLocaleString()}P를 돌려받았어요`);
+    if(data && data.ok) showToast(`쿠폰을 취소하고 ${couponPts().toLocaleString()}P를 돌려받았어요`);
     else if(data && data.reason === 'ALREADY_SENT') showToast('이미 결제에 걸어 둔 쿠폰이라 취소할 수 없어요');
     else if(data && data.reason === 'ALREADY_USED') showToast('이미 쓴 쿠폰이에요');
     else showToast('쿠폰을 찾지 못했어요');
@@ -6588,6 +6600,13 @@ async function doReturnFreeMonth(id){
 }
 // 포인트 내역 (가족 것까지, 최근 것부터)
 const PT_KIND = { mission_day: '오늘의 미션 3개 완료', coupon_claim: '한 달 무료 쿠폰 받기', coupon_return: '쿠폰을 쓰지 않아 돌려받음', adjust: '냉큼에서 조정', expire: '1년이 지나 사라짐' };
+// 보너스 종류별 이름. 서버 nk_give_bonus의 p_type과 같아요 (20261226_bonus_points.sql)
+const PT_BONUS = {
+  feedback: '의견 보내기',
+  friend_join: '친구 초대로 시작했어요',
+  friend_invite: '친구 초대 성공',
+  waste_challenge: '7일 냉장고 파먹기 성공',
+};
 let ptHist = [];
 async function openPointHistory(more){
   if(!currentHouseholdId) return;
@@ -6601,7 +6620,7 @@ async function openPointHistory(more){
   }catch(e){ console.warn('[points] history', e); showToast('내역을 불러오지 못했어요'); if(!more) return; page = []; }
   ptHist = ptHist.concat(page);
   const md = s => { const [y,m,dd] = String(s).split('-'); return `${+m}월 ${+dd}일`; };
-  const rows = ptHist.map(h=>`<div class="pt-hrow"><div class="grow"><b>${PT_KIND[h.kind]||'포인트'}</b><small>${md(h.day || h.kst_date)}${h.kind==='mission_day' && h.mine ? ' · 내가 완료' : h.kind==='mission_day' ? ' · 가족이 완료' : ''}</small></div><span class="${h.delta>0?'up':'down'}">${h.delta>0?'+':'−'}${Math.abs(h.delta).toLocaleString()}P</span></div>`).join('');
+  const rows = ptHist.map(h=>`<div class="pt-hrow"><div class="grow"><b>${h.kind==='bonus' ? PT_BONUS[h.bonus]||'보너스 포인트' : PT_KIND[h.kind]||'포인트'}</b><small>${md(h.day || h.kst_date)}${h.kind==='mission_day' && h.mine ? ' · 내가 완료' : h.kind==='mission_day' ? ' · 가족이 완료' : ''}</small></div><span class="${h.delta>0?'up':'down'}">${h.delta>0?'+':'−'}${Math.abs(h.delta).toLocaleString()}P</span></div>`).join('');
   openModal(`<div class="modal-top"><h3>포인트 내역</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">지금 ${pointsTotal().toLocaleString()}P</p>
     ${rows ? `<div class="pt-hist">${rows}</div>` : '<p class="hint" style="margin:16px 0">아직 내역이 없어요. 오늘의 미션 3개를 다 하면 첫 포인트가 들어와요</p>'}
@@ -7459,7 +7478,7 @@ let applyingRemote = false;
 const LOGO_SVG = '<svg viewBox="16 16 68 68" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M31 38V26a10 10 0 0 1 10-10h18a10 10 0 0 1 10 10v12zM37 25.25a2.25 2.25 0 0 1 4.5 0v4.5a2.25 2.25 0 0 1-4.5 0zM31 42h38v32a10 10 0 0 1-10 10H41a10 10 0 0 1-10-10zM37 50.25a2.25 2.25 0 0 1 4.5 0v10.5a2.25 2.25 0 0 1-4.5 0z"/></svg>';
 document.querySelectorAll('[data-logo]').forEach(el => { el.innerHTML = LOGO_SVG; });
 
-const INVITE_KEY = 'nk_invite';        // 초대장으로 들어온 초대 번호 (가입·메일 인증을 거쳐도 기억)
+const INVITE_KEY = 'nk_invite';        // 초대장으로 들어온 초대 코드 (가입·메일 인증을 거쳐도 기억)
 const PREF_HOUSEHOLD_KEY = 'nk_household';
 const IS_KAKAO_INAPP = /KAKAOTALK/i.test(navigator.userAgent);
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
@@ -7587,7 +7606,7 @@ function renderStartScreen() {
 
   const code = localStorage.getItem(INVITE_KEY);
   const banner = document.getElementById('obInviteBanner');
-  if (!code) { banner.style.display = 'none'; return; }
+  if (!code) { renderFriendBanner(banner); return; }
   banner.style.display = '';
   banner.textContent = '가족 냉장고 초대장을 받았어요. 시작하면 바로 들어가요.';
   fetchInvitePreview(code).then(p => {
@@ -7601,9 +7620,16 @@ function inviteLink(code) {
   return `${appOrigin()}/?invite=${encodeURIComponent(code)}`;
 }
 
+// 로그인하거나 메일 인증을 마치고 돌아올 주소. 받은 초대장도 함께 이어져요.
+function loginReturnUrl() {
+  const code = localStorage.getItem(INVITE_KEY), friend = localStorage.getItem(FRIEND_KEY);
+  return code ? inviteLink(code) : friend ? friendLink(friend) : appOrigin();
+}
+
 function openExternalBrowser() {
   const code = localStorage.getItem(INVITE_KEY);
-  const url = code ? inviteLink(code) : appOrigin() + '/';
+  const friend = localStorage.getItem(FRIEND_KEY);
+  const url = code ? inviteLink(code) : friend ? friendLink(friend) : appOrigin() + '/';
   location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
 }
 
@@ -7619,10 +7645,15 @@ function captureInviteFromUrl() {
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
 
-// 초대 번호: 헷갈리는 0·O·1·I·L 없이 6자리
+// 초대 코드: 헷갈리는 0·O·1·I·L 없이 6자리
 function extractInviteCode(raw) {
   if (!raw) return '';
   let t = String(raw);
+  // 링크 없이 메시지를 통째로 붙여 넣으면 이름이 코드로 읽힐 수 있어요. '초대 코드' 바로 뒤부터 봐요 (전에는 '초대 번호')
+  const at = /[?&](invite|friend)=/.test(t) ? null : t.match(/초대 (?:코드|번호)\s+([\s\S]*)/);
+  if (at && /^[A-Za-z0-9]/.test(at[1])) t = at[1];
+  const friend = extractFriendCode(t);   // 8자리면 친구 초대 코드예요 (가족 코드는 6자리)
+  if (friend) return friend;
   const link = t.match(/[?&]invite=([A-Za-z0-9-]+)/);
   if (link) t = link[1];
   const up = t.toUpperCase();
@@ -7635,7 +7666,8 @@ function extractInviteCode(raw) {
 }
 
 function formatInviteCode(code) {
-  return code && code.length === 6 ? code.slice(0, 3) + ' ' + code.slice(3) : (code || '');
+  return code && code.length === 6 ? code.slice(0, 3) + ' ' + code.slice(3)
+    : code && code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : (code || '');
 }
 
 function formatExpiry(iso) {
@@ -7650,7 +7682,7 @@ function isMissingFunction(error) {
 
 // 초대장 미리보기 (누가, 어느 냉장고로, 몇 명이) — 서버에 기능이 없으면 null
 async function fetchInvitePreview(code) {
-  // 새 6자리 번호만 미리보기가 돼요. 예전 12자리 코드는 미리보기 없이 바로 들어가기로 보내요.
+  // 새 6자리 코드만 미리보기가 돼요. 예전 12자리 코드는 미리보기 없이 바로 들어가기로 보내요.
   if (!sb || !code || code.length !== 6) return null;
   try {
     const { data, error } = await sb.rpc('peek_invite', { p_code: code });
@@ -7661,7 +7693,7 @@ async function fetchInvitePreview(code) {
   }
 }
 
-// 초대 번호 받기: 새 6자리 번호 → 없으면 예전 초대 코드
+// 초대 코드 받기: 새 6자리 코드 → 없으면 예전 초대 코드
 async function getInvite() {
   if (obInviteCache && (!obInviteCache.expires_at || new Date(obInviteCache.expires_at) > new Date())) return obInviteCache;
   const { data, error } = await sb.rpc('create_invite', { p_household_id: currentHouseholdId });
@@ -7683,26 +7715,28 @@ async function loadInviteCode() {
   expEl.textContent = '';
   if (!currentHouseholdId) { obMsg('obInviteMsg', '냉장고를 먼저 만들어 주세요.'); return; }
   try {
+    if (kakaoOn()) { document.getElementById('obShareBtn').textContent = '카카오톡으로 초대장 보내기'; loadKakao().catch(() => {}); }
     const inv = await getInvite();
     codeEl.textContent = formatInviteCode(inv.code);
     expEl.textContent = inv.expires_at ? `${formatExpiry(inv.expires_at)} 쓸 수 있어요` : '';
   } catch (error) {
     console.error(error);
     codeEl.textContent = '- - -';
-    obMsg('obInviteMsg', '초대 번호를 만들지 못했어요. 잠시 후 다시 해 주세요.');
+    obMsg('obInviteMsg', '초대 코드를 만들지 못했어요. 잠시 후 다시 해 주세요.');
   }
 }
 
 function inviteText(inv) {
   const who = myName() || '가족';
   const exp = inv.expires_at ? ` (${formatExpiry(inv.expires_at)})` : '';
-  return `${who}님이 냉큼으로 초대했어요.\n'${household}'를 가족이랑 함께 봐요.\n\n초대장 열기: ${inviteLink(inv.code)}\n초대 번호 ${formatInviteCode(inv.code)}${exp}`;
+  return `${who}님이 냉큼으로 초대했어요.\n'${household}'를 가족이랑 함께 봐요.\n\n초대장 열기: ${inviteLink(inv.code)}\n초대 코드 ${formatInviteCode(inv.code)}${exp}`;
 }
 
 async function shareInvite() {
   let inv;
-  try { inv = await getInvite(); } catch (e) { obMsg('obInviteMsg', '초대 번호를 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
+  try { inv = await getInvite(); } catch (e) { obMsg('obInviteMsg', '초대 코드를 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
   const text = inviteText(inv);
+  if (shareKakao(text, inviteLink(inv.code), '초대장 열기')) return;
   if (navigator.share) {
     try {
       await navigator.share({ title: '냉큼 초대장', text });
@@ -7715,13 +7749,13 @@ async function shareInvite() {
     await navigator.clipboard.writeText(text);
     showToast('초대장을 복사했어요. 카카오톡 대화방에 붙여 넣어 주세요');
   } catch (e) {
-    obMsg('obInviteMsg', '초대 번호를 카톡으로 직접 보내 주세요: ' + formatInviteCode(inv.code), false);
+    obMsg('obInviteMsg', '초대 코드를 카톡으로 직접 보내 주세요: ' + formatInviteCode(inv.code), false);
   }
 }
 
 async function copyInviteLink() {
   let inv;
-  try { inv = await getInvite(); } catch (e) { obMsg('obInviteMsg', '초대 번호를 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
+  try { inv = await getInvite(); } catch (e) { obMsg('obInviteMsg', '초대 코드를 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
   try {
     await navigator.clipboard.writeText(inviteLink(inv.code));
     showToast('초대 링크를 복사했어요');
@@ -7742,8 +7776,9 @@ function obCodeInput(el) {
 
 async function obCheckCode() {
   const code = extractInviteCode(document.getElementById('inviteCode').value);
-  if (code.length < 6) { obMsg('obCodeMsg', '초대 번호 6자리를 넣어 주세요.'); return; }
-  // 아직 로그인 전이면 번호를 기억해 두고 시작 화면으로 가요. 로그인하면 바로 가족 냉장고로 들어가요.
+  if (code.length < 6) { obMsg('obCodeMsg', '코드를 끝까지 넣어 주세요. 가족 코드는 6자리, 친구 코드는 8자리예요.'); return; }
+  if (code.length === 8) { await enterFriendCode(code); return; }
+  // 아직 로그인 전이면 코드를 기억해 두고 시작 화면으로 가요. 로그인하면 바로 가족 냉장고로 들어가요.
   if (!currentUser) {
     localStorage.setItem(INVITE_KEY, code);
     obGo('start');
@@ -7752,7 +7787,7 @@ async function obCheckCode() {
   obMsg('obCodeMsg', '확인하고 있어요…', false);
   const preview = await fetchInvitePreview(code);
   if (preview && preview.status === 'invalid') {
-    obMsg('obCodeMsg', '번호가 맞지 않아요. 카톡 메시지의 번호를 다시 확인해 주세요.');
+    obMsg('obCodeMsg', '코드가 맞지 않아요. 카톡 메시지의 코드를 다시 확인해 주세요.');
     return;
   }
   if (preview && preview.status === 'expired') {
@@ -7767,7 +7802,7 @@ function showConfirm(preview, fromLink) {
   const p = preview && preview.status === 'ok' ? preview : null;
   document.getElementById('obConfirmTitle').textContent = p && p.inviter_name ? `${p.inviter_name}님이 초대했어요` : '가족이 초대했어요';
   document.getElementById('obConfirmFridge').textContent = p && p.household_name ? p.household_name : '가족 냉장고';
-  document.getElementById('obConfirmMembers').textContent = p && p.member_count ? `가족 ${p.member_count}명이 쓰고 있어요` : '초대 번호 ' + formatInviteCode(obPendingCode);
+  document.getElementById('obConfirmMembers').textContent = p && p.member_count ? `가족 ${p.member_count}명이 쓰고 있어요` : '초대 코드 ' + formatInviteCode(obPendingCode);
   document.getElementById('obJoinName').value = myName();
   document.getElementById('obConfirmSwitch').style.display = currentHouseholdId ? '' : 'none';
   document.getElementById('obConfirmCancel').style.display = (fromLink || currentHouseholdId) ? '' : 'none';
@@ -7816,6 +7851,222 @@ function openCodeFromMenu() {
   showOnboard('code');
 }
 
+// ── 카카오톡 공유 ─────────────
+// config.js 에 KAKAO_JS_KEY 를 넣으면 켜져요(켜는 법: docs/login-setup.md). 누르면 카카오톡이 열리고 받을 친구를 골라요.
+// 스토어 앱 안의 웹 화면에서는 카카오톡을 바로 못 열어서 휴대폰의 공유 창을 써요.
+const KAKAO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.29.25.52.5.35l3.93-2.6c.51.07 1.04.11 1.57.11 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>';
+let kakaoLoading = null;
+
+function kakaoOn() {
+  const c = window.APP_CONFIG || {};
+  // 카카오에 등록한 주소(WEB_URL)에서만 돼요. 다른 주소에서는 카카오 오류 화면이 떠요
+  return !!c.KAKAO_JS_KEY && !isNativeApp() && location.origin === String(c.WEB_URL || '').replace(/\/+$/, '');
+}
+
+function loadKakao() {
+  if (kakaoLoading) return kakaoLoading;
+  kakaoLoading = new Promise((ok, fail) => {
+    const el = document.createElement('script');
+    el.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+    el.integrity = 'sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';   // 버전을 올리면 이 값도 새로 만들어요
+    el.crossOrigin = 'anonymous';
+    el.onload = () => {
+      try { if (!Kakao.isInitialized()) Kakao.init(APP_CONFIG.KAKAO_JS_KEY); ok(); } catch (e) { fail(e); }
+    };
+    el.onerror = () => fail(new Error('kakao sdk'));
+    document.head.appendChild(el);
+  }).catch(e => { kakaoLoading = null; console.warn('[kakao]', e); throw e; });
+  return kakaoLoading;
+}
+
+// 카카오톡을 열었으면 true. 아직 준비가 안 됐으면 false 라서 부른 곳이 공유 창이나 복사로 이어 가요.
+function shareKakao(text, link, buttonTitle) {
+  if (!kakaoOn() || !window.Kakao || !Kakao.isInitialized()) return false;
+  try {
+    // 링크는 버튼으로 가니 글에서는 주소 줄을 빼요. 카카오톡 글은 200자까지예요
+    const body = text.split('\n').filter(l => !l.includes(link)).join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 200);
+    Kakao.Share.sendDefault({ objectType: 'text', text: body, link: { mobileWebUrl: link, webUrl: link }, buttonTitle });
+    return true;
+  } catch (e) { console.warn('[kakao] share', e); return false; }
+}
+
+// ── 친구에게 추천하기 (2026-12-26 사용자 결정) ─────────────
+// 가족 초대(6자리)는 같은 냉장고를 함께 쓰는 것이고, 친구 초대(8자리)는 친구가 자기 냉장고를 새로 만드는 거예요.
+// 친구가 처음 가입하면 바로 친구 냉장고와 내 냉장고에 1,000P씩 (2026-12-28 사용자 결정, 전에는 미션 7일).
+// 누가 새 친구인지, 몇 점을 줄지는 서버가 정해요 (20261226_friend_invite.sql, 20261228_friend_signup.sql).
+const FRIEND_KEY = 'nk_friend';            // 받은 친구 초대 코드 (가입을 마칠 때까지 기억)
+const FRIEND_DEVICE_KEY = 'nk_first_user'; // 이 휴대폰에서 처음 로그인한 계정. 같은 휴대폰으로 계정을 더 만들어 자기를 추천하지 못하게 봐요
+let friendInfo = null;                     // { hid, data } get_friend_invite 결과
+
+function friendLink(code) {
+  return `${appOrigin()}/?friend=${encodeURIComponent(code)}`;
+}
+
+function extractFriendCode(raw) {
+  const t = String(raw || '');
+  const link = t.match(/[?&]friend=([A-Za-z0-9]{8})(?![A-Za-z0-9])/);
+  if (link) return link[1].toUpperCase();
+  if (/[?&]invite=/.test(t)) return '';
+  const m = t.toUpperCase().match(/(?:^|[^A-Z0-9])([A-HJKMNP-Z2-9]{4})[\s-]?([A-HJKMNP-Z2-9]{4})(?![A-Z0-9])/);
+  return m ? m[1] + m[2] : '';
+}
+
+function captureFriendFromUrl() {
+  const params = new URLSearchParams(location.search);
+  if (!params.get('friend')) return;
+  const code = extractFriendCode(location.search);
+  if (code) localStorage.setItem(FRIEND_KEY, code);
+  params.delete('friend');
+  const qs = params.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+}
+
+// 첫 화면 띠: "기호님이 냉큼을 추천했어요"
+function renderFriendBanner(banner) {
+  const code = localStorage.getItem(FRIEND_KEY);
+  banner.style.display = code ? '' : 'none';
+  if (!code) return;
+  const gift = '처음 가입하면 1,000P를 받아요.';
+  banner.textContent = `친구 초대장을 받았어요. ${gift}`;
+  if (!sb) return;
+  sb.rpc('peek_friend_invite', { p_code: code }).then(({ data }) => {
+    if (!data || localStorage.getItem(FRIEND_KEY) !== code || localStorage.getItem(INVITE_KEY)) return;
+    if (data.status === 'invalid') {
+      localStorage.removeItem(FRIEND_KEY);
+      banner.textContent = '친구 초대 코드가 맞지 않아요. 코드를 다시 봐 주세요.';
+    } else if (data.inviter_name) {
+      banner.textContent = `${data.inviter_name}님이 냉큼을 추천했어요. ${gift}`;
+    }
+  }, () => {});
+}
+
+// 초대 코드 칸에 친구 코드(8자리)를 넣었을 때
+async function enterFriendCode(code) {
+  localStorage.setItem(FRIEND_KEY, code);
+  localStorage.removeItem(INVITE_KEY);
+  if (!currentUser) { obGo('start'); return; }
+  obMsg('obCodeMsg', '확인하고 있어요…', false);
+  if (!currentHouseholdId) { await autoCreateFridge(); return; }   // 냉장고를 만든 뒤 저절로 이어져요
+  const r = await claimFriendInvite({ quiet: true });
+  if (r && r.ok) { hideOnboard(); showToast(friendStartText(r)); refreshPoints(); }
+  else obMsg('obCodeMsg', friendFailText(r && r.reason));
+}
+
+// 이 휴대폰에 남기는 계정 표시: 계정 번호를 그대로 두지 않고 짧은 숫자로 바꿔 둬요
+function friendDeviceMark(id) {
+  let h = 5381;
+  for (const c of String(id)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+function friendStartText(r) {
+  if (!r.paid) return '친구 초대를 받았어요';
+  return `친구 초대 ${Number(r.points).toLocaleString()}P를 받았어요`;
+}
+function friendFailText(reason) {
+  if (reason === 'INVALID') return '코드가 맞지 않아요. 카톡 메시지의 코드를 다시 봐 주세요.';
+  if (reason === 'SELF') return '내 코드는 내가 쓸 수 없어요. 친구에게 보내 주세요.';
+  if (reason === 'ALREADY') return '친구 초대는 한 번만 받을 수 있어요.';
+  if (reason === 'DEVICE') return '이 휴대폰에서는 이미 다른 계정으로 냉큼을 썼어요. 처음 쓰는 휴대폰에서만 받을 수 있어요.';
+  if (reason === 'NOT_NEW') return '친구 초대는 냉큼을 처음 시작한 사람만 받을 수 있어요.';
+  return '친구 코드를 넣지 못했어요. 인터넷을 확인하고 다시 해 주세요.';
+}
+
+// 받은 친구 초대를 서버에 알려요. 인터넷이 끊겼으면 코드를 남겨 두고 다음에 앱을 열 때 다시 해요.
+let friendClaim = null;
+function claimFriendInvite(opts = {}) {
+  if (friendClaim) return friendClaim;
+  const code = localStorage.getItem(FRIEND_KEY), hid = currentHouseholdId;
+  if (!code || !sb || !currentUser || !hid) return Promise.resolve(null);
+  if (localStorage.getItem(FRIEND_DEVICE_KEY) !== friendDeviceMark(currentUser.id)) {
+    localStorage.removeItem(FRIEND_KEY);
+    if (!opts.quiet) showToast(friendFailText('DEVICE'));
+    return Promise.resolve({ ok: false, reason: 'DEVICE' });
+  }
+  friendClaim = (async () => {
+    try {
+      const { data, error } = await sb.rpc('claim_friend_invite', { p_household_id: hid, p_code: code });
+      if (error) throw error;
+      if (localStorage.getItem(FRIEND_KEY) === code) localStorage.removeItem(FRIEND_KEY);
+      if (!opts.quiet && data) {
+        showToast(data.ok ? friendStartText(data) : friendFailText(data.reason));
+        if (data.ok) refreshPoints();
+      }
+      return data;
+    } catch (e) {
+      console.warn('[friend] claim', e);
+      return null;
+    } finally { friendClaim = null; }
+  })();
+  return friendClaim;
+}
+
+async function loadFriendInfo() {
+  const hid = currentHouseholdId;
+  const { data, error } = await sb.rpc('get_friend_invite', { p_household_id: hid });
+  if (error) throw error;
+  if (hid === currentHouseholdId) friendInfo = { hid, data };
+  return data;
+}
+
+function openFriendSheet() {
+  if (!currentHouseholdId) { showToast('냉장고를 먼저 만들어 주세요'); return; }
+  const hid = currentHouseholdId;
+  if (friendInfo && friendInfo.hid !== hid) friendInfo = null;
+  drawFriendSheet();
+  loadFriendInfo().then(() => false, e => { console.warn('[friend] info', e); return isMissingFunction(e) ? '아직 준비 중이에요. 조금만 기다려 주세요.' : '코드를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; }).then(failed => {
+    const mc = document.getElementById('modalContent');
+    if (hid === currentHouseholdId && modalOpen() && mc.dataset.view === 'friend') drawFriendSheet(failed);
+  });
+}
+
+function drawFriendSheet(failed) {
+  const d = friendInfo && friendInfo.data;
+  const pts = Number(d ? d.points : 1000).toLocaleString(), cap = d ? d.month_cap : 3;
+  const got = d ? Math.min(d.month_paid, cap) : 0, off = d ? '' : ' disabled', full = got >= cap;
+  const kakao = kakaoOn(), share = !!navigator.share;   // 카카오 키가 있으면 카카오톡이 바로, 없으면 휴대폰의 공유 창이 열려요
+  if (kakao) loadKakao().catch(() => {});
+  const slots = Array.from({ length: cap }, (_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i>`).join('');
+  openModal(`<div class="modal-top fr-top"><h3>${full ? `이번 달은 친구만<br>${pts}P를 받아요` : `친구가 가입하면<br>둘 다 ${pts}P를 받아요`}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fr-month"><span>${full ? `이번 달은 ${cap}명 다 받았어요` : `한 달에 ${cap}명까지 받아요`}</span><span class="fr-slots" role="img" aria-label="이번 달 ${cap}명 중 ${got}명">${slots}</span></div>
+    ${failed && !d ? `<p class="hint">${failed}</p>` : ''}
+    <div class="fr-btns">
+      ${kakao ? `<button class="btn big sns kakao" onclick="shareFriend()"${off}>${KAKAO_ICO}카카오톡으로 공유하기</button>` : share ? `<button class="btn big" onclick="shareFriend()"${off}>공유하기</button>` : ''}
+      <button class="btn big${kakao || share ? ' ghost' : ''}" onclick="copyFriend('link')"${off}>링크 복사하기</button>
+    </div>
+    <div class="fr-code">링크가 안 열리면 초대 코드를 알려 주세요<br><button onclick="copyFriend('code')"${off}><b id="friendCode">${d ? formatInviteCode(d.code) : '········'}</b> <u>복사</u></button></div>`);
+  document.getElementById('modalContent').dataset.view = 'friend';
+}
+
+function friendText(d) {
+  const who = myName() ? `${myName()}님이` : '친구가';
+  return `${who} 냉큼을 추천했어요.\n냉장고 재료를 버리기 전에 먹게 알려 주는 앱이에요.\n처음 가입하면 ${Number(d.points).toLocaleString()}P를 받아요.\n\n시작하기: ${friendLink(d.code)}\n친구 초대 코드 ${formatInviteCode(d.code)}`;
+}
+
+async function shareFriend() {
+  const d = friendInfo && friendInfo.hid === currentHouseholdId && friendInfo.data;
+  if (!d) return;
+  const text = friendText(d);
+  if (shareKakao(text, friendLink(d.code), '냉큼 시작하기')) return;
+  if (navigator.share) {
+    try { await navigator.share({ title: '냉큼 추천', text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('초대장을 복사했어요. 카톡에 붙여 넣어 주세요');
+  } catch (e) { showToast('복사하지 못했어요. 코드를 직접 보내 주세요'); }
+}
+
+async function copyFriend(what) {
+  const d = friendInfo && friendInfo.hid === currentHouseholdId && friendInfo.data;
+  if (!d) return;
+  try {
+    await navigator.clipboard.writeText(what === 'code' ? formatInviteCode(d.code) : friendLink(d.code));
+    showToast(what === 'code' ? '친구 초대 코드를 복사했어요' : '초대 링크를 복사했어요');
+  } catch (e) { showToast('복사하지 못했어요. 코드를 직접 보내 주세요'); }
+}
+
 // ── 카카오·애플·구글 로그인 ─────────────
 // Supabase에서 켜 둔 로그인만 버튼을 보여 줘요. 키를 넣고 켜면 앱을 다시 고치지 않아도 버튼이 나타나요.
 const NATIVE_LOGIN_URL = 'kr.naengkeum.app://login';
@@ -7861,9 +8112,8 @@ async function startOAuth(provider) {
   if (!sb) return;
   obMsg('obStartMsg', '');
   if (provider === 'apple' && appleNativePlugin()) return appleNativeLogin();
-  const code = localStorage.getItem(INVITE_KEY);
   const native = isNativeApp();
-  const opts = { redirectTo: native ? NATIVE_LOGIN_URL : (code ? inviteLink(code) : appOrigin()) };
+  const opts = { redirectTo: native ? NATIVE_LOGIN_URL : loginReturnUrl() };
   if (native) opts.skipBrowserRedirect = true;
   try {
     const { data, error } = await sb.auth.signInWithOAuth({ provider, options: opts });
@@ -8072,6 +8322,7 @@ async function initApp() {
   updateOfflineBar();
   if (!navigator.onLine && !localStorage.getItem('ms_hid')) { showOfflineScreen(); return; }
   captureInviteFromUrl();
+  captureFriendFromUrl();
   captureSharedLink();
   load();
 
@@ -8188,13 +8439,12 @@ async function authAction(action) {
     let result;
 
     if (action === 'signup') {
-      const code = localStorage.getItem(INVITE_KEY);
       result = await sb.auth.signUp({
         email,
         password,
         options: {
           // 인증 메일의 링크가 지금 접속한 앱 주소로 돌아오게 합니다. 초대장도 함께 이어집니다.
-          emailRedirectTo: code ? inviteLink(code) : appOrigin()
+          emailRedirectTo: loginReturnUrl()
         }
       });
     } else {
@@ -8246,6 +8496,7 @@ async function afterLogin(opts = {}) {
     localStorage.setItem('ms_owner', currentUser.id);
     localStorage.removeItem(PREF_HOUSEHOLD_KEY);
   }
+  if (!localStorage.getItem(FRIEND_DEVICE_KEY)) localStorage.setItem(FRIEND_DEVICE_KEY, friendDeviceMark(currentUser.id));
 
   const nameInput = document.getElementById('myNameInput');
   if (nameInput) nameInput.value = myName();
@@ -8287,7 +8538,7 @@ async function afterLogin(opts = {}) {
           showOnboard('code');
           obMsg('obCodeMsg', preview.status === 'expired'
             ? `초대장 기한(7일)이 지났어요. ${preview.inviter_name || '가족'}님께 새 초대장을 부탁해 보세요.`
-            : '초대장이 맞지 않아요. 카톡 메시지의 번호를 다시 확인해 주세요.');
+            : '초대장이 맞지 않아요. 카톡 메시지의 코드를 다시 확인해 주세요.');
           return;
         }
         showConfirm(preview, true);
@@ -8333,6 +8584,7 @@ async function afterLogin(opts = {}) {
     document.getElementById('householdName').value = household;
     renderAll();
 
+    if (!pendingInvite) setTimeout(claimFriendInvite, 1200);
     if (opts.keepOnboard) return;
     if (!pendingInvite) setTimeout(consumeSharedLink, 300);
 
@@ -8714,9 +8966,9 @@ function subscribeFamily() {
 function joinErrorText(error) {
   const m = (error && error.message) || '';
   // 예전 12자리 코드는 이미 냉장고가 있는 사람을 받지 않아요.
-  if (/already belongs to a household/i.test(m)) return '예전 초대 코드는 이미 냉장고가 있으면 쓸 수 없어요. 가족에게 새 6자리 초대 번호를 받아 주세요.';
+  if (/already belongs to a household/i.test(m)) return '예전 초대 코드는 이미 냉장고가 있으면 쓸 수 없어요. 가족에게 새 6자리 초대 코드를 받아 주세요.';
   if (/INVITE_EXPIRED|만료|expired/i.test(m)) return '초대장 기한(7일)이 지났어요. 가족에게 새 초대장을 부탁해 보세요.';
-  if (/INVITE_INVALID|올바르지|invalid|not found|없는|찾을 수/i.test(m)) return '번호가 맞지 않아요. 카톡 메시지의 번호를 다시 확인해 주세요.';
+  if (/INVITE_INVALID|올바르지|invalid|not found|없는|찾을 수/i.test(m)) return '코드가 맞지 않아요. 카톡 메시지의 코드를 다시 확인해 주세요.';
   if (/LOGIN_REQUIRED|JWT|not authenticated|로그인/i.test(m)) return '로그인이 풀렸어요. 다시 로그인한 뒤 들어가 주세요.';
   // 원인을 알 수 있게 서버가 준 이유를 짧게 붙여요.
   const why = [error && error.code, m].filter(Boolean).join(' ').slice(0, 80);
@@ -8729,7 +8981,7 @@ function isAlreadyMember(error) {
   return !!error && !/belongs to a household/i.test(m) && (error.code === '23505' || /already|이미|duplicate/i.test(m));
 }
 
-// 내가 이미 속한 냉장고 중 이 초대 번호의 냉장고 찾기 (예전 12자리 코드)
+// 내가 이미 속한 냉장고 중 이 초대 코드의 냉장고 찾기 (예전 12자리 코드)
 async function findMyHouseholdByCode(code) {
   try {
     const { data, error } = await sb.from('households').select('id').eq('invite_code', code).maybeSingle();
@@ -8775,6 +9027,7 @@ async function joinFamily() {
 
     joined = true;
     localStorage.removeItem(INVITE_KEY);
+    localStorage.removeItem(FRIEND_KEY);   // 가족 냉장고에 들어왔으면 친구 초대(새 냉장고)는 쓰지 않아요
     obPendingCode = '';
     // 이미 쓰던 냉장고가 있으면: 저장 안 된 것을 먼저 저장하고, 화면에 남은 것을 비운 뒤 새 냉장고로 바꿔요
     if (currentHouseholdId && householdId !== currentHouseholdId) {
@@ -8866,7 +9119,7 @@ function fridgeMembersText(f){
 async function openFridgeSheet(){
   if (!sb || !currentUser) { showToast('먼저 로그인해 주세요'); return; }
   openModal(`<h3>냉장고 고르기</h3><p class="hint" style="margin-top:6px">냉장고마다 재료·레시피·가계부가 따로예요.</p><div id="fridgeList" class="pick-list" style="margin-top:12px"><div class="empty" style="padding:16px 0">불러오는 중이에요…</div></div>
-    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost" onclick="askNewFridge()">＋ 새 냉장고 만들기</button><button class="btn ghost" onclick="closeModal();openCodeFromMenu()">초대 번호로 들어가기</button></div>
+    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost" onclick="askNewFridge()">＋ 새 냉장고 만들기</button><button class="btn ghost" onclick="closeModal();openCodeFromMenu()">초대 코드로 들어가기</button></div>
     <button class="btn ghost" style="width:100%;margin-top:8px;border:0" onclick="closeModal()">닫기</button>`);
   document.getElementById('modalContent').dataset.view = 'fridges';
   try { await loadMyFridges(); }
@@ -8987,7 +9240,7 @@ function renderFridgeMembers(){
 function askKickMember(uid){
   const nm = ((family && family.people) || {})[uid] || '가족';
   openModal(`<h3>${esc(nm)}님을 내보낼까요?</h3>
-    <div class="note block" style="margin-top:12px;line-height:1.7">• ${esc(nm)}님은 이 냉장고를 더 못 봐요.<br>• 지금 초대 번호도 끝나요.<br>• 다시 부르려면 새로 초대해 주세요.</div>
+    <div class="note block" style="margin-top:12px;line-height:1.7">• ${esc(nm)}님은 이 냉장고를 더 못 봐요.<br>• 지금 초대 코드도 끝나요.<br>• 다시 부르려면 새로 초대해 주세요.</div>
     <p id="kickMsg" class="ob-msg" style="margin-top:8px"></p>
     <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">그만두기</button><button class="btn danger" style="flex:1" id="kickBtn" onclick="kickMember('${esc(uid)}')">내보내기</button></div>`);
 }
@@ -9015,7 +9268,7 @@ async function askLeaveFridge(){
   try { others = (await loadMyFridges()).filter(f => f.id !== currentHouseholdId); } catch (_) {}
   const lines = alone
     ? `• 혼자 쓰는 냉장고라 <b>재료·레시피·가계부·포인트가 모두 지워져요.</b><br>• 되돌릴 수 없어요.`
-    : `• 나만 빠지고, 가족은 계속 써요.<br>• 다시 들어오려면 가족에게 초대 번호를 받아야 해요.`;
+    : `• 나만 빠지고, 가족은 계속 써요.<br>• 다시 들어오려면 가족에게 초대 코드를 받아야 해요.`;
   const next = (others.length ? `<br>• 나가면 ${esc(qname(others[0].name || '다른 냉장고', '을/를'))} 보여 드려요.` : `<br>• 나가면 빈 냉장고가 새로 생겨요.`)
     + (subActive() ? `<br>• <b>이 냉장고는 구독 중이에요.</b> 내가 결제했다면 나가도 결제는 이어져요. 아이폰 설정 > 내 이름 > 구독에서 해지해 주세요.` : '');
   openModal(`<h3>${esc(qname(household, '에서/에서'))} 나갈까요?</h3>
@@ -9324,7 +9577,7 @@ function tutFreeBox(){
   return `<div class="tut-free">
     <b>미션하면 포인트가 쌓여요</b>
     <div class="credit-row"><div class="grow">오늘의 미션 3개 다 하기</div><span><b>하루 100P</b></span></div>
-    <p>5,900P를 모으면 한 달 무료 쿠폰을 받아요(구독은 냉장고 하나당 한 달 5,900원)</p>
+    <p>4,900P를 모으면 한 달 무료 쿠폰을 받아요(구독은 냉장고 하나당 한 달 4,900원)</p>
   </div>`;
 }
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['','두부','1모','12월 4일까지']];
@@ -9434,7 +9687,7 @@ function renderTutorial(){
   }
 
   if(i === 5){
-    // 실제 화면과 같은 순서: 내 정보 > 함께 쓰기 > [가족 초대하기] → 초대 번호 → [카카오톡으로 초대장 보내기] (2026-12-16)
+    // 실제 화면과 같은 순서: 내 정보 > 함께 쓰기 > [가족 초대하기] → 초대 코드 → [초대장 보내기] (2026-12-16)
     // 1인가구도 보니까 "혼자 써도 충분해요"를 먼저 말해요.
     const f = s.fam || 0;
     done = f >= 2; last = true;
@@ -9443,13 +9696,13 @@ function renderTutorial(){
     let box = '';
     if(f === 0) box = `<div class="tut-card">
         <div class="tut-card-head"><span>내 정보 · 함께 쓰기</span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="tut-btn tut-target" onclick="tutFam(1)">가족 초대하기</button><button class="tut-btn ghost" disabled>초대 번호 넣기</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="tut-btn tut-target" onclick="tutFam(1)">가족 초대하기</button><button class="tut-btn ghost" disabled>초대 코드 넣기</button></div>
       </div>${tutAsk('[가족 초대하기]를 눌러 보세요')}`;
     if(f >= 1) box = `<div class="tut-card new">
-        <div class="tut-card-head"><span>초대 번호</span><span>7일 동안 쓸 수 있어요</span></div>
-        <div class="tut-total" style="text-align:center;letter-spacing:4px">482 913</div>
-        ${f === 1 ? `<button class="tut-btn tut-target" style="width:100%;margin-top:12px" onclick="tutFam(2)">카카오톡으로 초대장 보내기</button>` : ''}
-      </div>${f === 1 ? tutAsk('[카카오톡으로 초대장 보내기]를 눌러 보세요') : ''}`;
+        <div class="tut-card-head"><span>초대 코드</span><span>7일 동안 쓸 수 있어요</span></div>
+        <div class="tut-total" style="text-align:center;letter-spacing:4px">K7M 2QP</div>
+        ${f === 1 ? `<button class="tut-btn tut-target" style="width:100%;margin-top:12px" onclick="tutFam(2)">초대장 보내기</button>` : ''}
+      </div>${f === 1 ? tutAsk('[초대장 보내기]를 눌러 보세요') : ''}`;
     stage = `${tutPractice}${box}
       ${done ? tutOk('받은 사람이 초대장을 누르면<br>같은 냉장고에 들어와요') : ''}
       <ul class="tut-uses">
@@ -9535,25 +9788,109 @@ async function copyHelpMail(){
   catch(e){ showToast('주소를 길게 눌러 복사해 주세요'); }
 }
 
+// ── 의견 보내기 (사용자 결정 2026-12-26) ─────────────
+// 냉장고마다 처음 한 번 1,000P. 얼마를 줄지, 이미 받았는지는 서버(send_feedback, get_points의 feedback 칸)가 정해요.
+// 스토어 후기·별점과 엮지 않아요: 후기를 썼는지 묻지 않고, 의견을 보낸 뒤에도 후기를 부탁하지 않아요(애플·구글 규칙).
+// 서버 SQL(20261226_bonus_points.sql)을 실행하기 전에는 feedback 칸이 없어서 메뉴 줄이 안 보여요.
+const FB_MIN = 10, FB_MAX = 1000;
+let fbDraft = null;   // 쓰다 닫아도 남겨 둬요 {uid, text}
+let fbReq = null;     // 같은 글을 다시 보낼 때 쓰는 요청 번호 (두 번 들어가지 않게)
+let fbHid = null, fbBusy = false;
+function feedbackInfo(){ const d = ptsData(); return d && d.feedback ? d.feedback : null; }
+function renderMenuFeedback(){
+  const f = feedbackInfo();
+  const row = document.getElementById('menuFeedbackRow'); if(row) row.hidden = !f;
+  const t = document.getElementById('menuFeedbackText'); if(t) t.textContent = f && !f.earned ? `처음 한 번 ${(+f.points).toLocaleString()}P를 드려요` : '';
+}
+function fbLen(s){ return [...String(s).replace(/\s/g, '')].length; }
+function feedbackSheetOpen(){ const mc = document.getElementById('modalContent'); return !!(mc && mc.dataset.view === 'feedback' && modalOpen()); }
+function openFeedback(){
+  const f = feedbackInfo(); if(!f || !currentUser || !currentHouseholdId) return;
+  if(fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
+  const text = fbDraft && fbDraft.uid === currentUser.id ? fbDraft.text : '';
+  const gift = f.earned ? '의견 포인트는 이미 받았어요. 의견은 언제든 또 보내도 돼요.'
+    : `냉장고마다 처음 한 번 <b>${(+f.points).toLocaleString()}P</b>를 드려요.`;
+  openModal(`<div class="modal-top"><h3>의견 보내기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:8px 0 16px">${gift}</p>
+    <div class="field"><label for="fbText">불편한 점이나 바라는 점</label><textarea id="fbText" rows="5" maxlength="${FB_MAX}" placeholder="예: 장보기 글씨가 더 크면 좋겠어요" oninput="feedbackInput(this)">${esc(text)}</textarea></div>
+    <p class="hint" id="fbMsg" role="status" style="margin-top:8px;min-height:20px"></p>
+    <div class="modal-actions"><button class="btn" id="fbSend" onclick="sendFeedback()">의견 보내기</button></div>`);
+  document.getElementById('modalContent').dataset.view = 'feedback';
+  feedbackCheck();
+}
+function feedbackInput(el){ fbDraft = {uid: currentUser && currentUser.id, text: el.value}; fbReq = null; feedbackCheck(); }
+function feedbackCheck(){
+  const el = document.getElementById('fbText'), btn = document.getElementById('fbSend'), msg = document.getElementById('fbMsg');
+  if(!el || !btn || !msg) return;
+  const n = fbLen(el.value);
+  el.readOnly = fbBusy;
+  btn.disabled = fbBusy || n < FB_MIN;
+  btn.textContent = fbBusy ? '보내는 중…' : '의견 보내기';
+  msg.textContent = n < FB_MIN ? `${FB_MIN - n}글자만 더 적어 주세요` : '';
+}
+async function sendFeedback(){
+  const el = document.getElementById('fbText');
+  if(fbBusy || !el || !sb || !currentUser || !fbHid || fbLen(el.value) < FB_MIN) return;
+  const hid = fbHid, uid = currentUser.id, text = el.value, req = fbReq || (fbReq = newReqId());
+  fbBusy = true; feedbackCheck();
+  let data = null;
+  try{
+    const r = await sb.rpc('send_feedback', {p_household_id: hid, p_request_id: req, p_body: text});
+    if(r.error) throw r.error;
+    data = r.data;
+  }catch(e){ console.warn('[feedback] send', e); if(/NOT_A_MEMBER/.test(e && e.message || '')) data = {reason:'NOT_A_MEMBER'}; }
+  fbBusy = false;
+  const open = feedbackSheetOpen() && fbHid === hid;   // 보내는 동안 다른 냉장고로 바꿨으면 그 창은 건드리지 않아요
+  if(data && data.ok){
+    if(fbDraft && fbDraft.uid === uid && fbDraft.text === text) fbDraft = null;
+    if(fbReq === req) fbReq = null;
+    if(open){
+      openModal(`<div class="modal-top"><h3>의견 고마워요</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <p class="hint" style="margin-top:8px">${data.earned > 0 ? `냉장고에 <b>${(+data.earned).toLocaleString()}P</b>가 들어갔어요. ` : ''}꼼꼼히 읽고 냉큼을 고칠게요.</p>
+        <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
+    } else { feedbackCheck(); showToast('의견을 보냈어요. 고마워요'); }
+    refreshPoints();
+    return;
+  }
+  const why = data && data.reason === 'TOO_MANY' ? '오늘은 다 보냈어요. 내일 또 보내 주세요'
+    : data && data.reason === 'TOO_SHORT' ? '조금만 더 길게 적어 주세요'
+    : data && data.reason === 'TOO_LONG' ? '글이 너무 길어요. 조금만 줄여 주세요'
+    : data && data.reason === 'NOT_A_MEMBER' ? '이제 이 냉장고에서는 보낼 수 없어요'
+    : '못 보냈어요. 인터넷을 확인해 주세요';
+  feedbackCheck();
+  if(!open){ showToast(why); return; }
+  document.getElementById('fbMsg').textContent = why;
+}
+// ── 스토어에 후기 쓰기 ─────────────
+// 보상 없이 부탁만 해요. 스토어에 올라간 뒤 config.js에 주소를 넣으면 그 스토어 앱에서만 보여요(웹에서는 안 보여요).
+function storeReviewUrl(){
+  if(!isNativeApp()) return '';
+  const c = window.APP_CONFIG || {}, p = rcPlatform();
+  return p === 'ios' ? (c.STORE_REVIEW_URL_IOS || '') : p === 'android' ? (c.STORE_REVIEW_URL_ANDROID || '') : '';
+}
+function renderMenuReview(){ const row = document.getElementById('menuReviewRow'); if(row) row.hidden = !storeReviewUrl(); }
+function openStoreReview(){ const url = storeReviewUrl(); if(url) window.open(url, '_blank'); }
+
 // 三 메뉴 열기·닫기
 function renderMenuPoints(){
+  renderMenuFeedback();
   const el = document.getElementById('menuPoints'); if(!el) return;
   const d = ptsData(), p = pointsTotal(), goal = pointsGoal(), pct = Math.min(100, Math.round(p / goal * 100));
   const sub = !d ? (ptsLoadFailed ? '포인트를 불러오지 못했어요' : '포인트를 불러오고 있어요')
     : d.coupon ? (d.coupon.status === 'sent' ? '한 달 무료 쿠폰을 쓰고 있어요' : '한 달 무료 쿠폰이 있어요')
-    : d.can_claim ? '5,900P가 모였어요! 한 달 무료를 받을 수 있어요'
+    : d.can_claim ? `${pointsGoal().toLocaleString()}P가 모였어요! 한 달 무료를 받을 수 있어요`
     : pointsExpiring() ? expiringText(pointsExpiring())
     : pointsLeftText(p);
   el.innerHTML = `<button class="dr-pt-btn" onclick="closeMenu();openPointsSheet()"><span class="dr-pt-top"><span>내 포인트</span><b>${d ? p.toLocaleString() + 'P' : ''}</b></span><span class="pt-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small>${sub}</small></button>`
     + (d && d.can_claim ? `<button class="btn dr-claim" onclick="closeMenu();openClaimFreeMonth()">한 달 무료 받기</button>` : '');
 }
 // ── 냉장고 구독 (2026-12-17) ─────────────
-// 구독은 사람이 아니라 냉장고에 붙어요 (사용자 결정 2026-12-16). 냉장고 하나에 월 5,900원, 같이 쓰는 가족 모두 혜택.
+// 구독은 사람이 아니라 냉장고에 붙어요 (사용자 결정 2026-12-16). 냉장고 하나에 월 4,900원(2026-12-26 변경), 같이 쓰는 가족 모두 혜택.
 // 결제는 RevenueCat이 애플(나중에 구글)과 주고받아요. RevenueCat의 사용자 번호 = 냉장고 번호(household_id)예요.
 // 진짜 구독 상태는 서버(get_subscription)가 정해요. 결제 직후엔 서버가 알림을 받기까지 몇 초 걸려서 잠깐 앱이 먼저 보여 줘요.
 // RevenueCat 키(config.js REVENUECAT_IOS_KEY)가 아직 없으면 "곧 열려요"로 보여요.
 const SUB_ENTITLEMENT = 'fridge';
-const SUB_PRICE = '월 5,900원';
+const SUB_PRICE = '월 4,900원';
 let subState = null;              // { hid, data, at }
 let subOptimistic = null;         // 결제 직후 서버가 알기 전 잠깐: { hid, until }
 async function loadSubscription(force){
@@ -9685,7 +10022,7 @@ function renderSubSheet(){
       : isNativeApp() ? `<p class="hint" style="text-align:center">구독은 곧 열려요. 조금만 기다려 주세요</p>`
       : `<p class="hint" style="text-align:center">구독은 냉큼 앱(아이폰)에서 할 수 있어요</p>`;
   }
-  // 포인트 쿠폰 (5,900P = 한 달 무료)
+  // 포인트 쿠폰 (4,900P = 한 달 무료)
   const sc = subCoupon && subCoupon.hid === currentHouseholdId ? subCoupon : null;
   if(coupon && coupon.status === 'ready' && native && (d || active)){
     const promo = active || subPast;
@@ -9809,12 +10146,12 @@ async function returnCodeCoupon(couponId){
   try{
     const { data, error } = await sb.rpc('return_code_coupon', { p_household_id: currentHouseholdId, p_coupon_id: couponId });
     if(error) throw error;
-    showToast(data && data.ok ? '5,900P를 돌려드렸어요' : '아직 돌려받을 수 없어요');
+    showToast(data && data.ok ? '포인트를 돌려드렸어요' : '아직 돌려받을 수 없어요');
   }catch(e){ console.error('쿠폰 돌려받기 실패', e); showToast('돌려받지 못했어요. 잠시 뒤 다시 해 주세요'); }
   finally{ subBusy = false; await refreshPoints(); loadSubCoupon(); }
 }
 function openMenu(){
-  renderMenuPoints(); refreshPoints(); renderMenuSub(); loadSubscription();
+  renderMenuPoints(); refreshPoints(); renderMenuSub(); loadSubscription(); renderMenuReview();
   const m = document.getElementById('nkMenu'); m.hidden = false;
   document.body.classList.add('no-scroll'); syncBgLock(); overlayOpened();
   document.getElementById('menuBtn').setAttribute('aria-expanded','true');
@@ -10330,7 +10667,7 @@ const PAGE_COACH = {
   // 미션 카드가 처음 나타날 때 따로 한 번 (사용자 결정 2026-12-16: 빈 홈에서 안내를 다 써 버려 미션 설명이 안 나오던 문제)
   // 버튼 이름은 화면과 똑같이 [확인하기]로 부르고, 잠긴 버튼·끝난 줄은 가리키지 않아요.
   mission: ['mission', [
-    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '3개 다 하면 하루 100P\n5,900P를 모으면 한 달 무료예요', 'above'],
+    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '3개 다 하면 하루 100P\n4,900P를 모으면 한 달 무료예요', 'above'],
     ['#homeMission .ms-row:nth-child(1):not(.done) .ms-btns button', '', '산 게 있으면 [확인하기]\n사진 한 장으로 넣어요', 'left'],
     ['#homeMission .ms-row:nth-child(2):not(.done) .ms-btns button', '', '요리했으면 [확인하기]\n쓴 재료가 알아서 줄어요', 'left'],
     ['#homeMission .ms-row:nth-child(3):not(.done):not(.locked) .ms-btns button', '', '실제 냉장고를 보고\n다른 것만 고쳐요', 'left']

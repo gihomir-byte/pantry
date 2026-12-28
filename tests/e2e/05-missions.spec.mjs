@@ -184,7 +184,7 @@ test('가족 중 한 명이 미션을 하면 같은 냉장고 가족도 끝난 �
 
   await signUp(b);
   await b.locator('#menuBtn').click();
-  await b.getByRole('button', { name: /초대 번호 넣기/ }).click();
+  await b.getByRole('button', { name: /초대 코드 넣기/ }).click();
   await b.locator('#inviteCode').fill(code);
   await b.locator('[data-screen="code"]').getByRole('button', { name: '다음' }).click();
   await b.locator('#obJoinName').fill('짝꿍');
