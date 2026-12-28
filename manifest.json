@@ -29,8 +29,20 @@
       "purpose": "maskable"
     },
     {
-      "src": "/icons/icon-maskable-512.png?v=5",
+      "src": "/icons/icon-maskable-332.png?v=5",
+      "sizes": "332x332",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/splash-blank-512.png?v=1",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-1024.png?v=5",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
     }
