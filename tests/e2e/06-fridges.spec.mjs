@@ -35,7 +35,7 @@ async function inviteCode(page) {
 
 async function joinWithCode(page, code) {
   await page.locator('#menuBtn').click();
-  await page.getByRole('button', { name: /초대 번호 넣기/ }).click();
+  await page.getByRole('button', { name: /초대 코드 넣기/ }).click();
   await page.locator('#inviteCode').fill(code);
   await page.locator('[data-screen="code"]').getByRole('button', { name: '다음' }).click();
   await page.locator('#obJoinName').fill('짝꿍');
@@ -64,7 +64,7 @@ test('새 냉장고를 만들면 빈 냉장고로 바뀌고, 재료는 냉장고
   await expect(header(page)).toContainText('우리 집 냉장고', { timeout: 15_000 });
 });
 
-test('초대 번호로 들어온 가족은 같은 냉장고를 보고, 넣은 재료가 서로 보여요', async ({ browser }) => {
+test('초대 코드로 들어온 가족은 같은 냉장고를 보고, 넣은 재료가 서로 보여요', async ({ browser }) => {
   const ctxA = await browser.newContext();
   const ctxB = await browser.newContext();
   const a = await ctxA.newPage();
