@@ -397,6 +397,17 @@ header .icon-btn .svg-ico{width:24px;height:24px}
 /* 위쪽 줄·아래 탭 줄: 흐림 효과 없이 흰 바탕 (스크롤 버벅임 줄이기) */
 header{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
 .bottom-nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 친구에게 추천하기 창: 받는 포인트가 제목, 할 일은 버튼 하나 */
+.fr-top h3{font-size:22px;line-height:1.35}
+.fr-gift{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+.fr-who{background:var(--band);border-radius:var(--r-l);padding:16px 8px;text-align:center;font-size:14px;color:var(--t2)}
+.fr-who .svg-ico{margin:0 auto 4px;width:28px;height:28px;color:var(--t3)}
+.fr-who b{display:block;font-size:20px;color:var(--primary-ink);font-variant-numeric:tabular-nums}
+.fr-month{display:flex;align-items:center;justify-content:space-between;margin:16px 0 20px;font-size:14px;color:var(--t2)}
+.fr-slots{display:flex;gap:6px}.fr-slots i{width:28px;height:28px;border-radius:50%;background:var(--band);color:var(--t3);font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center}
+.fr-slots i.on{background:var(--grad);color:#fff}.fr-slots .svg-ico{width:16px;height:16px;stroke-width:3}
+.fr-copy{display:flex;margin-top:4px}.fr-copy button{flex:1;border:0;background:none;min-height:48px;font-size:14px;font-weight:600;color:var(--t2);white-space:nowrap}
+.fr-family{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;min-height:48px;font-size:13px;color:var(--t3)}
 /* 재료 줄: 상태는 작은 줄 맨 앞 색 글자 */
 .food-info small .st{font-weight:700}.st.danger{color:var(--danger-ink)}.st.warn{color:var(--warn-ink)}
 /* ---- 홈 ---- */
@@ -6183,7 +6194,6 @@ async function flushMissionSteps(){
       }catch(e){ console.warn('[points] record_mission_step', e); break; }
       drop(); changed = true;
       if(res && res.ok && res.steps_done >= 3) ptsLastEarn = {hid: it.hid, day: res.day, earned: res.earned||0, dayEarned: !!res.day_earned};
-      if(res && res.earned > 0) checkFriendReward();
     }
   } finally { msFlushing = false; }
   if(changed) refreshPoints();
@@ -7771,10 +7781,10 @@ function openCodeFromMenu() {
 
 // ── 친구에게 추천하기 (2026-12-26 사용자 결정) ─────────────
 // 가족 초대(6자리)는 같은 냉장고를 함께 쓰는 것이고, 친구 초대(8자리)는 친구가 자기 냉장고를 새로 만드는 거예요.
-// 친구가 처음 가입해 미션을 7일 하면 친구 냉장고와 내 냉장고에 1,000P씩. 가입만으로는 없어요.
-// 누가 새 친구인지, 몇 점을 언제 줄지는 서버가 정해요 (20261226_friend_invite.sql).
+// 친구가 처음 가입하면 바로 친구 냉장고와 내 냉장고에 1,000P씩 (2026-12-28 사용자 결정, 전에는 미션 7일).
+// 누가 새 친구인지, 몇 점을 줄지는 서버가 정해요 (20261226_friend_invite.sql, 20261228_friend_signup.sql).
 const FRIEND_KEY = 'nk_friend';            // 받은 친구 초대 번호 (가입을 마칠 때까지 기억)
-const FRIEND_WAIT_KEY = 'nk_friend_wait';  // 친구 초대로 시작한 냉장고 (7일을 채우면 알려 주려고)
+const FRIEND_DEVICE_KEY = 'nk_first_user'; // 이 휴대폰에서 처음 로그인한 계정. 같은 휴대폰으로 계정을 더 만들어 자기를 추천하지 못하게 봐요
 let friendInfo = null;                     // { hid, data } get_friend_invite 결과
 
 function friendLink(code) {
@@ -7805,7 +7815,7 @@ function renderFriendBanner(banner) {
   const code = localStorage.getItem(FRIEND_KEY);
   banner.style.display = code ? '' : 'none';
   if (!code) return;
-  const gift = '미션을 7일 하면 둘 다 1,000P를 받아요.';
+  const gift = '처음 가입하면 1,000P를 받아요.';
   banner.textContent = `친구 초대장을 받았어요. ${gift}`;
   if (!sb) return;
   sb.rpc('peek_friend_invite', { p_code: code }).then(({ data }) => {
@@ -7827,17 +7837,26 @@ async function enterFriendCode(code) {
   obMsg('obCodeMsg', '확인하고 있어요…', false);
   if (!currentHouseholdId) { await autoCreateFridge(); return; }   // 냉장고를 만든 뒤 저절로 이어져요
   const r = await claimFriendInvite({ quiet: true });
-  if (r && r.ok) { hideOnboard(); showToast(friendStartText(r)); }
+  if (r && r.ok) { hideOnboard(); showToast(friendStartText(r)); refreshPoints(); }
   else obMsg('obCodeMsg', friendFailText(r && r.reason));
 }
 
+// 이 휴대폰에 남기는 계정 표시: 계정 번호를 그대로 두지 않고 짧은 숫자로 바꿔 둬요
+function friendDeviceMark(id) {
+  let h = 5381;
+  for (const c of String(id)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+
 function friendStartText(r) {
-  return `미션을 ${r.days}일 하면 ${Number(r.points).toLocaleString()}P를 받아요`;
+  if (!r.paid) return '친구 초대를 받았어요';
+  return `친구 초대 ${Number(r.points).toLocaleString()}P를 받았어요`;
 }
 function friendFailText(reason) {
   if (reason === 'INVALID') return '번호가 맞지 않아요. 카톡 메시지의 번호를 다시 봐 주세요.';
   if (reason === 'SELF') return '내 번호는 내가 쓸 수 없어요. 친구에게 보내 주세요.';
   if (reason === 'ALREADY') return '친구 초대는 한 번만 받을 수 있어요.';
+  if (reason === 'DEVICE') return '이 휴대폰에서는 이미 다른 계정으로 냉큼을 썼어요. 처음 쓰는 휴대폰에서만 받을 수 있어요.';
   if (reason === 'NOT_NEW') return '친구 초대는 냉큼을 처음 시작한 사람만 받을 수 있어요.';
   return '친구 번호를 넣지 못했어요. 인터넷을 확인하고 다시 해 주세요.';
 }
@@ -7848,13 +7867,20 @@ function claimFriendInvite(opts = {}) {
   if (friendClaim) return friendClaim;
   const code = localStorage.getItem(FRIEND_KEY), hid = currentHouseholdId;
   if (!code || !sb || !currentUser || !hid) return Promise.resolve(null);
+  if (localStorage.getItem(FRIEND_DEVICE_KEY) !== friendDeviceMark(currentUser.id)) {
+    localStorage.removeItem(FRIEND_KEY);
+    if (!opts.quiet) showToast(friendFailText('DEVICE'));
+    return Promise.resolve({ ok: false, reason: 'DEVICE' });
+  }
   friendClaim = (async () => {
     try {
       const { data, error } = await sb.rpc('claim_friend_invite', { p_household_id: hid, p_code: code });
       if (error) throw error;
       if (localStorage.getItem(FRIEND_KEY) === code) localStorage.removeItem(FRIEND_KEY);
-      if (data && data.ok) lsSet(FRIEND_WAIT_KEY, hid);
-      if (!opts.quiet && data) showToast(data.ok ? friendStartText(data) : friendFailText(data.reason));
+      if (!opts.quiet && data) {
+        showToast(data.ok ? friendStartText(data) : friendFailText(data.reason));
+        if (data.ok) refreshPoints();
+      }
       return data;
     } catch (e) {
       console.warn('[friend] claim', e);
@@ -7872,26 +7898,6 @@ async function loadFriendInfo() {
   return data;
 }
 
-// 미션 100P를 받은 뒤: 친구 초대로 시작한 냉장고가 7일을 채웠으면 한 번 알려요
-async function checkFriendReward() {
-  const hid = currentHouseholdId;
-  if (!hid || lsJson(FRIEND_WAIT_KEY, null) !== hid) return;
-  try {
-    const d = await loadFriendInfo();
-    if (hid !== currentHouseholdId || !d || !d.joined || !d.joined.done) return;
-    localStorage.removeItem(FRIEND_WAIT_KEY);
-    refreshPoints();
-    showToast(`친구 초대 ${Number(d.points).toLocaleString()}P를 받았어요`);
-  } catch (e) { console.warn('[friend] reward', e); }
-}
-
-function friendJoinedText(d) {
-  const j = d.joined, p = Number(d.points).toLocaleString();
-  if (j.done) return [`친구 초대로 ${p}P를 받았어요`, `미션을 ${d.days}일 했어요`];
-  if (j.shared) return ['지금은 초대 포인트를 받을 수 없어요', '초대한 친구와 냉장고를 함께 쓰고 있어요'];
-  return [`미션 ${d.days - j.days_done}일 더 하면 ${p}P를 받아요`, `친구 초대로 시작했어요. 지금까지 ${j.days_done}일 했어요`];
-}
-
 function openFriendSheet() {
   if (!currentHouseholdId) { showToast('냉장고를 먼저 만들어 주세요'); return; }
   const hid = currentHouseholdId;
@@ -7905,26 +7911,23 @@ function openFriendSheet() {
 
 function drawFriendSheet(failed) {
   const d = friendInfo && friendInfo.data;
-  const it = (title, sub) => `<div class="nt-item"><div class="grow"><b>${title}</b><small>${sub}</small></div></div>`;
-  const pts = Number(d ? d.points : 1000).toLocaleString(), days = d ? d.days : 7, cap = d ? d.month_cap : 3;
-  const full = d && d.month_paid >= cap;
-  openModal(`<div class="modal-top"><h3>친구에게 추천하기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">친구가 처음 가입하고 미션을 ${days}일 하면 친구도 나도 ${pts}P를 받아요.</p>
-    <div class="ob-code"><small>친구 초대 번호</small><strong id="friendCode">${d ? formatInviteCode(d.code) : '········'}</strong>${failed && !d ? `<small>${failed}</small>` : ''}</div>
-    <div class="nt-list">
-      ${d && d.joined ? it(...friendJoinedText(d)) : ''}
-      ${d && d.started ? it(`내 초대로 시작한 친구 ${d.started}명`, d.done ? `그중 ${d.done}명이 미션을 ${days}일 했어요` : `아직 미션을 ${days}일 한 친구는 없어요`) : ''}
-      ${it('친구는 자기 냉장고를 새로 만들어요', '내 냉장고는 친구에게 보이지 않아요')}
-      ${it(`한 달에 친구 ${cap}명까지 포인트를 받아요`, full ? `이번 달은 ${cap}명을 다 채웠어요. 친구는 계속 ${pts}P를 받아요` : `포인트는 ${esc(household)}에 들어와요`)}
-    </div>
-    <button class="text-btn" style="margin-top:10px" onclick="closeModal();openInviteFromMenu()">같은 냉장고를 쓸 가족이라면 가족 초대하기 ›</button>
-    <div class="modal-actions" style="margin-top:14px"><button class="btn ghost" style="flex:1" onclick="copyFriendLink()"${d ? '' : ' disabled'}>링크 복사하기</button><button class="btn" style="flex:1" onclick="shareFriend()"${d ? '' : ' disabled'}>카톡으로 보내기</button></div>`);
+  const pts = Number(d ? d.points : 1000).toLocaleString(), cap = d ? d.month_cap : 3;
+  const got = d ? Math.min(d.month_paid, cap) : 0, off = d ? '' : ' disabled', full = got >= cap;
+  const who = (name, gift) => `<div class="fr-who"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg><span>${name}</span><b>${gift}</b></div>`;
+  const slots = Array.from({ length: cap }, (_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i>`).join('');
+  openModal(`<div class="modal-top fr-top"><h3>${full ? `이번 달은 친구만<br>${pts}P를 받아요` : `친구가 가입하면<br>둘 다 ${pts}P를 받아요`}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fr-gift">${who('나', full ? '다음 달에 또' : `+${pts}P`)}${who('친구', `+${pts}P`)}</div>
+    <div class="fr-month"><span>${full ? `이번 달은 ${cap}명 다 받았어요` : `한 달에 ${cap}명까지 받아요`}</span><span class="fr-slots" role="img" aria-label="이번 달 ${cap}명 중 ${got}명">${slots}</span></div>
+    ${failed && !d ? `<p class="hint">${failed}</p>` : ''}
+    <button class="btn big" onclick="shareFriend()"${off}>친구에게 보내기</button>
+    <div class="fr-copy"><button onclick="copyFriend('link')"${off}>링크 복사</button><button onclick="copyFriend('code')"${off}>번호 <span id="friendCode">${d ? formatInviteCode(d.code) : '········'}</span> 복사</button></div>
+    <button class="fr-family" onclick="closeModal();openInviteFromMenu()">같이 사는 가족은 <u>가족 초대하기</u></button>`);
   document.getElementById('modalContent').dataset.view = 'friend';
 }
 
 function friendText(d) {
   const who = myName() ? `${myName()}님이` : '친구가';
-  return `${who} 냉큼을 추천했어요.\n냉장고 재료를 버리기 전에 먹게 알려 주는 앱이에요.\n처음 가입하고 미션을 ${d.days}일 하면 둘 다 ${Number(d.points).toLocaleString()}P를 받아요.\n\n시작하기: ${friendLink(d.code)}\n친구 초대 번호 ${formatInviteCode(d.code)}`;
+  return `${who} 냉큼을 추천했어요.\n냉장고 재료를 버리기 전에 먹게 알려 주는 앱이에요.\n처음 가입하면 ${Number(d.points).toLocaleString()}P를 받아요.\n\n시작하기: ${friendLink(d.code)}\n친구 초대 번호 ${formatInviteCode(d.code)}`;
 }
 
 async function shareFriend() {
@@ -7941,12 +7944,12 @@ async function shareFriend() {
   } catch (e) { showToast('복사하지 못했어요. 번호를 직접 보내 주세요'); }
 }
 
-async function copyFriendLink() {
+async function copyFriend(what) {
   const d = friendInfo && friendInfo.hid === currentHouseholdId && friendInfo.data;
   if (!d) return;
   try {
-    await navigator.clipboard.writeText(friendLink(d.code));
-    showToast('초대 링크를 복사했어요');
+    await navigator.clipboard.writeText(what === 'code' ? formatInviteCode(d.code) : friendLink(d.code));
+    showToast(what === 'code' ? '친구 초대 번호를 복사했어요' : '초대 링크를 복사했어요');
   } catch (e) { showToast('복사하지 못했어요. 번호를 직접 보내 주세요'); }
 }
 
@@ -8379,6 +8382,7 @@ async function afterLogin(opts = {}) {
     localStorage.setItem('ms_owner', currentUser.id);
     localStorage.removeItem(PREF_HOUSEHOLD_KEY);
   }
+  if (!localStorage.getItem(FRIEND_DEVICE_KEY)) localStorage.setItem(FRIEND_DEVICE_KEY, friendDeviceMark(currentUser.id));
 
   const nameInput = document.getElementById('myNameInput');
   if (nameInput) nameInput.value = myName();
