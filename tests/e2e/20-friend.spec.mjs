@@ -85,6 +85,7 @@ test('같은 휴대폰에서 계정을 하나 더 만들면 추천 포인트를 
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const a = await ctxA.newPage(), b = await ctxB.newPage();
   await signUp(a);
+  await a.evaluate(() => saveMyName('기호'));   // 이름이 있어야 받는 쪽에 '기호님이 냉큼을 추천했어요'가 보여요
   const code = await friendCode(a);
   const hidA = await hidOf(a);
   await signUp(b);
@@ -180,8 +181,11 @@ test('초대 코드 칸에 8자리를 넣으면 친구 초대로, 6자리를 넣
     extractInviteCode('기호님이 냉큼을 추천했어요.\n시작하기: https://fridzip.com/?friend=ABCDEFGH\n초대 코드 ABCD EFGH'),
     extractInviteCode('K7M 2QP'),
     extractInviteCode("초대장 열기: https://fridzip.com/?invite=K7M2QP\n초대 번호 K7M 2QP (1월 2일까지)"),
+    // 카카오톡 카드에는 주소가 없어요. 이름이 코드처럼 생겨도 초대 코드를 찾아요
+    extractInviteCode('SUMMER님이 냉큼으로 초대했어요.\n\n초대 코드 K7M 2QP (1월 2일까지)'),
+    extractInviteCode('SUMMER님이 냉큼을 추천했어요.\n\n친구 초대 코드 ABCD EFGH'),
   ]);
-  expect(got).toEqual(['ABCDEFGH', 'ABCDEFGH', 'K7M2QP', 'K7M2QP']);
+  expect(got).toEqual(['ABCDEFGH', 'ABCDEFGH', 'K7M2QP', 'K7M2QP', 'K7M2QP', 'ABCDEFGH']);
 
   await page.locator('#menuBtn').click();
   await page.getByRole('button', { name: /초대 코드 넣기/ }).click();

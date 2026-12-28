@@ -878,7 +878,7 @@ button.yn{padding:4px 8px;border-radius:8px}
     <p class="ob-msg" id="obInviteMsg"></p>
     <div class="ob-spacer"></div>
     <div class="ob-actions">
-      <button class="btn big" onclick="shareInvite()">카카오톡으로 초대장 보내기</button>
+      <button class="btn big" id="obShareBtn" onclick="shareInvite()">초대장 보내기</button>
       <button class="btn big ghost" onclick="copyInviteLink()">초대 링크 복사하기</button>
       <button class="ob-link" id="obInviteLater" onclick="obInviteLaterClick()">나중에 할게요</button>
     </div>
@@ -7578,6 +7578,9 @@ function captureInviteFromUrl() {
 function extractInviteCode(raw) {
   if (!raw) return '';
   let t = String(raw);
+  // 링크 없이 메시지를 통째로 붙여 넣으면 이름이 코드로 읽힐 수 있어요. '초대 코드' 바로 뒤부터 봐요 (전에는 '초대 번호')
+  const at = /[?&](invite|friend)=/.test(t) ? null : t.match(/초대 (?:코드|번호)\s+([\s\S]*)/);
+  if (at && /^[A-Za-z0-9]/.test(at[1])) t = at[1];
   const friend = extractFriendCode(t);   // 8자리면 친구 초대 코드예요 (가족 코드는 6자리)
   if (friend) return friend;
   const link = t.match(/[?&]invite=([A-Za-z0-9-]+)/);
@@ -7641,7 +7644,7 @@ async function loadInviteCode() {
   expEl.textContent = '';
   if (!currentHouseholdId) { obMsg('obInviteMsg', '냉장고를 먼저 만들어 주세요.'); return; }
   try {
-    if (kakaoOn()) loadKakao().catch(() => {});
+    if (kakaoOn()) { document.getElementById('obShareBtn').textContent = '카카오톡으로 초대장 보내기'; loadKakao().catch(() => {}); }
     const inv = await getInvite();
     codeEl.textContent = formatInviteCode(inv.code);
     expEl.textContent = inv.expires_at ? `${formatExpiry(inv.expires_at)} 쓸 수 있어요` : '';
@@ -7662,7 +7665,7 @@ async function shareInvite() {
   let inv;
   try { inv = await getInvite(); } catch (e) { obMsg('obInviteMsg', '초대 코드를 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
   const text = inviteText(inv);
-  if (shareKakao(text, inviteLink(inv.code))) return;
+  if (shareKakao(text, inviteLink(inv.code), '초대장 열기')) return;
   if (navigator.share) {
     try {
       await navigator.share({ title: '냉큼 초대장', text });
@@ -7784,7 +7787,9 @@ const KAKAO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1919
 let kakaoLoading = null;
 
 function kakaoOn() {
-  return !!(window.APP_CONFIG && APP_CONFIG.KAKAO_JS_KEY) && !isNativeApp();
+  const c = window.APP_CONFIG || {};
+  // 카카오에 등록한 주소(WEB_URL)에서만 돼요. 다른 주소에서는 카카오 오류 화면이 떠요
+  return !!c.KAKAO_JS_KEY && !isNativeApp() && location.origin === String(c.WEB_URL || '').replace(/\/+$/, '');
 }
 
 function loadKakao() {
@@ -7803,12 +7808,12 @@ function loadKakao() {
 }
 
 // 카카오톡을 열었으면 true. 아직 준비가 안 됐으면 false 라서 부른 곳이 공유 창이나 복사로 이어 가요.
-function shareKakao(text, link) {
+function shareKakao(text, link, buttonTitle) {
   if (!kakaoOn() || !window.Kakao || !Kakao.isInitialized()) return false;
   try {
     // 링크는 버튼으로 가니 글에서는 주소 줄을 빼요. 카카오톡 글은 200자까지예요
     const body = text.split('\n').filter(l => !l.includes(link)).join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 200);
-    Kakao.Share.sendDefault({ objectType: 'text', text: body, link: { mobileWebUrl: link, webUrl: link }, buttonTitle: '냉큼 시작하기' });
+    Kakao.Share.sendDefault({ objectType: 'text', text: body, link: { mobileWebUrl: link, webUrl: link }, buttonTitle });
     return true;
   } catch (e) { console.warn('[kakao] share', e); return false; }
 }
@@ -7970,7 +7975,7 @@ async function shareFriend() {
   const d = friendInfo && friendInfo.hid === currentHouseholdId && friendInfo.data;
   if (!d) return;
   const text = friendText(d);
-  if (shareKakao(text, friendLink(d.code))) return;
+  if (shareKakao(text, friendLink(d.code), '냉큼 시작하기')) return;
   if (navigator.share) {
     try { await navigator.share({ title: '냉큼 추천', text }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
@@ -9610,7 +9615,7 @@ function renderTutorial(){
   }
 
   if(i === 5){
-    // 실제 화면과 같은 순서: 내 정보 > 함께 쓰기 > [가족 초대하기] → 초대 코드 → [카카오톡으로 초대장 보내기] (2026-12-16)
+    // 실제 화면과 같은 순서: 내 정보 > 함께 쓰기 > [가족 초대하기] → 초대 코드 → [초대장 보내기] (2026-12-16)
     // 1인가구도 보니까 "혼자 써도 충분해요"를 먼저 말해요.
     const f = s.fam || 0;
     done = f >= 2; last = true;
@@ -9624,8 +9629,8 @@ function renderTutorial(){
     if(f >= 1) box = `<div class="tut-card new">
         <div class="tut-card-head"><span>초대 코드</span><span>7일 동안 쓸 수 있어요</span></div>
         <div class="tut-total" style="text-align:center;letter-spacing:4px">K7M 2QP</div>
-        ${f === 1 ? `<button class="tut-btn tut-target" style="width:100%;margin-top:12px" onclick="tutFam(2)">카카오톡으로 초대장 보내기</button>` : ''}
-      </div>${f === 1 ? tutAsk('[카카오톡으로 초대장 보내기]를 눌러 보세요') : ''}`;
+        ${f === 1 ? `<button class="tut-btn tut-target" style="width:100%;margin-top:12px" onclick="tutFam(2)">초대장 보내기</button>` : ''}
+      </div>${f === 1 ? tutAsk('[초대장 보내기]를 눌러 보세요') : ''}`;
     stage = `${tutPractice}${box}
       ${done ? tutOk('받은 사람이 초대장을 누르면<br>같은 냉장고에 들어와요') : ''}
       <ul class="tut-uses">
