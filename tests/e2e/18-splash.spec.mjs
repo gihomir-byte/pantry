@@ -41,3 +41,17 @@ test('로그인 확인이 안 끝나도 초록 화면에서 멈추지 않아요'
   await page.goto('/');
   await expect(splash(page)).toHaveCount(0, { timeout: 12_000 });
 });
+
+test('같은 날 다시 켜도 첫 화면이 번쩍하고 지나가지 않아요', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(splash(page)).toHaveCount(0, { timeout: 10_000 });
+  const again = await context.newPage();
+  // 첫 화면이 그려진 때부터 사라지기 시작할 때까지를 재요
+  await again.addInitScript(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.seenAt = performance.now(); }));
+    document.addEventListener('animationstart', e => { if (e.animationName === 'sp-gone') window.goneAt = performance.now(); });
+  });
+  await again.goto('/');
+  await expect(splash(again)).toHaveCount(0, { timeout: 10_000 });
+  expect(await again.evaluate(() => window.goneAt - window.seenAt)).toBeGreaterThan(700);
+});
