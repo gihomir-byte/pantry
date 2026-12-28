@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="버리기 전에, 냉큼 확인하는 우리 집 냉장고.">
-<link rel="manifest" href="/manifest.json?v=6">
+<link rel="manifest" href="/manifest.json?v=7">
 <link rel="icon" href="/icons/favicon-48.png?v=5" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -695,7 +695,7 @@ button.yn{padding:4px 8px;border-radius:8px}
 .pn-row span{flex:1;min-width:0;font-size:15px;line-height:1.6;word-break:keep-all}
 /* ── 앱을 켤 때 나오는 첫 화면 (2026-12-28, 로고와 과일) ─────────────
    폰이 먼저 띄우는 화면(manifest background_color)과 바탕색이 똑같아야 한 화면처럼 이어져요.
-   색을 바꿀 땐 manifest.json, icons/splash-blank-512.png, 아래 스크립트의 위쪽 줄 색도 같이 바꿔요. */
+   색을 바꿀 땐 manifest.json, 아래 스크립트의 위쪽 줄 색도 같이 바꿔요. */
 #splash{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#1E7D55;-webkit-user-select:none;user-select:none}
 html[data-splash=off] #splash{display:none}
 .sp-name{position:absolute;left:0;right:0;top:38%;display:grid;justify-items:center;gap:28px}
@@ -704,9 +704,9 @@ html[data-splash=off] #splash{display:none}
 .sp-foods img{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;rotate:var(--r)}
 /* 로고 → 문구 → 과일·야채가 조금씩 겹치면서 아래에서 부드럽게 떠올라요 */
 html[data-splash=full] .sp-name svg,html[data-splash=full] .sp-foods img{animation:sp-rise .9s cubic-bezier(.16,1,.3,1) both;--from:22px}
-html[data-splash=full] .sp-name svg:first-child{animation-delay:.05s}
-html[data-splash=full] .sp-name svg:last-child{animation-delay:.18s}
-html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(.3s + var(--i) * .07s)}
+html[data-splash=full] .sp-name svg:first-child{animation-delay:calc(var(--sp-wait,0s) + .05s)}
+html[data-splash=full] .sp-name svg:last-child{animation-delay:calc(var(--sp-wait,0s) + .18s)}
+html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-wait,0s) + .3s + var(--i) * .07s)}
 @keyframes sp-rise{from{opacity:0;translate:0 var(--from)}}
 /* 폰을 눕혀서 높이가 낮으면 과일이 글자를 가려서 빼요 */
 @media (max-height:480px){.sp-foods{display:none}.sp-name{top:28%}}
@@ -732,17 +732,29 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(.3s + var(
   root.dataset.splash = mode;
   var bar = document.querySelector('meta[name="theme-color"]'), barColor = bar.content;
   if (mode !== 'off') bar.content = '#1E7D55';
-  var start = Date.now(), asked = mode === 'off';
+  var asked = mode === 'off';
+  // 홈 화면에 추가한 앱은 폰이 아이콘 화면을 먼저 띄우고, 우리 화면이 그려진 뒤에야 걷어요.
+  // 가려진 동안 시간이 다 가지 않게, 그려진 때부터 걷히는 시간(wait)을 더해서 세요.
+  var wait = matchMedia('(display-mode: standalone)').matches ? 400 : 0;
+  root.style.setProperty('--sp-wait', wait + 'ms');
+  // 화면이 실제로 그려진 때. 뒤에 숨은 화면은 안 그려지니 1초 넘게는 기다리지 않아요
+  var shown = new Promise(function (done) {
+    var ok = function () { done(Date.now()); };
+    requestAnimationFrame(function () { requestAnimationFrame(ok); });
+    setTimeout(ok, 1000);
+  });
   function open() {
     if (asked) return;
     asked = true;
-    setTimeout(function () {
-      var el = document.getElementById('splash');
-      bar.content = barColor;
-      if (!el) return;
-      el.classList.add('open');
-      setTimeout(function () { el.remove(); window.splashOn = false; }, 380);
-    }, Math.max(0, (mode === 'full' ? 1600 : 350) - (Date.now() - start)));
+    shown.then(function (at) {
+      setTimeout(function () {
+        var el = document.getElementById('splash');
+        bar.content = barColor;
+        if (!el) return;
+        el.classList.add('open');
+        setTimeout(function () { el.remove(); window.splashOn = false; }, 380);
+      }, Math.max(0, wait + (mode === 'full' ? 1600 : 800) - (Date.now() - at)));
+    });
   }
   window.openSplash = open;
   window.splashOn = !asked; // 첫 화면이 덮고 있는 동안 true
