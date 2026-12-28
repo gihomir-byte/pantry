@@ -1,6 +1,6 @@
 -- 냉큼: 보너스 포인트 함께 쓰는 자리 + 의견 보내기 포인트 (사용자 결정 2026-12-26)
 -- Supabase 대시보드 > SQL Editor 에 이 파일 전체를 붙여 넣고 Run 하면 돼요. 여러 번 실행해도 괜찮아요.
--- 친구 초대·냉장고 파먹기·영수증 이름 알려주기 SQL은 이 파일을 먼저 실행한 다음에 실행해요.
+-- 친구 초대 같은 다른 보너스 SQL은 이 파일을 먼저 실행한 다음에 실행해요.
 --
 -- [보너스 포인트] 미션이 아닌 모든 보너스는 nk_give_bonus 하나로만 줘요.
 --   - 원장 종류는 'bonus', memo 칸에 '종류:열쇠'를 적어요 (예: 'feedback:first').
@@ -9,24 +9,19 @@
 --
 -- [의견 보내기]
 --   - 의견을 보내면 냉장고 하나에 처음 한 번 1,000P. 그 뒤에도 의견은 보낼 수 있어요.
---   - 의견이 앱에 반영되면 1,000P 더 (의견마다 한 번). 운영자만 할 수 있어요:
---     Supabase > Table Editor > app_feedback 에서 그 의견의 adopted 칸을 TRUE로 바꾸면 바로 들어가요.
---     실수로 켰으면 FALSE로 돌려도 포인트는 안 빠져요. admin_adjust_points로 빼요.
+--     들어온 의견은 Supabase > Table Editor > app_feedback 에서 봐요.
 --   - 좋은 말이든 아쉬운 말이든 똑같이 줘요. 스토어 후기·별점과는 아무 상관이 없어요(묻지도 않아요).
 --     애플·구글은 후기에 보상을 주면 앱을 내릴 수 있어서, 이 포인트를 후기와 엮으면 안 돼요.
 --   - 띄어쓰기를 빼고 10글자부터, 모두 1,000글자까지. 한 사람이 24시간에 5개까지.
 -- 보너스도 다른 포인트처럼 구독료로만 쓰고 1년 뒤에 사라져요.
 
 create or replace function public.nk_feedback_points() returns int language sql immutable as $$ select 1000 $$;
-create or replace function public.nk_feedback_adopt_points() returns int language sql immutable as $$ select 1000 $$;
 
 -- 1) 의견 표. 앱에서 직접 읽거나 쓸 수 없고 아래 send_feedback 으로만 넣어요.
 create table if not exists public.app_feedback (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
   body text not null check (char_length(body) between 1 and 1000),
-  adopted boolean not null default false,  -- 앱에 반영했으면 TRUE로 바꿔요 → 1,000P가 들어가요 (운영자만)
-  adopted_at timestamptz,
   earned int not null default 0,        -- 보낼 때 받은 포인트 (처음 한 번 1000, 그 뒤 0)
   household_id uuid references public.households(id) on delete set null,
   user_id uuid not null references auth.users(id) on delete cascade,   -- 계정을 지우면 의견도 지워져요
@@ -197,7 +192,6 @@ begin
     -- 의견 보내기: 몇 점 주는지, 이 냉장고가 이미 받았는지
     'feedback', json_build_object(
                   'points', public.nk_feedback_points(),
-                  'adopt_points', public.nk_feedback_adopt_points(),
                   'earned', exists (select 1 from public.point_ledger
                                      where household_id = p_household_id and kind = 'bonus' and memo = 'feedback:first'))
   );
@@ -242,19 +236,8 @@ end; $$;
 revoke all on function public.send_feedback(uuid, uuid, text) from public, anon;
 grant execute on function public.send_feedback(uuid, uuid, text) to authenticated;
 
--- 6) 의견 채택: 운영자가 Table Editor에서 adopted를 TRUE로 바꾸면 그 의견을 보낸 냉장고에 1,000P (의견마다 한 번)
-create or replace function public.nk_feedback_adopted()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if new.adopted and not old.adopted then
-    new.adopted_at := coalesce(old.adopted_at, now());
-    if new.household_id is not null then
-      perform public.nk_give_bonus(new.household_id, 'feedback_adopted', new.id::text, public.nk_feedback_adopt_points(), new.user_id);
-    end if;
-  end if;
-  return new;
-end; $$;
-revoke all on function public.nk_feedback_adopted() from public, anon, authenticated;
+-- 6) 예전 판(의견 채택 보너스가 있던 것)을 실행했다면 그 부분을 치워요 (2026-12-28 빼기로 결정)
 drop trigger if exists app_feedback_adopted on public.app_feedback;
-create trigger app_feedback_adopted before update of adopted on public.app_feedback
-  for each row execute function public.nk_feedback_adopted();
+drop function if exists public.nk_feedback_adopted();
+drop function if exists public.nk_feedback_adopt_points();
+alter table public.app_feedback drop column if exists adopted, drop column if exists adopted_at;

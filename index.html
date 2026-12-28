@@ -6522,11 +6522,9 @@ const PT_KIND = { mission_day: '오늘의 미션 3개 완료', coupon_claim: '�
 // 보너스 종류별 이름. 서버 nk_give_bonus의 p_type과 같아요 (20261226_bonus_points.sql)
 const PT_BONUS = {
   feedback: '의견 보내기',
-  feedback_adopted: '보낸 의견이 앱에 반영됐어요',
   friend_join: '친구 초대로 시작했어요',
   friend_invite: '친구 초대 성공',
   waste_challenge: '7일 냉장고 파먹기 성공',
-  receipt_fix: '잘못 읽은 이름 알려주기',
 };
 let ptHist = [];
 async function openPointHistory(more){
@@ -9476,7 +9474,7 @@ async function copyHelpMail(){
 }
 
 // ── 의견 보내기 (사용자 결정 2026-12-26) ─────────────
-// 냉장고마다 처음 한 번 1,000P, 앱에 반영되면 1,000P 더(운영자가 서버 표에서 표시). 얼마를 줄지, 이미 받았는지는 서버(send_feedback, get_points의 feedback 칸)가 정해요.
+// 냉장고마다 처음 한 번 1,000P. 얼마를 줄지, 이미 받았는지는 서버(send_feedback, get_points의 feedback 칸)가 정해요.
 // 스토어 후기·별점과 엮지 않아요: 후기를 썼는지 묻지 않고, 의견을 보낸 뒤에도 후기를 부탁하지 않아요(애플·구글 규칙).
 // 서버 SQL(20261226_bonus_points.sql)을 실행하기 전에는 feedback 칸이 없어서 메뉴 줄이 안 보여요.
 const FB_MIN = 10, FB_MAX = 1000;
@@ -9495,11 +9493,10 @@ function openFeedback(){
   const f = feedbackInfo(); if(!f || !currentUser || !currentHouseholdId) return;
   if(fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
   const text = fbDraft && fbDraft.uid === currentUser.id ? fbDraft.text : '';
-  const gift = f.earned ? '처음 한 번 드리는 포인트는 이미 받았어요.'
+  const gift = f.earned ? '의견 포인트는 이미 받았어요. 의견은 언제든 또 보내도 돼요.'
     : `냉장고마다 처음 한 번 <b>${(+f.points).toLocaleString()}P</b>를 드려요.`;
-  const more = f.adopt_points ? ` 앱에 반영되면 <b>${(+f.adopt_points).toLocaleString()}P</b>를 더 드려요.` : '';
   openModal(`<div class="modal-top"><h3>의견 보내기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin:8px 0 16px">${gift}${more}</p>
+    <p class="hint" style="margin:8px 0 16px">${gift}</p>
     <div class="field"><label for="fbText">불편한 점이나 바라는 점</label><textarea id="fbText" rows="5" maxlength="${FB_MAX}" placeholder="예: 장보기 글씨가 더 크면 좋겠어요" oninput="feedbackInput(this)">${esc(text)}</textarea></div>
     <p class="hint" id="fbMsg" role="status" style="margin-top:8px;min-height:20px"></p>
     <div class="modal-actions"><button class="btn" id="fbSend" onclick="sendFeedback()">의견 보내기</button></div>`);

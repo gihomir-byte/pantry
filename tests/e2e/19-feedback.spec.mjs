@@ -58,24 +58,14 @@ test('의견을 보내면 처음 한 번 1,000P가 들어오고, 두 번째부�
   expect(sql(`select count(*) from public.admin_points_audit() where household_id = '${hid}'`)).toBe('0');
 });
 
-test('운영자가 의견을 채택하면 1,000P를 더 받고, 껐다 켜도 한 번만이에요', async ({ page }) => {
+test('앱에서는 보너스 함수를 직접 못 불러요', async ({ page }) => {
   await signUp(page);
   const hid = await hidOf(page);
-  await send(page, hid, '냉장고 칸을 나누면 좋겠어요');
-  // 앱에서는 채택 표시도, 보너스 함수도 못 불러요
-  const tried = await page.evaluate(async h => {
-    const a = await sb.from('app_feedback').update({ adopted: true }).eq('household_id', h);
-    const b = await sb.rpc('nk_give_bonus', { p_household_id: h, p_type: 'feedback', p_key: 'x', p_points: 1000 });
-    return [!!a.error, !!b.error];
+  const blocked = await page.evaluate(async h => {
+    const { error } = await sb.rpc('nk_give_bonus', { p_household_id: h, p_type: 'feedback', p_key: 'x', p_points: 1000 });
+    return !!error;
   }, hid);
-  expect(tried).toEqual([true, true]);
-  for (const v of ['true', 'false', 'true']) sql(`update public.app_feedback set adopted = ${v} where household_id = '${hid}'`);
-  expect(sql(`select balance from public.point_wallets where household_id = '${hid}'`)).toBe('2000');
-  expect(sql(`select count(*) from public.admin_points_audit() where household_id = '${hid}'`)).toBe('0');
-  await page.locator('#menuBtn').click();
-  await page.locator('#menuPoints').getByRole('button', { name: /내 포인트/ }).click();
-  await modal(page).getByRole('button', { name: '포인트 내역 보기' }).click();
-  await expect(modal(page)).toContainText('보낸 의견이 앱에 반영됐어요');
+  expect(blocked).toBe(true);
 });
 
 test('인터넷이 끊겨 못 보내면 글이 남고, 다시 누르면 보내져요', async ({ page }) => {
