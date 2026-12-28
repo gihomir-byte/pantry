@@ -1,4 +1,4 @@
-// 친구에게 추천하면: 친구가 처음 가입해 미션을 7일 하면 둘 다 1,000P (사용자 결정 2026-12-26)
+// 친구에게 추천하면: 친구가 처음 가입하면 바로 둘 다 1,000P (사용자 결정 2026-12-28)
 import { execFileSync } from 'node:child_process';
 import { test, expect, signUp, closeCoach, skipGuides, newEmail } from './helpers.mjs';
 
@@ -46,33 +46,29 @@ async function signUpWithLink(page, code) {
   await skipGuides(page);
 }
 
-test('추천 링크로 시작한 친구가 미션을 7일 하면 두 냉장고에 1,000P씩 한 번만 들어와요', async ({ browser }) => {
+test('추천 링크로 가입하면 바로 두 냉장고에 1,000P씩 한 번만 들어와요', async ({ browser }) => {
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const a = await ctxA.newPage(), b = await ctxB.newPage();
   await signUp(a);
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
+  await expect(modal(a)).toContainText('친구가 가입하면');
+  await expect(modal(a).getByRole('button', { name: '링크 복사하기' })).toBeVisible();
+  await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
 
   await signUpWithLink(b, code);
   const hidB = await hidOf(b);
   expect(hidB).not.toBe(hidA);          // 가족 초대와 달리 냉장고는 따로예요
-  expect(balance(hidA)).toBe('0');      // 가입만으로는 포인트가 없어요
-  expect(balance(hidB)).toBe('0');
+  await expect.poll(() => balance(hidA)).toBe('1000');
+  expect(balance(hidB)).toBe('1000');
 
-  missionDays(hidB, 7, 2);              // 6일
-  expect(balance(hidA)).toBe('0');
-  expect(balance(hidB)).toBe('600');
-  await b.locator('#menuBtn').click();
-  await b.getByRole('button', { name: /친구에게 추천하기/ }).click();
-  await expect(modal(b)).toContainText('미션 1일 더 하면');
-
-  missionDays(hidB, 1, 1);              // 7일째
+  // 다시 열거나 미션을 해도 또 주지 않아요
+  await b.reload();
+  await friendCode(b);
+  missionDays(hidB, 7, 1);
   expect(balance(hidA)).toBe('1000');
   expect(balance(hidB)).toBe('1700');
-  missionDays(hidB, 0, 0);              // 8일째에는 다시 안 줘요
-  expect(balance(hidA)).toBe('1000');
-  expect(balance(hidB)).toBe('1800');
   expect(audit(hidA)).toBe('0');
   expect(audit(hidB)).toBe('0');
 
@@ -80,8 +76,25 @@ test('추천 링크로 시작한 친구가 미션을 7일 하면 두 냉장고�
   await a.locator('#menuBtn').click();
   await expect(a.locator('#menuPoints')).toContainText('1,000P');
   await a.getByRole('button', { name: /친구에게 추천하기/ }).click();
-  await expect(modal(a)).toContainText('내 초대로 시작한 친구 1명');
-  await expect(modal(a)).toContainText('그중 1명이 미션을 7일 했어요');
+  await expect(modal(a).getByRole('img', { name: '이번 달 3명 중 1명' })).toBeVisible();
+  await ctxA.close();
+  await ctxB.close();
+});
+
+test('같은 휴대폰에서 계정을 하나 더 만들면 추천 포인트를 안 줘요', async ({ browser }) => {
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext();
+  const a = await ctxA.newPage(), b = await ctxB.newPage();
+  await signUp(a);
+  await a.evaluate(() => saveMyName('기호'));   // 이름이 있어야 받는 쪽에 '기호님이 냉큼을 추천했어요'가 보여요
+  const code = await friendCode(a);
+  const hidA = await hidOf(a);
+  await signUp(b);
+  await b.evaluate(() => sb.auth.signOut());
+  await signUpWithLink(b, code);
+  const hidB = await hidOf(b);
+  expect(sql(`select count(*) from public.friend_invites where inviter_household_id = '${hidA}'`)).toBe('0');
+  expect(balance(hidA)).toBe('0');
+  expect(balance(hidB)).toBe('0');
   await ctxA.close();
   await ctxB.close();
 });
@@ -112,9 +125,9 @@ test('나 자신, 이미 쓰던 사람, 초대를 한 번 받은 사람은 친�
   // 처음 온 사람은 한 번만, 그리고 서로 초대하기는 안 돼요
   await signUp(c);
   const codeC = await friendCode(c);
-  expect(await claim(c, codeA)).toMatchObject({ ok: true, points: 1000, days: 7 });
+  expect(await claim(c, codeA)).toMatchObject({ ok: true, points: 1000, days: 0, paid: true });
   // 같은 요청이 두 번 와도 초대는 하나예요. 다른 사람 초대는 더 못 받아요
-  expect(await claim(c, codeA)).toMatchObject({ ok: true, again: true });
+  expect(await claim(c, codeA)).toMatchObject({ ok: true, again: true, paid: true });
   expect(sql(`select count(*) from public.friend_invites where inviter_household_id = '${hidA}'`)).toBe('1');
   const codeB = await friendCode(b);
   expect(await claim(c, codeB)).toMatchObject({ ok: false, reason: 'ALREADY' });
@@ -153,25 +166,30 @@ test('추천한 냉장고는 한 달에 3명까지 받고, 네 번째 친구는 
   await signUp(b);
   expect(await claim(b, code)).toMatchObject({ ok: true });
   const hidB = await hidOf(b);
-  missionDays(hidB, 7, 1);
-  expect(balance(hidB)).toBe('1700');
+  expect(balance(hidB)).toBe('1000');
   expect(balance(hidA)).toBe('0');
+  await page.reload();
+  await friendCode(page);
+  await expect(modal(page)).toContainText('이번 달은 친구만');
   await ctx.close();
 });
 
-test('초대 번호 칸에 8자리를 넣으면 친구 초대로, 6자리를 넣으면 가족 초대로 알아들어요', async ({ page }) => {
+test('초대 코드 칸에 8자리를 넣으면 친구 초대로, 6자리를 넣으면 가족 초대로 알아들어요', async ({ page }) => {
   await signUp(page);
   const got = await page.evaluate(() => [
     extractInviteCode('ABCD EFGH'),
-    extractInviteCode('기호님이 냉큼을 추천했어요.\n시작하기: https://fridzip.com/?friend=ABCDEFGH\n친구 초대 번호 ABCD EFGH'),
+    extractInviteCode('기호님이 냉큼을 추천했어요.\n시작하기: https://fridzip.com/?friend=ABCDEFGH\n초대 코드 ABCD EFGH'),
     extractInviteCode('K7M 2QP'),
     extractInviteCode("초대장 열기: https://fridzip.com/?invite=K7M2QP\n초대 번호 K7M 2QP (1월 2일까지)"),
+    // 카카오톡 카드에는 주소가 없어요. 이름이 코드처럼 생겨도 초대 코드를 찾아요
+    extractInviteCode('SUMMER님이 냉큼으로 초대했어요.\n\n초대 코드 K7M 2QP (1월 2일까지)'),
+    extractInviteCode('SUMMER님이 냉큼을 추천했어요.\n\n친구 초대 코드 ABCD EFGH'),
   ]);
-  expect(got).toEqual(['ABCDEFGH', 'ABCDEFGH', 'K7M2QP', 'K7M2QP']);
+  expect(got).toEqual(['ABCDEFGH', 'ABCDEFGH', 'K7M2QP', 'K7M2QP', 'K7M2QP', 'ABCDEFGH']);
 
   await page.locator('#menuBtn').click();
-  await page.getByRole('button', { name: /초대 번호 넣기/ }).click();
+  await page.getByRole('button', { name: /초대 코드 넣기/ }).click();
   await page.locator('#inviteCode').fill('AAAA BBBB');
   await page.locator('[data-screen="code"]').getByRole('button', { name: '다음' }).click();
-  await expect(page.locator('#obCodeMsg')).toContainText('번호가 맞지 않아요');
+  await expect(page.locator('#obCodeMsg')).toContainText('코드가 맞지 않아요');
 });
