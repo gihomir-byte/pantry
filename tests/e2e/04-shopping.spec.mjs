@@ -73,8 +73,9 @@ test('[안 살래요]를 누른 재료는 일주일이 지나도 안 나오고, 
   await signUp(page);
   await addIngredient(page, '계란', 10);
   await useUp(page, '계란');
-  // 10일 전에 다 쓴 걸로
+  // 12일 전에 사서 10일 전에 다 쓴 걸로 (산 날이 다 쓴 날보다 뒤면 다시 산 것으로 봐요)
   await page.evaluate(() => {
+    ledger.purchases.forEach(p => { p.date = datePlus(-12); });
     activity.forEach(a => { if (a.type === 'used_up') a.t = new Date(Date.now() - 10 * 864e5).toISOString(); });
     save(); renderAll();
   });
