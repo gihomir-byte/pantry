@@ -1284,12 +1284,35 @@ function canonIngredient(name){
   }
   return v;
 }
-// 재고 이름과 레시피 재료 이름이 같은 재료인지 대략 판단
-function sameIngredient(a,b){
+// 이름이 겹치는지만 봐요. 알레르기처럼 넓게 걸러야 안전한 곳에서만 써요 (계란과자도 계란으로 봐요)
+function nameOverlaps(a,b){
   const x = canonIngredient(a), y = canonIngredient(b);
   if(!x || !y) return false;
   if(x===y) return true;
   return x.length>=2 && y.length>=2 && (x.includes(y) || y.includes(x));
+}
+// 이름 뒤에 이런 말이 붙으면 그 재료로 만든 다른 음식이에요: 계란+과자, 김치+만두, 고추+장
+const OTHER_FOOD_TAIL = /(과자|칩|깡|스낵|말이|빵|케이크|케익|쿠키|타르트|와플|샌드위치|토스트|버거|핫도그|밥|죽|국|탕|찌개|전골|수프|스프|찜|전|튀김|볶음|조림|까스|가스|만두|만두피|피|면|국수|우동|파스타|피자|떡|떡볶이|샐러드|주스|즙|차|음료|우유|두유|아이스크림|젤리|사탕|잼|푸딩|소스|장|젓|젓갈|액젓|식초|가루|전분|기름|유|말랭이|장아찌|피클|묵|순|줄기)$/;
+// 이름 앞에 붙어서 다른 재료가 되는 것: 양배추는 배추가 아니에요
+const OTHER_FOOD_HEAD = {'배추':/양$/, '상추':/양$/, '우유':/(바나나|딸기|초코|초콜릿|커피|메론|멜론)(맛)?$/, '버터':/땅콩$/};
+// 이미 익혀서 파는 계란은 요리 재료로 쓰는 계란이 아니에요
+const isCookedEgg = s => /(맥반석|훈제|구운)(계란|달걀|란)/.test(String(s||'').replace(/\s/g,''));
+// 재고 이름과 레시피 재료 이름이 같은 재료인지 대략 판단.
+// '돼지고기'와 '돼지고기 앞다리살'은 같고, '계란'과 '계란과자'는 달라요.
+// (계란을 다 썼는데 계란과자 때문에 레시피에 계란이 '있어요'로 나오던 오류, 사용자 제보 2026-12-31)
+function sameIngredient(a,b){
+  if(!nameOverlaps(a,b) || isCookedEgg(a)!==isCookedEgg(b)) return false;
+  const x = canonIngredient(a), y = canonIngredient(b);
+  if(x===y) return true;
+  const [long, short] = x.length>=y.length ? [x,y] : [y,x], i = long.indexOf(short);
+  const head = long.slice(0,i), tail = long.slice(i+short.length);
+  if(tail){
+    // 파스타면·떡볶이떡은 파스타·떡볶이와 같은 재료예요
+    if(tail==='면' && /(파스타|스파게티|우동|소바|국수|짜장|짬뽕|라면)$/.test(short)) return true;
+    if(tail==='떡' && /^떡/.test(short)) return true;
+    return !OTHER_FOOD_TAIL.test(tail);
+  }
+  return !(OTHER_FOOD_HEAD[short] && OTHER_FOOD_HEAD[short].test(head));
 }
 
 // =====================================
@@ -1586,6 +1609,12 @@ function finishItem(x, reason){
   // 다 쓴 재료는 장보기에 저절로 넣지 않아요 (사용자 결정 2026-12-02: 장보기는 직접 넣은 것 + 만들기로 한 레시피에 없는 것만)
 }
 
+// 다 썼다고 했는데 같은 재료가 다른 줄에 또 있으면 알려 줘요 (레시피에는 계속 '있어요'로 나오니까)
+function alsoLeftText(name){
+  const left = stockFor(name);
+  return left.length ? `냉장고에 ${josa(left[0].name,'이/가')} 아직 있어요` : '';
+}
+
 // 한 단계 내리기: 넉넉 → 조금 → 거의 없음 → 다 씀
 function stepDown(id){
   const x = inventory.find(a=>a.id===id);
@@ -1621,7 +1650,7 @@ function answerStale(id, answer){
     missionTick(id);
     if(answer==='have'){ x.lastTouched = datePlus(0); }
     else setLevel(x, 0, answer==='discarded' ? 'discarded' : 'used');
-  }, answer==='have' ? `${name} 아직 있다고 적었어요` : answer==='discarded' ? `${josa(name,'을/를')} 버렸다고 적었어요` : `${josa(name,'을/를')} 다 썼어요`);
+  }, answer==='have' ? `${name} 아직 있다고 적었어요` : answer==='discarded' ? `${josa(name,'을/를')} 버렸다고 적었어요` : `${josa(name,'을/를')} 다 썼어요`, answer==='have' ? null : {sub: ()=>alsoLeftText(name)});
 }
 
 // 이 재료로 만들 익숙한 요리 하나 (음료·디저트는 빼요)
@@ -2403,8 +2432,9 @@ function withUndo(fn, msg, opt){
   const after = undoPick();
   save(); renderAll();
   const o = Object.assign({undo:true}, opt||{});
+  if(typeof o.sub === 'function') o.sub = o.sub(ret);
   // 방금 한 일로 미션이 하나 끝났으면, 따로 늦게 뜨는 알림 대신 같은 알림 아래 줄에 보여 줘요 (사용자 제보 2026-12-18: 알림이 묻혀서 몰랐음)
-  if(missionHeld && !o.sub) o.sub = missionProgressText(missionHeld, missionHeld - msBefore);
+  if(missionHeld) o.sub = [o.sub, missionProgressText(missionHeld, missionHeld - msBefore)].filter(Boolean).join(' · ');
   missionHeld = 0;
   showToast(typeof msg === 'function' ? msg(ret) : msg, o);
   undoSnap = o.undo ? {before, after, hid: currentHouseholdId} : null;
@@ -2825,7 +2855,7 @@ function pickLevel(id, level, reason){
   withUndo(()=>{
     setLevel(x, level, reason || 'used');
     logActivity(reason==='discarded' ? 'discard_manual' : 'manual_adjust', {item:name, to:level, less});
-  }, msg, level>0 ? {undo:false} : null); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
+  }, msg, level>0 ? {undo:false} : {sub: ()=>alsoLeftText(name)}); // 다 썼어요·버렸어요는 목록에서 빠지니까 되돌리기를 남겨요
 }
 function itemRow(x, opt){ensureRough(x);return `<div class="food-row" data-tap="item:${x.id}"><div class="food-icon">${ingredientEmoji(x)}</div><button class="food-info" onclick="openItemDetail('${x.id}')"><b>${esc(x.name)}</b><small>${(st=>[st?`<span class="st ${st.k}">${st.t}</span>`:'', esc(x.location||''), x.expiry && !(st && st.d<=1) ? expiryText(x) : ''].filter(Boolean).join(' · '))(expiryStatus(x))}</small></button>${levelChip(x)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -7236,7 +7266,7 @@ function nextStageText(b){
 
 // 알레르기가 잘 나는 재료
 const BABY_ALLERGENS = ['계란','달걀노른자','우유','아기치즈','치즈','요거트','밀가루','두부','연두부','새우','땅콩','고등어','복숭아','토마토','호두','대두'];
-function isAllergen(name){ return BABY_ALLERGENS.some(a=>sameIngredient(a,name)); }
+function isAllergen(name){ return BABY_ALLERGENS.some(a=>nameOverlaps(a,name)); }
 // 집에 늘 있다고 보는 기본 재료
 const BABY_STAPLES = ['쌀','물','찹쌀'];
 const isStaple = n => BABY_STAPLES.includes(n);
@@ -7283,7 +7313,7 @@ const BABY_RECIPES = [
 
 // 아기별 먹어본 기록
 function triedOf(b){ return family.tried.filter(t=>t.baby===b.id); }
-function triedEntry(b,name){ return triedOf(b).find(t=>sameIngredient(t.name,name)); }
+function triedEntry(b,name){ return triedOf(b).find(t=>nameOverlaps(t.name,name)); }
 function watching(t){ return t && !t.past && t.reaction!=='bad' && Math.floor((today-new Date(t.date+'T00:00:00'))/86400000) < WATCH_DAYS; }
 function watchLeft(t){ return WATCH_DAYS - Math.floor((today-new Date(t.date+'T00:00:00'))/86400000); }
 
@@ -7291,7 +7321,7 @@ function rankBabyRecipes(b){
   const s = babyStage(b);
   const bad = triedOf(b).filter(t=>t.reaction==='bad');
   const anyWatching = triedOf(b).some(watching);
-  return BABY_RECIPES.filter(r=>r.st<=s && !r.ing.some(n=>bad.some(t=>sameIngredient(t.name,n)))).map(r=>{
+  return BABY_RECIPES.filter(r=>r.st<=s && !r.ing.some(n=>bad.some(t=>nameOverlaps(t.name,n)))).map(r=>{
     const items = r.ing.filter(n=>!isStaple(n));
     const have = items.filter(hasStock), missing = items.filter(n=>!hasStock(n));
     const fresh = r.ing.filter(n=>n!=='물' && !triedEntry(b,n));
