@@ -324,13 +324,21 @@ span.tut-btn{display:grid;place-items:center}
 .credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--grad-h)}
 .credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
-/* 검은 칸 + 3D 그림 (사용자 결정 2026-12-28): 한 화면에 하나만. 홈 가운데, 냉장고 [사진으로 넣기], 가계부 이달 쓴 돈 */
+/* 검은 칸 + 3D 그림 (사용자 결정 2026-12-28): 한 화면에 하나만. 홈 가운데, 가계부 이달 쓴 돈.
+   꼭 눌러야 하는 기능에는 쓰지 않아요: 광고처럼 보여서 눈에 안 들어와요 (사용자 의견 2026-12-31) */
 .nk-bn{position:relative;display:flex;align-items:center;width:100%;min-height:124px;margin:4px 0 12px;padding:16px clamp(104px,36vw,146px) 16px 20px;border:0;border-radius:18px;background:var(--ink);color:#fff;text-align:left;font-family:inherit;overflow:hidden}
 .nk-bn[hidden]{display:none}.nk-bn .t{flex:1;min-width:0}
 .nk-bn small{display:block;font-size:13px;line-height:1.4;font-weight:600;color:var(--lime)}
 .nk-bn .t>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:4px;font-size:20px;line-height:1.35;letter-spacing:-.5px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .nk-bn img{position:absolute;right:6px;bottom:-6px;width:clamp(96px,34vw,134px);height:auto;aspect-ratio:1;pointer-events:none}
 .nk-3d{display:block;width:176px;height:176px;margin:0 auto 8px;pointer-events:none}
+/* 냉장고 [사진으로 넣기]: 연한 칸 + 초록 버튼 (사용자 결정 2026-12-31). 칸 어디를 눌러도 열려요 */
+.photo-cta{display:flex;align-items:center;gap:8px;width:100%;min-height:88px;margin:4px 0 12px;padding:10px 14px 10px 8px;border:0;border-radius:var(--r-xl);background:var(--soft);color:var(--text);font-family:inherit;text-align:left}
+.photo-cta img{width:72px;height:72px;flex:none;pointer-events:none}.photo-cta .grow{flex:1;min-width:0}
+.photo-cta b{display:block;font-size:17px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}.photo-cta small{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--t2)}
+.photo-cta-btn{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;border-radius:var(--r-l);background:var(--brand);color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.photo-cta-btn .svg-ico{width:20px;height:20px}.photo-cta:active .photo-cta-btn{background:var(--brand-press)}
+@media(max-width:374px){.photo-cta{gap:6px;padding:10px 10px 10px 4px}.photo-cta img{width:52px;height:52px}.photo-cta b{font-size:16px}.photo-cta-btn{padding:0 12px}}
+@media(max-width:345px){.photo-cta-btn .svg-ico{display:none}}
 .su-card{border:1px solid var(--text);border-radius:var(--r-l);padding:16px;margin:0 0 16px;background:var(--surface)}
 .ing-qty{display:flex;gap:8px}.ing-qty input{flex:1;min-width:0}.ing-qty select{flex:0 0 96px}.ing-more{margin-top:12px;border-top:1px solid var(--border)}.ing-more summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:8px 28px 8px 0;position:relative;font-size:15px;font-weight:600;color:var(--text)}.ing-more summary::-webkit-details-marker{display:none}.ing-more summary::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}.ing-more[open] summary::after{transform:translateY(-30%) rotate(-135deg)}.ing-more summary small{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}.ing-more .form-grid{padding:4px 0 8px}.su-big{padding:20px}.su-big-t{display:block;font-size:19px;line-height:1.4;font-weight:800;margin-bottom:4px}.su-big .su-desc{font-size:14px;line-height:1.6;margin:0 0 16px}.su-alt{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--muted)}.su-tipline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-m);background:var(--soft);color:var(--soft-ink);font-size:13.5px;line-height:1.55}.su-two{display:grid;gap:8px}.su-two .btn{width:100%}.su-way{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.su-way .grow{flex:1;min-width:0}.su-way b{display:block;font-size:15px}.su-way small{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}.su-way .btn{flex-shrink:0;min-width:96px}.su-tut{display:block;width:100%;min-height:44px;margin-top:2px;color:var(--muted);font-size:13px;font-weight:500}
 .coach-lock,.coach-lock body{overflow:hidden;overscroll-behavior:none}.coach{position:fixed;touch-action:none;inset:0;z-index:400;opacity:0;transition:opacity .2s;cursor:pointer}.coach.on{opacity:1}.coach-svg{position:absolute;inset:0}.coach-top{pointer-events:none}.coach-dim{fill:rgba(20,24,22,.58)}.coach-ring{fill:none;stroke:var(--brand);stroke-width:2.5;stroke-dasharray:6 5}.coach-line{stroke:var(--brand);stroke-width:2}.coach-dot{fill:var(--brand);stroke:#fff;stroke-width:2}.coach-label{position:absolute;max-width:min(250px,calc(100vw - 16px));word-break:keep-all;padding:7px 11px;border-radius:12px;background:rgba(20,24,22,.9);color:#fff;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}.coach-label.right{text-align:right}.coach-label.from-left{padding-left:16px}.coach-label small{display:block;margin-top:2px;font-size:13px;opacity:.85}.coach-label small.solo{margin:0}.coach-label b{display:block;font-size:16px;font-weight:800}.coach-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}.coach-close.nudge{animation:coachNudge .4s}@keyframes coachNudge{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.coach-close{min-height:48px;padding:0 28px;box-shadow:0 4px 14px rgba(0,0,0,.2);border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:700}
@@ -487,8 +495,8 @@ body:has(#page-home.active) footer{display:none}
 /* ===== 움직임 (2026-12-16, 냉큼 움직임·마감 기준) : 짧게, 위치·투명도만 ===== */
 :root{--ease-out:cubic-bezier(0,0,.2,1);--ease-in:cubic-bezier(.4,0,1,1)}
 /* 누름 반응: 버튼은 살짝 작아지고, 줄은 회색으로 */
-.btn,.todo-btn,.lv-btn,.chip,.pchip,.nav-btn,.icon-btn,.text-btn,.modal-x,button.nk-bn,.seg button,.ptab{transition:transform .1s var(--ease-out),background-color .1s}
-.btn:active,.todo-btn:active,.lv-btn:active,.chip:active,.pchip:active,.nav-btn:active,.icon-btn:active,.text-btn:active,.modal-x:active,button.nk-bn:active,.seg button:active{transform:scale(.96)}
+.btn,.todo-btn,.lv-btn,.chip,.pchip,.nav-btn,.icon-btn,.text-btn,.modal-x,button.nk-bn,.photo-cta,.seg button,.ptab{transition:transform .1s var(--ease-out),background-color .1s}
+.btn:active,.todo-btn:active,.lv-btn:active,.chip:active,.pchip:active,.nav-btn:active,.icon-btn:active,.text-btn:active,.modal-x:active,button.nk-bn:active,.photo-cta:active,.seg button:active{transform:scale(.96)}
 .dr-row,.food-info,.exp-sum,.tonight-row,.ms-points,.lic-row,.lg-item{transition:background-color .1s}
 .dr-row:active,.exp-sum:active,.tonight-row:active,.ms-points:active,.lic-row:active,.lg-item:active{background-color:var(--band)}
 /* 탭 바꾸기: 새 화면이 살짝 올라오며 나타나요 */
@@ -1054,7 +1062,7 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-w
   <div class="seg" role="tablist"><button class="on" onclick="navigate('storage')">재료</button><button onclick="navigate('pantry')">양념</button></div>
   <div class="panel">
 <!-- 재료는 사진으로 넣는 게 기본이에요. 직접 넣기는 작게 둬요. -->
-<button class="nk-bn photo-cta" onclick="openReceiptPicker()"><span class="t"><small>영수증, 주문 내역, 재료 사진</small><b>사진으로 넣기</b></span><img src="/icons/3d/receipt.webp" width="134" height="134" alt=""></button>
+<button class="photo-cta" onclick="openReceiptPicker()"><img src="/icons/3d/receipt.webp" width="72" height="72" alt=""><span class="grow"><b>사진으로 넣기</b><small>영수증, 주문 내역,<br>재료 사진</small></span><span class="photo-cta-btn"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 찍기</span></button>
 <div class="st-add"><p class="credit-hint" id="storageCredits" hidden></p><button class="text-btn" onclick="openIngredientModal()">＋ 직접 넣기</button></div>
 
 <input
