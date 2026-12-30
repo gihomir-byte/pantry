@@ -51,4 +51,11 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- 곧 먹어야 할 재료 알림 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- [카메라로 찍기]가 휴대폰 카메라 앱을 찾을 수 있게 해요. 없으면 카메라 대신 파일 고르기가 열려요. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
 </manifest>

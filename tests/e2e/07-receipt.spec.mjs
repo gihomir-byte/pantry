@@ -87,3 +87,45 @@ test('영수증을 읽지 못하면 알려 주고 아무것도 넣지 않아요'
   await expect(page.getByText(/재료를 찾지 못했어요/)).toBeVisible();
   await expect(page.locator('.food-row:visible')).toHaveCount(0);
 });
+
+// 안드로이드는 앱 안 카메라가 가까운 영수증에 초점을 못 맞춰서 휴대폰 카메라를 써요 (사용자 제보 2026-12-30)
+test('안드로이드는 휴대폰 카메라로 여러 장 찍어서 한 번에 넣어요', async ({ page }) => {
+  let sent = 0;
+  await page.route('**/functions/v1/receipt-ocr', r => { sent++; return r.fulfill({ json: FAKE_RECEIPT }); });
+  await signUp(page);
+  await tab(page, '냉장고');
+  await page.getByText('사진으로 넣기').first().click();
+  await modal(page).getByRole('button', { name: '동의하고 쓰기' }).click();
+
+  await expect(page.locator('#camVideo')).toHaveCount(0); // 앱 안 카메라는 안 열려요
+  await expect(page.locator('#phoneCamInput')).toHaveAttribute('capture', 'environment');
+  await expect(modal(page).getByRole('button', { name: /다 찍었어요/ })).toBeHidden();
+
+  const shoot = async name => {
+    const chooser = page.waitForEvent('filechooser');
+    await modal(page).getByRole('button', { name }).click();
+    await (await chooser).setFiles('tests/e2e/fixtures/receipt.jpg');
+  };
+  await shoot('카메라로 찍기');
+  await expect(modal(page).getByRole('button', { name: '다 찍었어요 (1장)' })).toBeVisible();
+  await expect(modal(page).getByRole('button', { name: '앨범에서 고르기' })).toBeHidden();
+  await shoot('한 장 더 찍기');
+  await modal(page).getByRole('button', { name: '다 찍었어요 (2장)' }).click();
+
+  await expect(modal(page)).toContainText('인식 결과 확인');
+  expect(sent).toBe(2);
+});
+
+// 누른 자리를 카메라에 안 보내던 오류 (2026-12-30)
+test('앱 안 카메라에서 화면을 누르면 누른 곳에 초점을 맞춰요', async ({ page }) => {
+  await signUp(page);
+  const got = await page.evaluate(async () => {
+    const sent = [];
+    navigator.mediaDevices.getSupportedConstraints = () => ({ focusMode: true, pointsOfInterest: true });
+    camStream = { getVideoTracks: () => [{ getCapabilities: () => ({ focusMode: ['single-shot', 'continuous'] }), applyConstraints: async c => { sent.push(c.advanced[0]); } }], getTracks: () => [] };
+    await setFocus('single-shot', { x: .3, y: .7 });
+    camStream = null;
+    return sent;
+  });
+  expect(got).toEqual([{ focusMode: 'single-shot', pointsOfInterest: [{ x: .3, y: .7 }] }]);
+});
