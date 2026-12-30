@@ -94,7 +94,7 @@ test('[안 살래요]를 누른 재료는 일주일이 지나도 안 나오고, 
   await expect(soonRow(page, '계란')).toContainText('오늘 다 썼어요');
 });
 
-test('버린 재료와 잘못 넣어서 지운 재료는 장보기에 추천하지 않아요', async ({ page }) => {
+test('버린 재료도 장보기에 추천하고, 잘못 넣어서 지운 재료는 추천하지 않아요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '상추');
   await addIngredient(page, '계란');
@@ -103,7 +103,8 @@ test('버린 재료와 잘못 넣어서 지운 재료는 장보기에 추천하�
     removeItem(inventory.find(x => x.name === '계란').id);
   });
   await tab(page, '장보기');
-  await expect(page.locator('#buySoon')).toBeHidden();
+  await expect(soonRow(page, '상추')).toContainText('오늘 버렸어요');
+  await expect(page.locator('#buySoon .shopping-row')).toHaveCount(1);
 });
 
 test('버터처럼 양념이기도 한 재료도 다 쓰면 추천하고, [샀어요]를 누르면 빠져요', async ({ page }) => {
@@ -116,4 +117,14 @@ test('버터처럼 양념이기도 한 재료도 다 쓰면 추천하고, [샀�
   await page.locator('#shoppingList .shopping-row').filter({ hasText: '버터' }).getByRole('button', { name: '샀어요' }).click();
   await expect(page.locator('#shoppingList')).not.toContainText('버터');
   await expect(soonRow(page, '버터')).toHaveCount(0);
+});
+
+test('[샀어요]를 되돌리면 냉장고에서도 빠지고 살 재료로 돌아와요', async ({ page }) => {
+  await signUp(page);
+  await addShopping(page, '상추');
+  await page.locator('#shoppingList .shopping-row').filter({ hasText: '상추' }).getByRole('button', { name: '샀어요' }).click();
+  await page.locator('#toast').getByRole('button', { name: '되돌리기' }).click();
+  await expect(page.locator('#shoppingList')).toContainText('상추');
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '상추')).toHaveCount(0);
 });
