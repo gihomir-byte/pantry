@@ -3695,8 +3695,9 @@ function saveIngredient(e) {
 let receiptDraft = [];
 let receiptMeta = {store:'', total:0, others:[]}; // 영수증 가게 이름과 맨 아래 합계
 
-// [사진으로 넣기]는 앱 안 카메라를 바로 열어요. 앨범은 카메라 화면 위 버튼으로.
-function openReceiptPicker(){ if(photoBusy()) return; withAiConsent('photo', openCamera); }
+// 안드로이드는 휴대폰 카메라로, 아이폰·컴퓨터는 앱 안 카메라로 찍어요.
+// 안드로이드(특히 삼성)는 앱 안 카메라가 렌즈를 못 바꿔서 가까운 영수증에 초점이 안 맞아요 (사용자 제보 2026-12-30).
+function openReceiptPicker(){ if(photoBusy()) return; withAiConsent('photo', isAndroid() ? openPhoneCamera : openCamera); }
 // 읽는 중이면 찍기 전에 알려 주고, 다 읽었는데 아직 안 본 결과가 있으면 그것부터 보여 줘요(찍은 사진·쓴 횟수가 사라지지 않게)
 function photoBusy(){
   if(!photoJob) return false;
@@ -3708,8 +3709,35 @@ function openAlbumPicker(){
   if(input){ input.value = ''; input.click(); }
 }
 
-// ===== 앱 안에서 바로 찍기 (최대 5장) =====
-let camStream = null, camShots = [];
+let camStream = null, camShots = [], phoneShotLoading = false;
+// ===== 휴대폰 카메라로 찍기: 안드로이드 (최대 5장) =====
+function openPhoneCamera(){
+  camShots = []; phoneShotLoading = false;
+  setTimeout(()=>loadAiCredits(true), 0); // 남은 무료 횟수를 새로 받아 와요
+  const credit = creditsData() && creditsData().receipt;
+  openModal(`<div class="modal-top"><h3>사진으로 넣기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">영수증 글씨가 또렷하게 보이게 찍어 주세요.<br>긴 영수증은 5장까지 나눠서 찍어도 돼요.</p>
+    <p class="credit-hint cam-credit" id="camCredits" ${credit ? '' : 'hidden'}>${credit ? receiptCreditText(credit) : ''}</p>
+    <div class="cam-thumbs" id="camThumbs"></div>
+    <div class="modal-actions" style="flex-direction:column"><button class="btn big" id="camDone" onclick="finishCamera()" hidden>다 찍었어요</button><button class="btn big" id="phoneCamBtn" onclick="document.getElementById('phoneCamInput').click()">카메라로 찍기</button><button class="btn big secondary" id="phoneAlbumBtn" onclick="openAlbumPicker()">앨범에서 고르기</button></div>
+    <input type="file" id="phoneCamInput" accept="image/*" capture="environment" style="display:none" onchange="addPhoneShot(event)">`);
+}
+async function addPhoneShot(event){
+  const file = event.target.files && event.target.files[0], shots = camShots;
+  event.target.value = '';
+  if(!file || shots.length >= 5) return;
+  phoneShotLoading = true; updateCamButtons(); // 다 가져올 때까지 [다 찍었어요]도 잠가요. 안 그러면 방금 찍은 사진이 빠져요
+  let blob = null;
+  // 휴대폰 카메라 사진은 아주 커서, 받자마자 줄여 둬요
+  try{ const c = await receiptCanvas(file); blob = await new Promise(ok=>c.toBlob(ok, 'image/jpeg', 0.92)); }
+  catch(e){ console.warn('찍은 사진을 열지 못했어요', e); }
+  if(shots !== camShots) return; // 그사이 새로 시작했으면
+  phoneShotLoading = false;
+  if(!modalOpen() || !document.getElementById('phoneCamBtn')) return; // 그사이 창을 닫았으면
+  if(blob) addShot(blob);
+  else { updateCamButtons(); showToast('사진을 가져오지 못했어요. 다시 찍어 주세요'); }
+}
+// ===== 앱 안에서 바로 찍기: 아이폰·컴퓨터 (최대 5장) =====
 function stopCamera(){
   if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
 }
@@ -3726,8 +3754,7 @@ async function openCamera(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ cameraFallback('이 브라우저에서는 앱 안 카메라를 쓸 수 없어요.'); return; }
   try{
     let stream = await navigator.mediaDevices.getUserMedia({audio:false, video:camConstraints({facingMode:{ideal:'environment'}})});
-    // 뒤 카메라가 여러 개인 휴대폰은 초점이 고정된 광각 렌즈가 먼저 잡히기도 해요. 초점이 맞는 렌즈로 바꿔요.
-    stream = await pickFocusableCamera(stream);
+    if(isIOS()) stream = await pickIOSMultiCamera(stream);
     const v = document.getElementById('camVideo');
     if(!v){ stream.getTracks().forEach(t=>t.stop()); return; } // 그사이 창을 닫았으면
     camStream = stream;
@@ -3743,27 +3770,8 @@ async function openCamera(){
 }
 const camConstraints = extra => ({width:{ideal:2560}, height:{ideal:1920}, advanced:[{focusMode:'continuous'}], ...extra});
 function camCaps(track){ try{ return track.getCapabilities ? track.getCapabilities() : {}; }catch(_){ return {}; } }
-const canFocus = track => (camCaps(track).focusMode||[]).some(m=>m==='continuous'||m==='single-shot');
-async function pickFocusableCamera(stream){
-  try{
-    const track = stream.getVideoTracks()[0];
-    // 초점 기능을 알려 주지 않는 브라우저(아이폰 등)는 알아서 맞추니 그대로 써요
-    if(track && isIOS()) return await pickIOSMultiCamera(stream);
-    if(!track || !track.getCapabilities || !('focusMode' in camCaps(track)) || canFocus(track)) return stream;
-    const cur = track.getSettings().deviceId;
-    const backs = (await navigator.mediaDevices.enumerateDevices())
-      .filter(d=>d.kind==='videoinput' && d.deviceId!==cur && !/front|user|전면/i.test(d.label));
-    for(const d of backs){
-      let s2;
-      try{ s2 = await navigator.mediaDevices.getUserMedia({audio:false, video:camConstraints({deviceId:{exact:d.deviceId}})}); }catch(_){ continue; }
-      const t2 = s2.getVideoTracks()[0];
-      if(t2 && camCaps(t2).facingMode?.includes?.('user')){ s2.getTracks().forEach(t=>t.stop()); continue; }
-      if(t2 && canFocus(t2)){ stream.getTracks().forEach(t=>t.stop()); return s2; }
-      s2.getTracks().forEach(t=>t.stop());
-    }
-  }catch(e){ console.warn('카메라 고르기 실패', e); }
-  return stream;
-}
+// 태블릿은 '데스크톱 사이트'로 열려서 이름에 Android가 없기도 해요
+const isAndroid = () => /Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.platform) && navigator.maxTouchPoints>0);
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 // 아이폰 프로 모델은 기본 렌즈가 가까운 곳(약 20cm 안)을 못 맞춰요.
 // 기본 카메라 앱처럼 렌즈를 알아서 바꿔 주는 '트리플/듀얼 광각' 카메라가 있으면 그걸로 바꿔요.
@@ -3817,7 +3825,8 @@ async function setFocus(mode, point){
   const want = modes.includes(mode) ? mode : modes.includes('continuous') ? 'continuous' : null;
   if(!want) return;
   const adv = {focusMode:want};
-  if(point && camCaps(track).pointsOfInterest !== undefined) adv.pointsOfInterest = [point];
+  // 누른 곳(pointsOfInterest)은 getCapabilities 에는 안 나와요. 지원하는지는 getSupportedConstraints 로 봐야 해요.
+  if(point && navigator.mediaDevices.getSupportedConstraints().pointsOfInterest) adv.pointsOfInterest = [point];
   try{ await track.applyConstraints({advanced:[adv]}); }catch(_){}
 }
 function tapFocus(e){
@@ -3845,7 +3854,7 @@ function addShot(blob){
 async function snapPhoto(){
   const v = document.getElementById('camVideo');
   if(!v || !v.videoWidth || camShots.length>=5) return;
-  // 사진 찍기 기능이 있는 휴대폰(안드로이드 크롬)은 초점을 맞춰 원래 크기로 찍어요
+  // 사진 찍기 기능이 있는 브라우저는 초점을 맞춰 원래 크기로 찍어요
   const track = camStream && camStream.getVideoTracks()[0];
   if(track && typeof ImageCapture !== 'undefined'){
     const btn = document.getElementById('camShutter'); if(btn) btn.disabled = true;
@@ -3879,6 +3888,13 @@ function updateCamButtons(){
   const d = document.getElementById('camDone'), s = document.getElementById('camShutter');
   if(d){ d.disabled = !camShots.length; d.textContent = camShots.length ? `다 찍었어요 (${camShots.length}장)` : '다 찍었어요'; }
   if(s) s.disabled = camShots.length>=5;
+  // 휴대폰 카메라로 찍는 창: 한 장이라도 찍었으면 [다 찍었어요]가 먼저예요
+  const p = document.getElementById('phoneCamBtn'), n = camShots.length;
+  if(p){
+    d.hidden = !n; p.hidden = n>=5; p.disabled = phoneShotLoading; if(phoneShotLoading) d.disabled = true;
+    p.textContent = phoneShotLoading ? '사진을 가져오는 중이에요' : n ? '한 장 더 찍기' : '카메라로 찍기'; p.classList.toggle('secondary', !!n);
+    document.getElementById('phoneAlbumBtn').hidden = !!n || phoneShotLoading;
+  }
 }
 function finishCamera(){
   const files = camShots.slice(); camShots = [];
@@ -3886,8 +3902,8 @@ function finishCamera(){
   if(files.length) handleReceiptFiles(files);
 }
 
-// 영수증 사진을 압축해서 데이터 URL로 변환
-function compressReceiptImage(file){
+// 영수증 사진을 긴 쪽 2400칸 아래로 줄여요
+function receiptCanvas(file){
   return new Promise((resolve,reject)=>{
     const reader = new FileReader();
 
@@ -3917,7 +3933,7 @@ function compressReceiptImage(file){
           canvas.height
         );
 
-        resolve(canvas.toDataURL('image/jpeg',0.82));
+        resolve(canvas);
       };
 
       img.onerror = ()=>reject(new Error('이미지를 읽을 수 없어요.'));
@@ -3928,6 +3944,7 @@ function compressReceiptImage(file){
     reader.readAsDataURL(file);
   });
 }
+async function compressReceiptImage(file){ return (await receiptCanvas(file)).toDataURL('image/jpeg', 0.82); }
 
 // 영수증 사진 선택 후 AI 분석
 async function handleReceiptFile(event){
