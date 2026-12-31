@@ -1,6 +1,7 @@
 # 앱에 쓰는 3D 그림(icons/3d/*.webp)을 만드는 코드예요. 직접 만든 그림이라 출처 표시가 필요 없어요.
 # 쓰는 법: pip install bpy 한 뒤  python render.py fridge fridge.png 640 32
-#   그림 이름: fridge(냉장고) pot(찌개) bag(장바구니) receipt(영수증) wallet(지갑) ice(얼음)
+#   그림 이름: fridge(냉장고) pot(찌개) bag(장바구니) receipt(영수증) wallet(지갑)
+#   얼음은 속이 비쳐야 해서 ice.py로 따로 만들어요
 # 만든 PNG는 528px webp로 줄여서 icons/3d/ 에 넣고, service-worker.js의 CACHE_NAME 숫자를 올려요.
 import bpy,sys,math
 from mathutils import Vector
@@ -141,19 +142,6 @@ elif what=='wallet':
     tor(.27,.03,(-.47,-1.3,.315),'#E9A800')
     cyl(.42,.15,(1.0,-1.1,.42),YE,.045,(math.radians(78),0,math.radians(-18)));tor(.27,.03,(.975,-1.18,.435),'#E9A800',(math.radians(78),0,math.radians(-18)))
     tgt,cam,ortho=(-.1,-.25,1.02),(-1.8,-9.2,4.2),3.9
-elif what=='ice':
-    # 얼음: 옅은 하늘색 둥근 네모 두 개. 안쪽에 하얀 속과 공기 방울이 비쳐요
-    def ice(l,sz,yaw,h):
-        o=box((sz,sz,sz),l,h,sz*.17,(0,0,math.radians(yaw)),r=.1)
-        b=o.data.materials[0].node_tree.nodes['Principled BSDF']
-        b.inputs['Transmission Weight'].default_value=.5;b.inputs['IOR'].default_value=1.12;b.inputs['Coat Weight'].default_value=.5;b.inputs['Coat Roughness'].default_value=.06
-        b.inputs['Emission Color'].default_value=lin('#D6EEFF');b.inputs['Emission Strength'].default_value=.13
-        curve([(-.3*sz,-.5*sz,.3*sz),(-.08*sz,-.5*sz,.3*sz)],.032*sz,WH).parent=o
-        curve([(-.3*sz,-.5*sz,.3*sz),(-.3*sz,-.5*sz,.12*sz)],.032*sz,WH).parent=o
-        for x,z,r in((.2,-.2,.05),(.08,-.3,.03),(.27,-.03,.028)):sph(r*sz,(x*sz,-.49*sz,z*sz),WH,(1,.3,1),par=o)
-    ice((-.42,.25,.72),1.44,20,'#A9D8F8')
-    ice((.72,-.55,.56),1.12,-16,'#CBE7FA')
-    tgt,cam,ortho=(.04,-.1,.72),(-1.0,-9.2,5.0),2.95
 C=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',C);S.collection.objects.link(co);S.camera=co;C.type='ORTHO';C.ortho_scale=ortho
 co.location=cam;co.rotation_euler=(Vector(tgt)-Vector(cam)).to_track_quat('-Z','Y').to_euler()
 def light(l,e,s,col=(1,1,1)):
