@@ -8,10 +8,12 @@ interface ReqPayload {
 }
 
 // 사용할 모델 목록. 앞의 모델이 실패하면 다음 모델로 넘어갑니다.
-// Supabase Secrets에 GEMINI_MODEL을 넣으면 첫 번째 모델을 코드 수정 없이 바꿀 수 있습니다.
-const PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
-const FALLBACK_MODEL = Deno.env.get("GEMINI_FALLBACK_MODEL") ||
-  "gemini-3.5-flash-lite";
+// 영수증은 싼 3.5 Flash-Lite가 먼저 읽어요 (2026-12-31 사용자 결정: 비교해 보니 거의 똑같이 잘 읽고 더 빠르고 싸요).
+// GEMINI_MODEL 비밀값은 레시피 함수와 같이 쓰는 이름이라 여기서는 보지 않아요.
+// 영수증만 바꾸려면 Supabase Secrets에 RECEIPT_MODEL을 넣으면 됩니다.
+const PRIMARY_MODEL = Deno.env.get("RECEIPT_MODEL") || "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = Deno.env.get("RECEIPT_FALLBACK_MODEL") ||
+  "gemini-3.8-flash";
 // 두 모델이 다 붐빌 때 마지막으로 써 볼 모델 (비워 두면 건너뜀)
 const LAST_MODEL = Deno.env.get("GEMINI_LAST_MODEL") ?? "gemini-2.5-flash";
 // 전체 처리 시간 상한. Supabase 함수 제한(150초)보다 넉넉히 짧게.
