@@ -898,7 +898,7 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-w
       <p class="ob-msg" id="obStartMsg" style="margin:0;min-height:0"></p>
       <button class="ob-link" onclick="obGo('email',{mode:'signin'})">이미 계정이 있어요 · <b>로그인</b></button>
       <button class="ob-link" style="padding-top:0" onclick="obGo('code')">초대 코드를 받았어요</button>
-      <p class="ob-legal">시작하면 만 14세 이상이고 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
+      <p class="ob-legal">시작하면 만 18세 이상이고 <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의하는 거예요.</p>
     </div>
   </section>
 
@@ -910,7 +910,7 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-w
     <form onsubmit="event.preventDefault();authAction(obEmailMode)">
       <div class="field"><label for="authEmail">이메일</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></div>
       <div class="field" style="margin-top:12px"><label for="authPassword" id="authPasswordLabel">비밀번호 (8자 이상, 영문과 숫자 섞기)</label><div class="pw-wrap"><input id="authPassword" type="password" autocomplete="new-password" placeholder="비밀번호" required><button type="button" class="pw-eye" onclick="togglePw('authPassword',this)">보기</button></div></div>
-      <label class="ob-check" id="obAgreeRow"><input type="checkbox" id="obAgree"><span>만 14세 이상이에요. <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의해요.</span></label>
+      <label class="ob-check" id="obAgreeRow"><input type="checkbox" id="obAgree"><span>만 18세 이상이에요. <a href="/privacy.html" onclick="openPrivacy();return false">개인정보 처리방침</a>에 동의해요.</span></label>
       <p id="authMessage" class="ob-msg"></p>
       <div class="ob-spacer"></div>
       <div class="ob-actions" style="margin-top:20px">
@@ -2306,7 +2306,9 @@ function withAiConsent(kind, next){
       • 보내는 것: 영수증·재료 사진, 레시피 링크와 글<br>
       • 받는 곳: Google LLC (미국)<br>
       • 재료 이름과 가격, 레시피를 정리하는 데만 써요<br>
-      • 사진은 다 읽으면 바로 버려요
+      • 냉큼은 사진을 저장하지 않아요<br>
+      • 구글은 나쁜 사용을 막으려고 55일만 보관해요<br>
+      • AI를 가르치는 데는 쓰지 않아요
     </div>
     <p class="hint" style="margin:12px 0 0">안 보내도 재료와 레시피는 직접 적을 수 있어요.</p>
     <button type="button" class="text-btn" style="padding-left:0;margin-top:4px" onclick="openPrivacy()">개인정보 처리방침 보기</button>
@@ -8646,7 +8648,7 @@ async function authAction(action) {
     if (bad) { obMsg('authMessage', bad); return; }
   }
   if (action === 'signup' && !document.getElementById('obAgree').checked) {
-    obMsg('authMessage', '만 14세 이상만 가입할 수 있어요. 위 칸을 눌러 주세요.');
+    obMsg('authMessage', '만 18세 이상만 가입할 수 있어요. 위 칸을 눌러 주세요.');
     return;
   }
 
