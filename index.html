@@ -443,7 +443,6 @@ body:has(#page-home.active) footer{display:none}
 /* 미션 카드 */
 #page-home .ms-gift{margin:8px 20px 4px;padding:12px 14px;border-radius:12px;background:var(--band)}
 #page-home .ms-gift b{display:block;font-size:15px;font-weight:700;line-height:1.4;color:var(--primary-ink)}
-#page-home .ms-gift small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--t2)}
 #page-home .ms-uses{border:0;background:none;margin:0;padding:4px 20px 8px;font-size:14px;color:var(--t2);border-radius:0}
 #page-home .ms-uses b{color:var(--primary-ink);font-size:15px}
 #page-home .ms-week{padding:0 20px;margin:8px 0}
@@ -10044,15 +10043,16 @@ function missionGift(){
 function missionGiftText(){ return giftText(missionGift()); }
 // 미션으로 어디까지 모으는지. 둘이 같으면 "각각 20번", 다르면 "레시피 20번, 영수증 10번"
 function missionCapText(){ const c = (creditsData() || {})._cap; return !c ? '' : c.recipe === c.receipt ? `각각 ${c.recipe}번` : giftText(c); }
-// 홈 미션 칸의 선물 줄: 다 하면 무엇을 받는지, 몇 번까지 모이는지 (2026-12-31 사용자: 이 규칙을 사용자가 알아야 미션을 열심히 해요)
+// 홈 미션 칸의 선물 한 줄 (2026-12-31 사용자: "너무 길어 줄이자" → 기본 10번·20번까지 이야기는 첫 안내와 약관에만)
+function giftShort(g){ return g && g.recipe > 0 && g.recipe === g.receipt ? `레시피·영수증 ${g.recipe}번씩` : giftText(g); }
 function missionGiftBox(done){
   const d = creditsData(); if(!d || !d._mission) return '';
-  const got = done && giftText(d._today), gift = missionGiftText(), cap = missionCapText();
-  const [t, sub] = got ? [`오늘 ${got} 더 받았어요`, missionFull() ? '모은 횟수가 가득 찼어요' : `내일도 다 하면 또 받아요${cap ? `<br>${cap}까지 모을 수 있어요` : ''}`]
-    : missionFull() && (d._today || !done) ? ['모은 횟수가 가득 찼어요', '한 달 횟수를 다 쓰면 모은 횟수를 써요']
-    : done ? (d._today ? ['', ''] : ['선물 횟수를 넣고 있어요', navigator.onLine ? '곧 냉장고에 들어가요' : '인터넷이 연결되면 바로 들어가요'])
-    : [`3개 다 하면 ${gift} 더 받아요`, [d.recipe && d.receipt && d.recipe.limit === d.receipt.limit ? `한 달 기본은 ${d.recipe.limit}번씩이에요` : '', cap ? `매일 하면 ${cap}까지 모을 수 있어요` : ''].filter(Boolean).join('<br>')];
-  return t ? `<div class="ms-gift"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div>` : '';
+  const got = done && giftShort(d._today);
+  const t = got ? `오늘 ${got} 더 받았어요`
+    : missionFull() && (d._today || !done) ? '모은 횟수가 가득 찼어요'
+    : done ? (d._today ? '' : navigator.onLine ? '선물 횟수를 넣고 있어요' : '인터넷이 연결되면 선물이 들어와요')
+    : `3개 다 하면 ${giftShort(missionGift())} 더!`;
+  return t ? `<div class="ms-gift"><b>${t}</b></div>` : '';
 }
 function missionFull(){ return !!missionGift() && !missionGiftText(); }
 function usesLeftHtml(){ const d = creditsData(); return d && d.recipe && d.receipt ? `레시피 <b>${d.recipe.left}번</b> · 영수증 <b>${d.receipt.left}번</b>` : ''; }

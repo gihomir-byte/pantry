@@ -19,8 +19,8 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
   await pickSeasonings(page);
 
   const head = page.locator('#homeMission');
-  await expect(head).toContainText('3개 다 하면 레시피 1번, 영수증 1번 더 받아요', { timeout: 15_000 });
-  await expect(head.locator('.ms-gift')).toContainText(/한 달 기본은 10번씩이에요\s*매일 하면 각각 20번까지 모을 수 있어요/);
+  await expect(head).toContainText('3개 다 하면 레시피·영수증 1번씩 더!', { timeout: 15_000 });
+  await expect(head.locator('.ms-gift')).not.toContainText('20번');
   await expect(head.locator('.ms-uses')).toContainText('레시피 10번 · 영수증 10번');
   await expect(page.locator('body')).not.toContainText('100P');
 
@@ -46,7 +46,7 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
 
   await tab(page, '홈');
   await expect(page.locator('#homeMission .ms-uses')).toContainText('레시피 11번 · 영수증 11번', { timeout: 15_000 });
-  await expect(page.locator('#homeMission .ms-gift')).toContainText('오늘 레시피 1번, 영수증 1번 더 받았어요');
+  await expect(page.locator('#homeMission .ms-gift')).toContainText('오늘 레시피·영수증 1번씩 더 받았어요');
 
   // 횟수는 서버가 세요. 새로 고침해도 그대로예요
   await waitSaved(page);
