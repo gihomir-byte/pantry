@@ -24,6 +24,8 @@ create or replace function public.nk_extra_cap() returns json language sql immut
   select json_build_object('recipe', 20, 'receipt', 10) $$;
 
 -- 2) 표: 모은 횟수(ai_extra)와 받은 기록(ai_gifts). 앱에서 직접 읽거나 쓸 수 없고 서버 함수로만 바뀌어요.
+-- 한 달 횟수 줄이 없으면 만들어요. 이미 있으면 그대로 둬요(지금 서버에는 있어요).
+insert into public.ai_limits(kind, monthly_limit) values ('recipe', 10), ('receipt', 5) on conflict (kind) do nothing;
 create table if not exists public.ai_extra (
   household_id uuid not null references public.households(id) on delete cascade,
   kind text not null references public.ai_limits(kind),
