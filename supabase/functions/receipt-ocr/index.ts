@@ -173,10 +173,54 @@ class HttpError extends Error {
 class AttemptError extends HttpError {
   retryable: boolean;
 
-  constructor(message: string, status: number, retryable: boolean) {
-    super(message, status);
+  constructor(message: string, status: number, retryable: boolean, code = "error") {
+    super(message, status, code);
     this.retryable = retryable;
   }
+}
+
+// ── AI에 쓴 돈 어림하기 (SQL: 20270101_ai_budget.sql) ──
+// AI가 답할 때마다 쓴 토큰을 서버에 적어요. 충전금의 80%를 쓰거나 AI가 돈 때문에 멈추면 운영자에게 알려요.
+// 답을 기다리는 사람이 늦어지지 않게 뒤에서 하고, 실패해도(SQL을 아직 안 했어도) 읽기는 그대로 돼요.
+// 같은 코드가 receipt-ocr과 recipe-from-link에 있어요. 하나를 고치면 둘 다 고쳐요.
+function noteSpend(fn: "ai_spend_add" | "ai_spend_stopped", args: Record<string, unknown>) {
+  const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!base || !key) return;
+  EdgeRuntime.waitUntil((async () => {
+    try {
+      const res = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify(args),
+      });
+      if (!res.ok) { console.warn(`${fn} 오류:`, res.status, (await res.text()).slice(0, 200)); return; }
+      const secret = Deno.env.get("PUSH_CRON_SECRET");
+      if ((await res.json()) !== true || !secret) return;
+      // 새 알림이 생겼어요. 바로 보내요 (못 보내도 저녁 6시·밤 9시에 다시 보내요)
+      const push = await fetch(`${base}/functions/v1/push-send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-cron-secret": secret },
+        body: JSON.stringify({ kind: "operator" }),
+      });
+      if (!push.ok) console.warn("push-send 오류:", push.status);
+    } catch (e) {
+      console.warn(`${fn} 실패:`, e instanceof Error ? e.message : e);
+    }
+  })());
+}
+function noteUsage(kind: string, model: string, usage: any) {
+  if (!usage) return;
+  noteSpend("ai_spend_add", {
+    p_kind: kind,
+    p_model: model,
+    p_in: Number(usage.promptTokenCount) || 0,
+    p_out: (Number(usage.candidatesTokenCount) || 0) + (Number(usage.thoughtsTokenCount) || 0),
+  });
+}
+// 돈 때문에 멈춘 것인지: 충전금 0은 402, 한 달 최대 금액은 429에 "spending cap"이라고 와요.
+// 그냥 붐비는 429("check your plan and billing details")와 헷갈리지 않게 봐요.
+function isOutOfMoney(status: number, message: string): boolean {
+  return status === 402 || (status === 429 && /prepay\w* credits|spend(ing)? cap/i.test(message));
 }
 
 function buildRequestBody(
@@ -280,6 +324,11 @@ async function callGemini(
     const detail = aiData?.error?.message || "상세 오류 없음";
     console.error(`[${model}] Gemini API 오류 ${status}:`, detail);
 
+    // 돈이 떨어지면 모든 모델이 같이 멈춰요. 다른 모델로 넘어가지 않고 바로 알려 줘요.
+    if (isOutOfMoney(status, detail)) {
+      noteSpend("ai_spend_stopped", {});
+      throw new AttemptError("지금은 사진을 읽을 수 없어요. 재료를 직접 넣어 주세요.", 503, false, "ai_stopped");
+    }
     if (status === 400) {
       // 요청 형식 문제. 다른 모델은 형식을 받아줄 수 있으니 넘어갑니다.
       throw new AttemptError(
@@ -307,15 +356,18 @@ async function callGemini(
         "Gemini API 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.",
         429,
         true,
+        "ai_busy",
       );
     }
     throw new AttemptError(
       "Gemini 서버가 현재 혼잡합니다. 잠시 후 다시 시도해 주세요.",
       503,
       status >= 500,
+      "ai_busy",
     );
   }
 
+  noteUsage("receipt", model, aiData.usageMetadata);
   const candidate = aiData.candidates?.[0];
   const outputText = (candidate?.content?.parts || [])
     .filter((part: any) => typeof part.text === "string" && !part.thought)

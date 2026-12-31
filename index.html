@@ -4026,7 +4026,10 @@ async function invokeReceipt(imageData, j){
     loadAiCredits(true);
     if(j && j !== photoJob) return res; // 그만하기를 눌렀어요
     const st = res.error?.context?.status;
-    if(res.error && attempt===0 && [429,502,503,504].includes(st)){
+    // AI가 멈춘 것(충전금 떨어짐)은 다시 해도 안 돼요. 답은 뒤에서 또 읽으니 복사해서 봐요.
+    let code = '';
+    if(st === 503){ try{ code = (await res.error.context.clone().json()).code; }catch(_){} }
+    if(res.error && code !== 'ai_stopped' && attempt===0 && [429,502,503,504].includes(st)){
       if(j) j.busy = true;
       const prog = document.getElementById('photoProgress');
       if(prog) prog.textContent = 'AI가 붐벼서 다시 해 보고 있어요';
@@ -4103,10 +4106,16 @@ async function finishPhoto(j, ok, show){
   // 다른 창을 보고 있지 않으면 바로 보여 줘요
   if(ok && !modalOpen() && !document.hidden) openPhotoResult();
 }
-function openPhotoError(msg){
-  openModal(`<div class="rb-loading" role="alert"><div class="rb-err-ico" aria-hidden="true">!</div><h3>사진을 읽지 못했어요</h3>
-    <p class="hint" style="margin-top:8px">${esc(msg)}</p></div>
-    <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button><button class="btn" style="flex:1" onclick="closeModal();openReceiptPicker()">다시 찍기</button></div>`);
+// code: 'ai_stopped' = AI가 멈춤(다시 찍어도 안 돼요), 'ai_busy' = 붐빔. 둘 다 사진 탓이 아니라서 [직접 넣기]를 보여 줘요 (사용자 결정 2026-12-31)
+function openPhotoError(msg, code){
+  const stopped = code === 'ai_stopped', ai = stopped || code === 'ai_busy';
+  const direct = main => `<button class="btn${main ? '' : ' ghost'}" style="flex:1" onclick="navigate('storage');openIngredientModal()">직접 넣기</button>`;
+  const again = `<button class="btn" style="flex:1" onclick="closeModal();openReceiptPicker()">다시 찍기</button>`;
+  const close = `<button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button>`;
+  const text = stopped ? '재료를 직접 넣어 주세요.<br>횟수는 빠지지 않았어요.' : ai ? '잠시 뒤에 다시 하거나 직접 넣어 주세요.<br>횟수는 빠지지 않았어요.' : esc(msg);
+  openModal(`<div class="rb-loading" role="alert"><div class="rb-err-ico" aria-hidden="true">!</div><h3>${ai ? '지금은 사진을 읽을 수 없어요' : '사진을 읽지 못했어요'}</h3>
+    <p class="hint" style="margin-top:8px">${text}</p></div>
+    <div class="modal-actions">${stopped ? close + direct(true) : ai ? direct(false) + again : close + again}</div>`);
 }
 async function handleReceiptFiles(files){
   if(files && files.length && !hasAiConsent()){ withAiConsent('photo', ()=>handleReceiptFiles(files)); return; }
@@ -4145,12 +4154,12 @@ async function handleReceiptFiles(files){
       return invokeReceipt(imageData, j);
     }));
     if(j !== photoJob) return; // 그만하기를 눌렀어요
-    let failed = 0, firstError = '';
+    let failed = 0, firstError = '', firstCode = '';
     for(const {data,error} of results){
       if(error || !data || !Array.isArray(data.items)){
         // 서버가 보낸 실제 오류 문구를 꺼내 둬요. 여러 장 중 일부만 실패하면 나머지는 살려요.
         let serverMessage = '';
-        try{ const body = await error?.context?.json?.(); serverMessage = body?.code === 'limit' ? limitMsg() : (body?.error || ''); }catch(_){}
+        try{ const body = await error?.context?.json?.(); if(!firstError) firstCode = body?.code || ''; serverMessage = body?.code === 'limit' ? limitMsg() : (body?.error || ''); }catch(_){}
         failed++;
         firstError = firstError || serverMessage || (error ? '사진 인식 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'AI 인식 결과를 확인할 수 없어요.');
         continue;
@@ -4162,7 +4171,7 @@ async function handleReceiptFiles(files){
       if(data.store && !stores.includes(data.store)) stores.push(String(data.store));
       (Array.isArray(data.others)?data.others:[]).forEach(o=>{ if(o && !others.includes(String(o))) others.push(String(o)); });
     }
-    if(failed === results.length) throw new Error(firstError);
+    if(failed === results.length) throw Object.assign(new Error(firstError), { code: firstCode });
     const data = {items: mergePhotoItems(allItems), purchaseDate: purchaseDateFound};
     const meta = {store: stores.slice(0,2).join(' · '), total: [...totals].reduce((a,b)=>a+b,0), others};
 
@@ -4193,7 +4202,7 @@ async function handleReceiptFiles(files){
   }catch(error){
     console.error('영수증 AI 인식 오류:',error);
     const msg = error.message || '사진 인식에 실패했어요. 다시 시도해 주세요.';
-    await finishPhoto(j, false, ()=>openPhotoError(msg));
+    await finishPhoto(j, false, ()=>openPhotoError(msg, error.code));
   }
 }
 
@@ -5626,6 +5635,7 @@ async function showImportResult(res, payload){
     // 원래 오류 내용은 화면에 보이지 않고 여기에만 남겨요
     console.warn('recipe-from-link 실패', status, body.code, body.error || res.error?.message);
     const [title, desc] = !navigator.onLine ? ['인터넷이 끊겼어요', '연결되면 다시 해 주세요.']
+      : body.code==='ai_stopped' ? ['지금은 레시피를 읽을 수 없어요', '재료와 순서를 직접 적어 주세요. 횟수는 빠지지 않았어요.']
       : body.code==='ai_quota' ? ['AI 사용 한도를 넘었어요', '잠시 뒤에 다시 해 주세요. 계속 안 되면 알려 주세요.']
       : (status===402 || body.code==='limit') ? ['얼음을 다 썼어요', `${moreUsesTail()}. 지금은 직접 적을 수 있어요.`]
       : status===404 ? ['링크 가져오기가 아직 준비 중이에요', '지금은 재료와 순서를 직접 적어 주세요.']
@@ -5636,9 +5646,12 @@ async function showImportResult(res, payload){
       : (!status && res.error) ? ['연결이 끊겼어요', '인터넷을 확인하고 다시 해 주세요.']
       : ['레시피를 가져오지 못했어요', '다시 해 보거나 직접 적어 주세요.'];
     lastImport = payload;
+    const write = main => `<button class="btn${main ? '' : ' ghost'}" style="flex:1" onclick="openRecipeEditor({url:lastImport.url||'', source:lastImport.url?sourceOfUrl(lastImport.url):'text'})">직접 쓰기</button>`;
+    // AI가 멈췄으면(충전금 떨어짐) 다시 해도 안 돼서 [직접 쓰기]를 크게 보여 줘요 (사용자 결정 2026-12-31)
+    const stopped = navigator.onLine && body.code==='ai_stopped';
     openModal(`<div class="rb-loading" role="alert"><div class="rb-err-ico" aria-hidden="true">!</div><h3>${esc(title)}</h3>
-      <p class="hint" style="margin-top:8px">${esc(desc)}</p>${importWhyHtml(body)}</div>
-      <div class="modal-actions"><button class="btn ghost" style="flex:1" onclick="openRecipeEditor({url:lastImport.url||'', source:lastImport.url?sourceOfUrl(lastImport.url):'text'})">직접 쓰기</button><button class="btn" style="flex:1" onclick="importRecipe(lastImport)">다시 해 보기</button></div>`);
+      <p class="hint" style="margin-top:8px">${esc(desc)}</p>${stopped ? '' : importWhyHtml(body)}</div>
+      <div class="modal-actions">${stopped ? `<button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button>${write(true)}` : `${write(false)}<button class="btn" style="flex:1" onclick="importRecipe(lastImport)">다시 해 보기</button>`}</div>`);
     return;
   }
   const d = res.data;
