@@ -19,8 +19,7 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
   await pickSeasonings(page);
 
   const head = page.locator('#homeMission');
-  await expect(head).toContainText('3개 다 하면 레시피·영수증 1번씩 더!', { timeout: 15_000 });
-  await expect(head.locator('.ms-gift')).not.toContainText('20번');
+  await expect(head).toContainText('3개 다 하면 레시피·영수증 1번씩 더 받아요', { timeout: 15_000 });
   await expect(head.locator('.ms-uses')).toContainText('레시피 10번 · 영수증 10번');
   await expect(page.locator('body')).not.toContainText('100P');
 
@@ -41,12 +40,12 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
   await expect(page.locator('#page-home')).toHaveClass(/active/);
   await expect(mission(page, '실제 냉장고')).toContainText('했어요');
   // 3개 다 하면 축하 창이 떠요. 닫고 나서 아래 탭을 눌러요
-  await expect(modal(page).locator('#celeUses')).toContainText('레시피 1번, 영수증 1번 더 받았어요', { timeout: 15_000 });
+  await expect(modal(page).locator('#celeUses')).toContainText('레시피·영수증 1번씩 더 받았어요', { timeout: 15_000 });
   await modal(page).getByRole('button', { name: '좋아요' }).click();
 
   await tab(page, '홈');
   await expect(page.locator('#homeMission .ms-uses')).toContainText('레시피 11번 · 영수증 11번', { timeout: 15_000 });
-  await expect(page.locator('#homeMission .ms-gift')).toContainText('오늘 레시피·영수증 1번씩 더 받았어요');
+  await expect(page.locator('#homeMission .ms-head')).toContainText('레시피·영수증 1번씩 더 받았어요');
 
   // 횟수는 서버가 세요. 새로 고침해도 그대로예요
   await waitSaved(page);
@@ -267,7 +266,7 @@ test('매달 주는 횟수를 먼저 쓰고, 다 쓰면 모은 횟수를 써요.
   // 다 썼으면 화면에도 바로 보여요
   await page.reload();
   await tab(page, '냉장고');
-  await expect(page.locator('#storageCredits')).toContainText('다 썼어요', { timeout: 15_000 });
+  await expect(page.locator('#storageCredits')).toContainText('미션을 먼저 완료해 주세요', { timeout: 15_000 });
 });
 
 test('모은 횟수 표와 선물 함수는 앱에서 직접 못 바꿔요', async ({ page }) => {

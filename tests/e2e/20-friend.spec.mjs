@@ -44,7 +44,7 @@ test('추천 링크로 가입하면 바로 두 냉장고에 레시피 5번, 영�
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
   await expect(modal(a)).toContainText('친구가 가입하면');
-  await expect(modal(a)).toContainText('레시피 5번과 영수증 5번');
+  await expect(modal(a)).toContainText('레시피·영수증 5번씩');
   await expect(modal(a).getByRole('button', { name: '링크 복사하기' })).toBeVisible();
   await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
@@ -63,7 +63,7 @@ test('추천 링크로 가입하면 바로 두 냉장고에 레시피 5번, 영�
 
   await a.reload();
   await a.locator('#menuBtn').click();
-  await expect(a.locator('#menuUses')).toContainText('남은 레시피 담기15번');
+  await expect(a.locator('#menuUses')).toContainText(/레시피\s*15 \/ 30번/);
   await a.getByRole('button', { name: /친구에게 추천하기/ }).click();
   await expect(modal(a).getByRole('img', { name: '이번 달 3명 중 1명' })).toBeVisible();
   await ctxA.close();

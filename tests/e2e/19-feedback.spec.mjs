@@ -16,7 +16,7 @@ const hidOf = page => page.evaluate(() => currentHouseholdId);
 test('의견을 보내면 처음 한 번 레시피 3번, 영수증 3번을 더 받고, 두 번째부터는 선물 없이 보내져요', async ({ page }) => {
   await signUp(page);
   await page.locator('#menuBtn').click();
-  await expect(row(page)).toContainText('레시피 3번, 영수증 3번');
+  await expect(row(page)).toContainText('처음 한 번');
   await row(page).click();
   const btn = modal(page).getByRole('button', { name: '의견 보내기' });
   await expect(btn).toBeDisabled();
@@ -33,20 +33,20 @@ test('의견을 보내면 처음 한 번 레시피 3번, 영수증 3번을 더 �
 
   await btn.click();
   await expect(modal(page)).toContainText('의견 고마워요');
-  await expect(modal(page)).toContainText('레시피 3번, 영수증 3번');
+  await expect(modal(page)).toContainText('레시피·영수증 3번씩');
   await expect(modal(page)).not.toContainText(/후기|별점/);
   await modal(page).locator('.modal-actions .btn').click();
 
   await page.locator('#menuBtn').click();
-  await expect(page.locator('#menuUses')).toContainText('남은 레시피 담기13번');
-  await expect(page.locator('#menuUses')).toContainText('남은 영수증 찍기13번');
-  await expect(row(page)).not.toContainText('레시피 3번, 영수증 3번');
+  await expect(page.locator('#menuUses')).toContainText(/레시피\s*13 \/ 30번/);
+  await expect(page.locator('#menuUses')).toContainText(/영수증\s*13 \/ 30번/);
+  await expect(row(page)).not.toContainText('처음 한 번');
   await row(page).click();
   await expect(modal(page)).toContainText('이미 받았어요');
   await page.locator('#fbText').fill('레시피를 더 빨리 찾고 싶어요');
   await btn.click();
   await expect(modal(page)).toContainText('의견 고마워요');
-  await expect(modal(page)).not.toContainText('레시피 3번, 영수증 3번');
+  await expect(modal(page)).not.toContainText('레시피·영수증 3번씩');
   await modal(page).locator('.modal-actions .btn').click();
 
   // 서버에는 의견 두 개, 선물은 한 번
@@ -78,7 +78,7 @@ test('인터넷이 끊겨 못 보내면 글이 남고, 다시 누르면 보내�
   await page.unroute('**/rpc/send_feedback');
   await btn.click();
   await expect(modal(page)).toContainText('의견 고마워요');
-  await expect(modal(page)).toContainText('레시피 3번, 영수증 3번');
+  await expect(modal(page)).toContainText('레시피·영수증 3번씩');
 });
 
 test('보내는 동안 냉장고를 바꿔도 새 냉장고의 의견 창은 그대로예요', async ({ page }) => {
