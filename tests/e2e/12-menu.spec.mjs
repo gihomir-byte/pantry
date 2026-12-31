@@ -13,13 +13,13 @@ test('三 메뉴 맨 위에 남은 횟수가 보이고, 누르면 더 받는 법
   await page.locator('#menuBtn').click();
   const uses = page.locator('#menuUses');
   await expect(uses).toContainText('남은 레시피 담기10번', { timeout: 15_000 });
-  await expect(uses).toContainText('남은 영수증 찍기5번');
+  await expect(uses).toContainText('남은 영수증 찍기10번');
   await expect(page.locator('#nkMenu')).not.toContainText(/포인트|\d+P/);
   await expect(page.locator('#menuSubRow')).toBeHidden();
   await uses.getByRole('button').click();
   await expect(modal(page)).toContainText('남은 횟수');
   await expect(modal(page)).toContainText('다시 채워져요');
-  await expect(modal(page)).toContainText('오늘의 미션 3개 다 하기: 레시피 2번, 영수증 1번');
+  await expect(modal(page)).toContainText('오늘의 미션 3개 다 하기: 레시피 1번, 영수증 1번');
   await expect(modal(page)).toContainText('친구가 내 추천으로 가입하기: 레시피 10번, 영수증 5번');
 });
 

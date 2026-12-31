@@ -1,31 +1,32 @@
--- 냉큼: 포인트 대신 AI 횟수를 더 줘요 (2026-12-31 사용자 결정: 구독 없이 출시, 미션 다 하면 레시피 2번 + 영수증 1번)
+-- 냉큼: 포인트 대신 AI 횟수를 더 줘요 (2026-12-31 사용자 결정: 구독 없이 출시, 한 달 기본 10번씩, 미션 다 하면 1번씩, 각각 20번까지)
 -- Supabase 대시보드 > SQL Editor 에 이 파일 전체를 붙여 넣고 Run 하면 돼요. 여러 번 실행해도 괜찮아요.
 -- 다른 옛 SQL(미션, 포인트, 무료 횟수, 친구 초대, 의견)을 다시 실행하면 옛 규칙으로 돌아가요. 그때는 이 파일을 맨 마지막에 다시 실행해요.
 --
 -- 바뀌는 것
---   - 오늘 미션 3개를 다 하면 냉장고에 100P 대신 레시피 2번, 영수증 1번을 더 줘요 (냉장고마다 하루 한 번).
+--   - 오늘 미션 3개를 다 하면 냉장고에 100P 대신 레시피 1번, 영수증 1번을 더 줘요 (냉장고마다 하루 한 번).
 --   - 친구 추천·의견 보내기 선물도 1,000P 대신 횟수로 줘요.
---   - 매달 주는 횟수(레시피 10번, 영수증 5번)를 먼저 쓰고, 다 쓰면 모은 횟수를 써요.
---   - 모은 횟수는 다음 달로 넘어가요. 미션으로는 레시피 20번, 영수증 10번까지만 모여요 (친구·의견 선물은 넘어도 다 줘요).
+--   - 매달 주는 횟수(레시피 10번, 영수증 10번. 영수증은 5번에서 늘려요)를 먼저 쓰고, 다 쓰면 모은 횟수를 써요.
+--   - 모은 횟수는 다음 달로 넘어가요. 미션으로는 레시피 20번, 영수증 20번까지만 모여요 (친구·의견 선물은 넘어도 다 줘요).
 -- 그대로인 것: 이미 모은 포인트 표와 구독 표는 지우지 않아요. 앱에서만 안 보여요.
 --
 -- 숫자 바꾸는 법
---   매달 주는 횟수: update public.ai_limits set monthly_limit = 10 where kind = 'recipe';
+--   매달 주는 횟수: 아래 2)의 insert into public.ai_limits 줄의 숫자를 바꾸고 다시 실행해요.
 --   선물과 모으는 끝: 아래 nk_gift, nk_extra_cap 의 숫자를 바꾸고 다시 실행해요.
 
 -- 1) 숫자 정하는 곳
 create or replace function public.nk_gift(p_name text) returns json language sql immutable as $$
   select case p_name
-    when 'mission'  then json_build_object('recipe', 2,  'receipt', 1)
+    when 'mission'  then json_build_object('recipe', 1,  'receipt', 1)
     when 'friend'   then json_build_object('recipe', 10, 'receipt', 5)
     when 'feedback' then json_build_object('recipe', 5,  'receipt', 0)
   end $$;
 create or replace function public.nk_extra_cap() returns json language sql immutable as $$
-  select json_build_object('recipe', 20, 'receipt', 10) $$;
+  select json_build_object('recipe', 20, 'receipt', 20) $$;
 
 -- 2) 표: 모은 횟수(ai_extra)와 받은 기록(ai_gifts). 앱에서 직접 읽거나 쓸 수 없고 서버 함수로만 바뀌어요.
--- 한 달 횟수 줄이 없으면 만들어요. 이미 있으면 그대로 둬요(지금 서버에는 있어요).
-insert into public.ai_limits(kind, monthly_limit) values ('recipe', 10), ('receipt', 5) on conflict (kind) do nothing;
+-- 한 달 횟수: 둘 다 10번 (영수증은 예전에 5번이었어요). 줄이 없으면 만들고, 있으면 이 숫자로 맞춰요.
+insert into public.ai_limits(kind, monthly_limit) values ('recipe', 10), ('receipt', 10)
+on conflict (kind) do update set monthly_limit = excluded.monthly_limit;
 create table if not exists public.ai_extra (
   household_id uuid not null references public.households(id) on delete cascade,
   kind text not null references public.ai_limits(kind),

@@ -441,6 +441,9 @@ body:has(#page-home.active) footer{display:none}
 #page-home .tonight-row{padding:14px 20px;gap:14px}
 #page-home .tonight-row b{font-size:16px;font-weight:600}#page-home .tonight-row small{font-size:13px;color:var(--t3)}
 /* 미션 카드 */
+#page-home .ms-gift{margin:8px 20px 4px;padding:12px 14px;border-radius:12px;background:var(--band)}
+#page-home .ms-gift b{display:block;font-size:15px;font-weight:700;line-height:1.4;color:var(--primary-ink)}
+#page-home .ms-gift small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--t2)}
 #page-home .ms-uses{border:0;background:none;margin:0;padding:4px 20px 8px;font-size:14px;color:var(--t2);border-radius:0}
 #page-home .ms-uses b{color:var(--primary-ink);font-size:15px}
 #page-home .ms-week{padding:0 20px;margin:8px 0}
@@ -6309,7 +6312,7 @@ function showStampCelebration(before, r){
 // ledger.missions[날짜]['_fridge'] = {inq:'add'|'none', meal:'cook'|'used'|'skip', check:확인한 재료 수, shop:'receipt', mealName, by:{new|used|check: 한 사람 이름}} (냉장고 기준, 2026-12-18)
 // 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 실제 냉장고 속 재료와 맞춰 주세요
 // 답 버튼은 [확인하기] 하나만 두고, 누르면 확인 화면으로 들어가 꼭 확인하게 해요(사용자 요청 2026-12-02).
-// 선물(사용자 결정 2026-12-31): 하루 미션 3개를 모두 끝내면 레시피 2번, 영수증 1번을 더 줘요. 숫자는 서버(nk_gift)가 정해요.
+// 선물(사용자 결정 2026-12-31): 하루 미션 3개를 모두 끝내면 레시피 1번, 영수증 1번을 더 줘요. 숫자는 서버(nk_gift)가 정해요.
 // 미션은 딱 3개. 영수증은 '새로 들어온 재료' [확인하기] 안의 넣는 방법 중 하나예요(따로 미션·보너스 없음, 사용자 결정 2026-12-02).
 const MISSION_CHECK = 1;
 // 구독 없이 출시해요 (사용자 결정 2026-12-31). 구독과 포인트 화면은 지우지 않고 숨겨 뒀어요.
@@ -6565,14 +6568,15 @@ function renderMission(){
   const row = (ico, title, sub, done, btns) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns"><span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   // 가족이 한 미션은 누가 했는지 작게 보여 줘요 (미션은 냉장고 기준, 2026-12-18)
   const byOther = step => { const b = (e.by||{})[step]; return b && b !== (myName()||'') ? ` · ${esc(b)}님이 했어요` : ''; };
-  const gift = missionGiftText(), today = creditsData() && creditsData()._today, uses = usesLeftHtml();
+  const uses = usesLeftHtml();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
   // 요일 도장 움직임은 오늘 미션을 방금 끝냈을 때 한 번만.
   const key = currentHouseholdId + '|' + datePlus(0);
   if(h.todayDone && missionPopState[key] === false) missionPopState[key] = Date.now(); // 방금 끝낸 순간
   else if(!(key in missionPopState) || !h.todayDone) missionPopState[key] = h.todayDone ? true : false;
   const popToday = typeof missionPopState[key] === 'number' && Date.now() - missionPopState[key] < 1500;
-  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? (gift ? `3개 다 하면 ${gift} 더 받아요` : missionFull() ? '모은 횟수가 가득 찼어요' : '1분이면 끝나요') : `${giftText(today) ? `${giftText(today)} 더 받았어요 · ` : ''}내일 또 만나요`}</small></div></div>
+  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? '1분이면 끝나요' : '내일 또 만나요'}</small></div></div>
+    ${missionGiftBox(!left)}
     ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span>${uses}</span><span>남았어요 ›</span></button>` : ''}
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
@@ -9839,7 +9843,7 @@ function usesIntroBox(){
     <b>미션하면 더 쓸 수 있어요</b>
     <div class="credit-row"><div class="grow">레시피 담기</div><span>한 달 <b>${d.recipe.limit}번</b></span></div>
     <div class="credit-row"><div class="grow">사진으로 넣기(영수증)</div><span>한 달 <b>${d.receipt.limit}번</b></span></div>
-    <p>오늘의 미션 3개를 다 하면 ${gift} 더 받아요</p>
+    <p>오늘의 미션 3개를 다 하면 ${gift} 더 받아요${missionCapText() ? `<br>매일 하면 ${missionCapText()}까지 모을 수 있어요` : ''}</p>
   </div>`;
 }
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['','두부','1모','12월 4일까지']];
@@ -10023,7 +10027,7 @@ function creditsAll(){
   return c.day === kstDay() ? c.data : Object.assign({}, c.data, {_today: null});
 }
 function creditsData(){ const d = creditsAll(); return d && !d._unlimited ? d : null; }
-// {recipe:2, receipt:1} → "레시피 2번, 영수증 1번"
+// {recipe:1, receipt:1} → "레시피 1번, 영수증 1번"
 function giftText(g){ return g ? [g.recipe > 0 ? `레시피 ${g.recipe}번` : '', g.receipt > 0 ? `영수증 ${g.receipt}번` : ''].filter(Boolean).join(', ') : ''; }
 function friendGiftText(){ const d = creditsAll(); return giftText(d && d._friend); }
 // 오늘 미션을 다 하면 정말 늘어날 횟수. 모은 횟수가 가득 차 가면 그만큼 줄여서 말해요.
@@ -10033,6 +10037,17 @@ function missionGift(){
   return {recipe: n('recipe'), receipt: n('receipt')};
 }
 function missionGiftText(){ return giftText(missionGift()); }
+// 미션으로 어디까지 모으는지. 둘이 같으면 "각각 20번", 다르면 "레시피 20번, 영수증 10번"
+function missionCapText(){ const c = (creditsData() || {})._cap; return !c ? '' : c.recipe === c.receipt ? `각각 ${c.recipe}번` : giftText(c); }
+// 홈 미션 칸의 선물 줄: 다 하면 무엇을 받는지, 몇 번까지 모이는지 (2026-12-31 사용자: 이 규칙을 사용자가 알아야 미션을 열심히 해요)
+function missionGiftBox(done){
+  const d = creditsData(); if(!d || !d._mission) return '';
+  const got = done && giftText(d._today), gift = missionGiftText(), cap = missionCapText();
+  const [t, sub] = got ? [`오늘 ${got} 더 받았어요`, missionFull() ? '모은 횟수가 가득 찼어요' : `내일도 다 하면 또 받아요${cap ? `<br>${cap}까지 모을 수 있어요` : ''}`]
+    : missionFull() ? ['모은 횟수가 가득 찼어요', '한 달 횟수를 다 쓰면 모은 횟수를 써요']
+    : done ? ['', ''] : [`3개 다 하면 ${gift} 더 받아요`, cap ? `매일 하면 ${cap}까지 모을 수 있어요` : ''];
+  return t ? `<div class="ms-gift"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div>` : '';
+}
 function missionFull(){ return !!missionGift() && !missionGiftText(); }
 function usesLeftHtml(){ const d = creditsData(); return d && d.recipe && d.receipt ? `레시피 <b>${d.recipe.left}번</b> · 영수증 <b>${d.receipt.left}번</b>` : ''; }
 function resetDate(){ const d = creditsData(), v = d && d._resets; if(v){ const [, m, dd] = String(v).split('-').map(Number); if(m && dd) return `${m}월 ${dd}일`; } return ''; }
@@ -10073,7 +10088,7 @@ function openUsesSheet(rerender){
   openModal(`<div class="modal-top"><h3>남은 횟수</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${d ? `${row('레시피 담기', d.recipe)}${row('사진으로 넣기(영수증)', d.receipt)}
     <p class="hint" style="margin:12px 0 0">${resetDate() ? `${resetDate()}에 레시피 ${d.recipe.limit}번, 영수증 ${d.receipt.limit}번으로 다시 채워져요` : refillTail()}${d._cap ? '<br>모은 횟수는 다음 달에도 쓸 수 있어요' : ''}</p>
-    ${more ? `<h4 style="margin:20px 0 8px">더 받으려면</h4><ul class="uses-more">${more}</ul>${d._cap ? `<p class="hint">미션으로는 ${giftText(d._cap)}까지 모을 수 있어요</p>` : ''}` : ''}` : '<p class="hint">불러오고 있어요</p>'}
+    ${more ? `<h4 style="margin:20px 0 8px">더 받으려면</h4><ul class="uses-more">${more}</ul>${d._cap ? `<p class="hint">미션으로는 ${missionCapText()}까지 모을 수 있어요</p>` : ''}` : ''}` : '<p class="hint">불러오고 있어요</p>'}
     <div class="modal-actions" style="margin-top:16px"><button class="btn" style="flex:1" onclick="closeModal()">닫기</button></div>`);
   document.getElementById('modalContent').dataset.view = 'uses';
 }
