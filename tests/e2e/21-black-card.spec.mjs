@@ -1,6 +1,6 @@
 import { test, expect, signUp, addIngredient, waitSaved, tab } from './helpers.mjs';
 
-// 검은 칸 + 3D 그림 (2026-12-28): 홈 가운데, 냉장고 [사진으로 넣기], 가계부 이달 쓴 돈. 빈 화면에는 3D 그림만.
+// 검은 칸 + 3D 그림 (2026-12-28): 홈 가운데, 가계부 이달 쓴 돈. 냉장고 [사진으로 넣기]는 연한 칸 + 초록 버튼(2026-12-31). 빈 화면에는 3D 그림만.
 const banner = page => page.locator('#homeBanner');
 const loaded = img => expect.poll(() => img.evaluate(e => e.complete && e.naturalWidth > 0)).toBe(true);
 
@@ -62,10 +62,11 @@ test('홈 검은 칸은 미션 아래, 먼저 먹을 재료 위에 있어요', a
   expect(await y('#homeBanner')).toBeLessThan(await y('#homeExpiry'));
 });
 
-test('냉장고와 가계부의 검은 칸에 그림이 나오고, 쓴 돈이 크게 보여요', async ({ page }) => {
+test('냉장고 [사진으로 넣기]와 가계부 검은 칸에 그림이 나오고, 쓴 돈이 크게 보여요', async ({ page }) => {
   await signUp(page);
   await tab(page, '냉장고');
   await loaded(page.locator('.photo-cta img'));
+  await expect(page.locator('.photo-cta .photo-cta-btn')).toBeVisible();
   await tab(page, '장보기');
   await page.locator('.seg').getByRole('button', { name: '가계부' }).click();
   await loaded(page.locator('.lg-sum img'));
