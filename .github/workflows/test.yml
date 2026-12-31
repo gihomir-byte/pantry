@@ -31,6 +31,11 @@ jobs:
       - name: 시험용 브라우저 설치
         run: npx playwright install --with-deps chromium
 
+      # 시험 서버가 쓰는 54320~54329번은 컴퓨터가 바깥과 통신할 때 아무렇게나 골라 쓰는 번호 안에 있어서,
+      # 가끔 먼저 쓰여 "address already in use"로 멈췄어요(2026-12-31). 그 번호는 비워 두게 해요.
+      - name: 시험 서버 번호 비워 두기
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: 시험 서버(로컬 Supabase) 켜고 서버 구조 넣기
         run: npm run test:server
 

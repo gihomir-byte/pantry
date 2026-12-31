@@ -8,10 +8,12 @@ interface ReqPayload {
 }
 
 // 사용할 모델 목록. 앞의 모델이 실패하면 다음 모델로 넘어갑니다.
-// Supabase Secrets에 GEMINI_MODEL을 넣으면 첫 번째 모델을 코드 수정 없이 바꿀 수 있습니다.
-const PRIMARY_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
-const FALLBACK_MODEL = Deno.env.get("GEMINI_FALLBACK_MODEL") ||
-  "gemini-3.5-flash-lite";
+// 영수증은 싼 3.5 Flash-Lite가 먼저 읽어요 (2026-12-31 사용자 결정: 비교해 보니 거의 똑같이 잘 읽고 더 빠르고 싸요).
+// GEMINI_MODEL 비밀값은 레시피 함수와 같이 쓰는 이름이라 여기서는 보지 않아요.
+// 영수증만 바꾸려면 Supabase Secrets에 RECEIPT_MODEL을 넣으면 됩니다.
+const PRIMARY_MODEL = Deno.env.get("RECEIPT_MODEL") || "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = Deno.env.get("RECEIPT_FALLBACK_MODEL") ||
+  "gemini-3.8-flash";
 // 두 모델이 다 붐빌 때 마지막으로 써 볼 모델 (비워 두면 건너뜀)
 const LAST_MODEL = Deno.env.get("GEMINI_LAST_MODEL") ?? "gemini-2.5-flash";
 // 전체 처리 시간 상한. Supabase 함수 제한(150초)보다 넉넉히 짧게.
@@ -68,7 +70,15 @@ items에 넣는 것: 먹고 마시는 모든 것
 items에서 빼는 것: 먹는 것이 아닌 물건
   봉투(재사용봉투, 종량제봉투, 쇼핑백), 휴지, 세제, 주방용품, 생활용품, 배송비, 포장비.
   뺀 물건은 others에 {"original": 상품명, "amount": 금액, "discount": 할인} 로 따로 적습니다.
-카페·식당의 즉석 메뉴(아메리카노, 라떼 등)는 넣지 않습니다.
+먹는 것이 아닌 물건(꽃, 옷, 화장품, 립밤, 약 등)은 영수증에 그것만 있어도 items에 넣지 않습니다.
+카페·식당·분식집·배달 음식 영수증이면 그 자리에서 먹는 메뉴이므로 items는 빈 배열입니다.
+  알아보는 법: 가게 이름이 카페·식당이거나, 테이블 번호·주문번호·진동벨·픽업번호·키오스크가 있거나,
+  상품이 아메리카노, 샐러드, 생과일주스, 김밥, 쫄면, 떡볶이처럼 만들어 주는 메뉴일 때.
+  마트·편의점·백화점 식품관에서 산 김밥·샐러드·주스는 넣습니다.
+  온라인 장보기 앱의 주문 화면(컬리, 쿠팡, B마트, SSG 등)은 주문번호가 있어도 식당이 아니니 상품을 넣습니다.
+order 화면의 값: 굵게 적힌 "지금 낸 값"을 amount에 그대로 쓰고 discount는 0으로 합니다.
+  옆에 줄이 그어진(취소선) 값은 할인 전 정가입니다. 정가와의 차이를 discount에 넣지 마세요.
+  예: "21,500원 (줄 그은 24,900원)" → amount 21500, discount 0
 order 화면: 취소·품절 상품은 빼고, 상품명 아래 회색으로 한 번 더 나오는 옵션명은 같은 상품이라 따로 넣지 않습니다.
   "1.5KG+300G"처럼 덤이 붙은 묶음은 상품 하나(qty 1)로 넣습니다.
 photo: 사진에서 분명히 알아볼 수 있는 식재료만 넣습니다. 개수는 보이는 만큼 셉니다.

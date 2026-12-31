@@ -1,6 +1,7 @@
 # 앱에 쓰는 3D 그림(icons/3d/*.webp)을 만드는 코드예요. 직접 만든 그림이라 출처 표시가 필요 없어요.
 # 쓰는 법: pip install bpy 한 뒤  python render.py fridge fridge.png 640 32
 #   그림 이름: fridge(냉장고) pot(찌개) bag(장바구니) receipt(영수증) wallet(지갑)
+#   얼음은 속이 비쳐야 해서 ice.py로 따로 만들어요
 # 만든 PNG는 528px webp로 줄여서 icons/3d/ 에 넣고, service-worker.js의 CACHE_NAME 숫자를 올려요.
 import bpy,sys,math
 from mathutils import Vector

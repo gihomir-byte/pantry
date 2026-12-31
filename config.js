@@ -9,6 +9,8 @@ window.APP_CONFIG = {
   WEB_URL: "https://fridzip.com",
   // 카카오톡 공유에 쓰는 JavaScript 키 (공개용). 비어 있으면 [카카오톡으로 공유하기] 대신 [공유하기]가 보여요. 켜는 법: docs/login-setup.md
   KAKAO_JS_KEY: "91587f4fc58b37645140b0af70de568c",
+  // 구독 켜기. 구독 없이 출시해서(2026-12-31 사용자 결정) 꺼 뒀어요. 켜면 三 메뉴에 냉장고 구독이 다시 보여요. 약관·소개·개인정보 글도 같이 되돌려야 해요.
+  SUBSCRIPTION_ON: false,
   // 구독 결제(RevenueCat) 공개 키. RevenueCat > Project settings > API keys 의 앱별 Public API key (appl_ 로 시작).
   // 비어 있으면 앱 구독 화면에 "곧 열려요"로 보여요. 비밀 키(sk_)는 절대 여기 넣지 않아요.
   REVENUECAT_IOS_KEY: "",

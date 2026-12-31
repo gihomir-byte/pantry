@@ -1,9 +1,9 @@
-const CACHE_NAME = 'naengkeum-shell-v57';
+const CACHE_NAME = 'naengkeum-shell-v58';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5',
   // 앱을 켤 때 나오는 첫 화면의 그림: 켜자마자 보이게 미리 받아 둬요
   ...['carrot','tomato','orange','corn'].map(n => `/icons/food/${n}.svg`),
   // 검은 칸과 빈 화면의 3D 그림
-  ...['fridge','pot','bag','receipt','wallet'].map(n => `/icons/3d/${n}.webp`),
+  ...['fridge','pot','bag','receipt','wallet','ice'].map(n => `/icons/3d/${n}.webp`),
   // 사진 없는 요리에 보여 줄 그림: 인터넷이 끊겨도 보이게 미리 받아 둬요
   ...['pizza','hamburger','pancakes','sushi','curry','fettuccine_pasta','cup','fried_chicken','tempura','bowl','miso_soup','casserole_dish','okonomiyaki','fried_rice','ramen','caesar_salad','frying_pan'].map(n => `/icons/food/${n}.svg`)];
 self.addEventListener('install', event => {
