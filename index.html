@@ -6695,6 +6695,7 @@ function couponBoxHtml(c){
   return `<div class="pt-coupon"><div class="grow"><b>한 달 무료 쿠폰이 있어요</b><small>구독 중이면 다음 구독료 한 번이 0원, 아직 구독 전이면 한 달 무료로 시작해요</small>${storeReady() ? `<button class="btn" style="width:100%;margin-top:8px" onclick="openSubscription()">쿠폰 쓰러 가기</button>` : ''}<button class="pt-link" onclick="askReturnFreeMonth('${esc(c.id)}')">쿠폰 취소하고 포인트 돌려받기</button></div></div>`;
 }
 function openPointsSheet(rerender){
+  if(!SUB_ON) return;
   if(!rerender) refreshPoints();
   const d = ptsData(), p = pointsTotal(), goal = pointsGoal(), pct = Math.min(100, Math.round(p / goal * 100));
   const c = d && d.coupon;
@@ -6723,6 +6724,7 @@ function openPointsSheet(rerender){
 let claimReq = null, claimBusy = false;
 function newReqId(){ try{ return crypto.randomUUID(); }catch(e){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch=>{ const r = Math.random()*16|0; return (ch==='x' ? r : (r&3|8)).toString(16); }); } }
 function openClaimFreeMonth(){
+  if(!SUB_ON) return;
   const d = ptsData();
   if(!d){ showToast('포인트를 불러오고 있어요. 잠시 뒤 다시 눌러 주세요'); refreshPoints(); return; }
   if(d.coupon){ openPointsSheet(); return; }
@@ -6787,6 +6789,7 @@ const PT_BONUS = {
 };
 let ptHist = [];
 async function openPointHistory(more){
+  if(!SUB_ON) return;
   if(!currentHouseholdId) return;
   if(!more) ptHist = [];
   const before = more && ptHist.length ? ptHist[ptHist.length-1].id : null;
