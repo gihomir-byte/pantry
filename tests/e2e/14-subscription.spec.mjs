@@ -14,6 +14,12 @@ function setSub(hid, { days = 30, renew = true } = {}) {
   sql(`select public.store_set_subscription(${lit(hid)}::uuid, 'naengkeum_monthly', 'APP_STORE', 'SANDBOX', 'NORMAL',
        now() + interval '${days} days', ${renew}, false, null)`);
 }
+// 구독은 꺼 둔 기능이에요(2026-12-31 사용자 결정: 구독 없이 출시). 다시 켤 때 바로 되도록, 켠 상태로 계속 시험해요.
+const turnOn = page => page.route('**/config.js', async r => {
+  const res = await r.fetch();
+  await r.fulfill({ response: res, body: `${await res.text()}\nwindow.APP_CONFIG.SUBSCRIPTION_ON = true;` });
+});
+test.beforeEach(async ({ page }, info) => { if (!info.title.startsWith('[꺼짐]')) await turnOn(page); });
 let evSeq = 0;
 // 결제 알림 한 건 (store-webhook 이 부르는 것과 같은 함수)
 function settle(hid, type, period, offerCode = null, purchasedAt = 'now()') {
@@ -26,6 +32,14 @@ async function openSub(page) {
   await page.getByRole('button', { name: /냉장고 구독/ }).click();
   await expect(modal(page)).toContainText('냉장고 구독');
 }
+
+test('[꺼짐] 출시 상태에서는 구독 메뉴가 안 보이고, 구독 창도 안 열려요', async ({ page }) => {
+  await signUp(page);
+  await page.locator('#menuBtn').click();
+  await expect(page.locator('#menuSubRow')).toBeHidden();
+  await page.evaluate(() => { closeMenu(); openSubscription(); });
+  expect(await page.evaluate(() => modalOpen())).toBe(false);
+});
 
 test('웹에서는 구독 안내와 약관·개인정보 링크가 보이고, 결제 버튼은 없어요', async ({ page }) => {
   await signUp(page);
@@ -268,10 +282,12 @@ test('구독 창이 늦게 불러와져도 다른 창을 덮어쓰지 않아요'
 test('앱 소개 페이지와 이용약관 페이지가 열려요', async ({ page }) => {
   await page.goto('/about.html');
   await expect(page.locator('h1')).toHaveText('냉큼');
-  await expect(page.locator('body')).toContainText('냉장고 구독 월 4,900원');
+  await expect(page.locator('body')).toContainText('무료로 써요');
+  await expect(page.locator('body')).not.toContainText(/구독|포인트/);
   await expect(page.locator('body')).toContainText('fridzip.help@gmail.com');
   await page.getByRole('link', { name: '이용약관' }).click();
   await expect(page.locator('h1')).toContainText('이용약관');
-  await expect(page.locator('body')).toContainText('저절로 이어지고 결제돼요');
+  await expect(page.locator('body')).toContainText('돈을 내는 상품은 없어요');
+  await expect(page.locator('body')).not.toContainText(/구독|포인트/);
   await expect(page.getByRole('link', { name: /애플 표준 사용자 라이선스/ })).toBeVisible();
 });

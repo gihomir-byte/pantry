@@ -1,4 +1,4 @@
-// 친구에게 추천하면: 친구가 처음 가입하면 바로 둘 다 1,000P (사용자 결정 2026-12-28)
+// 친구에게 추천하면: 친구가 처음 가입하면 바로 둘 다 레시피 10번, 영수증 5번 (2026-12-31부터 1,000P 대신 횟수)
 import { execFileSync } from 'node:child_process';
 import { test, expect, signUp, closeCoach, skipGuides, newEmail } from './helpers.mjs';
 
@@ -10,17 +10,8 @@ const claim = (page, code) => page.evaluate(async c => {
   const { data, error } = await sb.rpc('claim_friend_invite', { p_household_id: currentHouseholdId, p_code: c });
   return error ? { error: error.message } : data;
 }, code);
-const balance = hid => sql(`select coalesce((select balance from public.point_wallets where household_id = '${hid}'), 0)`);
-const audit = hid => sql(`select count(*) from public.admin_points_audit() where household_id = '${hid}'`);
-
-// 지난 날에 미션 3개를 다 한 것처럼 100P를 넣어요 (from일 전부터 to일 전까지)
-function missionDays(hid, from, to) {
-  sql(`do $$ declare i int; begin
-         perform public.nk_lock_wallet('${hid}');
-         for i in reverse ${from}..${to} loop
-           perform public.nk_points_move('${hid}', 100, 'mission_day', public.nk_kst_today() - i, null, null, null);
-         end loop; end $$`);
-}
+// 모은 횟수: '레시피/영수증'
+const extra = hid => sql(`select coalesce(max(left_count) filter (where kind = 'recipe'), 0) || '/' || coalesce(max(left_count) filter (where kind = 'receipt'), 0) from public.ai_extra where household_id = '${hid}'`);
 
 async function friendCode(page) {
   await page.locator('#menuBtn').click();
@@ -46,13 +37,14 @@ async function signUpWithLink(page, code) {
   await skipGuides(page);
 }
 
-test('추천 링크로 가입하면 바로 두 냉장고에 1,000P씩 한 번만 들어와요', async ({ browser }) => {
+test('추천 링크로 가입하면 바로 두 냉장고에 레시피 10번, 영수증 5번씩 한 번만 들어와요', async ({ browser }) => {
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const a = await ctxA.newPage(), b = await ctxB.newPage();
   await signUp(a);
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
   await expect(modal(a)).toContainText('친구가 가입하면');
+  await expect(modal(a)).toContainText('레시피 10번과 영수증 5번');
   await expect(modal(a).getByRole('button', { name: '링크 복사하기' })).toBeVisible();
   await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
@@ -60,28 +52,25 @@ test('추천 링크로 가입하면 바로 두 냉장고에 1,000P씩 한 번만
   await signUpWithLink(b, code);
   const hidB = await hidOf(b);
   expect(hidB).not.toBe(hidA);          // 가족 초대와 달리 냉장고는 따로예요
-  await expect.poll(() => balance(hidA)).toBe('1000');
-  expect(balance(hidB)).toBe('1000');
+  await expect.poll(() => extra(hidA)).toBe('10/5');
+  expect(extra(hidB)).toBe('10/5');
 
-  // 다시 열거나 미션을 해도 또 주지 않아요
+  // 다시 열어도 또 주지 않아요
   await b.reload();
   await friendCode(b);
-  missionDays(hidB, 7, 1);
-  expect(balance(hidA)).toBe('1000');
-  expect(balance(hidB)).toBe('1700');
-  expect(audit(hidA)).toBe('0');
-  expect(audit(hidB)).toBe('0');
+  expect(extra(hidA)).toBe('10/5');
+  expect(extra(hidB)).toBe('10/5');
 
   await a.reload();
   await a.locator('#menuBtn').click();
-  await expect(a.locator('#menuPoints')).toContainText('1,000P');
+  await expect(a.locator('#menuUses')).toContainText('남은 레시피 담기20번');
   await a.getByRole('button', { name: /친구에게 추천하기/ }).click();
   await expect(modal(a).getByRole('img', { name: '이번 달 3명 중 1명' })).toBeVisible();
   await ctxA.close();
   await ctxB.close();
 });
 
-test('같은 휴대폰에서 계정을 하나 더 만들면 추천 포인트를 안 줘요', async ({ browser }) => {
+test('같은 휴대폰에서 계정을 하나 더 만들면 추천 선물을 안 줘요', async ({ browser }) => {
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const a = await ctxA.newPage(), b = await ctxB.newPage();
   await signUp(a);
@@ -93,8 +82,8 @@ test('같은 휴대폰에서 계정을 하나 더 만들면 추천 포인트를 
   await signUpWithLink(b, code);
   const hidB = await hidOf(b);
   expect(sql(`select count(*) from public.friend_invites where inviter_household_id = '${hidA}'`)).toBe('0');
-  expect(balance(hidA)).toBe('0');
-  expect(balance(hidB)).toBe('0');
+  expect(extra(hidA)).toBe('0/0');
+  expect(extra(hidB)).toBe('0/0');
   await ctxA.close();
   await ctxB.close();
 });
@@ -146,10 +135,9 @@ test('오래 쓰던 냉장고를 새 계정이 넘겨받아도 친구 초대를 
   await signUp(b);
   const hidB = await hidOf(b);
   sql(`update public.households set created_at = now() - interval '30 days' where id = '${hidB}'`);
-  missionDays(hidB, 7, 1);
   expect(await claim(b, code)).toMatchObject({ ok: false, reason: 'NOT_NEW' });
-  expect(balance(await hidOf(a))).toBe('0');
-  expect(balance(hidB)).toBe('700');
+  expect(extra(await hidOf(a))).toBe('0/0');
+  expect(extra(hidB)).toBe('0/0');
   await ctxA.close();
   await ctxB.close();
 });
@@ -166,8 +154,8 @@ test('추천한 냉장고는 한 달에 3명까지 받고, 네 번째 친구는 
   await signUp(b);
   expect(await claim(b, code)).toMatchObject({ ok: true });
   const hidB = await hidOf(b);
-  expect(balance(hidB)).toBe('1000');
-  expect(balance(hidA)).toBe('0');
+  expect(extra(hidB)).toBe('10/5');
+  expect(extra(hidA)).toBe('0/0');
   await page.reload();
   await friendCode(page);
   await expect(modal(page)).toContainText('이번 달은 친구만');

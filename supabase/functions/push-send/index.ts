@@ -14,7 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 type Target = { endpoint: string; p256dh: string; auth: string; names: string[] | null; empty: boolean };
 
 const CONTACT = "mailto:fridzip.help@gmail.com";
-const DAILY = { title: "오늘의 냉장고 질문 3개", body: "3개 다 답하면 100P를 받아요" };
+const DAILY = { title: "오늘의 냉장고 질문 3개", body: "3개 다 답하면 레시피와 영수증을 더 쓸 수 있어요" };
 // 냉장고가 비어 있으면 (앱의 NOTI_TEXT.shop과 같은 문구)
 const SHOP = { title: "오늘 장 보셨나요?", body: "영수증 사진 한 장이면 냉장고가 채워져요" };
 

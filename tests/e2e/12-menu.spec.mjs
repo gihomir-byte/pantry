@@ -8,13 +8,19 @@ async function menu(page, name) {
   await page.getByRole('button', { name }).first().click();
 }
 
-test('三 메뉴의 내 포인트 창과 포인트 내역이 열려요', async ({ page }) => {
+test('三 메뉴 맨 위에 남은 횟수가 보이고, 누르면 더 받는 법까지 나와요. 구독·포인트는 안 보여요', async ({ page }) => {
   await signUp(page);
-  await menu(page, /내 포인트/);
-  await expect(modal(page)).toContainText('모은 포인트');
-  await expect(modal(page)).toContainText('4,900P');
-  await modal(page).getByRole('button', { name: '포인트 내역 보기' }).click();
-  await expect(modal(page)).toContainText(/내역|아직/);
+  await page.locator('#menuBtn').click();
+  const uses = page.locator('#menuUses');
+  await expect(uses).toContainText('남은 레시피 담기10번', { timeout: 15_000 });
+  await expect(uses).toContainText('남은 영수증 찍기5번');
+  await expect(page.locator('#nkMenu')).not.toContainText(/포인트|\d+P/);
+  await expect(page.locator('#menuSubRow')).toBeHidden();
+  await uses.getByRole('button').click();
+  await expect(modal(page)).toContainText('남은 횟수');
+  await expect(modal(page)).toContainText('다시 채워져요');
+  await expect(modal(page)).toContainText('오늘의 미션 3개 다 하기: 레시피 2번, 영수증 1번');
+  await expect(modal(page)).toContainText('친구가 내 추천으로 가입하기: 레시피 10번, 영수증 5번');
 });
 
 test('우리 집 양념을 체크하면 양념 칸에 저장되고 새로 고침해도 남아요', async ({ page }) => {
