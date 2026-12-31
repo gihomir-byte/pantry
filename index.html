@@ -325,7 +325,7 @@ span.tut-btn{display:grid;place-items:center}
 .credit-row .grow{flex:1;min-width:0}
 .credit-row b{font-weight:700}.credit-row b.zero{color:var(--danger-ink)}
 .credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--grad-h)}
-.uses-more{margin:0;padding-left:20px;font-size:14px;line-height:1.8}
+.uses-gift{margin-top:16px;padding:14px;border-radius:12px;background:var(--band);font-size:14px;line-height:1.5;color:var(--t2)}.uses-gift b{display:block;font-size:16px;color:var(--primary-ink)}
 .credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
 /* 검은 칸 + 3D 그림 (사용자 결정 2026-12-28): 한 화면에 하나만. 홈 가운데, 가계부 이달 쓴 돈.
@@ -10083,19 +10083,18 @@ function renderAiCredits(){
   if(mc && mc.dataset.view === 'friend' && modalOpen() && friendInfo && friendInfo.hid === currentHouseholdId) drawFriendSheet();   // 선물 숫자가 늦게 왔을 때
 }
 // 남은 횟수 창: 몇 번 남았는지, 언제 채워지는지, 어떻게 더 받는지
+function goMission(){ closeModal(); navigate('home'); setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth', block:'center'}), 60); }
 function openUsesSheet(rerender){
   if(!rerender) loadAiCredits(true);
-  const d = creditsData();
-  const row = (name, c) => c ? `<div class="credit-row"><div class="grow">${name}${c.extra > 0 ? `<br><small class="sub">이번 달 ${c.left - c.extra}번 + 모은 것 ${c.extra}번</small>` : ''}</div><b class="${c.left > 0 ? '' : 'zero'}">${c.left}번</b></div>` : '';
-  const fb = feedbackInfo(), more = [
-    d && giftText(d._mission) ? `<li>오늘의 미션 3개 다 하기: ${giftText(d._mission)}</li>` : '',
-    d && giftText(d._friend) ? `<li>친구가 내 추천으로 가입하기: ${giftText(d._friend)}</li>` : '',
-    d && fb && !fb.earned ? `<li>의견 보내기(처음 한 번): ${giftText(fb)}</li>` : ''].filter(Boolean).join('');
+  // 글이 많다는 사용자 의견(2026-12-31)으로 꼭 필요한 것만: 남은 횟수, 채워지는 날, 미션 선물. 친구·의견 선물은 三 메뉴의 그 줄에 적혀 있어요.
+  const d = creditsData(), gift = missionGiftText(), go = d && gift && !d._today;
+  const row = (name, c) => c ? `<div class="credit-row"><div class="grow">${name}</div><b class="${c.left > 0 ? '' : 'zero'}">${c.left}번</b></div>` : '';
+  const each = d && d.recipe && d.receipt ? (d.recipe.limit === d.receipt.limit ? `${d.recipe.limit}번씩` : `레시피 ${d.recipe.limit}번, 영수증 ${d.receipt.limit}번으로`) : '';
   openModal(`<div class="modal-top"><h3>남은 횟수</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${d ? `${row('레시피 담기', d.recipe)}${row('사진으로 넣기(영수증)', d.receipt)}
-    <p class="hint" style="margin:12px 0 0">${resetDate() ? `${resetDate()}에 레시피 ${d.recipe.limit}번, 영수증 ${d.receipt.limit}번으로 다시 채워져요` : refillTail()}${d._cap ? '<br>모은 횟수는 다음 달에도 쓸 수 있어요' : ''}</p>
-    ${more ? `<h4 style="margin:20px 0 8px">더 받으려면</h4><ul class="uses-more">${more}</ul>${d._cap ? `<p class="hint">미션으로는 ${missionCapText()}까지 모을 수 있어요</p>` : ''}` : ''}` : '<p class="hint">불러오고 있어요</p>'}
-    <div class="modal-actions" style="margin-top:16px"><button class="btn" style="flex:1" onclick="closeModal()">닫기</button></div>`);
+    ${d ? `${row('레시피 담기', d.recipe)}${row('사진으로 넣기', d.receipt)}
+    <p class="hint" style="margin:12px 0 0">${resetDate() && each ? `${resetDate()}에 ${each} 다시 채워져요` : refillTail()}</p>
+    ${go ? `<div class="uses-gift">오늘 미션 3개를 다 하면<b>${gift} 더 받아요</b></div>` : ''}` : '<p class="hint">불러오고 있어요</p>'}
+    <div class="modal-actions" style="margin-top:16px">${go && missionCheckGoal() > 0 ? '<button class="btn" style="flex:1" onclick="goMission()">미션 하러 가기</button>' : '<button class="btn" style="flex:1" onclick="closeModal()">닫기</button>'}</div>`);
   document.getElementById('modalContent').dataset.view = 'uses';
 }
 
