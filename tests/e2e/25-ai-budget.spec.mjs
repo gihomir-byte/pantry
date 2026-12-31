@@ -37,6 +37,16 @@ test('한 달 한도로 바꾸면 달이 바뀔 때 0부터 세고, 멈춤은 6�
   expect(out).toEqual(['t', 'f', '0.30 true', 't', 'f', 't', 'f', 't']);
 });
 
+// 서버 API는 where 없는 update를 막아요. psql에서는 안 막혀서, AI 함수처럼 서버 열쇠로 직접 불러 봐요.
+test('AI 함수가 서버 API로 쓴 돈을 적을 수 있어요', async ({ request }) => {
+  const env = execFileSync('npx', ['supabase', 'status', '--workdir', 'tests', '-o', 'env'], { encoding: 'utf8' });
+  const key = env.match(/^SERVICE_ROLE_KEY="?([^"\n]+)/m)[1];
+  const call = (fn, data) => request.post(`http://127.0.0.1:54321/rest/v1/rpc/${fn}`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, data });
+  const add = await call('ai_spend_add', { p_kind: 'receipt', p_model: 'gemini-3.5-flash-lite', p_in: 0, p_out: 0 });
+  expect([add.status(), await add.json()]).toEqual([200, false]);
+  expect((await call('ai_spend_stopped', {})).status()).toBe(200);
+});
+
 test('앱에서는 쓴 돈을 적거나 운영자 알림을 볼 수 없어요', async ({ page }) => {
   await signUp(page);
   const r = await page.evaluate(async () => Promise.all([
@@ -54,7 +64,7 @@ test('AI가 멈추면 사진은 한 번만 보내고 [직접 넣기]로 이어�
   await signUp(page);
   await sendPhoto(page);
   await expect(modal(page)).toContainText('지금은 사진을 읽을 수 없어요');
-  await expect(modal(page)).toContainText('횟수는 빠지지 않았어요');
+  await expect(modal(page)).toContainText('얼음은 빠지지 않았어요');
   await expect(modal(page).getByRole('button', { name: '다시 찍기' })).toHaveCount(0);
   expect(sent).toBe(1);
   await modal(page).getByRole('button', { name: '직접 넣기' }).click();

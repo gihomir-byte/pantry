@@ -10,7 +10,7 @@
 --
 -- 실행한 뒤에 쓰는 것 (SQL Editor에서 한 줄씩)
 --   알림 받을 사람 정하기 : select public.nk_operator_add('냉큼에 로그인하는 이메일');
---   충전했을 때          : select public.ai_balance_set(5, '달러');      -- 구글 화면에 보이는 "남은 돈"을 그대로
+--   충전했을 때          : select public.ai_balance_set(8000, '원');      -- 구글 화면에 보이는 "남은 돈"을 그대로
 --   자동 충전을 켠 뒤     : select public.ai_month_limit_set(100000, '원'); -- 한 달 최대 금액
 --   얼마나 썼는지 보기    : select * from public.ai_budget;  select * from public.ai_spend_days order by day desc;
 
@@ -38,10 +38,11 @@ create table if not exists public.ai_budget (
   month text not null,                  -- mode가 month일 때 달이 바뀌면 0부터 다시 세요
   warned_at timestamptz,                -- 80% 알림을 보낸 때
   stopped_at timestamptz,               -- AI가 돈 때문에 멈춘 때. 다시 되면 비워요
+  set_at timestamptz not null default now(),   -- 충전한 돈을 마지막으로 적은 때
   updated_at timestamptz not null default now()
 );
--- 처음 값: 5달러 충전
-insert into public.ai_budget(amount_usd, month) values (5, to_char(public.nk_kst_today(), 'YYYY-MM')) on conflict (id) do nothing;
+-- 처음 값: 2026-12-31에 충전한 8,000원 (1달러 1,500원으로 쳐요)
+insert into public.ai_budget(amount_usd, month) values (8000 / 1500.0, to_char(public.nk_kst_today(), 'YYYY-MM')) on conflict (id) do nothing;
 
 create table if not exists public.ai_spend_days (
   day date not null,
@@ -126,7 +127,8 @@ begin
   end if;
   b.spent_usd := b.spent_usd + cost;
   update public.ai_budget set month = b.month, spent_usd = b.spent_usd, updated_at = now(), stopped_at = null,
-         warned_at = case when b.spent_usd >= b.amount_usd * 0.8 then coalesce(b.warned_at, now()) end;
+         warned_at = case when b.spent_usd >= b.amount_usd * 0.8 then coalesce(b.warned_at, now()) end
+   where id;   -- 서버 API는 where 없는 update를 막아요
 
   if b.warned_at is null and b.spent_usd >= b.amount_usd * 0.8 then
     left_usd := to_char(greatest(b.amount_usd - b.spent_usd, 0), 'FM999990.0');
@@ -140,13 +142,14 @@ begin
   return false;
 end; $$;
 
--- 4) AI가 돈 때문에 멈췄을 때 (충전금 0, 또는 한 달 최대 금액에 닿음). 6시간에 한 번만 알려요.
+-- 4) AI가 돈 때문에 멈췄을 때 (충전금 0, 또는 한 달 최대 금액에 닿음). 6시간에 한 번만 알려요 (그사이 충전했으면 다시 알려요).
 create or replace function public.ai_spend_stopped()
 returns boolean language plpgsql security definer set search_path = public as $$
 begin
   perform 1 from public.ai_budget for update;
-  update public.ai_budget set stopped_at = coalesce(stopped_at, now()), updated_at = now();
-  if exists (select 1 from public.operator_alerts where kind = 'ai_stopped' and created_at > now() - interval '6 hours') then
+  update public.ai_budget set stopped_at = coalesce(stopped_at, now()), updated_at = now() where id;
+  if exists (select 1 from public.operator_alerts where kind = 'ai_stopped' and created_at > now() - interval '6 hours'
+                and created_at >= coalesce((select set_at from public.ai_budget), '-infinity')) then
     return false;
   end if;
   perform public.nk_alert_operator('ai_stopped', '지금 AI가 멈췄어요', '충전금이 떨어졌거나 한 달 한도에 닿았어요. 구글 결제 화면을 봐 주세요.');
@@ -165,7 +168,7 @@ begin
      spent_usd = case when p_mode = 'month'
                       then coalesce((select sum(d.usd) from public.ai_spend_days d where to_char(d.day, 'YYYY-MM') = excluded.month), 0)
                       else 0 end,
-     warned_at = null, stopped_at = null, updated_at = now();
+     warned_at = null, stopped_at = null, set_at = now(), updated_at = now();
   return '저장했어요. 약 ' || to_char(usd * 0.8, 'FM999990.0') || '달러를 쓰면 알려 드려요.';
 end; $$;
 create or replace function public.ai_balance_set(p_amount numeric, p_unit text default '달러')

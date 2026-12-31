@@ -2376,7 +2376,7 @@ let selfBack = false;
 let ovBack = false, pendingNav = null, inPop = false, ovTimer = null;
 function ovSafety(){ clearTimeout(ovTimer); ovTimer = setTimeout(()=>{ if(!ovBack) return; ovBack = false; const p = pendingNav; pendingNav = null; runPendingNav(p); }, 400); }
 // 기다리던 이동: 화면 이동([page, opts]) 또는 다른 주소로 가기(함수)
-function runPendingNav(p){ if(!p) return; if(typeof p === 'function') p(); else navigate(p[0], p[1]); }
+function runPendingNav(p){ if(!p) return; if(typeof p === 'function') p(); else { navigate(p[0], p[1]); if(p[0] !== 'home' && modalOpen()) overlayOpened(); } } // 이동을 기다리는 사이 새 창이 열렸으면 그 창의 기록을 쌓아요
 function overlayOpened(){
   if(isNativeApp()) return;
   try{ if(!(history.state && history.state.ov)) history.pushState({nk: (history.state && history.state.nk) || null, ov: 1}, ''); }catch(_){}
@@ -4112,7 +4112,7 @@ function openPhotoError(msg, code){
   const direct = main => `<button class="btn${main ? '' : ' ghost'}" style="flex:1" onclick="navigate('storage');openIngredientModal()">직접 넣기</button>`;
   const again = `<button class="btn" style="flex:1" onclick="closeModal();openReceiptPicker()">다시 찍기</button>`;
   const close = `<button class="btn ghost" style="flex:1" onclick="closeModal()">닫기</button>`;
-  const text = stopped ? '재료를 직접 넣어 주세요.<br>횟수는 빠지지 않았어요.' : ai ? '잠시 뒤에 다시 하거나 직접 넣어 주세요.<br>횟수는 빠지지 않았어요.' : esc(msg);
+  const text = stopped ? '재료를 직접 넣어 주세요.<br>얼음은 빠지지 않았어요.' : ai ? '잠시 뒤에 다시 하거나 직접 넣어 주세요.<br>얼음은 빠지지 않았어요.' : esc(msg);
   openModal(`<div class="rb-loading" role="alert"><div class="rb-err-ico" aria-hidden="true">!</div><h3>${ai ? '지금은 사진을 읽을 수 없어요' : '사진을 읽지 못했어요'}</h3>
     <p class="hint" style="margin-top:8px">${text}</p></div>
     <div class="modal-actions">${stopped ? close + direct(true) : ai ? direct(false) + again : close + again}</div>`);
@@ -4159,7 +4159,7 @@ async function handleReceiptFiles(files){
       if(error || !data || !Array.isArray(data.items)){
         // 서버가 보낸 실제 오류 문구를 꺼내 둬요. 여러 장 중 일부만 실패하면 나머지는 살려요.
         let serverMessage = '';
-        try{ const body = await error?.context?.json?.(); if(!firstError) firstCode = body?.code || ''; serverMessage = body?.code === 'limit' ? limitMsg() : (body?.error || ''); }catch(_){}
+        try{ const body = await error?.context?.json?.(); if(!firstError || body?.code === 'ai_stopped') firstCode = body?.code || ''; serverMessage = body?.code === 'limit' ? limitMsg() : (body?.error || ''); }catch(_){}
         failed++;
         firstError = firstError || serverMessage || (error ? '사진 인식 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'AI 인식 결과를 확인할 수 없어요.');
         continue;
@@ -4196,7 +4196,7 @@ async function handleReceiptFiles(files){
     await finishPhoto(j, true, ()=>{
       receiptMeta = meta; receiptDraft = draft;
       renderReceiptReview(purchaseDate);
-      if(failed) setTimeout(()=>showToast(`사진 ${failed}장은 읽지 못했어요. 그 사진만 다시 찍어 주세요.`), 400);
+      if(failed) setTimeout(()=>showToast(`사진 ${failed}장은 읽지 못했어요. ${firstCode === 'ai_stopped' ? '그 재료는 직접 넣어 주세요.' : '그 사진만 다시 찍어 주세요.'}`), 400);
     });
 
   }catch(error){
@@ -5635,7 +5635,7 @@ async function showImportResult(res, payload){
     // 원래 오류 내용은 화면에 보이지 않고 여기에만 남겨요
     console.warn('recipe-from-link 실패', status, body.code, body.error || res.error?.message);
     const [title, desc] = !navigator.onLine ? ['인터넷이 끊겼어요', '연결되면 다시 해 주세요.']
-      : body.code==='ai_stopped' ? ['지금은 레시피를 읽을 수 없어요', '재료와 순서를 직접 적어 주세요. 횟수는 빠지지 않았어요.']
+      : body.code==='ai_stopped' ? ['지금은 레시피를 읽을 수 없어요', '재료와 순서를 직접 적어 주세요. 얼음은 빠지지 않았어요.']
       : body.code==='ai_quota' ? ['AI 사용 한도를 넘었어요', '잠시 뒤에 다시 해 주세요. 계속 안 되면 알려 주세요.']
       : (status===402 || body.code==='limit') ? ['얼음을 다 썼어요', `${moreUsesTail()}. 지금은 직접 적을 수 있어요.`]
       : status===404 ? ['링크 가져오기가 아직 준비 중이에요', '지금은 재료와 순서를 직접 적어 주세요.']
