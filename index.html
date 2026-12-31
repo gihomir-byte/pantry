@@ -6572,7 +6572,7 @@ function renderMission(){
   if(h.todayDone && missionPopState[key] === false) missionPopState[key] = Date.now(); // 방금 끝낸 순간
   else if(!(key in missionPopState) || !h.todayDone) missionPopState[key] = h.todayDone ? true : false;
   const popToday = typeof missionPopState[key] === 'number' && Date.now() - missionPopState[key] < 1500;
-  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? (gift ? `3개 다 하면 ${gift} 더 받아요` : missionFull() ? '모은 횟수가 가득 찼어요. 쓰면 또 모을 수 있어요' : '1분이면 끝나요') : `${giftText(today) ? `${giftText(today)} 더 받았어요 · ` : ''}내일 또 만나요`}</small></div></div>
+  const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${left ? (gift ? `3개 다 하면 ${gift} 더 받아요` : missionFull() ? '모은 횟수가 가득 찼어요' : '1분이면 끝나요') : `${giftText(today) ? `${giftText(today)} 더 받았어요 · ` : ''}내일 또 만나요`}</small></div></div>
     ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span>${uses}</span><span>남았어요 ›</span></button>` : ''}
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
@@ -7034,7 +7034,7 @@ function celeUsesHtml(){
   const last = missionGiftLast && missionGiftLast.hid===currentHouseholdId && missionGiftLast.day===kstDay() ? missionGiftLast : null;
   const got = (last && last.gift) || (d && d._today);
   const left = usesLeftHtml();
-  if(got) return giftText(got) ? `<b>${giftText(got)}</b> 더 받았어요${left ? `<small>이제 ${left} 남았어요</small>` : ''}` : '모은 횟수가 가득 찼어요<small>쓰고 나면 또 모을 수 있어요</small>';
+  if(got) return giftText(got) ? `<b>${giftText(got)}</b> 더 받았어요${left ? `<small>이제 ${left} 남았어요</small>` : ''}` : '모은 횟수가 가득 찼어요<small>이번 달 횟수를 다 쓰면 모은 횟수를 써요</small>';
   return `선물 횟수를 넣고 있어요<small>${navigator.onLine ? '곧 냉장고에 들어가요' : '인터넷이 연결되면 바로 들어가요'}</small>`;
 }
 // ===== 가계부 화면 =====
@@ -8144,9 +8144,9 @@ function renderFriendBanner(banner) {
     if (data.status === 'invalid') {
       localStorage.removeItem(FRIEND_KEY);
       banner.textContent = '친구 초대 코드가 맞지 않아요. 코드를 다시 봐 주세요.';
-    } else if (data.inviter_name) {
+    } else {
       const gift = giftText(data.gift);
-      banner.textContent = `${data.inviter_name}님이 냉큼을 추천했어요.${gift ? ` 처음 가입하면 ${gift} 더 받아요.` : ''}`;
+      banner.textContent = `${data.inviter_name ? `${data.inviter_name}님이 냉큼을 추천했어요.` : '친구 초대장을 받았어요.'}${gift ? ` 처음 가입하면 ${gift} 더 받아요.` : ''}`;
     }
   }, () => {});
 }
@@ -8234,13 +8234,13 @@ function openFriendSheet() {
 
 function drawFriendSheet(failed) {
   const d = friendInfo && friendInfo.data;
-  const gift = friendGiftText() ? `${friendGiftText().replace(', ', '과 ')}을` : '선물을', cap = d ? d.month_cap : 3;
+  const gift = friendGiftText().replace(', ', '과 '), cap = d ? d.month_cap : 3;
   const got = d ? Math.min(d.month_paid, cap) : 0, off = d ? '' : ' disabled', full = got >= cap;
   const kakao = kakaoOn(), share = !!navigator.share;   // 카카오 키가 있으면 카카오톡이 바로, 없으면 휴대폰의 공유 창이 열려요
   if (kakao) loadKakao().catch(() => {});
   const slots = Array.from({ length: cap }, (_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i>`).join('');
   openModal(`<div class="modal-top fr-top"><h3>${full ? '이번 달은 친구만<br>선물을 받아요' : '친구가 가입하면<br>둘 다 선물을 받아요'}</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin:8px 0 12px">${gift} 더 쓸 수 있어요</p>
+    ${gift ? `<p class="hint" style="margin:8px 0 12px">${gift}을 더 쓸 수 있어요</p>` : ''}
     <div class="fr-month"><span>${full ? `이번 달은 ${cap}명 다 받았어요` : `한 달에 ${cap}명까지 받아요`}</span><span class="fr-slots" role="img" aria-label="이번 달 ${cap}명 중 ${got}명">${slots}</span></div>
     ${failed && !d ? `<p class="hint">${failed}</p>` : ''}
     <div class="fr-btns">
@@ -10059,6 +10059,7 @@ function renderAiCredits(){
   const cu = document.getElementById('celeUses'); if(cu) cu.innerHTML = celeUsesHtml();
   const mc = document.getElementById('modalContent');
   if(mc && mc.dataset.view === 'uses' && modalOpen()) openUsesSheet(true);
+  if(mc && mc.dataset.view === 'friend' && modalOpen() && friendInfo && friendInfo.hid === currentHouseholdId) drawFriendSheet();   // 선물 숫자가 늦게 왔을 때
 }
 // 남은 횟수 창: 몇 번 남았는지, 언제 채워지는지, 어떻게 더 받는지
 function openUsesSheet(rerender){
