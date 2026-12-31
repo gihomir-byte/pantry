@@ -10091,7 +10091,7 @@ function openUsesSheet(rerender){
   const row = (name, c) => c ? `<div class="credit-row"><div class="grow">${name}</div><b class="${c.left > 0 ? '' : 'zero'}">${c.left}번</b></div>` : '';
   const each = d && d.recipe && d.receipt ? (d.recipe.limit === d.receipt.limit ? `${d.recipe.limit}번씩` : `레시피 ${d.recipe.limit}번, 영수증 ${d.receipt.limit}번으로`) : '';
   openModal(`<div class="modal-top"><h3>남은 횟수</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${d ? `${row('레시피 담기', d.recipe)}${row('사진으로 넣기', d.receipt)}
+    ${d ? `${row('레시피', d.recipe)}${row('영수증', d.receipt)}
     <p class="hint" style="margin:12px 0 0">${resetDate() && each ? `${resetDate()}에 ${each} 다시 채워져요` : refillTail()}</p>
     ${go ? `<div class="uses-gift">오늘 미션 3개를 다 하면<b>${gift} 더 받아요</b></div>` : ''}` : '<p class="hint">불러오고 있어요</p>'}
     <div class="modal-actions" style="margin-top:16px">${go && missionCheckGoal() > 0 ? '<button class="btn" style="flex:1" onclick="goMission()">미션 하러 가기</button>' : '<button class="btn" style="flex:1" onclick="closeModal()">닫기</button>'}</div>`);
