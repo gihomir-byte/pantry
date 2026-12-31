@@ -225,7 +225,6 @@ const steps = (page, day) => page.evaluate(async d => {
   }
   return out;
 }, day);
-const credits = page => page.evaluate(async () => (await sb.rpc('get_ai_credits', { p_household_id: currentHouseholdId })).data);
 const extra = hid => sql(`select coalesce((select left_count from public.ai_extra where household_id = '${hid}'), 0)`);
 
 test('선물은 냉장고마다 하루 한 번이고, 미션으로는 40개까지만 모여요', async ({ page }) => {
