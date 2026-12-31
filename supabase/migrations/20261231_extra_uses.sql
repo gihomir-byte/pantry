@@ -17,8 +17,8 @@
 create or replace function public.nk_gift(p_name text) returns json language sql immutable as $$
   select case p_name
     when 'mission'  then json_build_object('recipe', 1,  'receipt', 1)
-    when 'friend'   then json_build_object('recipe', 10, 'receipt', 5)
-    when 'feedback' then json_build_object('recipe', 5,  'receipt', 0)
+    when 'friend'   then json_build_object('recipe', 5,  'receipt', 5)
+    when 'feedback' then json_build_object('recipe', 3,  'receipt', 3)
   end $$;
 create or replace function public.nk_extra_cap() returns json language sql immutable as $$
   select json_build_object('recipe', 20, 'receipt', 20) $$;
