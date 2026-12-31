@@ -2937,15 +2937,15 @@ function openExpiredSheet(){
 function homeUrgent(){return inventory.filter(x=>{const d=daysLeft(x.expiry);return d!==null&&d>=0&&d<=1&&!(Number(x.qty)<=0)})}
 function homeSoon(){return inventory.filter(x=>{let d=daysLeft(x.expiry);return d!==null&&d>=0&&d<=7}).sort((a,b)=>(daysLeft(a.expiry)??999)-(daysLeft(b.expiry)??999)).slice(0,3)}
 // 홈 가운데 검은 칸: 지금 필요한 것 하나만 보여 줘요 (사용자 결정 2026-12-28)
-// 만드는 중인 요리 → 오늘 식단 → 추천 메뉴 → 살 재료 → 레시피 넣기 순서. 보여 줄 게 없으면 숨어요.
+// 만드는 중인 요리 → 오늘 식단 → 추천 메뉴(오늘 만든 요리는 빼고) → 살 재료 → 레시피 넣기 순서. 보여 줄 게 없으면 숨어요.
 function homeBannerInfo(){
  const cooking=recipes.find(r=>r.cooking===datePlus(0));
  const open=r=>()=>showRecipe(r.id);
  if(cooking) return {img:'pot',small:'지금 만드는 중',title:esc(cooking.name),go:open(cooking)};
  const m=mealPlan[datePlus(0)];
  if(m&&!m.done){const r=recipes.find(x=>x.id===m.recipeId);return {img:'pot',small:'오늘 저녁 메뉴',title:esc(m.name),go:r?open(r):()=>navigate('meal')};}
- const pick=m?null:todayPick();
- if(pick&&cookDaysAgo(pick.name)!==0){
+ const pick=todayPick();
+ if(pick&&!eatenToday(pick)){
   const ready=pick.ingredients.length&&!pick.missing.length;
   return {img:'pot',small:ready?'냉장고 재료로 만드는':'오늘의 추천 메뉴',title:pick.name.length<=6?`오늘 저녁<br>${esc(pick.name)} 어때요?`:esc(pick.name),go:open(pick)};
  }
@@ -4643,6 +4643,7 @@ function rankRecipes(){
 // 냉장고마다 따로 기억하고, 최근 며칠 보여 준 요리와 디저트는 빼요.
 const DAILY_PICK_KEY = 'ms_daily_pick';
 function dailySeed(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function eatenToday(r){ const m = mealPlan[datePlus(0)]; return cookDaysAgo(r.name) === 0 || !!(m && m.done && m.name === r.name); }
 function todayPick(){
   const ranked = rankRecipes();
   if(!ranked.length) return null;
@@ -4651,15 +4652,19 @@ function todayPick(){
   try{ st = JSON.parse(localStorage.getItem(DAILY_PICK_KEY)) || {}; }catch(_){}
   if(st.hid && hid && st.hid !== hid) st = {};
   const picks = st.picks || {};
-  const kept = picks[day] && ranked.find(r => r.id === picks[day]);
+  // 오늘 이미 만든 요리는 다시 추천하지 않고 다른 요리를 골라요 (사용자 의견 2026-12-31: 홈 칸은 '오늘 뭐 먹을지' 추천)
+  const kept = picks[day] && ranked.find(r => r.id === picks[day] && !eatenToday(r));
   if(kept) return kept;
   const recent = new Set(Object.keys(picks).filter(d => d < day).sort().slice(-5).map(d => picks[d]));
-  const meals0 = ranked.filter(r => r.course !== '간식' && recipeKind(r) !== '디저트');
+  const allMeals = ranked.filter(r => r.course !== '간식' && recipeKind(r) !== '디저트');
+  const notToday = allMeals.filter(r => !eatenToday(r));
+  const meals0 = notToday.length ? notToday : allMeals;
   // 한 끼 식사(밥·면·찌개 등)를 먼저 써요. 반찬만 있을 땐 반찬도 괜찮아요.
   const mainMeals = meals0.filter(r => r.course === '식사');
   const meals = mainMeals.length >= 3 ? mainMeals : meals0;
   const pool0 = (meals.length ? meals : ranked).slice(0, 12);
-  const fresh = pool0.filter(r => !recent.has(r.id) && !(cookDaysAgo(r.name) !== null && cookDaysAgo(r.name) < 2));
+  // 오늘 추천이 바뀌면 앞 요리는 추천 기록에 안 남아서, 해 먹은 기록으로도 며칠 쉬게 해요
+  const fresh = pool0.filter(r => { const d = cookDaysAgo(r.name); return !recent.has(r.id) && !(d !== null && d < 5); });
   const pool = fresh.length ? fresh : pool0;
   const pick = pool[dailySeed(day + hid) % pool.length];
   picks[day] = pick.id;
