@@ -235,7 +235,7 @@ body.auth-pending .app,#onboard.show ~ .app{visibility:hidden}
 .tut-label{font-size:13px;font-weight:600;color:var(--text);margin:0 0 8px}
 .tut-btn{border:0;border-radius:var(--r-m);background:var(--grad);color:#fff;text-shadow:none;font-family:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 16px;white-space:nowrap}
 .tut-btn.ghost{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
-.tut-btn:disabled{background:var(--surface-3);color:var(--muted)}
+.tut-btn:disabled{background:var(--surface-3);color:var(--muted)}.tut-btn.ghost:disabled{background:var(--surface);color:var(--text);opacity:1}
 .tut-link{display:flex;gap:8px}
 .tut-link input{flex:1;min-width:0;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);font-family:inherit;font-size:16px;padding:0 12px;min-height:44px;color:var(--muted)}
 .tut-recipe-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
@@ -273,8 +273,8 @@ span.tut-btn{display:grid;place-items:center}
 .tut-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 0}
 /* 사용법 안내 v2: 색은 꼭 필요한 곳(버튼, 체크)만. 나머지는 흰 바탕 + 얇은 선으로 묶어요 */
 #tut{background:var(--bg)!important}
-.tut-stage{background:none!important;box-shadow:none!important;border:1px solid var(--border);padding:16px}
-.tut-badge{background:none;border:1px solid var(--border);color:var(--muted)}
+.tut-stage{background:none;box-shadow:none;border:0;padding:0}
+.tut-badge{background:none;color:var(--muted);padding:0;font-weight:400}
 .tut-ok{background:none;color:var(--text);padding:12px 0 0;border-top:1px solid var(--border);border-radius:0}
 .tut-ok .svg-ico{color:var(--primary-ink)}
 .tut-no{background:none!important;border:1px solid var(--text);color:var(--text)!important}
@@ -300,7 +300,9 @@ span.tut-btn{display:grid;place-items:center}
 .tut-note-line{border-top:1px solid var(--border);padding-top:12px}
 .tut-recipe-top small.ok{color:var(--primary-ink);font-weight:600}
 .tut-row .yes{font-size:13px;font-weight:600;color:var(--primary-ink)}.tut-row .no{font-size:13px;font-weight:600;color:var(--warn-ink)}
-.tut-save{font-size:15px;color:var(--muted);margin:4px 0 8px}.tut-save.on{color:var(--text)}.tut-save b{color:var(--primary-ink)}
+.tut-save{font-size:15px;color:var(--muted);margin:4px 0 8px}.tut-save b{color:var(--primary-ink)}
+.tut-ms b{display:block;font-size:16px}.tut-ms small{display:block;font-size:13px;color:var(--t3);margin:2px 0 8px}
+.tut-led{background:#1F2224;color:#fff;border-radius:var(--r-l);padding:16px;margin-top:12px}.tut-led>small{font-size:13px;font-weight:600;color:#B9E85A}.tut-led .tut-save,.tut-led .tut-save b{color:#fff;margin-bottom:0}
 .tut-phones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tut-phone{border:1px solid var(--border);border-radius:var(--r-l);padding:8px 12px;min-height:150px}
 .tut-phone .tut-row{font-size:13px}.tut-phone .tut-row .em{font-size:20px;width:24px}
@@ -878,7 +880,7 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-w
     <div id="obInviteBanner" class="ob-banner" style="display:none"></div>
     <div class="ob-hero">
       <div class="ob-logo"><div class="brand-mark" data-logo></div><span>냉큼</span></div>
-      <p class="ob-tagline">냉장고에 뭐가 있는지,<br>가족이랑 <em>냉큼</em> 확인해요</p>
+      <p class="ob-tagline">버리기 전에, <em>냉큼</em><br>확인하는 우리 집 냉장고</p>
       <ul class="ob-feats">
         <li><span class="ob-feat-ico"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span><b>사진 한 장이면 재료가 들어가요</b><small>영수증, 장보기 앱 주문 내역도 돼요</small></span></li>
         <li><span class="ob-feat-ico"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>먼저 먹을 재료를 알려 줘요</b><small>버리는 음식이 줄어요</small></span></li>
@@ -9875,8 +9877,8 @@ function renderTutorial(){
     const ghost = t => `<button class="tut-btn ghost" style="width:100%" disabled>${t}</button>`;
     let box = '';
     if(c === 0) box = `<div class="tut-card">
-        <div class="tut-card-head"><span>오늘의 냉장고 미션</span></div>
-        <div class="tut-row"><div class="grow">오늘 사용한 재료가 있나요?<small>요리했으면 쓴 재료가 줄어요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
+        <div class="tut-ms"><b>오늘의 냉장고 미션</b><small>${missionGiftText() ? `3개 다 하면 ${missionGiftText()} 더 받아요` : '1분이면 끝나요'}</small></div>
+        <div class="tut-row"><div class="grow">오늘 사용한 재료가 있나요?<small>[요리 끝내기]를 누르면 쓴 만큼 줄고 끝나요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
       </div>${tutAsk('[확인하기]를 눌러 보세요')}`;
     if(c === 1) box = `<div class="tut-card new">
         <div class="tut-card-head"><span>오늘 사용한 재료가 있나요?</span></div>
@@ -9927,13 +9929,13 @@ function renderTutorial(){
     desc = '장 본 영수증 한 장이면 냉장고도 가계부도 끝<br>지난달보다 얼마 덜 썼는지 한눈에 알아요';
     stage = `${tutPractice}
       ${done ? '' : `<button class="tut-photo tut-photo-sm tut-target" onclick="tutLedger()" aria-label="예시 영수증 넣어 보기">${tutSourceArt('receipt')}<span class="tut-photo-go">${TUT_ICO.receipt}이 영수증 넣어 보기</span></button>${tutAsk('예시 영수증을 눌러 보세요')}`}
-      <div class="tut-card ${done?'new':''}">
-        <div class="tut-card-head"><span>${today.getMonth()+1}월에 쓴 돈</span><span>가계부</span></div>
+      <div class="tut-led">
+        <small>${today.getMonth()+1}월에 쓴 돈</small>
         <div class="tut-total">${done ? '134,500원' : '121,800원'}</div>
-        <div class="tut-save ${done?'on':''}">${done ? '지난달보다 <b>18,000원</b> 덜 썼어요' : '지난달 152,500원'}</div>
-        ${done ? `<div class="tut-row"><span class="em">${ingredientIcon('우유')}</span><div class="grow">우유<small>지난번 3,100원</small></div><span class="amt down">지난번보다 300원 싸요</span></div>
-        <div class="tut-row"><span class="em">${ingredientIcon('계란')}</span><div class="grow">계란<small>지난번 4,900원</small></div><span class="amt">지난번과 비슷해요</span></div>` : ''}
+        <div class="tut-save">${done ? '지난달보다 <b>18,000원</b> 덜 썼어요' : '지난달 152,500원'}</div>
       </div>
+      ${done ? `<div class="tut-card new"><div class="tut-row"><span class="em">${ingredientIcon('우유')}</span><div class="grow">우유</div><span class="amt down">지난번보다 300원 싸요</span></div>
+        <div class="tut-row"><span class="em">${ingredientIcon('계란')}</span><div class="grow">계란</div><span class="amt">지난번과 비슷해요</span></div></div>` : ''}
       ${done ? tutOk('영수증 한 장으로 냉장고와 가계부를 채웠어요') : ''}`;
   }
 
@@ -10046,10 +10048,12 @@ function usesBarsHtml(){
 }
 function resetDate(){ const d = creditsData(), v = d && d._resets; if(v){ const [, m, dd] = String(v).split('-').map(Number); if(m && dd) return `${m}월 ${dd}일`; } return ''; }
 function refillTail(){ const r = resetDate(); return r ? `${r}에 다시 채워져요` : '곧 다시 채워져요'; }
+// 지금 미션을 해서 더 받을 수 있나요? 재료가 없거나 양념을 안 골랐으면 홈에 미션이 안 보여요.
+function missionOpen(){ return missionCheckGoal() > 0 && setupDone(); }
 // 횟수를 다 썼을 때 한 줄 (2026-12-31 사용자: "미션을 먼저 완료해 주세요"처럼 간단하게). kind: 'recipe' | 'receipt'
 function moreUsesTail(kind){
   const g = missionGift(), d = creditsData();
-  if(!g || !(g[kind] > 0) || !missionCheckGoal()) return refillTail();
+  if(!g || !(g[kind] > 0) || !missionOpen()) return refillTail();
   if(d._today) return '내일 미션을 하면 또 쓸 수 있어요';
   return missionCount(missionDay()) >= 3 ? missionGiftLine(true) : '미션을 먼저 완료해 주세요';
 }
@@ -10072,12 +10076,12 @@ function renderAiCredits(){
   if(mc && mc.dataset.view === 'uses' && modalOpen()) openUsesSheet(true);
   if(mc && mc.dataset.view === 'friend' && modalOpen() && friendInfo && friendInfo.hid === currentHouseholdId) drawFriendSheet();   // 선물 숫자가 늦게 왔을 때
 }
-// 남은 횟수 창: 몇 번 남았는지, 언제 채워지는지, 어떻게 더 받는지
+// 남은 횟수 창: 몇 번 남았는지, 언제 채워지는지
 function goMission(){ closeModal(); navigate('home'); setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth', block:'center'}), 60); }
 function openUsesSheet(rerender){
   if(!rerender) loadAiCredits(true);
   // 글이 많다는 사용자 의견(2026-12-31)으로 꼭 필요한 것만: 남은 횟수, 채워지는 날, 미션 선물. 친구·의견 선물은 三 메뉴의 그 줄에 적혀 있어요.
-  const d = creditsData(), go = d && missionGiftText() && !d._today && missionCheckGoal() > 0;
+  const d = creditsData(), go = d && missionGiftText() && !d._today && missionOpen() && missionCount(missionDay()) < 3;
   openModal(`<div class="modal-top"><h3>남은 횟수</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${d ? `${usesBarsHtml()}
     <p class="hint" style="margin:12px 0 0">${resetDate() && d.recipe && d.receipt ? `${resetDate()}에 ${timesText(monthlyUses(d))} 다시 채워져요` : refillTail()}</p>` : '<p class="hint">불러오고 있어요</p>'}
@@ -10985,7 +10989,7 @@ const PAGE_COACH = {
   // 미션 카드가 처음 나타날 때 따로 한 번 (사용자 결정 2026-12-16: 빈 홈에서 안내를 다 써 버려 미션 설명이 안 나오던 문제)
   // 버튼 이름은 화면과 똑같이 [확인하기]로 부르고, 잠긴 버튼·끝난 줄은 가리키지 않아요.
   mission: ['mission', [
-    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '3개 다 하면 레시피와 영수증을\n더 쓸 수 있어요', 'above'],
+    ['#homeMission .ms-head > div:first-child', '미션을 하면\n냉장고가 늘 정확해요', '', 'above'],
     ['#homeMission .ms-row:nth-child(1):not(.done) .ms-btns button', '', '산 게 있으면 [확인하기]\n사진 한 장으로 넣어요', 'left'],
     ['#homeMission .ms-row:nth-child(2):not(.done) .ms-btns button', '', '요리했으면 [확인하기]\n쓴 재료가 알아서 줄어요', 'left'],
     ['#homeMission .ms-row:nth-child(3):not(.done):not(.locked) .ms-btns button', '', '실제 냉장고를 보고\n다른 것만 고쳐요', 'left']
@@ -11089,7 +11093,7 @@ function openCoach(key, items){
     const it = items[i], r = rects[i];
     const lab = document.createElement('div');
     lab.className = 'coach-label' + (it.side === 'left' ? ' right' : it.side === 'right' ? ' from-left' : '');
-    lab.innerHTML = (it.title ? `<b>${esc(it.title).replace(/\n/g, '<br>')}</b>` : '') + `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>`;
+    lab.innerHTML = (it.title ? `<b>${esc(it.title).replace(/\n/g, '<br>')}</b>` : '') + (it.desc ? `<small${it.title ? '' : ' class="solo"'}>${esc(it.desc).replace(/\n/g, '<br>')}</small>` : '');
     // 나란히 놓는 설명은 좁은 휴대폰에서도 반씩 들어가게 줄여요
     if(it.maxw) lab.style.maxWidth = Math.min(it.maxw, Math.floor((vw - 40) / 2)) + 'px';
     if(it.side === 'left') lab.style.maxWidth = Math.max(120, r.x - 18 - 4 - 8) + 'px';

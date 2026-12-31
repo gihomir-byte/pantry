@@ -266,7 +266,7 @@ test('매달 주는 횟수를 먼저 쓰고, 다 쓰면 모은 횟수를 써요.
   // 다 썼으면 화면에도 바로 보여요
   await page.reload();
   await tab(page, '냉장고');
-  await expect(page.locator('#storageCredits')).toContainText('미션을 먼저 완료해 주세요', { timeout: 15_000 });
+  await expect(page.locator('#storageCredits')).toContainText('다시 채워져요', { timeout: 15_000 });
 });
 
 test('모은 횟수 표와 선물 함수는 앱에서 직접 못 바꿔요', async ({ page }) => {
