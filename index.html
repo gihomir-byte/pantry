@@ -1285,7 +1285,7 @@ const CANON_CACHE = new Map();
 // 앞에 다른 말이 붙어도 달걀은 계란, 쇠고기는 소고기로 봐요: '유기농 달걀', '무항생제 특란 30구' (사용자 확인 2026-12-31)
 const sameWordInName = n => n.replace(/달걀/g,'계란').replace(/쇠고기/g,'소고기').replace(/(특란|대란|왕란|유정란)(?=\d|$)/,'계란');
 // 이미 익혀서 파는 계란 (맥반석·훈제·구운)
-const isCookedEgg = s => /(맥반석|훈제|구운)(계란|달걀|란)/.test(String(s||'').replace(/\s/g,''));
+const isCookedEgg = s => /(맥반석|훈제|구운)(계란|달걀|특란|대란|왕란|유정란|란)/.test(String(s||'').replace(/\s/g,''));
 function canonIngredient(name){
   const key = String(name||'');
   let v = CANON_CACHE.get(key);
@@ -1305,7 +1305,7 @@ function nameOverlaps(a,b){
   return x.length>=2 && y.length>=2 && (x.includes(y) || y.includes(x));
 }
 // 이름 뒤에 이런 말이 붙으면 그 재료로 만든 다른 음식이에요: 계란+과자, 김치+만두, 고추+장
-const OTHER_FOOD_TAIL = /(과자|칩|깡|스낵|링|볼|말이|빵|케이크|케익|쿠키|타르트|와플|샌드위치|토스트|버거|핫도그|밥|죽|국|탕|찌개|전골|수프|스프|찜|전|튀김|볶음|후라이|프라이|조림|까스|가스|만두|피|면|국수|우동|파스타|피자|떡|떡볶이|샐러드|주스|즙|차|음료|우유|두유|아이스크림|젤리|사탕|잼|푸딩|소스|장|젓|젓갈|액젓|식초|가루|전분|기름|유|말랭이|장아찌|피클|묵)$/;
+const OTHER_FOOD_TAIL = /(과자|칩|깡|스낵|링|볼|말이|빵|케이크|케익|쿠키|타르트|와플|샌드위치|토스트|버거|핫도그|밥|죽|국|탕|찌개|전골|수프|스프|찜|전|튀김|볶음|후라이|프라이|조림|까스|가스|만두|피|면|국수|우동|파스타|피자|떡|떡볶이|샐러드|주스|즙|차|음료|우유|두유|아이스크림|젤리|사탕|잼|푸딩|소스|장|젓|젓갈|액젓|식초|가루|전분|기름|유|말랭이|장아찌|피클|묵|다시다|육수|육포)$/;
 // 뒤에 붙어도 같은 재료인 것 [앞 이름, 뒤에 붙는 말]: 파스타+면, 떡볶이+밀떡, 명란+젓, 돼지고기+찌개(고기 포장 이름)
 const SAME_FOOD_TAIL = [
   [/(파스타|스파게티|우동|소바|국수|짜장|짬뽕|라면)$/, /^(생|건)?면$/],
@@ -1317,11 +1317,11 @@ const SAME_FOOD_TAIL = [
   [/고기$/, /(찌개|볶음|전골|장조림|찜)$/]
 ];
 // 이름 앞에 붙어서 다른 재료가 되는 것: 양배추는 배추가 아니고, 구운 계란은 요리에 쓰는 계란이 아니에요
-const OTHER_FOOD_HEAD = {'배추':/양$/, '상추':/양$/, '우유':/(바나나|딸기|초코|초콜릿|커피|메론|멜론)(맛)?$/, '버터':/땅콩$/, '계란':/구운$/};
+const OTHER_FOOD_HEAD = {'배추':/양$/, '상추':/양$/, '우유':/(바나나|딸기|초코|초콜릿|커피|메론|멜론)(맛)?$/, '버터':/땅콩$/, '계란':/(구운|메추리|오리)$/};
 // 이름 뒤의 크기·개수는 빼고 봐요: '계란과자 45g' → '계란과자'
 function nameWithoutSize(name){
   const c = canonIngredient(name), n = c.replace(/\d.*$/,'');
-  return n.length>=2 && n!==c ? canonIngredient(n) : c;
+  return (n.length>=2 && n!==c ? canonIngredient(n) : c).replace(/계란(노른자|흰자|물)$/,'계란'); // 노른자·흰자도 계란에서 나와요
 }
 // 재고 이름과 레시피 재료 이름이 같은 재료인지 대략 판단.
 // '돼지고기'와 '돼지고기 앞다리살'은 같고, '계란'과 '계란과자'는 달라요.
@@ -1336,7 +1336,7 @@ function sameIngredient(a,b){
   const head = long.slice(0,i), tail = long.slice(i+short.length);
   if(OTHER_FOOD_HEAD[short] && OTHER_FOOD_HEAD[short].test(head)) return false;
   if(!tail || SAME_FOOD_TAIL.some(([n,t])=>n.test(short) && t.test(tail))) return true;
-  return !OTHER_FOOD_TAIL.test(tail) && !(short==='고구마' && /^(순|줄기)$/.test(tail));
+  return !OTHER_FOOD_TAIL.test(tail) && !(short==='고구마' && /^(순|줄기)$/.test(tail)) && !(short==='계란' && /^(두부|버섯)$/.test(tail));
 }
 
 // =====================================
@@ -7382,7 +7382,7 @@ const BABY_RECIPES = [
 
 // 아기별 먹어본 기록
 function triedOf(b){ return family.tried.filter(t=>t.baby===b.id); }
-function triedEntry(b,name){ return triedOf(b).find(t=>nameOverlaps(t.name,name)); }
+function triedEntry(b,name){ return triedOf(b).find(t=>nameOverlaps(t.name,name) && (!/노른자/.test(t.name) || /노른자/.test(name))); } // 노른자만 먹어 봤으면 계란은 아직 처음이에요
 function watching(t){ return t && !t.past && t.reaction!=='bad' && Math.floor((today-new Date(t.date+'T00:00:00'))/86400000) < WATCH_DAYS; }
 function watchLeft(t){ return WATCH_DAYS - Math.floor((today-new Date(t.date+'T00:00:00'))/86400000); }
 
