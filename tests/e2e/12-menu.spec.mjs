@@ -103,7 +103,7 @@ test('계정을 지우면 다시 그 이메일로 로그인할 수 없어요', a
   await expect(page.locator('#authMessage')).toContainText(/맞지 않아요/);
 });
 
-test('있던 양념을 없다고 표시하면 장보기 [미리 사 두면 좋아요]에 나오고, [넣기]로 담을 수 있어요', async ({ page }) => {
+test('있던 양념을 없다고 표시하면 장보기 [미리 사 두면 좋아요]에 나오고, [담기]로 담을 수 있어요', async ({ page }) => {
   await signUp(page);
   await menu(page, /우리 집 양념/);
   await active(page).getByRole('button', { name: '체크하기' }).click();
@@ -126,7 +126,7 @@ test('있던 양념을 없다고 표시하면 장보기 [미리 사 두면 좋�
   // 저절로 장보기에 들어가지는 않아요
   await expect(page.locator('#shoppingList')).not.toContainText('간장');
 
-  await row.getByRole('button', { name: '넣기' }).click();
+  await row.getByRole('button', { name: '담기' }).click();
   await expect(page.locator('#shoppingList')).toContainText('간장');
   await expect(soon.locator('.shopping-row').filter({ hasText: '간장' })).toHaveCount(0);
 

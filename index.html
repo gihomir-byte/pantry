@@ -59,6 +59,7 @@ img.thumb-v{object-fit:contain!important;background:var(--surface-2)}.thumb-blur
 .sh-emo{font-size:22px;width:28px;text-align:center;flex:none}.sh-emo.box{width:36px;height:36px;border-radius:var(--r-m);background:var(--surface-2);display:grid;place-items:center;font-size:20px}
 .sh-bought{display:flex;align-items:center;gap:4px;border:1.5px solid var(--text);background:var(--surface);color:var(--text);border-radius:var(--r-m);padding:0 12px;min-height:44px;font-size:13px;font-weight:700;flex:none}.sh-bought .svg-ico{width:16px;height:16px;stroke:var(--primary-ink);stroke-width:3}.sh-bought:active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .sh-more{width:44px;height:44px;flex:none;border:0;background:none;color:var(--muted);font-size:20px;font-weight:800;display:grid;place-items:center;padding:0;margin-right:-8px;border-radius:var(--r-m)}.sh-more .svg-ico{width:18px;height:18px;color:var(--faint)}
+.sh-skip{border:0;background:none;color:var(--muted);min-height:44px;padding:0 4px;font-size:13px;flex:none;white-space:nowrap}
 .sh-add{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--r-m);padding:0 14px;min-height:44px;font-size:13px;font-weight:700;flex:none}
 .sh-sec{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--border)}.sh-undo{color:var(--muted);text-decoration:underline;font-weight:600;min-height:44px}
 .sh-lv{height:6px;border-radius:3px;background:var(--surface-2);margin-top:6px;width:120px;overflow:hidden}.sh-lv i{display:block;height:100%;background:var(--warning)}
@@ -1882,11 +1883,12 @@ function checkSeasoningBought(k){
   return list.length;
 }
 // 있던 양념을 '없음'으로 바꾸면 떨어진 날을 적어 두고, 장보기 '미리 사 두면 좋아요'에 보여 줘요 (사용자 요청 2026-12-18).
-// 장보기에 저절로 넣지는 않아요. 사용자가 [넣기]를 눌러야 들어가요. 처음 양념을 고를 때(quiet)는 적지 않아요.
+// 장보기에 저절로 넣지는 않아요. 사용자가 [담기]를 눌러야 들어가요. 처음 양념을 고를 때(quiet)는 적지 않아요.
 function setSeasoning(key, v, quiet){
   pantry.items = pantry.items || {};
   const was = seasonStatus(key);
   pantry.items[key] = v;
+  if(v==='have' && !quiet) pantry.haveOn = Object.assign({}, pantry.haveOn, {[key]: new Date().toISOString()}); // 다 쓴 재료 추천(usedUpItems)에서 써요
   const ro = pantry.ranOut || {};
   if(v==='out' && was==='have' && !quiet){ pantry.ranOut = Object.assign({}, ro, {[key]: datePlus(0)}); return true; }
   if(v==='have' && ro[key]){ const n = Object.assign({}, ro); delete n[key]; pantry.ranOut = n; }
@@ -2007,6 +2009,7 @@ function savePantrySheet(){
     allSeasoningKeys().forEach(k=>{
       const nowHave = draft.has(k);
       if(nowHave) bought += checkSeasoningBought(k);
+      if(nowHave && pantry.items[k]==='have') return; // 그대로 둔 양념은 방금 있다고 한 걸로 치지 않아요 (다 쓴 버터 추천이 사라지지 않게)
       if(setSeasoning(k, nowHave ? 'have' : 'out', firstTime) && !shopping.some(s=>!s.checked && seasonKey(s.name)===k)) added++;
     });
   }, ()=> `양념 ${draft.size}개 있다고 저장했어요` + (added ? ` · 떨어진 ${added}개는 장보기에서 담을 수 있어요` : '') + (bought ? ` · 장보기 ${bought}개 체크` : ''));
@@ -2408,6 +2411,8 @@ function withUndo(fn, msg, opt){
   const msBefore = missionCount(missionDay());
   let ret;
   try{ ret = fn(); } finally { missionHold--; }
+  // 화면을 그릴 때 새 재료에 채워지는 칸을 먼저 채워요. 안 그러면 그 사이 가족이 고친 것으로 봐서, 되돌려도 재료가 남았어요
+  normalizeInventory();
   const after = undoPick();
   save(); renderAll();
   const o = Object.assign({undo:true}, opt||{});
@@ -7111,18 +7116,46 @@ function openShoppingMenu(id){
   openModal(`<div class="modal-top"><h3>${esc(x.name)}</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sh-menu"><button onclick="closeModal();haveShopping('${id}')"><b>집에 있어요</b><small>사지 않고 ${sk?'양념에':'냉장고에'} 넣어요</small></button><button class="danger" onclick="closeModal();removeShopping('${id}')"><b>목록에서 지우기</b><small>장보기 목록에서만 빠져요</small></button></div>`);
 }
-// ===== 미리 사 두면 좋아요: 남은 양이 적거나, 평소 살 때가 된 재료 =====
+// ===== 미리 사 두면 좋아요: 다 쓰거나 버린 재료, 남은 양이 적은 재료, 평소 살 때가 된 재료 =====
 const BUY_SOON_SKIP_DAYS = 7;
+const USED_UP_SHOW_DAYS = 30; // 다 쓰거나 버린 지 한 달이 넘으면 이제 안 사는 재료로 보고 빼요
 let buySoonAll = false;
+// '두부 300g'과 '두부'를 같은 재료로 봐요
+const buyKey = name => canonIngredient(shortName(name)) || name;
+// 남은 양이 적은 재료에서 [안 살래요]를 누르면 일주일 동안 안 보여 줘요
 function buySoonSkipped(name){
-  const m = (ledger.skipBuy||{}), k = canonIngredient(name) || name;
-  return m[k] && -(daysLeft(m[k]) ?? 99) < BUY_SOON_SKIP_DAYS;
+  const d = (ledger.skipBuy||{})[buyKey(name)];
+  return !!d && -(daysLeft(d) ?? 99) < BUY_SOON_SKIP_DAYS;
+}
+// 최근에 다 쓰거나 버린 재료 (사용자 요청 2026-12-30, 버린 재료는 12-31). 냉장고 기록(activity)으로 세서 냉장고마다 따로예요.
+// 장보기에 저절로 넣지 않고 추천만 해요. 다시 산 재료, [안 살래요]를 누른 재료는 빼요.
+// 기록은 500개까지만 남아서, 아주 많이 쓰는 집은 한 달보다 조금 일찍 빠질 수 있어요.
+function usedUpItems(){
+  const last = new Map();
+  activity.forEach(a=>{
+    if((a.type!=='used_up' && a.type!=='discard') || !a.item || !a.t) return;
+    const k = buyKey(a.item), o = last.get(k);
+    if(!o || a.t >= o.t) last.set(k, {key:k, name:a.item, t:a.t, date:ymdLocal(new Date(a.t)), word:a.type==='discard' ? '버렸어요' : '다 썼어요'});
+  });
+  const list = [...last.values()].filter(o=>{
+    if(-(daysLeft(o.date) ?? -99) > USED_UP_SHOW_DAYS || hasStock(o.name)) return false;
+    if(((ledger.skipUsed||{})[o.key]||'') >= o.t) return false; // 다시 사서 또 다 쓰면 그때 다시 보여 줘요
+    // 버터·마늘처럼 양념이기도 한 재료: 그 뒤에 양념 칸에 있다고 했으면 빼고, 떨어졌다고 표시했으면 양념 줄로 보여 줘요
+    const sk = seasonKey(o.name);
+    return !(sk && (((pantry.haveOn||{})[sk]||'') >= o.t || (pantry.ranOut||{})[sk]));
+  });
+  if(!list.length) return list;
+  // 가계부에만 적은 영수증: 다 쓴 날 뒤에 산 기록이 있으면 빼요
+  const bought = {};
+  (ledger.purchases||[]).forEach(p=>{ if(p.category==='생활용품' || !p.name) return; const k = buyKey(p.name); if(!(bought[k] >= p.date)) bought[k] = p.date; });
+  return list.filter(o=>!(bought[o.key] > o.date)).sort((a,b)=>b.t.localeCompare(a.t));
 }
 function buySoonList(){
   normalizeInventory();
   const inList = n => shopping.some(s=>!s.checked && sameIngredient(s.name, n));
   const out = [], seen = new Set();
-  const push = o => { const k = canonIngredient(o.name) || o.name; if(seen.has(k) || inList(o.name) || buySoonSkipped(o.name)) return; seen.add(k); out.push(o); };
+  const push = o => { const k = buyKey(o.name); if(seen.has(k) || inList(o.name) || buySoonSkipped(o.name)) return; seen.add(k); out.push(o); };
+  usedUpItems().forEach(u=>{ const n = -daysLeft(u.date); push({name:u.name, emoji:ingredientIcon(u.name), text: `${n<=0 ? '오늘' : n===1 ? '어제' : `${n}일 전에`} ${u.word}`, warn:true, used:true}); });
   inventory.filter(x=>x.level>0).sort((a,b)=>a.level-b.level).forEach(x=>{
     const [, kind, long] = amountLabel(x);
     if(kind!=='warn' && kind!=='danger') return;
@@ -7132,7 +7165,8 @@ function buySoonList(){
   });
   // 다 떨어졌다고 표시한 양념 (장보기에 이미 있으면 위 push에서 빠져요)
   ranOutSeasonings().forEach(k=>push({name:k, emoji:ingredientIcon(k), text:'양념 · 다 떨어졌어요', warn:true}));
-  dueToBuy().forEach(c=>push({name:c.name, emoji:ingredientIcon(c.name), text:`보통 ${c.avg}일마다 사요 · ${c.since}일 지났어요`}));
+  // 다 쓴 뒤 [안 살래요]를 누른 재료는 다시 살 때까지 '살 때'로도 보여 주지 않아요
+  dueToBuy().forEach(c=>{ const sk = (ledger.skipUsed||{})[buyKey(c.name)]; if(sk && ymdLocal(new Date(sk)) >= c.last) return; push({name:c.name, emoji:ingredientIcon(c.name), text:`보통 ${c.avg}일마다 사요 · ${c.since}일 지났어요`}); });
   return out;
 }
 function renderBuySoon(){
@@ -7141,15 +7175,15 @@ function renderBuySoon(){
   if(!list.length){ el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = false;
   const shown = buySoonAll ? list : list.slice(0,3);
-  el.innerHTML = `<div class="panel-head"><h3>미리 사 두면 좋아요<small>곧 떨어질 것 같은 재료예요</small></h3></div>` +
-    shown.map(o=>`<div class="shopping-row"><span class="sh-emo box" aria-hidden="true">${o.emoji}</span><div class="grow"><b>${esc(o.name)}</b><div class="sub${o.warn?' warn':''}">${esc(o.text)}</div>${o.warn && o.level!=null?`<div class="sh-lv"><i style="width:${Math.max(8,Math.min(100,o.level))}%"></i></div>`:''}</div><button class="sh-add" data-name="${esc(o.name)}" onclick="addBuySoon(this.dataset.name)">넣기</button><button class="sh-more" aria-label="${esc(o.name)} 추천에서 빼기" data-name="${esc(o.name)}" onclick="skipBuySoon(this.dataset.name)"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`).join('') +
+  el.innerHTML = `<div class="panel-head"><h3>미리 사 두면 좋아요<small>집에 없거나 곧 떨어질 재료예요</small></h3></div>` +
+    shown.map(o=>`<div class="shopping-row"><span class="sh-emo box" aria-hidden="true">${o.emoji}</span><div class="grow"><b>${esc(o.name)}</b><div class="sub${o.warn?' warn':''}">${esc(o.text)}</div>${o.warn && o.level!=null?`<div class="sh-lv"><i style="width:${Math.max(8,Math.min(100,o.level))}%"></i></div>`:''}</div><button class="sh-skip" aria-label="${esc(o.name)} 안 살래요" data-name="${esc(o.name)}" onclick="skipBuySoon(this.dataset.name,${!!o.used})">안 살래요</button><button class="sh-add" aria-label="${esc(o.name)} 담기" data-name="${esc(o.name)}" onclick="addBuySoon(this.dataset.name)">담기</button></div>`).join('') +
     (list.length>3 ? `<button class="text-btn sh-all" onclick="buySoonAll=!buySoonAll;renderBuySoon()">${buySoonAll?'접기':`${list.length-3}개 더 보기`}</button>` : '');
 }
 function addBuySoon(name){
-  withUndo(()=>{ addShoppingOnce(name, true); }, `${josa(name,'을/를')} 장보기에 넣었어요`);
+  withUndo(()=>{ addShoppingOnce(name, true); }, `${josa(name,'을/를')} 장보기에 담았어요`);
 }
-function skipBuySoon(name){
-  withUndo(()=>{ ledger.skipBuy = Object.assign({}, ledger.skipBuy); ledger.skipBuy[canonIngredient(name) || name] = datePlus(0); }, `${name}: 일주일 동안 안 보여 줄게요`);
+function skipBuySoon(name, used){
+  withUndo(()=>{ const k = buyKey(name); if(used) ledger.skipUsed = Object.assign({}, ledger.skipUsed, {[k]: new Date().toISOString()}); else ledger.skipBuy = Object.assign({}, ledger.skipBuy, {[k]: datePlus(0)}); }, used ? `${josa(name,'을/를')} 추천에서 뺐어요` : `${name}: 일주일 동안 안 보여 줄게요`);
 }
 function addShoppingItem(){openModal(`<h3>장보기에 넣기</h3><p class="hint">살 재료를 적어 주세요.</p><form onsubmit="saveShopping(event)"><div class="form-grid"><div class="field full"><label>재료 이름</label><input name="name" required placeholder="예: 우유"></div><div class="field full"><label>몇 개 (선택)</label><input name="qty" placeholder="예: 1팩"></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">취소</button><button class="btn">장보기에 넣기</button></div></form>`)}
 function saveShopping(e){e.preventDefault();let f=new FormData(e.target);shopping.push({id:uid(),name:f.get('name'),qty:f.get('qty'),checked:false});save();closeModal();renderShopping();renderHome()}
