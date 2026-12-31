@@ -318,14 +318,10 @@ span.tut-btn{display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.tut-reading .nk-prog>i{animation:none;width:100%}}
 @media (prefers-reduced-motion:reduce){.tut-target,.tut-ok,.tut-row.new{animation:none}.tut-target{outline:2px solid var(--primary-ink);outline-offset:2px}}
 
-/* 무료 횟수: 색 없이 선으로 묶고, 숫자만 굵게 */
-.credit-card{border:1px solid var(--border);border-radius:var(--r-l);padding:12px 16px;margin:0 0 16px;background:var(--surface)}
-.credit-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);margin-bottom:4px}
-.credit-bar{width:64px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;flex:none}.credit-bar i{display:block;height:100%;background:var(--grad-h)}
-
-.use-bar{display:flex;align-items:center;gap:12px;min-height:28px;font-size:14px;color:var(--t2)}.use-bar>span{flex:0 0 44px}.use-bar>i{flex:1;height:6px;border-radius:3px;background:var(--border);overflow:hidden}.use-bar>i>i{display:block;height:100%;border-radius:3px;background:var(--brand)}.use-bar>em{flex:0 0 72px;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.use-bar>em b{color:var(--text);font-weight:700}
+/* 남은 얼음 막대 */
+.use-bar{display:flex;align-items:center;gap:12px;min-height:28px;font-size:14px;color:var(--t2)}.use-bar>i{flex:1;height:6px;border-radius:3px;background:var(--border);overflow:hidden}.use-bar>i>i{display:block;height:100%;border-radius:3px;background:var(--brand)}.use-bar>em{flex:0 0 auto;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.use-bar>em b{color:var(--text);font-weight:700}
 #modalContent .use-bar{min-height:40px;font-size:15px}
-.dr-uses{display:block;width:100%;padding:12px 20px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;text-align:left;color:var(--text)}.dr-uses[hidden]{display:none}.dr-uses>span:first-child{display:flex;justify-content:space-between;font-size:15px;margin-bottom:4px}.dr-uses>span:first-child>span{color:var(--faint);font-size:17px}
+.dr-uses{display:block;width:100%;padding:12px 20px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;text-align:left;color:var(--text)}.dr-uses[hidden]{display:none}.dr-uses>span:first-child{display:flex;align-items:center;gap:8px;font-size:15px}.dr-uses>span:first-child>b{flex:1;font-weight:400}.ice{display:block;flex:none}.stamp-cele .ice{margin:0 auto 8px}#page-home .ms-uses .ice{margin-right:6px}#page-home .ms-uses span{display:flex;align-items:center}.dr-uses>span:first-child>span{color:var(--faint);font-size:17px}
 .credit-hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 .rb-add-sub .credit-hint{margin:0 auto 0 0;align-self:center}
 /* 검은 칸 + 3D 그림 (사용자 결정 2026-12-28): 한 화면에 하나만. 홈 가운데, 가계부 이달 쓴 돈.
@@ -1022,7 +1018,7 @@ html[data-splash=full] .sp-foods img{--from:90px;animation-delay:calc(var(--sp-w
 <div class="dr-sec">
 <button class="dr-row" id="menuSubRow" hidden onclick="closeMenu();openSubscription()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="grow">냉장고 구독<small id="menuSubText" class="dr-note"></small></span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openInviteFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M19 8v6M16 11h6"/></svg><span class="grow">가족 초대하기<small class="dr-note">같은 냉장고를 함께 봐요</small></span><span class="go" aria-hidden="true">›</span></button>
-<button class="dr-row" onclick="closeMenu();openFriendSheet()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.5-3.5-5.5-3.5-5-1 .2 1 2 1 5 1zM12 7c1.5-3.5 5.5-3.5 5-1-.2 1-2 1-5 1z"/></svg><span class="grow">친구에게 추천하기<small class="dr-note">친구도 나도 횟수를 더 받아요</small></span><span class="go" aria-hidden="true">›</span></button>
+<button class="dr-row" onclick="closeMenu();openFriendSheet()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.5-3.5-5.5-3.5-5-1 .2 1 2 1 5 1zM12 7c1.5-3.5 5.5-3.5 5-1-.2 1-2 1-5 1z"/></svg><span class="grow">친구에게 추천하기<small class="dr-note">친구도 나도 얼음을 받아요</small></span><span class="go" aria-hidden="true">›</span></button>
 <button class="dr-row" onclick="closeMenu();openCodeFromMenu()"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg><span class="grow">초대 코드 넣기</span><span class="go" aria-hidden="true">›</span></button>
 </div>
 <div class="dr-sec"><div class="dr-h">더 보기</div>
@@ -3774,10 +3770,10 @@ let camStream = null, camShots = [], phoneShotLoading = false;
 function openPhoneCamera(){
   camShots = []; phoneShotLoading = false;
   setTimeout(()=>loadAiCredits(true), 0); // 남은 무료 횟수를 새로 받아 와요
-  const credit = creditsData() && creditsData().receipt;
+  const credit = creditsData();
   openModal(`<div class="modal-top"><h3>사진으로 넣기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">영수증 글씨가 또렷하게 보이게 찍어 주세요.<br>긴 영수증은 5장까지 나눠서 찍어도 돼요.</p>
-    <p class="credit-hint cam-credit" id="camCredits" ${credit ? '' : 'hidden'}>${credit ? receiptCreditText(credit) : ''}</p>
+    <p class="credit-hint cam-credit" id="camCredits" ${credit ? '' : 'hidden'}>${usesHint()}</p>
     <div class="cam-thumbs" id="camThumbs"></div>
     <div class="modal-actions" style="flex-direction:column"><button class="btn big" id="camDone" onclick="finishCamera()" hidden>다 찍었어요</button><button class="btn big" id="phoneCamBtn" onclick="document.getElementById('phoneCamInput').click()">카메라로 찍기</button><button class="btn big secondary" id="phoneAlbumBtn" onclick="openAlbumPicker()">앨범에서 고르기</button></div>
     <input type="file" id="phoneCamInput" accept="image/*" capture="environment" style="display:none" onchange="addPhoneShot(event)">`);
@@ -3808,7 +3804,7 @@ async function openCamera(){
     <div class="cam-view" onclick="tapFocus(event)"><video id="camVideo" playsinline autoplay muted></video><div class="cam-flash" id="camFlash"></div><div class="cam-focus" id="camFocus"></div><div class="cam-msg" id="camMsg">카메라를 켜는 중이에요</div></div>
     <p class="hint" style="margin:8px 0 6px">영수증에서 <b>한 뼘(20cm)</b> 떨어져서 찍어 주세요. 너무 가까우면 흐려져요. 흐리면 화면을 톡 눌러 주세요. 긴 영수증은 나눠서 여러 장 찍어도 돼요 (최대 5장).</p>
     <label class="cam-native">초점이 계속 안 맞으면 <u>휴대폰 카메라로 찍기</u><input type="file" accept="image/*" capture="environment" style="display:none" onchange="stopCamera();handleReceiptFile(event)"></label>
-    <p class="credit-hint cam-credit" id="camCredits" ${creditsData() && creditsData().receipt ? '' : 'hidden'}>${creditsData() && creditsData().receipt ? receiptCreditText(creditsData().receipt) : ''}</p>
+    <p class="credit-hint cam-credit" id="camCredits" ${creditsData() ? '' : 'hidden'}>${usesHint()}</p>
     <div class="cam-thumbs" id="camThumbs"></div>
     <div class="cam-bar"><button class="btn ghost" onclick="closeModal()">취소</button><button class="cam-shutter" id="camShutter" aria-label="찍기" onclick="snapPhoto()" disabled></button><button class="btn" id="camDone" onclick="finishCamera()" disabled>다 찍었어요</button></div>`);
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ cameraFallback('이 브라우저에서는 앱 안 카메라를 쓸 수 없어요.'); return; }
@@ -4154,7 +4150,7 @@ async function handleReceiptFiles(files){
       if(error || !data || !Array.isArray(data.items)){
         // 서버가 보낸 실제 오류 문구를 꺼내 둬요. 여러 장 중 일부만 실패하면 나머지는 살려요.
         let serverMessage = '';
-        try{ const body = await error?.context?.json?.(); serverMessage = body?.code === 'limit' ? limitMsg('receipt') : (body?.error || ''); }catch(_){}
+        try{ const body = await error?.context?.json?.(); serverMessage = body?.code === 'limit' ? limitMsg() : (body?.error || ''); }catch(_){}
         failed++;
         firstError = firstError || serverMessage || (error ? '사진 인식 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' : 'AI 인식 결과를 확인할 수 없어요.');
         continue;
@@ -5631,12 +5627,12 @@ async function showImportResult(res, payload){
     console.warn('recipe-from-link 실패', status, body.code, body.error || res.error?.message);
     const [title, desc] = !navigator.onLine ? ['인터넷이 끊겼어요', '연결되면 다시 해 주세요.']
       : body.code==='ai_quota' ? ['AI 사용 한도를 넘었어요', '잠시 뒤에 다시 해 주세요. 계속 안 되면 알려 주세요.']
-      : (status===402 || body.code==='limit') ? ['레시피 횟수를 다 썼어요', `${moreUsesTail('recipe')}. 지금은 직접 적을 수 있어요.`]
+      : (status===402 || body.code==='limit') ? ['얼음을 다 썼어요', `${moreUsesTail()}. 지금은 직접 적을 수 있어요.`]
       : status===404 ? ['링크 가져오기가 아직 준비 중이에요', '지금은 재료와 순서를 직접 적어 주세요.']
       : (status===429 || status===503 || body.code==='ai_busy') ? ['지금은 레시피를 읽기 어려워요', '1분쯤 뒤에 다시 해 주세요.']
       : body.code==='bad_url' ? ['이 링크는 열 수 없어요', '주소가 맞는지 다시 봐 주세요.']
       : body.code==='fetch_failed' ? ['이 글을 열지 못했어요', '다시 해 보거나 직접 적어 주세요.']
-      : (body.code==='failed' || body.code==='timeout') ? ['정리가 중간에 멈췄어요', '다시 해 주세요. 횟수는 빠지지 않았어요.']
+      : (body.code==='failed' || body.code==='timeout') ? ['정리가 중간에 멈췄어요', '다시 해 주세요. 얼음은 빠지지 않았어요.']
       : (!status && res.error) ? ['연결이 끊겼어요', '인터넷을 확인하고 다시 해 주세요.']
       : ['레시피를 가져오지 못했어요', '다시 해 보거나 직접 적어 주세요.'];
     lastImport = payload;
@@ -6312,7 +6308,7 @@ function showStampCelebration(before, r){
 // ledger.missions[날짜]['_fridge'] = {inq:'add'|'none', meal:'cook'|'used'|'skip', check:확인한 재료 수, shop:'receipt', mealName, by:{new|used|check: 한 사람 이름}} (냉장고 기준, 2026-12-18)
 // 매일 도장(사용자 결정 2026-12-02): 밤에 답하는 질문 3개 — 오늘 새로 들어온 재료가 있나요? / 오늘 사용한 재료가 있나요? / 실제 냉장고 속 재료와 맞춰 주세요
 // 답 버튼은 [확인하기] 하나만 두고, 누르면 확인 화면으로 들어가 꼭 확인하게 해요(사용자 요청 2026-12-02).
-// 선물(사용자 결정 2026-12-31): 하루 미션 3개를 모두 끝내면 레시피 1번, 영수증 1번을 더 줘요. 숫자는 서버(nk_gift)가 정해요.
+// 선물(사용자 결정 2026-12-31): 하루 미션 3개를 모두 끝내면 얼음을 줘요. 레시피를 담거나 사진을 넣을 때 1개씩 써요. 숫자는 서버(nk_uses)가 정해요.
 // 미션은 딱 3개. 영수증은 '새로 들어온 재료' [확인하기] 안의 넣는 방법 중 하나예요(따로 미션·보너스 없음, 사용자 결정 2026-12-02).
 const MISSION_CHECK = 1;
 // 구독 없이 출시해요 (사용자 결정 2026-12-31). 구독과 포인트 화면은 지우지 않고 숨겨 뒀어요.
@@ -6356,7 +6352,7 @@ function missionCount(e){ const g = missionCheckGoal(); return (g > 0 && (e.chec
 // - 4,900P가 모이면 [한 달 무료 받기] → 쿠폰 1장(4,900P 빠짐). 두 번 눌러도, 가족이 같이 눌러도 한 장만.
 let pts = null;          // {hid, data: get_points 결과}
 let ptsLoadFailed = false;
-let missionGiftLast = null;  // 미션 3개를 끝낸 날의 서버 답 {hid, day, gift:{recipe,receipt}}
+let missionGiftLast = null;  // 미션 3개를 끝낸 날의 서버 답 {hid, day, gift: 받은 얼음 수}
 // 서버 답이 오기 전에는 이 기기에 남겨 둔 마지막 포인트를 보여 줘요. 처음에 0P·문구가 보였다가 바뀌며 번쩍이던 문제(2026-12-16).
 // 날짜가 바뀌었으면 '오늘 받았어요'는 지워요. 숫자는 서버 답이 오면 바로 맞춰져요.
 function ptsCached(){
@@ -6450,7 +6446,7 @@ async function flushMissionSteps(){
       if(res && res.ok && res.steps_done >= 3) {
         // 이미 받은 날(가족이 먼저 끝냄)이면 앞서 받은 선물 기록을 지우지 않아요
         const same = missionGiftLast && missionGiftLast.hid===it.hid && missionGiftLast.day===res.day;
-        if(res.gift || !same) missionGiftLast = {hid: it.hid, day: res.day, gift: res.gift || null};
+        if(res.gift != null || !same) missionGiftLast = {hid: it.hid, day: res.day, gift: res.gift ?? null};
       }
     }
   } finally { msFlushing = false; }
@@ -6568,7 +6564,7 @@ function renderMission(){
   const row = (ico, title, sub, done, btns) => `<div class="ms-row ${done?'done':''}"${!done && btns.split('<button').length===2 && !/disabled/.test(btns) ? ' data-tap=".ms-btns button"' : ''}><div class="ms-txt"><b>${title}</b><small>${sub}</small></div>${done?`<div class="ms-btns"><span class="ms-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>했어요</span></div>`:`<div class="ms-btns ${btns.split('<button').length>2?'two':''}">${btns}</div>`}</div>`;
   // 가족이 한 미션은 누가 했는지 작게 보여 줘요 (미션은 냉장고 기준, 2026-12-18)
   const byOther = step => { const b = (e.by||{})[step]; return b && b !== (myName()||'') ? ` · ${esc(b)}님이 했어요` : ''; };
-  const uses = usesLeftText();
+  const uses = creditsData();
   // 같은 내용이면 다시 그리지 않아요: 다시 그릴 때마다 화면이 번쩍였어요(사용자 제보 2026-12-16).
   // 요일 도장 움직임은 오늘 미션을 방금 끝냈을 때 한 번만.
   const key = currentHouseholdId + '|' + datePlus(0);
@@ -6576,7 +6572,7 @@ function renderMission(){
   else if(!(key in missionPopState) || !h.todayDone) missionPopState[key] = h.todayDone ? true : false;
   const popToday = typeof missionPopState[key] === 'number' && Date.now() - missionPopState[key] < 1500;
   const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${missionGiftLine(!left)}</small></div></div>
-    ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span>남은 횟수</span><span>${uses} ›</span></button>` : ''}
+    ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span><img class="ice" src="/icons/3d/ice.webp" alt="" width="24" height="24">남은 얼음</span><span>${uses.uses.left}개 ›</span></button>` : ''}
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
       ${row('🛒', '오늘 새로 들어온 재료가 있나요?', (e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장보기에서 [샀어요]를 눌러도 끝나요') + byOther('new'), !!(e.inq || e.shop==='receipt'),
@@ -7026,6 +7022,7 @@ function showMissionCele(){
   missionCelePending = false;
   const h = missionHistory();
   openModal(`<div class="stamp-cele">
+    <img class="ice" src="/icons/3d/ice.webp" alt="" width="96" height="96">
     <h3>오늘 미션 끝!</h3>
     <p id="celeUses">${missionGiftLine(true)}</p>
     ${missionWeekHtml(h, true)}
@@ -8140,8 +8137,8 @@ function renderFriendBanner(banner) {
       localStorage.removeItem(FRIEND_KEY);
       banner.textContent = '친구 초대 코드가 맞지 않아요. 코드를 다시 봐 주세요.';
     } else {
-      const gift = giftText(data.gift);
-      banner.textContent = `${data.inviter_name ? `${data.inviter_name}님이 냉큼을 추천했어요.` : '친구 초대장을 받았어요.'}${gift ? ` 처음 가입하면 ${gift} 더 받아요.` : ''}`;
+      const gift = iceText(data.gift);
+      banner.textContent = `${data.inviter_name ? `${data.inviter_name}님이 냉큼을 추천했어요.` : '친구 초대장을 받았어요.'}${gift ? ` 처음 가입하면 ${gift}를 받아요.` : ''}`;
     }
   }, () => {});
 }
@@ -8168,7 +8165,7 @@ function friendDeviceMark(id) {
 function friendStartText(r) {
   if (!r.paid) return '친구 초대를 받았어요';
   const gift = friendGiftText();
-  return gift ? `친구 초대 선물로 ${gift} 더 받았어요` : '친구 초대 선물을 받았어요';
+  return gift ? `친구 초대 선물로 ${gift}를 받았어요` : '친구 초대 선물을 받았어요';
 }
 function friendFailText(reason) {
   if (reason === 'INVALID') return '코드가 맞지 않아요. 카톡 메시지의 코드를 다시 봐 주세요.';
@@ -8235,7 +8232,7 @@ function drawFriendSheet(failed) {
   if (kakao) loadKakao().catch(() => {});
   const slots = Array.from({ length: cap }, (_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '<svg class="svg-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i>`).join('');
   openModal(`<div class="modal-top fr-top"><h3>친구에게 추천하기</h3><button class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin:8px 0 12px">${full ? '이번 달은 친구만' : '친구가 가입하면 둘 다'} ${gift ? `${gift} 더` : '선물을'} 받아요</p>
+    <p class="hint" style="margin:8px 0 12px">${full ? '이번 달은 친구만' : '친구가 가입하면 둘 다'} ${gift ? `${gift}를` : '선물을'} 받아요</p>
     <div class="fr-month"><span>${full ? `이번 달은 ${cap}명 다 받았어요` : `한 달에 ${cap}명까지 받아요`}</span><span class="fr-slots" role="img" aria-label="이번 달 ${cap}명 중 ${got}명">${slots}</span></div>
     ${failed && !d ? `<p class="hint">${failed}</p>` : ''}
     <div class="fr-btns">
@@ -8248,7 +8245,7 @@ function drawFriendSheet(failed) {
 
 function friendText(d) {
   const who = myName() ? `${myName()}님이` : '친구가';
-  return `${who} 냉큼을 추천했어요.\n냉장고 재료를 버리기 전에 먹게 알려 주는 앱이에요.\n${friendGiftText() ? `처음 가입하면 ${friendGiftText()} 더 쓸 수 있어요.` : '무료로 쓸 수 있어요.'}\n\n시작하기: ${friendLink(d.code)}\n친구 초대 코드 ${formatInviteCode(d.code)}`;
+  return `${who} 냉큼을 추천했어요.\n냉장고 재료를 버리기 전에 먹게 알려 주는 앱이에요.\n${friendGiftText() ? `처음 가입하면 ${friendGiftText()}를 받아요.` : '무료로 쓸 수 있어요.'}\n\n시작하기: ${friendLink(d.code)}\n친구 초대 코드 ${formatInviteCode(d.code)}`;
 }
 
 async function shareFriend() {
@@ -9515,7 +9512,7 @@ async function askLeaveFridge(){
   let others = myFridges.filter(f => f.id !== currentHouseholdId);
   try { others = (await loadMyFridges()).filter(f => f.id !== currentHouseholdId); } catch (_) {}
   const lines = alone
-    ? `• 혼자 쓰는 냉장고라 <b>재료·레시피·가계부·모은 횟수가 모두 지워져요.</b><br>• 되돌릴 수 없어요.`
+    ? `• 혼자 쓰는 냉장고라 <b>재료·레시피·가계부·얼음이 모두 지워져요.</b><br>• 되돌릴 수 없어요.`
     : `• 나만 빠지고, 가족은 계속 써요.<br>• 다시 들어오려면 가족에게 초대 코드를 받아야 해요.`;
   const next = (others.length ? `<br>• 나가면 ${esc(qname(others[0].name || '다른 냉장고', '을/를'))} 보여 드려요.` : `<br>• 나가면 빈 냉장고가 새로 생겨요.`)
     + (subActive() ? `<br>• <b>이 냉장고는 구독 중이에요.</b> 내가 결제했다면 나가도 결제는 이어져요. 아이폰 설정 > 내 이름 > 구독에서 해지해 주세요.` : '');
@@ -9828,10 +9825,10 @@ const TUT_SRC = {
 };
 // 횟수 안내 (첫 재료를 넣은 뒤). 숫자는 서버가 알려 준 것만 보여 줘요.
 function usesIntroBox(){
-  const d = creditsData(), g = missionGift();
-  const text = d && d.recipe && d.receipt && giftText(g)
-    ? `한 달에 ${giftText(monthlyUses(d))} 쓸 수 있어요<br>매일 미션을 다 하면 ${timesText(g)} 더 받아요` : '매일 1분 미션으로 냉장고를 딱 맞게 지켜요';
-  return `<p class="hint" style="margin:8px 0">${text}</p>`;
+  const d = creditsData(), g = missionGiftText();
+  if(!d || !g) return '<p class="hint" style="margin:8px 0">매일 1분 미션으로 냉장고를 딱 맞게 지켜요</p>';
+  return `<img class="ice" style="margin:8px auto" src="/icons/3d/ice.webp" alt="" width="96" height="96">
+    <p class="hint" style="margin:8px 0;text-align:center">얼음이 ${d.uses.left}개 있어요<br>레시피를 담거나 사진을 넣을 때 1개씩 써요<br>매일 미션을 다 하면 ${g}를 더 받아요</p>`;
 }
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['','두부','1모','12월 4일까지']];
 function tutSourceArt(k){
@@ -9877,7 +9874,7 @@ function renderTutorial(){
     const ghost = t => `<button class="tut-btn ghost" style="width:100%" disabled>${t}</button>`;
     let box = '';
     if(c === 0) box = `<div class="tut-card">
-        <div class="tut-ms"><b>오늘의 냉장고 미션</b><small>${missionGiftText() ? `3개 다 하면 ${missionGiftText()} 더 받아요` : '1분이면 끝나요'}</small></div>
+        <div class="tut-ms"><b>오늘의 냉장고 미션</b><small>${missionGiftText() ? `3개 다 하면 ${missionGiftText()}를 받아요` : '1분이면 끝나요'}</small></div>
         <div class="tut-row"><div class="grow">오늘 사용한 재료가 있나요?<small>[요리 끝내기]를 누르면 쓴 만큼 줄고 끝나요</small></div><button class="tut-btn tut-target" onclick="tutCook(1)">확인하기</button></div>
       </div>${tutAsk('[확인하기]를 눌러 보세요')}`;
     if(c === 1) box = `<div class="tut-card new">
@@ -10013,62 +10010,50 @@ function creditsAll(){
   if(c.data._resets && c.data._resets <= kstDay()) return null;   // 그사이 다시 채워졌을 수 있어요
   return c.day === kstDay() ? c.data : Object.assign({}, c.data, {_today: null});
 }
-function creditsData(){ const d = creditsAll(); return d && !d._unlimited ? d : null; }
-// {recipe:1, receipt:1} → "레시피·영수증 1번씩", 둘이 다르면 "레시피 2번, 영수증 1번"
-function sameTimes(g){ return !!g && g.recipe > 0 && g.recipe === g.receipt; }
-function giftText(g){ return !g ? '' : sameTimes(g) ? `레시피·영수증 ${g.recipe}번씩` : [g.recipe > 0 ? `레시피 ${g.recipe}번` : '', g.receipt > 0 ? `영수증 ${g.receipt}번` : ''].filter(Boolean).join(', '); }
-function timesText(g){ return sameTimes(g) ? `${g.recipe}번씩` : giftText(g); }   // 앞에서 이미 레시피·영수증이라고 말했을 때
-function monthlyUses(d){ return {recipe: d.recipe.limit, receipt: d.receipt.limit}; }
-function friendGiftText(){ const d = creditsAll(); return giftText(d && d._friend); }
-// 오늘 미션을 다 하면 정말 늘어날 횟수. 모은 횟수가 가득 차 가면 그만큼 줄여서 말해요.
+function creditsData(){ const d = creditsAll(); return d && d.uses && !d._unlimited ? d : null; }
+// 얼음: 레시피 담기와 사진 넣기가 같이 쓰는 횟수 (2026-12-31 사용자 결정). 숫자는 모두 서버가 알려 줘요.
+function iceText(n){ return n > 0 ? `얼음 ${n}개` : ''; }
+function friendGiftText(){ const d = creditsAll(); return iceText(d && d._friend); }
+// 오늘 미션을 다 하면 정말 늘어날 얼음. 가득 차 가면 그만큼 줄여서 말해요.
 function missionGift(){
   const d = creditsData(); if(!d || !d._mission) return null;
-  const n = k => { const cap = d._cap ? d._cap[k] : Infinity; return Math.max(0, Math.min(d._mission[k] || 0, cap - ((d[k] && d[k].extra) || 0))); };
-  return {recipe: n('recipe'), receipt: n('receipt')};
+  return Math.max(0, Math.min(d._mission, (d._cap ?? Infinity) - (d.uses.extra || 0)));
 }
-function missionGiftText(){ return giftText(missionGift()); }
+function missionGiftText(){ return iceText(missionGift()); }
 // 미션 제목 아래 한 줄. 홈과 축하 창이 같이 써요 (2026-12-31 사용자: 글이 너무 많다, AI가 만든 티가 나지 않게 → 상자 없이 한 줄만)
 function missionGiftLine(done){
   const d = creditsData(); if(!d || !d._mission) return done ? '내일 또 만나요' : '1분이면 끝나요';
-  if(!done) return missionFull() ? '모은 횟수가 가득 찼어요' : `3개 다 하면 ${missionGiftText()} 더 받아요`;
+  if(!done) return missionFull() ? '얼음이 가득 찼어요' : `3개 다 하면 ${missionGiftText()}를 받아요`;
   const last = missionGiftLast && missionGiftLast.hid===currentHouseholdId && missionGiftLast.day===kstDay() ? missionGiftLast.gift : null;
-  const got = last || d._today;
-  if(got) return giftText(got) ? `${giftText(got)} 더 받았어요` : '모은 횟수가 가득 찼어요';
-  return navigator.onLine ? '선물 횟수를 넣고 있어요' : '인터넷이 연결되면 선물이 들어와요';
+  const got = last ?? d._today;
+  if(got != null) return got > 0 ? `${iceText(got)}를 받았어요` : '얼음이 가득 찼어요';
+  return navigator.onLine ? '얼음을 넣고 있어요' : '인터넷이 연결되면 얼음이 들어와요';
 }
-function missionFull(){ return !!missionGift() && !missionGiftText(); }
-function usesLeftText(){ const d = creditsData(); return d && d.recipe && d.receipt ? `레시피 ${d.recipe.left}번 · 영수증 ${d.receipt.left}번` : ''; }
-// 막대: 끝은 한 달 횟수 + 미션으로 모을 수 있는 횟수 (2026-12-31 사용자: 막대로 보여 주면 최대 숫자도 알 수 있다). 친구·의견 선물로 끝을 넘으면 막대는 꽉 차고 남은 수만 적어요.
-function usesBarsHtml(){
-  const d = creditsData(); if(!d || !d.recipe || !d.receipt) return '';
-  return [['레시피','recipe'],['영수증','receipt']].map(([name, k]) => {
-    const left = d[k].left, max = d[k].limit + ((d._cap && d._cap[k]) || 0), over = left > max;
-    return `<span class="use-bar"><span>${name}</span><i aria-hidden="true"><i style="width:${max ? Math.min(100, left / max * 100) : 0}%"></i></i><em><b>${left}</b>${over ? '번' : ` / ${max}번`}</em></span>`;
-  }).join('');
+function missionFull(){ return missionGift() === 0; }
+// 막대: 끝은 매달 주는 얼음 + 미션으로 모을 수 있는 얼음 (2026-12-31 사용자: 막대로 보여 주면 최대 숫자도 알 수 있다). 친구·의견 선물로 끝을 넘으면 막대는 꽉 차고 남은 수만 적어요.
+function usesBarHtml(){
+  const d = creditsData(); if(!d) return '';
+  const left = d.uses.left, max = d.uses.limit + (d._cap || 0);
+  return `<span class="use-bar"><i aria-hidden="true"><i style="width:${max ? Math.min(100, left / max * 100) : 0}%"></i></i><em><b>${left}</b>${left > max ? '개' : ` / ${max}개`}</em></span>`;
 }
 function resetDate(){ const d = creditsData(), v = d && d._resets; if(v){ const [, m, dd] = String(v).split('-').map(Number); if(m && dd) return `${m}월 ${dd}일`; } return ''; }
 function refillTail(){ const r = resetDate(); return r ? `${r}에 다시 채워져요` : '곧 다시 채워져요'; }
 // 지금 미션을 해서 더 받을 수 있나요? 재료가 없거나 양념을 안 골랐으면 홈에 미션이 안 보여요.
 function missionOpen(){ return missionCheckGoal() > 0 && setupDone(); }
-// 횟수를 다 썼을 때 한 줄 (2026-12-31 사용자: "미션을 먼저 완료해 주세요"처럼 간단하게). kind: 'recipe' | 'receipt'
-function moreUsesTail(kind){
+// 횟수를 다 썼을 때 한 줄 (2026-12-31 사용자: "미션을 먼저 완료해 주세요"처럼 간단하게).
+function moreUsesTail(){
   const g = missionGift(), d = creditsData();
-  if(!g || !(g[kind] > 0) || !missionOpen()) return refillTail();
-  if(d._today) return '내일 미션을 하면 또 쓸 수 있어요';
+  if(!g || !missionOpen()) return refillTail();
+  if(d._today != null) return '내일 미션을 하면 얼음을 또 받아요';
   return missionCount(missionDay()) >= 3 ? missionGiftLine(true) : '미션을 먼저 완료해 주세요';
 }
-function creditLine(c, kind){
-  if(!c) return '';
-  return c.left > 0 ? `${c.left}번 남았어요` : moreUsesTail(kind);
-}
-function receiptCreditText(r){ return creditLine(r, 'receipt'); }
-function limitMsg(kind){ return `${kind==='recipe'?'레시피':'영수증'} 횟수를 다 썼어요. ${moreUsesTail(kind)}.`; }
+// 버튼 아래 한 줄
+function usesHint(){ const d = creditsData(); return !d ? '' : d.uses.left > 0 ? `얼음 ${d.uses.left}개 남았어요` : moreUsesTail(); }
+function limitMsg(){ return `얼음을 다 썼어요. ${moreUsesTail()}.`; }
 function renderAiCredits(){
-  const d = creditsData(), r = d && d.receipt, k = d && d.recipe;
   // 냉장고 탭 [사진으로 넣기] 바로 아래에도 보여요(사용자 요청 2026-12-03: 냉장고 탭에서 바로 알 수 있게)
-  const st = document.getElementById('storageCredits'); if(st){ st.hidden = !r; st.textContent = r ? receiptCreditText(r) : ''; }
-  const cam = document.getElementById('camCredits'); if(cam){ cam.hidden = !r; cam.textContent = r ? receiptCreditText(r) : ''; }
-  const rc = document.getElementById('recipeCredits'); if(rc){ rc.hidden = !k; rc.textContent = k ? creditLine(k, 'recipe') : ''; }
+  const hint = usesHint();
+  ['storageCredits', 'camCredits', 'recipeCredits'].forEach(id => { const el = document.getElementById(id); if(el){ el.hidden = !hint; el.textContent = hint; } });
   renderMenuUses();
   if(typeof renderMission==='function') renderMission();
   const cu = document.getElementById('celeUses'); if(cu) cu.textContent = missionGiftLine(true);
@@ -10076,16 +10061,16 @@ function renderAiCredits(){
   if(mc && mc.dataset.view === 'uses' && modalOpen()) openUsesSheet(true);
   if(mc && mc.dataset.view === 'friend' && modalOpen() && friendInfo && friendInfo.hid === currentHouseholdId) drawFriendSheet();   // 선물 숫자가 늦게 왔을 때
 }
-// 남은 횟수 창: 몇 번 남았는지, 언제 채워지는지
+// 남은 얼음 창: 몇 개 남았는지, 어디에 쓰는지, 언제 채워지는지
 function goMission(){ closeModal(); navigate('home'); setTimeout(()=>document.getElementById('homeMission')?.scrollIntoView({behavior:'smooth', block:'center'}), 60); }
 function openUsesSheet(rerender){
   if(!rerender) loadAiCredits(true);
-  // 글이 많다는 사용자 의견(2026-12-31)으로 꼭 필요한 것만: 남은 횟수, 채워지는 날, 미션 선물. 친구·의견 선물은 三 메뉴의 그 줄에 적혀 있어요.
-  const d = creditsData(), go = d && missionGiftText() && !d._today && missionOpen() && missionCount(missionDay()) < 3;
-  openModal(`<div class="modal-top"><h3>남은 횟수</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${d ? `${usesBarsHtml()}
-    <p class="hint" style="margin:12px 0 0">${resetDate() && d.recipe && d.receipt ? `${resetDate()}에 ${timesText(monthlyUses(d))} 다시 채워져요` : refillTail()}</p>` : '<p class="hint">불러오고 있어요</p>'}
-    <div class="modal-actions" style="margin-top:16px">${go ? '<button class="btn" style="flex:1" onclick="goMission()">미션 하고 더 받기</button>' : '<button class="btn" style="flex:1" onclick="closeModal()">닫기</button>'}</div>`);
+  // 글이 많다는 사용자 의견(2026-12-31)으로 꼭 필요한 것만. 친구·의견 선물은 三 메뉴의 그 줄에 적혀 있어요.
+  const d = creditsData(), go = d && missionGiftText() && d._today == null && missionOpen() && missionCount(missionDay()) < 3;
+  openModal(`<div class="modal-top"><h3>남은 얼음</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${d ? `${usesBarHtml()}
+    <p class="hint" style="margin:12px 0 0">레시피를 담거나 사진을 넣을 때 1개씩 써요<br>${resetDate() ? `${resetDate()}에 ${d.uses.limit}개가 다시 채워져요` : refillTail()}</p>` : '<p class="hint">불러오고 있어요</p>'}
+    <div class="modal-actions" style="margin-top:16px">${go ? '<button class="btn" style="flex:1" onclick="goMission()">미션 하고 얼음 받기</button>' : '<button class="btn" style="flex:1" onclick="closeModal()">닫기</button>'}</div>`);
   document.getElementById('modalContent').dataset.view = 'uses';
 }
 
@@ -10104,18 +10089,18 @@ async function copyHelpMail(){
 }
 
 // ── 의견 보내기 (사용자 결정 2026-12-26) ─────────────
-// 냉장고마다 처음 한 번 횟수를 더 줘요. 몇 번을 줄지, 이미 받았는지는 서버(send_feedback, get_ai_credits의 _feedback 칸)가 정해요.
+// 냉장고마다 처음 한 번 얼음을 줘요. 몇 개를 줄지, 이미 받았는지는 서버(send_feedback, get_ai_credits의 _feedback 칸)가 정해요.
 // 스토어 후기·별점과 엮지 않아요: 후기를 썼는지 묻지 않고, 의견을 보낸 뒤에도 후기를 부탁하지 않아요(애플·구글 규칙).
 // 서버 SQL(20261231_extra_uses.sql)을 실행하기 전에는 _feedback 칸이 없어서 메뉴 줄이 안 보여요.
 const FB_MIN = 10, FB_MAX = 1000;
 let fbDraft = null;   // 쓰다 닫아도 남겨 둬요 {uid, text}
 let fbReq = null;     // 같은 글을 다시 보낼 때 쓰는 요청 번호 (두 번 들어가지 않게)
 let fbHid = null, fbBusy = false;
-function feedbackInfo(){ const d = creditsAll(); return (d && d._feedback) || null; }
+function feedbackInfo(){ const d = creditsAll(); return d && d._feedback && d._feedback.n ? d._feedback : null; }
 function renderMenuFeedback(){
   const f = feedbackInfo();
   const row = document.getElementById('menuFeedbackRow'); if(row) row.hidden = !f;
-  const t = document.getElementById('menuFeedbackText'); if(t) t.textContent = f && !f.earned ? '처음 한 번 횟수를 더 드려요' : '';
+  const t = document.getElementById('menuFeedbackText'); if(t) t.textContent = f && !f.earned ? '처음 한 번 얼음을 드려요' : '';
 }
 function fbLen(s){ return [...String(s).replace(/\s/g, '')].length; }
 function feedbackSheetOpen(){ const mc = document.getElementById('modalContent'); return !!(mc && mc.dataset.view === 'feedback' && modalOpen()); }
@@ -10124,7 +10109,7 @@ function openFeedback(){
   if(fbHid !== currentHouseholdId){ fbHid = currentHouseholdId; fbReq = null; }
   const text = fbDraft && fbDraft.uid === currentUser.id ? fbDraft.text : '';
   const gift = f.earned ? '의견 선물은 이미 받았어요. 의견은 언제든 또 보내도 돼요.'
-    : `처음 한 번 ${giftText(f)} 더 드려요`;
+    : `처음 한 번 ${iceText(f.n)}를 드려요`;
   openModal(`<div class="modal-top"><h3>의견 보내기</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin:8px 0 16px">${gift}</p>
     <div class="field"><label for="fbText">불편한 점이나 바라는 점</label><textarea id="fbText" rows="5" maxlength="${FB_MAX}" placeholder="예: 장보기 글씨가 더 크면 좋겠어요" oninput="feedbackInput(this)">${esc(text)}</textarea></div>
@@ -10161,7 +10146,7 @@ async function sendFeedback(){
     if(fbReq === req) fbReq = null;
     if(open){
       openModal(`<div class="modal-top"><h3>의견 고마워요</h3><button type="button" class="modal-x" aria-label="닫기" onclick="closeModal()"><svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <p class="hint" style="margin-top:8px">${giftText(data.gift) ? `${giftText(data.gift)} 더 넣었어요. ` : ''}꼼꼼히 읽고 냉큼을 고칠게요.</p>
+        <p class="hint" style="margin-top:8px">${data.gift ? `${iceText(data.gift)}를 받았어요. ` : ''}꼼꼼히 읽고 냉큼을 고칠게요.</p>
         <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
     } else { feedbackCheck(); showToast('의견을 보냈어요. 고마워요'); }
     loadAiCredits(true);
@@ -10189,8 +10174,8 @@ function openStoreReview(){ const url = storeReviewUrl(); if(url) window.open(ur
 // 三 메뉴 열기·닫기
 function renderMenuUses(){
   renderMenuFeedback();
-  const el = document.getElementById('menuUses'), bars = usesBarsHtml(); if(!el) return;
-  el.hidden = !bars; el.innerHTML = `<span>남은 횟수<span aria-hidden="true">›</span></span>${bars}`;
+  const el = document.getElementById('menuUses'), bar = usesBarHtml(); if(!el) return;
+  el.hidden = !bar; el.innerHTML = `<span><img class="ice" src="/icons/3d/ice.webp" alt="" width="28" height="28"><b>남은 얼음</b><span aria-hidden="true">›</span></span>${bar}`;
   const pt = document.getElementById('menuPoints'); pt.hidden = !SUB_ON; pt.innerHTML = SUB_ON ? menuPointsHtml() : '';
 }
 // 숨겨 둔 포인트 칸 (SUB_ON일 때만)
@@ -10711,7 +10696,7 @@ function segAfterNav(prev, next){
 // 시스템 권한 창을 갑자기 띄우지 않고, 왜 필요한지 먼저 보여 준 뒤 [알림 켜기]를 누를 때만 물어봐요.
 // 스토어 앱은 LocalNotifications, 웹은 브라우저 알림을 써요.
 const NOTI_TEXT = {
-  daily: { title: '오늘의 냉장고 질문 3개', body: '3개 다 답하면 레시피와 영수증을 더 쓸 수 있어요' },
+  daily: { title: '오늘의 냉장고 질문 3개', body: '3개 다 답하면 얼음을 받아요' },
   // 냉장고가 비어 있을 때 밤 9시 알림 (서버 push-send와 같은 문구)
   shop:  { title: '오늘 장 보셨나요?', body: '영수증 사진 한 장이면 냉장고가 채워져요' }
 };
@@ -10832,7 +10817,7 @@ function openNotifSheet(from){
       ${shop ? `${item('🛒', '장 본 날, 사진 한 장이면 끝', '영수증, 주문 화면, 재료 사진 모두 돼요')}
       ${item('⏰', '재료를 넣고 나면 소비기한도 알려 줘요', '날짜가 지나 버리는 재료가 줄어요')}`
       : first ? `${item('⏰', '저녁 6시, 곧 먹어야 할 재료', '날짜가 지나 버리는 재료가 줄어요')}
-      ${item('🌙', '밤 9시, 오늘의 미션 3개', missionGiftText() ? `다 하면 ${missionGiftText()} 더 받아요` : '1분이면 끝나요')}`
+      ${item('🌙', '밤 9시, 오늘의 미션 3개', missionGiftText() ? `다 하면 ${missionGiftText()}를 받아요` : '1분이면 끝나요')}`
       : `${item('🌙', '밤 9시에 하루 한 번 물어봐요', '오늘 미션을 다 했으면 안 와요')}
       ${item('⏰', '곧 먹어야 할 재료를 알려 줘요', '날짜가 지나 버리는 재료가 줄어요')}`}
     </div>

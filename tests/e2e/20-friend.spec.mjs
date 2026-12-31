@@ -1,4 +1,4 @@
-// 친구에게 추천하면: 친구가 처음 가입하면 바로 둘 다 레시피 5번, 영수증 5번 (2026-12-31부터 1,000P 대신 횟수)
+// 친구에게 추천하면: 친구가 처음 가입하면 바로 둘 다 얼음 10개 (2026-12-31부터 1,000P 대신 횟수)
 import { execFileSync } from 'node:child_process';
 import { test, expect, signUp, closeCoach, skipGuides, newEmail } from './helpers.mjs';
 
@@ -10,8 +10,8 @@ const claim = (page, code) => page.evaluate(async c => {
   const { data, error } = await sb.rpc('claim_friend_invite', { p_household_id: currentHouseholdId, p_code: c });
   return error ? { error: error.message } : data;
 }, code);
-// 모은 횟수: '레시피/영수증'
-const extra = hid => sql(`select coalesce(max(left_count) filter (where kind = 'recipe'), 0) || '/' || coalesce(max(left_count) filter (where kind = 'receipt'), 0) from public.ai_extra where household_id = '${hid}'`);
+// 모은 얼음 수
+const extra = hid => sql(`select coalesce((select left_count from public.ai_extra where household_id = '${hid}'), 0)`);
 
 async function friendCode(page) {
   await page.locator('#menuBtn').click();
@@ -37,14 +37,14 @@ async function signUpWithLink(page, code) {
   await skipGuides(page);
 }
 
-test('추천 링크로 가입하면 바로 두 냉장고에 레시피 5번, 영수증 5번씩 한 번만 들어와요', async ({ browser }) => {
+test('추천 링크로 가입하면 바로 두 냉장고에 얼음 10개씩 한 번만 들어와요', async ({ browser }) => {
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const a = await ctxA.newPage(), b = await ctxB.newPage();
   await signUp(a);
   await a.evaluate(() => saveMyName('기호'));
   const code = await friendCode(a);
   await expect(modal(a)).toContainText('친구가 가입하면');
-  await expect(modal(a)).toContainText('레시피·영수증 5번씩');
+  await expect(modal(a)).toContainText('얼음 10개');
   await expect(modal(a).getByRole('button', { name: '링크 복사하기' })).toBeVisible();
   await expect(modal(a)).not.toContainText('가족 초대하기');
   const hidA = await hidOf(a);
@@ -52,18 +52,18 @@ test('추천 링크로 가입하면 바로 두 냉장고에 레시피 5번, 영�
   await signUpWithLink(b, code);
   const hidB = await hidOf(b);
   expect(hidB).not.toBe(hidA);          // 가족 초대와 달리 냉장고는 따로예요
-  await expect.poll(() => extra(hidA)).toBe('5/5');
-  expect(extra(hidB)).toBe('5/5');
+  await expect.poll(() => extra(hidA)).toBe('10');
+  expect(extra(hidB)).toBe('10');
 
   // 다시 열어도 또 주지 않아요
   await b.reload();
   await friendCode(b);
-  expect(extra(hidA)).toBe('5/5');
-  expect(extra(hidB)).toBe('5/5');
+  expect(extra(hidA)).toBe('10');
+  expect(extra(hidB)).toBe('10');
 
   await a.reload();
   await a.locator('#menuBtn').click();
-  await expect(a.locator('#menuUses')).toContainText(/레시피\s*15 \/ 30번/);
+  await expect(a.locator('#menuUses')).toContainText('30 / 60개');
   await a.getByRole('button', { name: /친구에게 추천하기/ }).click();
   await expect(modal(a).getByRole('img', { name: '이번 달 3명 중 1명' })).toBeVisible();
   await ctxA.close();
@@ -82,8 +82,8 @@ test('같은 휴대폰에서 계정을 하나 더 만들면 추천 선물을 안
   await signUpWithLink(b, code);
   const hidB = await hidOf(b);
   expect(sql(`select count(*) from public.friend_invites where inviter_household_id = '${hidA}'`)).toBe('0');
-  expect(extra(hidA)).toBe('0/0');
-  expect(extra(hidB)).toBe('0/0');
+  expect(extra(hidA)).toBe('0');
+  expect(extra(hidB)).toBe('0');
   await ctxA.close();
   await ctxB.close();
 });
@@ -136,8 +136,8 @@ test('오래 쓰던 냉장고를 새 계정이 넘겨받아도 친구 초대를 
   const hidB = await hidOf(b);
   sql(`update public.households set created_at = now() - interval '30 days' where id = '${hidB}'`);
   expect(await claim(b, code)).toMatchObject({ ok: false, reason: 'NOT_NEW' });
-  expect(extra(await hidOf(a))).toBe('0/0');
-  expect(extra(hidB)).toBe('0/0');
+  expect(extra(await hidOf(a))).toBe('0');
+  expect(extra(hidB)).toBe('0');
   await ctxA.close();
   await ctxB.close();
 });
@@ -154,8 +154,8 @@ test('추천한 냉장고는 한 달에 3명까지 받고, 네 번째 친구는 
   await signUp(b);
   expect(await claim(b, code)).toMatchObject({ ok: true });
   const hidB = await hidOf(b);
-  expect(extra(hidB)).toBe('5/5');
-  expect(extra(hidA)).toBe('0/0');
+  expect(extra(hidB)).toBe('10');
+  expect(extra(hidA)).toBe('0');
   await page.reload();
   await friendCode(page);
   await expect(modal(page)).toContainText('이번 달은 친구만');

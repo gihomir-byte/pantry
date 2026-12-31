@@ -13,14 +13,14 @@ async function pickSeasonings(page) {
   await modal(page).getByRole('button', { name: '이렇게 저장' }).click();
 }
 
-test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, 다시 들어와도 그대로예요', async ({ page }) => {
+test('미션 3개를 다 하면 얼음 2개를 받고, 다시 들어와도 그대로예요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '두부');
   await pickSeasonings(page);
 
   const head = page.locator('#homeMission');
-  await expect(head).toContainText('3개 다 하면 레시피·영수증 1번씩 더 받아요', { timeout: 15_000 });
-  await expect(head.locator('.ms-uses')).toContainText('레시피 10번 · 영수증 10번');
+  await expect(head).toContainText('3개 다 하면 얼음 2개를 받아요', { timeout: 15_000 });
+  await expect(head.locator('.ms-uses')).toContainText(/남은 얼음\s*20개/);
   await expect(page.locator('body')).not.toContainText('100P');
 
   // 1번: 새 재료를 넣었으니 이미 끝
@@ -40,18 +40,18 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
   await expect(page.locator('#page-home')).toHaveClass(/active/);
   await expect(mission(page, '실제 냉장고')).toContainText('했어요');
   // 3개 다 하면 축하 창이 떠요. 닫고 나서 아래 탭을 눌러요
-  await expect(modal(page).locator('#celeUses')).toContainText('레시피·영수증 1번씩 더 받았어요', { timeout: 15_000 });
+  await expect(modal(page).locator('#celeUses')).toContainText('얼음 2개를 받았어요', { timeout: 15_000 });
   await modal(page).getByRole('button', { name: '좋아요' }).click();
 
   await tab(page, '홈');
-  await expect(page.locator('#homeMission .ms-uses')).toContainText('레시피 11번 · 영수증 11번', { timeout: 15_000 });
-  await expect(page.locator('#homeMission .ms-head')).toContainText('레시피·영수증 1번씩 더 받았어요');
+  await expect(page.locator('#homeMission .ms-uses')).toContainText(/남은 얼음\s*22개/, { timeout: 15_000 });
+  await expect(page.locator('#homeMission .ms-head')).toContainText('얼음 2개를 받았어요');
 
   // 횟수는 서버가 세요. 새로 고침해도 그대로예요
   await waitSaved(page);
   await page.reload();
   await tab(page, '홈');
-  await expect(page.locator('#homeMission .ms-uses')).toContainText('레시피 11번 · 영수증 11번', { timeout: 15_000 });
+  await expect(page.locator('#homeMission .ms-uses')).toContainText(/남은 얼음\s*22개/, { timeout: 15_000 });
 });
 
 test('빈 냉장고에서는 미션 대신 채우기 안내가 나와요', async ({ page }) => {
@@ -226,42 +226,44 @@ const steps = (page, day) => page.evaluate(async d => {
   return out;
 }, day);
 const credits = page => page.evaluate(async () => (await sb.rpc('get_ai_credits', { p_household_id: currentHouseholdId })).data);
-const extra = hid => sql(`select coalesce(max(left_count) filter (where kind = 'recipe'), 0) || '/' || coalesce(max(left_count) filter (where kind = 'receipt'), 0) from public.ai_extra where household_id = '${hid}'`);
+const extra = hid => sql(`select coalesce((select left_count from public.ai_extra where household_id = '${hid}'), 0)`);
 
-test('선물은 냉장고마다 하루 한 번이고, 미션으로는 각각 20번까지만 모여요', async ({ page }) => {
+test('선물은 냉장고마다 하루 한 번이고, 미션으로는 40개까지만 모여요', async ({ page }) => {
   await signUp(page);
   const hid = await page.evaluate(() => currentHouseholdId);
   const r = await steps(page, null);
   expect(r[1].gift).toBeNull();
-  expect(r[2]).toMatchObject({ ok: true, steps_done: 3, gift: { recipe: 1, receipt: 1 }, day_earned: true });
+  expect(r[2]).toMatchObject({ ok: true, steps_done: 3, gift: 2, day_earned: true });
   expect(r[3]).toMatchObject({ gift: null, day_earned: true });
-  expect(extra(hid)).toBe('1/1');
+  expect(extra(hid)).toBe('2');
 
   // 거의 가득 찼으면 남은 자리만큼만
-  sql(`update public.ai_extra set left_count = case kind when 'recipe' then 19 else 20 end where household_id = '${hid}'`);
+  sql(`update public.ai_extra set left_count = 39 where household_id = '${hid}'`);
   const y = await page.evaluate(() => kstDay(Date.now() - 864e5));
-  expect((await steps(page, y))[2].gift).toEqual({ recipe: 1, receipt: 0 });
-  expect(extra(hid)).toBe('20/20');
+  expect((await steps(page, y))[2].gift).toBe(1);
+  expect(extra(hid)).toBe('40');
 });
 
-test('매달 주는 횟수를 먼저 쓰고, 다 쓰면 모은 횟수를 써요. 둘 다 없으면 못 써요', async ({ page }) => {
+test('매달 주는 얼음을 먼저 쓰고, 다 쓰면 모은 얼음을 써요. 둘 다 없으면 못 써요', async ({ page }) => {
   await signUp(page);
   const hid = await page.evaluate(() => currentHouseholdId);
   await steps(page, null);
-  const use = () => page.evaluate(async () => {
+  // 레시피든 사진이든 같은 얼음에서 빠져요
+  const use = (kind = 'receipt') => page.evaluate(async kind => {
     const id = crypto.randomUUID();
-    const a = (await sb.rpc('ai_credit_start', { p_household_id: currentHouseholdId, p_kind: 'receipt', p_request_id: id })).data;
+    const a = (await sb.rpc('ai_credit_start', { p_household_id: currentHouseholdId, p_kind: kind, p_request_id: id })).data;
     if (!a.ok) return a;
     const b = (await sb.rpc('ai_credit_finish', { p_request_id: id })).data;
     await sb.rpc('ai_credit_finish', { p_request_id: id });   // 같은 요청이 두 번 와도 한 번만 빠져요
     return b;
-  });
-  for (let i = 0; i < 9; i++) expect(await use()).toMatchObject({ ok: true, left: 10 - i });
-  expect(await use()).toMatchObject({ ok: true, left: 1, used: 10, extra: 1 });
-  expect(await use()).toMatchObject({ ok: true, left: 0, used: 10, extra: 0 });
+  }, kind);
+  for (let i = 0; i < 19; i++) expect(await use(i % 2 ? 'recipe' : 'receipt')).toMatchObject({ ok: true, left: 21 - i });
+  expect(await use()).toMatchObject({ ok: true, left: 2, used: 20, extra: 2 });
+  expect(await use('recipe')).toMatchObject({ ok: true, left: 1, used: 20, extra: 1 });
+  expect(await use()).toMatchObject({ ok: true, left: 0, used: 20, extra: 0 });
   expect(await use()).toMatchObject({ ok: false, left: 0 });
-  expect(extra(hid)).toBe('1/0');
-  expect((await credits(page)).recipe).toMatchObject({ left: 11, extra: 1, limit: 10 });
+  expect(await use('recipe')).toMatchObject({ ok: false, left: 0 });
+  expect(extra(hid)).toBe('0');
 
   // 다 썼으면 화면에도 바로 보여요
   await page.reload();
@@ -269,13 +271,13 @@ test('매달 주는 횟수를 먼저 쓰고, 다 쓰면 모은 횟수를 써요.
   await expect(page.locator('#storageCredits')).toContainText('다시 채워져요', { timeout: 15_000 });
 });
 
-test('모은 횟수 표와 선물 함수는 앱에서 직접 못 바꿔요', async ({ page }) => {
+test('모은 얼음 표와 선물 함수는 앱에서 직접 못 바꿔요', async ({ page }) => {
   await signUp(page);
   const r = await page.evaluate(async () => {
     const give = await sb.rpc('nk_give_uses', { p_household_id: currentHouseholdId, p_source: 'mission', p_key: 'x', p_gift: 'friend' });
-    const take = await sb.rpc('nk_take_use', { p_household_id: currentHouseholdId, p_kind: 'recipe', p_limit: 10 });
+    const take = await sb.rpc('nk_take_use', { p_household_id: currentHouseholdId, p_limit: 20 });
     const read = await sb.from('ai_extra').select('*');
-    const write = await sb.from('ai_extra').insert({ household_id: currentHouseholdId, kind: 'recipe', left_count: 99 });
+    const write = await sb.from('ai_extra').insert({ household_id: currentHouseholdId, left_count: 99 });
     const gifts = await sb.from('ai_gifts').select('*');
     return [give, take, read, write, gifts].map(x => !!x.error);
   });
