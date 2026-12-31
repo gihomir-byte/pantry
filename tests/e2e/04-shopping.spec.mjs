@@ -69,23 +69,19 @@ test('다 쓴 재료는 [미리 사 두면 좋아요] 맨 위에 나오고, [담
   await expect(soonRow(page, '계란')).toHaveCount(0);
 });
 
-test('[안 살래요]를 누른 재료는 일주일이 지나도 안 나오고, 다시 사서 또 다 쓰면 나와요', async ({ page }) => {
+test('[안 살래요]를 누른 재료는 안 나오고, 다시 사서 또 다 쓰면 나와요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '계란', 10);
   await useUp(page, '계란');
-  // 12일 전에 사서 10일 전에 다 쓴 걸로 (산 날이 다 쓴 날보다 뒤면 다시 산 것으로 봐요)
+  // 6일 전에 사서 5일 전에 다 쓴 걸로 (산 날이 다 쓴 날보다 뒤면 다시 산 것으로 봐요)
   await page.evaluate(() => {
-    ledger.purchases.forEach(p => { p.date = datePlus(-12); });
-    activity.forEach(a => { if (a.type === 'used_up') a.t = new Date(Date.now() - 10 * 864e5).toISOString(); });
+    ledger.purchases.forEach(p => { p.date = datePlus(-6); });
+    activity.forEach(a => { if (a.type === 'used_up') a.t = new Date(Date.now() - 5 * 864e5).toISOString(); });
     save(); renderAll();
   });
   await tab(page, '장보기');
-  await expect(soonRow(page, '계란')).toContainText('10일 전에 다 썼어요');
+  await expect(soonRow(page, '계란')).toContainText('5일 전에 다 썼어요');
   await soonRow(page, '계란').getByRole('button', { name: '안 살래요' }).click();
-  await expect(soonRow(page, '계란')).toHaveCount(0);
-
-  // [안 살래요]를 8일 전에 누른 걸로 바꿔도 그대로 숨겨져요
-  await page.evaluate(() => { ledger.skipUsed['계란'] = new Date(Date.now() - 8 * 864e5).toISOString(); save(); renderAll(); });
   await expect(soonRow(page, '계란')).toHaveCount(0);
 
   await addIngredient(page, '계란', 10);
@@ -127,4 +123,24 @@ test('[샀어요]를 되돌리면 냉장고에서도 빠지고 살 재료로 돌
   await expect(page.locator('#shoppingList')).toContainText('상추');
   await tab(page, '냉장고');
   await expect(foodRow(page, '상추')).toHaveCount(0);
+});
+
+test('다 쓴 재료와 떨어진 양념은 일주일까지만 추천해요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '계란', 10);
+  await useUp(page, '계란');
+  // 다 쓴 날을 n일 전으로 (산 날은 그보다 하루 앞)
+  const usedDaysAgo = n => page.evaluate(n => {
+    ledger.purchases.forEach(p => { p.date = datePlus(-n - 1); });
+    activity.forEach(a => { if (a.type === 'used_up') a.t = new Date(Date.now() - n * 864e5).toISOString(); });
+    pantry.items['굴소스'] = 'out';
+    pantry.ranOut = { '굴소스': datePlus(-n) };
+    save(); renderAll();
+  }, n);
+  await tab(page, '장보기');
+  await usedDaysAgo(7);
+  await expect(soonRow(page, '계란')).toContainText('7일 전에 다 썼어요');
+  await expect(soonRow(page, '굴소스')).toHaveCount(1);
+  await usedDaysAgo(8);
+  await expect(page.locator('#buySoon')).toBeHidden();
 });
