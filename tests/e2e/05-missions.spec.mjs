@@ -20,7 +20,7 @@ test('미션 3개를 다 하면 레시피 1번, 영수증 1번을 더 받고, �
 
   const head = page.locator('#homeMission');
   await expect(head).toContainText('3개 다 하면 레시피 1번, 영수증 1번 더 받아요', { timeout: 15_000 });
-  await expect(head.locator('.ms-gift')).toContainText('매일 하면 각각 20번까지 모을 수 있어요');
+  await expect(head.locator('.ms-gift')).toContainText(/한 달 기본은 10번씩이에요\s*매일 하면 각각 20번까지 모을 수 있어요/);
   await expect(head.locator('.ms-uses')).toContainText('레시피 10번 · 영수증 10번');
   await expect(page.locator('body')).not.toContainText('100P');
 

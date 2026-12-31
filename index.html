@@ -10044,8 +10044,9 @@ function missionGiftBox(done){
   const d = creditsData(); if(!d || !d._mission) return '';
   const got = done && giftText(d._today), gift = missionGiftText(), cap = missionCapText();
   const [t, sub] = got ? [`오늘 ${got} 더 받았어요`, missionFull() ? '모은 횟수가 가득 찼어요' : `내일도 다 하면 또 받아요${cap ? `<br>${cap}까지 모을 수 있어요` : ''}`]
-    : missionFull() ? ['모은 횟수가 가득 찼어요', '한 달 횟수를 다 쓰면 모은 횟수를 써요']
-    : done ? ['', ''] : [`3개 다 하면 ${gift} 더 받아요`, cap ? `매일 하면 ${cap}까지 모을 수 있어요` : ''];
+    : missionFull() && (d._today || !done) ? ['모은 횟수가 가득 찼어요', '한 달 횟수를 다 쓰면 모은 횟수를 써요']
+    : done ? (d._today ? ['', ''] : ['선물 횟수를 넣고 있어요', navigator.onLine ? '곧 냉장고에 들어가요' : '인터넷이 연결되면 바로 들어가요'])
+    : [`3개 다 하면 ${gift} 더 받아요`, [d.recipe && d.receipt && d.recipe.limit === d.receipt.limit ? `한 달 기본은 ${d.recipe.limit}번씩이에요` : '', cap ? `매일 하면 ${cap}까지 모을 수 있어요` : ''].filter(Boolean).join('<br>')];
   return t ? `<div class="ms-gift"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div>` : '';
 }
 function missionFull(){ return !!missionGift() && !missionGiftText(); }

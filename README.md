@@ -57,8 +57,8 @@
 
 ## 6. 출시 준비 (한 번만)
 1. Supabase **SQL Editor**에서 `supabase/migrations/20261130_launch_ready.sql` 전체를 붙여 넣고 **Run** 합니다.
-   - AI 횟수 제한(냉장고마다 한 달에 영수증 10번, 레시피 가져오기 5번), 가족 동시 저장 합치기, 계정 지우기가 켜져요.
-   - 횟수를 바꾸려면 **Table Editor → ai_limits** 에서 `monthly_limit` 숫자만 바꾸면 돼요.
+   - AI 횟수 제한(지금은 냉장고마다 한 달에 레시피 10번, 영수증 10번), 가족 동시 저장 합치기, 계정 지우기가 켜져요.
+   - 횟수를 바꾸려면 `supabase/migrations/20261231_extra_uses.sql`의 `ai_limits` 줄 숫자를 바꾸고 다시 실행해요. (표에서만 바꾸면 이 SQL을 다시 실행할 때 10번으로 돌아가요)
 2. **Edge Functions**에서 `receipt-ocr`, `recipe-from-link`를 열고, 저장소의 같은 이름 파일 내용으로 통째로 바꾼 뒤 **Deploy** 합니다. (SQL을 먼저 실행하세요)
 3. `privacy.html`의 `[운영자 이름]`, `[연락 이메일]`, `[서버 지역]`을 실제 값으로 바꿉니다. 서버 지역은 Supabase **Project Settings → General**에서 볼 수 있어요.
 
