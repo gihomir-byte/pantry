@@ -1282,6 +1282,8 @@ function parseIngredientsText(text, title){
 const INGREDIENT_SYNONYMS = {'달걀':'계란','계란':'계란','특란':'계란','대란':'계란','왕란':'계란','유정란':'계란','쇠고기':'소고기','소고기':'소고기','파':'대파'};
 // 같은 이름을 여러 번 비교하니(장보기 양 계산) 한 번 바꾼 이름은 기억해 둬요
 const CANON_CACHE = new Map();
+// 앞에 다른 말이 붙어도 달걀은 계란, 쇠고기는 소고기로 봐요: '유기농 달걀', '무항생제 특란 30구' (사용자 확인 2026-12-31)
+const sameWordInName = n => n.replace(/달걀/g,'계란').replace(/쇠고기/g,'소고기').replace(/(특란|대란|왕란|유정란)(?=\d|$)/,'계란');
 // 이미 익혀서 파는 계란 (맥반석·훈제·구운)
 const isCookedEgg = s => /(맥반석|훈제|구운)(계란|달걀|란)/.test(String(s||'').replace(/\s/g,''));
 function canonIngredient(name){
@@ -1289,7 +1291,7 @@ function canonIngredient(name){
   let v = CANON_CACHE.get(key);
   if(v === undefined){
     const n = normIngredientName(key);
-    v = isCookedEgg(key) ? '구운계란' : INGREDIENT_SYNONYMS[n] || n; // 구운 계란은 추천·산 기록에서도 계란과 따로 세요
+    v = isCookedEgg(key) ? '구운계란' : INGREDIENT_SYNONYMS[n] || sameWordInName(n); // 구운 계란은 추천·산 기록에서도 계란과 따로 세요
     if(CANON_CACHE.size > 5000) CANON_CACHE.clear();
     CANON_CACHE.set(key, v);
   }
@@ -1421,7 +1423,7 @@ function hasStock(name){ return stockFor(name).length>0; }
 const SAME_COUNT_UNIT = {'알':'개','구':'개','ea':'개','EA':'개','':'개'};
 function stockUnitQty(q, from, to, name){
   from = SAME_COUNT_UNIT[from||''] || from; to = SAME_COUNT_UNIT[to||''] || to;
-  if(from==='판' && canonIngredient(name)==='계란'){ q *= 30; from = '개'; }
+  if(from==='판' && /계란$/.test(nameWithoutSize(name))){ q *= 30; from = '개'; }
   return convertQty(q, from, to, name);
 }
 // 레시피 재료 한 줄([이름, 양, 단위])을 냉장고와 비교해요 (인분을 바꾼 양 그대로 넣어 주세요).
