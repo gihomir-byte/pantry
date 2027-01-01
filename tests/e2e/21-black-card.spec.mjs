@@ -55,6 +55,26 @@ test('홈 검은 칸은 레시피 넣기 → 추천 메뉴 → 오늘 식단 →
   await expect(page.locator('#page-shopping')).toHaveClass(/active/);
 });
 
+test('추천한 요리를 오늘 만들었으면 다른 요리를 추천하고, 다 만들었을 때만 살 재료가 나와요', async ({ page }) => {
+  await readyFridge(page);
+  await addRecipe(page, 'bn_a', '두부조림', ['두부 1모']);
+  await addRecipe(page, 'bn_b', '두부구이', ['두부 1모']);
+  await page.evaluate(() => { shopping.push({ id: uid(), name: '대파', qty: '', checked: false }); save(); renderAll(); });
+  const first = await page.evaluate(() => todayPick().name);
+  const other = first === '두부조림' ? '두부구이' : '두부조림';
+  await expect(banner(page)).toContainText(`${first} 어때요?`);
+
+  const cooked = name => page.evaluate(name => { cookStats[name] = { n: 1, last: datePlus(0) }; save(); renderAll(); }, name);
+  await cooked(first);
+  await expect(banner(page)).toContainText(`${other} 어때요?`);
+  // 오늘 식단을 끝냈을 때도 남은 요리를 추천해요
+  await page.evaluate(name => { mealPlan[datePlus(0)] = { recipeId: 'x', name, done: true }; save(); renderAll(); }, first);
+  await expect(banner(page)).toContainText(`${other} 어때요?`);
+
+  await cooked(other);
+  await expect(banner(page)).toContainText('1개 남았어요');
+});
+
 test('홈 검은 칸은 미션 아래, 먼저 먹을 재료 위에 있어요', async ({ page }) => {
   await readyFridge(page);
   const y = async sel => (await page.locator(sel).boundingBox()).y;
