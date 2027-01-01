@@ -282,3 +282,15 @@ test('모은 얼음 표와 선물 함수는 앱에서 직접 못 바꿔요', asy
   });
   expect(r).toEqual([true, true, true, true, true]);
 });
+
+// 2027-01-01: 그림 주소가 그대로라 새 얼음 그림을 넣어도 휴대폰에 옛 그림이 한 번 더 보였어요.
+// 화면이 쓰는 얼음 주소와 미리 받아 두는 주소가 다르면 인터넷이 끊겼을 때 그림이 안 보여요.
+test('얼음 그림은 화면과 미리 받기 목록이 같은 주소를 써요', async ({ request }) => {
+  const html = await (await request.get('/index.html')).text();
+  const sw = await (await request.get('/service-worker.js')).text();
+  const used = [...new Set(html.match(/\/icons\/3d\/ice\.webp[^"]*/g))];
+  expect(used).toHaveLength(1);
+  expect(used[0]).toMatch(/\?v=\d+$/);
+  expect(sw).toContain(`'${used[0]}'`);
+  expect((await request.get(used[0])).ok()).toBe(true);
+});

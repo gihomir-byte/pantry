@@ -1,5 +1,5 @@
 # 앱의 얼음 그림(icons/3d/ice.webp, 2027-01-01 사용자가 정한 '녹은 물 없이 얼음 두 개')을 만드는 코드예요.
-# 직접 그린 그림이라 출처 표시가 필요 없어요.  쓰는 법: python3 ice.py ice.svg  → 그림(SVG)이 나와요. 360px webp로 바꿔 icons/3d/ice.webp에 넣어요.
+# 직접 그린 그림이라 출처 표시가 필요 없어요.  쓰는 법: python3 ice.py ice.svg  → 그림(SVG)이 나와요. 360px webp로 바꿔 icons/3d/ice.webp에 넣고, index.html과 service-worker.js의 ice.webp?v= 숫자를 올려요.
 import math,sys
 N=[0]
 def rp(P,r):   # 모서리를 둥글린 다각형
