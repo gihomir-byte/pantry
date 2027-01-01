@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naengkeum-shell-v58';
+const CACHE_NAME = 'naengkeum-shell-v59';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/config.js', '/vendor/supabase-2.119.2.js', '/icons/icon-192.png?v=5', '/icons/icon-512.png?v=5',
   // 앱을 켤 때 나오는 첫 화면의 그림: 켜자마자 보이게 미리 받아 둬요
   ...['carrot','tomato','orange','corn'].map(n => `/icons/food/${n}.svg`),
