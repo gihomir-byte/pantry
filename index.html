@@ -6572,7 +6572,7 @@ function renderMission(){
   else if(!(key in missionPopState) || !h.todayDone) missionPopState[key] = h.todayDone ? true : false;
   const popToday = typeof missionPopState[key] === 'number' && Date.now() - missionPopState[key] < 1500;
   const html = `<div class="ms-head"><div><b>${left ? '오늘의 냉장고 미션' : '오늘 미션 끝!'}</b><small>${missionGiftLine(!left)}</small></div></div>
-    ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span><img class="ice" src="/icons/3d/ice.webp" alt="" width="24" height="24">남은 얼음</span><span>${uses.uses.left}개 ›</span></button>` : ''}
+    ${uses ? `<button class="ms-uses" onclick="openUsesSheet()"><span><img class="ice" src="/icons/3d/ice.webp?v=2" alt="" width="24" height="24">남은 얼음</span><span>${uses.uses.left}개 ›</span></button>` : ''}
     ${missionWeekHtml(h, popToday)}
     <div class="ms-list">
       ${row('🛒', '오늘 새로 들어온 재료가 있나요?', (e.inq==='add' || e.shop==='receipt' ? '새 재료를 넣었어요' : e.inq==='none' ? '오늘은 새로 산 게 없어요' : '장보기에서 [샀어요]를 눌러도 끝나요') + byOther('new'), !!(e.inq || e.shop==='receipt'),
@@ -7022,7 +7022,7 @@ function showMissionCele(){
   missionCelePending = false;
   const h = missionHistory();
   openModal(`<div class="stamp-cele">
-    <img class="ice" src="/icons/3d/ice.webp" alt="" width="96" height="96">
+    <img class="ice" src="/icons/3d/ice.webp?v=2" alt="" width="96" height="96">
     <h3>오늘 미션 끝!</h3>
     <p id="celeUses">${missionGiftLine(true)}</p>
     ${missionWeekHtml(h, true)}
@@ -9827,7 +9827,7 @@ const TUT_SRC = {
 function usesIntroBox(){
   const d = creditsData(), g = missionGiftText();
   if(!d || !g) return '<p class="hint" style="margin:8px 0">매일 1분 미션으로 냉장고를 딱 맞게 지켜요</p>';
-  return `<img class="ice" style="margin:8px auto" src="/icons/3d/ice.webp" alt="" width="96" height="96">
+  return `<img class="ice" style="margin:8px auto" src="/icons/3d/ice.webp?v=2" alt="" width="96" height="96">
     <p class="hint" style="margin:8px 0;text-align:center">얼음이 ${d.uses.left}개 있어요<br>레시피를 담거나 사진을 넣을 때 1개씩 써요<br>매일 미션을 다 하면 ${g}를 더 받아요</p>`;
 }
 const TUT_READ = [['🥛','우유','1L','12월 7일까지'],['🥚','계란','10개','12월 20일까지'],['🧅','양파','3개','날짜 없음'],['','두부','1모','12월 4일까지']];
@@ -10175,7 +10175,7 @@ function openStoreReview(){ const url = storeReviewUrl(); if(url) window.open(ur
 function renderMenuUses(){
   renderMenuFeedback();
   const el = document.getElementById('menuUses'), bar = usesBarHtml(); if(!el) return;
-  el.hidden = !bar; el.innerHTML = `<span><img class="ice" src="/icons/3d/ice.webp" alt="" width="28" height="28"><b>남은 얼음</b><span aria-hidden="true">›</span></span>${bar}`;
+  el.hidden = !bar; el.innerHTML = `<span><img class="ice" src="/icons/3d/ice.webp?v=2" alt="" width="28" height="28"><b>남은 얼음</b><span aria-hidden="true">›</span></span>${bar}`;
   const pt = document.getElementById('menuPoints'); pt.hidden = !SUB_ON; pt.innerHTML = SUB_ON ? menuPointsHtml() : '';
 }
 // 숨겨 둔 포인트 칸 (SUB_ON일 때만)
