@@ -1,7 +1,5 @@
 // 웹 알림 보내기 (2026-12-03)
 // 매일 pg_cron이 부릅니다: {"kind":"daily"} 한국 밤 9시, {"kind":"expiry"} 한국 저녁 6시.
-// {"kind":"operator"}는 운영자에게만 보내요 (AI 충전금 80%·AI 멈춤, SQL: 20270101_ai_budget.sql).
-// AI 함수가 부르고, 그때 못 보낸 알림은 매일 예약 때 다시 보내요.
 // 앱에서는 부르지 않아요. 헤더 x-cron-secret이 비밀값 PUSH_CRON_SECRET과 같을 때만 움직여요.
 //
 // Supabase Secrets에 넣을 값
@@ -32,31 +30,6 @@ function message(kind: string, t: Target) {
   };
 }
 
-// 아직 안 보낸 운영자 알림(이틀 안)을 운영자의 휴대폰으로 보내요. 한 대라도 받으면 보낸 것으로 적어요.
-// deno-lint-ignore no-explicit-any
-async function sendOperatorAlerts(sb: any) {
-  const { data: alerts, error } = await sb.from("operator_alerts").select("id,kind,title,body")
-    .is("pushed_at", null).gt("created_at", new Date(Date.now() - 48 * 3600e3).toISOString()).order("id");
-  if (error) return { reason: error.message };
-  if (!alerts.length) return { alerts: 0 };
-  const { data: targets, error: e2 } = await sb.rpc("operator_push_targets");
-  if (e2) return { reason: e2.message };
-  let sent = 0;
-  for (const a of alerts) {
-    const ok = await Promise.all((targets as Target[]).map((t) =>
-      webpush.sendNotification(
-        { endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } },
-        JSON.stringify({ title: a.title, body: a.body, tag: `nk-op-${a.kind}`, url: "/" }),
-        { TTL: 24 * 3600, urgency: "high" },
-      ).then(() => true, (e: { statusCode?: number }) => { console.warn("운영자 push 실패", e.statusCode); return false; })
-    ));
-    if (!ok.some(Boolean)) continue;
-    sent++;
-    await sb.from("operator_alerts").update({ pushed_at: new Date().toISOString() }).eq("id", a.id);
-  }
-  return { alerts: alerts.length, targets: targets.length, sent };
-}
-
 Deno.serve(async (req) => {
   const secret = Deno.env.get("PUSH_CRON_SECRET");
   if (!secret || req.headers.get("x-cron-secret") !== secret) {
@@ -67,14 +40,11 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(CONTACT, pub, priv);
 
   const { kind } = await req.json().catch(() => ({ kind: "" }));
-  if (!["daily", "expiry", "operator"].includes(kind)) return Response.json({ ok: false, reason: "UNKNOWN_KIND" }, { status: 400 });
+  if (kind !== "daily" && kind !== "expiry") return Response.json({ ok: false, reason: "UNKNOWN_KIND" }, { status: 400 });
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
-  const operator = await sendOperatorAlerts(sb).catch((e) => ({ reason: String(e?.message || e) }));
-  if (kind === "operator") return Response.json({ ok: true, kind, operator });
-
   const { data, error } = await sb.rpc("push_targets", { p_kind: kind });
   if (error) return Response.json({ ok: false, reason: error.message }, { status: 500 });
   const targets = (data || []) as Target[];
@@ -105,5 +75,5 @@ Deno.serve(async (req) => {
   }
   if (gone.length) await sb.from("push_subscriptions").delete().in("endpoint", gone);
 
-  return Response.json({ ok: true, kind, targets: targets.length, sent, failed, removed: gone.length, codes, operator });
+  return Response.json({ ok: true, kind, targets: targets.length, sent, failed, removed: gone.length, codes });
 });

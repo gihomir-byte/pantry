@@ -1,10 +1,12 @@
-// AI 충전금: 80%쯤 쓰면 운영자에게 한 번 알리고, AI가 멈추면 쉬운 안내와 [직접 넣기]를 보여 줘요 (사용자 결정 2026-12-31)
+// AI 충전금: 80%쯤 쓰면 운영자에게 메일을 한 번 보내고, AI가 멈추면 쉬운 안내와 [직접 넣기]를 보여 줘요 (사용자 결정 2026-12-31)
 import { execFileSync } from 'node:child_process';
 import { test, expect, signUp, tab, allowConsoleError } from './helpers.mjs';
 
 const DB_URL = process.env.TEST_DB_URL || 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-// 진짜 표를 건드리지 않게 한 묶음으로 해 보고 되돌려요. 알림만 골라 봐요.
-const inTx = q => execFileSync('psql', [DB_URL, '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1'], { encoding: 'utf8', input: `begin; delete from public.operator_alerts; ${q}; rollback;` })
+// 진짜 표를 건드리지 않게 한 묶음으로 해 보고 되돌려요. 메일은 보내는 대신 mails에 적어요.
+const inTx = q => execFileSync('psql', [DB_URL, '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1'], { encoding: 'utf8', input: `begin; create temp table mails(title text, body text);
+    create or replace function public.nk_mail_operator(p_subject text, p_text text) returns bigint language sql security definer as $$ insert into pg_temp.mails values (p_subject, p_text) returning 1::bigint $$;
+    ${q}; rollback;` })
   .split('\n').map(x => x.trim()).filter(Boolean);
 const modal = page => page.locator('#modalContent');
 const stopped = r => r.fulfill({ status: 503, json: { error: 'x', code: 'ai_stopped' } });
@@ -22,19 +24,20 @@ test('충전금의 80%를 쓰면 한 번만 알리고, 다시 충전하면 처�
   const add = out => `select public.ai_spend_add('receipt', 'gemini-3.5-flash-lite', 0, ${out})`;
   const out = inTx(`select public.ai_balance_set(5) is not null; ${add(1500000)}; ${add(100000)}; ${add(100000)};
     select round(spent_usd, 2) from public.ai_budget;
-    select count(*) || ' ' || min(body) from public.operator_alerts;
+    select count(*) || ' ' || min(split_part(body, E'\\n', 1)) from mails;
     select public.ai_balance_set(7500, '원') is not null; select spent_usd || ' ' || round(amount_usd, 2) from public.ai_budget; ${add(1600000)}`);
   expect(out).toEqual(['t', 'f', 't', 'f', '4.25', '1 약 1.0달러 남았어요. 구글 결제 화면에서 충전해 주세요.', 't', '0 5.00', 't']);
 });
 
-test('한 달 한도로 바꾸면 달이 바뀔 때 0부터 세고, 멈춤은 6시간에 한 번만 알려요', async () => {
+test('한 달 한도로 바꾸면 달이 바뀔 때 0부터 세고, 멈춤은 6시간에 한 번만(충전하면 다시) 알려요', async () => {
   const out = inTx(`select public.ai_month_limit_set(3000, '원') is not null;
     update public.ai_budget set month = '2000-01', spent_usd = 1.9, warned_at = now();
     select public.ai_spend_add('recipe', 'gemini-3.5-flash-lite', 1000000, 0);
     select round(spent_usd, 2) || ' ' || (warned_at is null) from public.ai_budget;
-    select public.ai_spend_stopped(); select public.ai_spend_stopped(); select stopped_at is not null from public.ai_budget;
-    select public.ai_spend_add('recipe', 'gemini-3.5-flash-lite', 0, 0); select stopped_at is null from public.ai_budget`);
-  expect(out).toEqual(['t', 'f', '0.30 true', 't', 'f', 't', 'f', 't']);
+    select public.ai_spend_stopped(); select public.ai_spend_stopped(); select count(*) || ' ' || min(title) from mails; select stopped_at is not null from public.ai_budget;
+    select public.ai_spend_add('recipe', 'gemini-3.5-flash-lite', 0, 0); select stopped_at is null from public.ai_budget;
+    select public.ai_balance_set(1) is not null; select public.ai_spend_stopped()`);
+  expect(out).toEqual(['t', 'f', '0.30 true', 't', 'f', '1 지금 AI가 멈췄어요', 't', 'f', 't', 't', 't']);
 });
 
 // 서버 API는 where 없는 update를 막아요. psql에서는 안 막혀서, AI 함수처럼 서버 열쇠로 직접 불러 봐요.
@@ -47,14 +50,13 @@ test('AI 함수가 서버 API로 쓴 돈을 적을 수 있어요', async ({ requ
   expect((await call('ai_spend_stopped', {})).status()).toBe(200);
 });
 
-test('앱에서는 쓴 돈을 적거나 운영자 알림을 볼 수 없어요', async ({ page }) => {
+test('앱에서는 쓴 돈을 적거나 볼 수 없어요', async ({ page }) => {
   await signUp(page);
   const r = await page.evaluate(async () => Promise.all([
     sb.rpc('ai_spend_add', { p_kind: 'receipt', p_model: 'x', p_in: 1, p_out: 1 }), sb.rpc('ai_spend_stopped'),
-    sb.rpc('nk_operator_add', { p_email: 'a@b.c' }), sb.rpc('operator_push_targets'),
-    sb.from('ai_budget').select('*'), sb.from('operator_alerts').select('*'),
+    sb.rpc('ai_balance_set', { p_amount: 1, p_unit: '원' }), sb.from('ai_budget').select('*'), sb.from('ai_spend_days').select('*'),
   ]).then(list => list.map(x => !!x.error)));
-  expect(r).toEqual([true, true, true, true, true, true]);
+  expect(r).toEqual([true, true, true, true, true]);
 });
 
 test('AI가 멈추면 사진은 한 번만 보내고 [직접 넣기]로 이어져요', async ({ page }) => {

@@ -180,7 +180,7 @@ class AttemptError extends HttpError {
 }
 
 // ── AI에 쓴 돈 어림하기 (SQL: 20270101_ai_budget.sql) ──
-// AI가 답할 때마다 쓴 토큰을 서버에 적어요. 충전금의 80%를 쓰거나 AI가 돈 때문에 멈추면 운영자에게 알려요.
+// AI가 답할 때마다 쓴 토큰을 서버에 적어요. 충전금의 80%를 쓰거나 AI가 돈 때문에 멈추면 서버가 운영자에게 메일을 보내요.
 // 답을 기다리는 사람이 늦어지지 않게 뒤에서 하고, 실패해도(SQL을 아직 안 했어도) 읽기는 그대로 돼요.
 // 같은 코드가 receipt-ocr과 recipe-from-link에 있어요. 하나를 고치면 둘 다 고쳐요.
 function noteSpend(fn: "ai_spend_add" | "ai_spend_stopped", args: Record<string, unknown>) {
@@ -193,16 +193,7 @@ function noteSpend(fn: "ai_spend_add" | "ai_spend_stopped", args: Record<string,
         headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
         body: JSON.stringify(args),
       });
-      if (!res.ok) { console.warn(`${fn} 오류:`, res.status, (await res.text()).slice(0, 200)); return; }
-      const secret = Deno.env.get("PUSH_CRON_SECRET");
-      if ((await res.json()) !== true || !secret) return;
-      // 새 알림이 생겼어요. 바로 보내요 (못 보내도 저녁 6시·밤 9시에 다시 보내요)
-      const push = await fetch(`${base}/functions/v1/push-send`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-cron-secret": secret },
-        body: JSON.stringify({ kind: "operator" }),
-      });
-      if (!push.ok) console.warn("push-send 오류:", push.status);
+      if (!res.ok) console.warn(`${fn} 오류:`, res.status, (await res.text()).slice(0, 200));
     } catch (e) {
       console.warn(`${fn} 실패:`, e instanceof Error ? e.message : e);
     }
