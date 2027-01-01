@@ -64,7 +64,7 @@ test('추천한 요리를 오늘 만들었으면 다른 요리를 추천하고, 
   const other = first === '두부조림' ? '두부구이' : '두부조림';
   await expect(banner(page)).toContainText(`${first} 어때요?`);
 
-  const cooked = name => page.evaluate(name => { cookStats[name] = { n: 1, last: datePlus(0) }; save(); renderAll(); });
+  const cooked = name => page.evaluate(name => { cookStats[name] = { n: 1, last: datePlus(0) }; save(); renderAll(); }, name);
   await cooked(first);
   await expect(banner(page)).toContainText(`${other} 어때요?`);
   // 오늘 식단을 끝냈을 때도 남은 요리를 추천해요
