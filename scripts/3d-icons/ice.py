@@ -53,8 +53,10 @@ def cube(A,L,K,R,A2,L2,R2,shade=''):   # 여섯 모서리 점. A가 우리 앞�
     i+=''.join(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="#fff" opacity=".95"/>' for (x,y),a,b in((fl(.33,.33),1.3,2.1),(fl(.38,.44),.9,1.3),(fl(.72,.68),1.3,1.5),(fr(.3,.24),1.2,2),(fr(.7,.8),1.2,1.5),(ft(.2,.55),1.5,1),(ft(.72,.14),1.3,.9)))
     i+=S(body,'#6FACDC',4,B(2)+' opacity=".75"')+S(body,'#76AEDB',1.3)
     return group(i+shade,body)
-# 작은 얼음은 반대쪽으로 돌려서 앞에 놓고, 큰 얼음에는 옅은 그늘을 넣어요
-P=((108,70),(38,46),(92,27),(155,50),(106,153),(44,122),(148,127));at2='translate(82 66) scale(.79)'
+# 구도(사용자 결정): 왼쪽 뒤에 큰 얼음, 오른쪽 앞 아래에 다른 쪽으로 돌린 작은 얼음이 살짝 겹쳐요
+U=lambda P,k:[(x/3.9/k,y/3.9/k) for x,y in P]
+BIG=U([(182,292),(18,166),(290,90),(470,222),(196,582),(20,448),(464,478)],1)
+P=U([(640,408),(404,386),(462,266),(708,294),(636,626),(400,602),(700,516)],.74);at2='scale(.74)'
 shade=f'<g transform="{at2}">'+F(rp([P[i] for i in(1,2,3,6,4,5)],15),'#3F82BC',B(4)+' opacity=".6"')+'</g>'
-o=cube((84,71),(38,49),(103,27),(155,45),(86,153),(45,123),(149,122),shade)+f'<g transform="{at2}">{cube(*P)}</g>'
-open(sys.argv[1],'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="33 19 176 176"><defs>{defs}</defs>{o}</svg>')
+o=cube(*BIG,shade)+f'<g transform="{at2}">{cube(*P)}</g>'
+open(sys.argv[1],'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="1 0 184 184"><defs>{defs}</defs>{o}</svg>')
