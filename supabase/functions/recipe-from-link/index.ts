@@ -322,6 +322,41 @@ const PROMPT = `
 {"isRecipe":true,"name":"","emoji":"","category":"","time":0,"servings":0,"ingredients":[{"name":"","amount":""}],"seasonings":[{"name":"","amount":""}],"steps":[""]}
 `;
 
+// ── AI에 쓴 돈 어림하기 (SQL: 20270101_ai_budget.sql) ──
+// AI가 답할 때마다 쓴 토큰을 서버에 적어요. 충전금의 80%를 쓰거나 AI가 돈 때문에 멈추면 서버가 운영자에게 메일을 보내요.
+// 답을 기다리는 사람이 늦어지지 않게 뒤에서 하고, 실패해도(SQL을 아직 안 했어도) 읽기는 그대로 돼요.
+// 같은 코드가 receipt-ocr과 recipe-from-link에 있어요. 하나를 고치면 둘 다 고쳐요.
+function noteSpend(fn: "ai_spend_add" | "ai_spend_stopped", args: Record<string, unknown>) {
+  const base = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!base || !key) return;
+  EdgeRuntime.waitUntil((async () => {
+    try {
+      const res = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify(args),
+      });
+      if (!res.ok) console.warn(`${fn} 오류:`, res.status, (await res.text()).slice(0, 200));
+    } catch (e) {
+      console.warn(`${fn} 실패:`, e instanceof Error ? e.message : e);
+    }
+  })());
+}
+function noteUsage(kind: string, model: string, usage: any) {
+  if (!usage) return;
+  noteSpend("ai_spend_add", {
+    p_kind: kind,
+    p_model: model,
+    p_in: Number(usage.promptTokenCount) || 0,
+    p_out: (Number(usage.candidatesTokenCount) || 0) + (Number(usage.thoughtsTokenCount) || 0),
+  });
+}
+// 돈 때문에 멈춘 것인지: 충전금 0은 402, 한 달 최대 금액은 429에 "spending cap"이라고 와요.
+// 그냥 붐비는 429("check your plan and billing details")와 헷갈리지 않게 봐요.
+function isOutOfMoney(status: number, message: string): boolean {
+  return status === 402 || (status === 429 && /prepay\w* credits|spend(ing)? cap/i.test(message));
+}
+
 function buildBody(model: string, material: string, videoUrl: string): string {
   const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", maxOutputTokens: 8192 };
   const level = thinkingLevelFor(model);
@@ -348,11 +383,17 @@ async function callGemini(model: string, apiKey: string, material: string, video
       // 실패 이유를 나눠 적어요. 앱 화면 아래 "확인용"에 보여서 원인을 바로 알 수 있어요.
       const msg = String(data?.error?.message || "").slice(0, 200);
       console.error(`[${model}] Gemini ${res.status}:`, msg);
+      // 돈이 떨어지면 모든 모델이 같이 멈춰요
+      if (isOutOfMoney(res.status, msg)) {
+        noteSpend("ai_spend_stopped", {});
+        throw new HttpError("지금은 레시피를 읽을 수 없어요. 직접 적어 주세요.", 503, "ai_stopped");
+      }
       if (res.status === 429) throw new HttpError("AI 사용 한도를 넘었어요. 잠시 후 다시 해 주세요.", 429, "ai_quota", msg);
       if (res.status === 404) throw new HttpError("AI 모델을 찾지 못했어요.", 503, "ai_model", msg);
       if (res.status === 400 || res.status === 403) throw new HttpError("AI가 이 자료를 읽지 못했어요.", 502, "ai_rejected", `${res.status} ${msg}`);
       throw new HttpError("AI가 지금 바빠요. 잠시 후 다시 해 주세요.", 503, "ai_busy", `${res.status} ${msg}`);
     }
+    noteUsage("recipe", model, data.usageMetadata);
     const cand = data.candidates?.[0];
     const out = (cand?.content?.parts || [])
       .filter((p: any) => typeof p.text === "string" && !p.thought)
@@ -607,6 +648,8 @@ async function runRecipeJob(ctx: any, apiKey: string, url: string, pastedText: s
     } catch (e) {
       lastErr = e instanceof HttpError ? e : new HttpError("AI가 레시피를 정리하지 못했어요.", 502, "ai_failed");
       tries.push({ model, code: lastErr.code, detail: lastErr.detail || "" });
+      // 돈이 떨어졌으면 다른 모델도 안 돼요. 글을 붙여 달라고도 하지 않아요.
+      if (lastErr.code === "ai_stopped") return errorResult(lastErr);
       console.warn(`[${model}] 실패(${lastErr.code}) ${lastErr.detail || ""}, 다음 모델로`);
     }
   }
