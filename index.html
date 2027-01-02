@@ -2868,7 +2868,7 @@ function pickCooks(id, cooks){
 }
 function pickLevel(id, level, reason){
   const x = inventory.find(a=>a.id===id);
-  if(!x) return;
+  if(!x){ if(modalOpen()){ closeModal(); showToast('재료를 찾지 못했어요.'); } return; } // 창을 연 사이 가족이 먼저 지웠을 때
   ensureRough(x);
   closeModal();
   if(!reason && level>0 && levelLabel(x.level)[1]===levelLabel(level)[1]) return;
@@ -4523,7 +4523,7 @@ function openItemDetail(id){
   openModal(`
     <h3>${ingredientEmoji(x)} <span id="itemTitle">${esc(x.name)}</span></h3>
     <p class="hint">바꾸면 바로 저장돼요.</p>
-    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div>${levelChip(x)}</div>
+    <div class="food-row" style="margin:6px 0 14px"><div class="food-info"><b>남은 양</b><small>${modeNote(x)}</small></div><button type="button" class="btn small ghost" style="flex-shrink:0;min-height:38px" onclick="pickLevel('${x.id}',0)">다 썼어요</button>${levelChip(x)}</div>
     <div class="mode-pick"><span>어떻게 셀까요?</span>${modeOptions(x).map(m=>`<button type="button" class="${showMode(x)===m?'on':''}" onclick="setShowMode('${x.id}','${m}')">${m==='count' ? esc(countWord(x)) : MODE_WORD[m]}</button>`).join('')}</div>
     ${showMode(x)==='count' ? `<div class="unit-row"><span>단위</span><select class="unit-pick" aria-label="단위 바꾸기" onchange="openLevelSheet('${x.id}', this.value)">${unitOptionsHtml(x.unit||'개')}</select></div>` : ''}
     <div class="form-grid item-edit">
