@@ -185,6 +185,27 @@ test('재료를 누르면 바로 고치는 화면이 열리고, 칸을 바꾸면
   await expect(modal(page).locator('#itemNote')).toHaveValue('편의점');
 });
 
+test('재료 창에서 바로 [다 썼어요]를 누르면 목록에서 빠지고, 되돌릴 수 있어요', async ({ page }) => {
+  await signUp(page);
+  await addIngredient(page, '콜라');
+  const usedUp = async () => {
+    await foodRow(page, '콜라').locator('.food-info').click();
+    await modal(page).getByRole('button', { name: '다 썼어요', exact: true }).click();
+    await expect(page.locator('#toast')).toContainText('콜라를 다 썼어요');
+    await expect(foodRow(page, '콜라')).toHaveCount(0);
+  };
+  await usedUp();
+  await page.locator('#toast').getByRole('button', { name: '되돌리기' }).click();
+  await expect(foodRow(page, '콜라')).toHaveCount(1);
+
+  // 다시 다 쓰고 새로 고침해도 빠진 그대로예요
+  await usedUp();
+  await waitSaved(page);
+  await page.reload();
+  await tab(page, '냉장고');
+  await expect(foodRow(page, '콜라')).toHaveCount(0);
+});
+
 test('저장이 서버로 가는 동안 이름을 고쳐도 새로 고침하면 그대로예요', async ({ page }) => {
   await signUp(page);
   await addIngredient(page, '휘핑크림');
